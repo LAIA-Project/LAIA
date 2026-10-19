@@ -1,0 +1,44 @@
+name: Diagnostic - staging runner (VM1)
+
+# Manual smoke test for the `flight-staging` runner. Safe to delete after the runner is verified.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: [self-hosted, flight-staging]
+    timeout-minutes: 10
+    steps:
+      - name: Identity
+        run: |
+          echo "host:  $(hostname)"
+          echo "user:  $(whoami)"
+          echo "os:    $(. /etc/os-release && echo "$PRETTY_NAME")"
+          echo "runner: ${RUNNER_NAME} (${RUNNER_OS}/${RUNNER_ARCH})"
+
+      - name: Tooling
+        run: |
+          git --version
+          docker --version
+          docker compose version
+
+      - name: Docker daemon reachable
+        run: docker info --format 'server={{.ServerVersion}} cpus={{.NCPU}} mem={{.MemTotal}}'
+
+      - name: Compose project isolated from other projects
+        run: |
+          mkdir -p "$RUNNER_TEMP/diag"
+          cat > "$RUNNER_TEMP/diag/compose.yml" <<'EOF'
+          services:
+            probe:
+              image: hello-world
+          EOF
+          docker compose -p diag-staging -f "$RUNNER_TEMP/diag/compose.yml" up --abort-on-container-exit
+          docker compose -p diag-staging -f "$RUNNER_TEMP/diag/compose.yml" down --remove-orphans
+
+      - name: Cleanup
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/diag"

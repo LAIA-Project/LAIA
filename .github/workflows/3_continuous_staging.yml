@@ -1,0 +1,216 @@
+name: 3 - Continuous Staging
+
+# Plan section 9. Deploys the exact qualified serving digest into a separate staging
+# Compose project on VM1 and runs every mandatory check. Required checks FAIL, never skip.
+on:
+  workflow_run:
+    workflows: ["2 - Continuous Delivery"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      delivery_run_id:
+        description: "Run ID of a successful Delivery run (publishes candidate-manifest)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One staging slot, and VM1 is shared with training: serialize, never cancel.
+concurrency:
+  group: staging-vm1
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  admit:
+    name: Admission and provenance
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      admitted: ${{ steps.check.outputs.admitted }}
+      delivery_run_id: ${{ steps.check.outputs.delivery_run_id }}
+      source_sha: ${{ steps.check.outputs.source_sha }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WR_ID: ${{ github.event.workflow_run.id }}
+          INPUT_ID: ${{ inputs.delivery_run_id }}
+        run: |
+          set -euo pipefail
+          run_id="${WR_ID:-$INPUT_ID}"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}" > run.json
+          # Delivery itself only ever runs for trusted CI, so require its own success here.
+          # head_sha of a workflow_run-triggered run is the default-branch tip, not the
+          # tested source; the true source SHA is read from the manifest in the next job.
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .conclusion == "success"
+            and .path == ".github/workflows/2_continuous_delivery.yml"
+            and .repository.full_name == $repo
+          ' run.json >/dev/null || { echo "::error::Run $run_id is not a successful Delivery run"; exit 1; }
+          echo "admitted=true" >> "$GITHUB_OUTPUT"
+          echo "delivery_run_id=$run_id" >> "$GITHUB_OUTPUT"
+
+  staging:
+    name: Deploy and validate on VM1 staging
+    needs: admit
+    if: needs.admit.outputs.admitted == 'true'
+    runs-on: [self-hosted, flight-staging]
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+      actions: read
+    env:
+      DELIVERY_RUN_ID: ${{ needs.admit.outputs.delivery_run_id }}
+      STAGING_URL: ${{ vars.STAGING_URL }}
+      MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+      MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+      MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+      MODEL_NAME: ${{ vars.MLFLOW_MODEL_NAME }}
+      RELEASE_STORE: ${{ vars.RELEASE_STORE_DIR }}
+      STAGING_PROJECT: laia-staging # separate Compose project, credentials and event namespace
+      EVENT_NAMESPACE: staging
+      PYTHONPATH: src # package is not installed (tool.uv package = false)
+      REQUIRE_SERVICE: "1" # tests fail instead of skipping when the service is unreachable
+      DOCKER_CONFIG: ${{ runner.temp }}/docker-config
+    steps:
+      - name: Download candidate manifest from the exact Delivery run
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-manifest
+          run-id: ${{ needs.admit.outputs.delivery_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+
+      # Check out the originating source recorded in the manifest, not github.sha.
+      - name: Read source identity from manifest
+        id: manifest
+        run: |
+          echo "source_sha=$(jq -r .source.sha candidate-manifest.json)" >> "$GITHUB_OUTPUT"
+          echo "release_id=$(jq -r .release.id candidate-manifest.json)" >> "$GITHUB_OUTPUT"
+          echo "image=$(jq -r .serving.image candidate-manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.manifest.outputs.source_sha }}
+
+      - name: Verify candidate is qualified and the manifest chain is intact
+        env:
+          RELEASE_ID: ${{ steps.manifest.outputs.release_id }}
+        run: |
+          python3 release/manifest.py verify candidate-manifest.json --phase delivery \
+            --expect release.state=qualified
+          echo "RELEASE_ID=$RELEASE_ID" >> "$GITHUB_ENV"
+          echo "SERVING_IMAGE=${{ steps.manifest.outputs.image }}" >> "$GITHUB_ENV"
+
+      - name: Registry login (read-only, temporary DOCKER_CONFIG)
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$DOCKER_CONFIG"
+          echo "$GHCR_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Remember previous staging state (for restore)
+        run: bash deploy/deploy.sh snapshot --target staging --project "$STAGING_PROJECT"
+
+      - name: Deploy pinned digest into staging project
+        run: |
+          bash deploy/deploy.sh up --target staging --project "$STAGING_PROJECT" \
+            --image "$SERVING_IMAGE" --release-id "$RELEASE_ID" \
+            --compose infra/compose.staging.yml
+
+      # Bounded polling: timeout is a failure, never a reason to skip tests or reload an alias.
+      - name: Wait for complete model readiness
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "$STAGING_URL/ready" -o ready.json; then
+              echo "ready after ${i} attempts"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Staging did not become ready within 5 minutes"; exit 1
+
+      - name: Loaded identity matches the manifest
+        run: |
+          python3 release/manifest.py check-live --manifest candidate-manifest.json \
+            --url "$STAGING_URL/identity"
+
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+
+      - name: "Contract tests (/classify: count, order, strings, unknown/malformed input)"
+        run: uv run pytest tests/staging/test_contract.py -v --junitxml=reports/contract.xml
+
+      - name: Offline vs API parity and chunking/permutation invariance
+        run: uv run pytest tests/staging/test_parity.py -v --junitxml=reports/parity.xml
+
+      - name: Parallel-request and batch load tests within resource limits
+        run: |
+          uv run python staging/load_test.py --url "$STAGING_URL" \
+            --limits configs/staging_limits.yaml --out reports/load.json
+
+      - name: Events carry release identity, persist, reach monitoring, replay idempotently
+        run: uv run pytest tests/staging/test_events.py -v --junitxml=reports/events.xml
+
+      - name: Failed artifact/readiness drill and restore of previous staging state
+        run: |
+          uv run python staging/failure_drill.py --project "$STAGING_PROJECT" \
+            --url "$STAGING_URL" --release-id "$RELEASE_ID"
+
+      - name: Fail if any mandatory test was skipped
+        run: uv run python -m flight_delay.ci.check_skips reports/*.xml
+
+      - name: Emit staging evidence and mark staging-validated
+        run: |
+          python3 release/manifest.py extend \
+            --in candidate-manifest.json --phase staging --out staging-manifest.json \
+            --set release.state="staging_validated" \
+            --set gates.staging_report=reports/ \
+            --attach reports/load.json
+          cp staging-manifest.json "$RELEASE_STORE/$RELEASE_ID/"
+          # Staging alias only for a successfully validated version.
+          uv run python model-promotion/promote_model.py set-alias \
+            --model-name "$MODEL_NAME" --alias staging \
+            --version "$(jq -r .training.model_version staging-manifest.json)" \
+            --manifest staging-manifest.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-manifest
+          path: staging-manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-reports-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: ignore
+
+      # Production stays untouched; the candidate is recorded as not deployable.
+      - name: Record rejection on failure
+        if: failure()
+        run: |
+          python3 release/manifest.py extend \
+            --in candidate-manifest.json --phase staging --out staging-rejected.json \
+            --set release.state="rejected" || true
+          mkdir -p "$RELEASE_STORE/$RELEASE_ID" && cp staging-rejected.json "$RELEASE_STORE/$RELEASE_ID/" || true
+          docker compose -p "$STAGING_PROJECT" logs --no-color > staging-logs.txt || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: staging-failure-logs-${{ github.run_id }}
+          path: staging-logs.txt
+          if-no-files-found: ignore
+
+      - name: Remove registry credentials
+        if: always()
+        run: rm -rf "$DOCKER_CONFIG"

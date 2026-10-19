@@ -1,0 +1,198 @@
+name: 1 - Continuous Integration
+
+# Plan section 7. Hosted runners only: no private network, no internal runners.
+# PRs build and test but never publish. Only a push to main publishes images.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON_VERSION: "3.12" # single runtime decision, matches pyproject.toml and .python-version
+  REGISTRY: ghcr.io
+  PYTHONPATH: src # package is not installed (tool.uv package = false)
+
+jobs:
+  checks:
+    name: Lint, unit tests, small pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the event's source
+        uses: actions/checkout@v4
+
+      - name: Record source identity
+        run: |
+          {
+            echo "### Source"
+            echo "- sha: \`${GITHUB_SHA}\`"
+            echo "- ref: \`${GITHUB_REF}\`"
+            echo "- event: \`${GITHUB_EVENT_NAME}\`"
+            echo "- run: \`${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Frozen dependency sync
+        run: uv sync --frozen
+
+      - name: Validate configs, feature allowlist and lockfile
+        run: |
+          uv lock --check
+          uv run python -m flight_delay.config_check configs/
+
+      - name: Ruff
+        run: uvx ruff check .
+
+      - name: Targeted type checks
+        run: uvx mypy src/flight_delay
+
+      - name: Unit tests (business rules, leakage, features, API with injected predictor)
+        run: uv run pytest tests/unit tests/api -v --junitxml=reports/unit.xml
+        env:
+          # Unit tests must never reach a remote MLflow.
+          MLFLOW_TRACKING_URI: ""
+
+      - name: Small train, serialize, offline/API parity
+        run: |
+          uv run python training/train_model.py --profile ci-small --output build/ci_model
+          uv run pytest tests/parity -v --junitxml=reports/parity.xml
+        env:
+          CI_MODEL_DIR: build/ci_model
+
+      - name: Fail if required tests were skipped
+        run: uv run python -m flight_delay.ci.check_skips reports/*.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-test-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/
+          if-no-files-found: warn
+
+  build:
+    name: Build and scan ${{ matrix.image }} image
+    runs-on: ubuntu-latest
+    needs: checks
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - image: train
+            dockerfile: docker/Dockerfile.train
+          - image: serving-base
+            dockerfile: docker/Dockerfile.serving-base
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          load: true
+          push: false
+          tags: flight-delay-${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+      - name: Container check (imports and entry point load)
+        run: docker run --rm flight-delay-${{ matrix.image }}:ci python -c "import flight_delay"
+
+      # Verify and pin the action release when the vulnerability policy is documented.
+      - name: Scan image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: flight-delay-${{ matrix.image }}:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  publish:
+    name: Publish images (trusted main push only)
+    runs-on: ubuntu-latest
+    needs: [checks, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      train_digest: ${{ steps.train.outputs.digest }}
+      serving_base_digest: ${{ steps.serving.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Lowercase repository name for GHCR
+        id: img
+        run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      # Tags are for humans only. Downstream stages consume digests.
+      - name: Push training image
+        id: train
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.train
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ steps.img.outputs.repo }}/train:sha-${{ github.sha }}
+          cache-from: type=gha,scope=train
+
+      - name: Push serving-base image
+        id: serving
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.serving-base
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ steps.img.outputs.repo }}/serving-base:sha-${{ github.sha }}
+          cache-from: type=gha,scope=serving-base
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Emit CI manifest
+        env:
+          REPO: ${{ steps.img.outputs.repo }}
+          TRAIN_DIGEST: ${{ steps.train.outputs.digest }}
+          SERVING_BASE_DIGEST: ${{ steps.serving.outputs.digest }}
+        run: |
+          python release/manifest.py init \
+            --phase ci \
+            --out ci-manifest.json \
+            --set source.repository="$GITHUB_REPOSITORY" \
+            --set source.sha="$GITHUB_SHA" \
+            --set source.ci_run_id="$GITHUB_RUN_ID" \
+            --set source.ci_run_attempt="$GITHUB_RUN_ATTEMPT" \
+            --set source.event="$GITHUB_EVENT_NAME" \
+            --set source.ref="$GITHUB_REF" \
+            --set training.image="${REGISTRY}/${REPO}/train@${TRAIN_DIGEST}" \
+            --set serving.base_image="${REGISTRY}/${REPO}/serving-base@${SERVING_BASE_DIGEST}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-manifest
+          path: ci-manifest.json
+          if-no-files-found: error
+          retention-days: 90
