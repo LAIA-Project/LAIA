@@ -1,0 +1,43 @@
+name: Diagnostic - training runner (VM1)
+
+# Manual smoke test for the `flight-training` runner. Safe to delete after the runner is verified.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: [self-hosted, flight-training]
+    timeout-minutes: 10
+    steps:
+      - name: Identity
+        run: |
+          echo "host:  $(hostname)"
+          echo "user:  $(whoami)"
+          echo "os:    $(. /etc/os-release && echo "$PRETTY_NAME")"
+          echo "runner: ${RUNNER_NAME} (${RUNNER_OS}/${RUNNER_ARCH})"
+
+      - name: Resources
+        run: |
+          nproc
+          free -h
+          df -h /
+
+      - name: Tooling
+        run: |
+          git --version
+          docker --version
+          docker compose version
+
+      - name: Docker daemon reachable
+        run: docker info --format 'server={{.ServerVersion}} cpus={{.NCPU}} mem={{.MemTotal}}'
+
+      - name: Run a container with training-style limits
+        run: docker run --rm --cpus=1 --memory=512m hello-world
+
+      - name: Outbound access to GitHub and GHCR
+        run: |
+          curl -fsSI https://github.com | head -1
+          curl -fsSI https://ghcr.io/v2/ | head -1
