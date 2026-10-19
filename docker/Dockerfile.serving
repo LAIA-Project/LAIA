@@ -1,0 +1,9 @@
+# MOCK final serving image: serving base plus the predictor produced by delivery.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG PREDICTOR_DIR=work/predictor
+ARG RELEASE_ID=unknown
+ENV RELEASE_ID=${RELEASE_ID} PORT=8000
+COPY ${PREDICTOR_DIR} /predictor
+EXPOSE 8000
+CMD ["python", "-m", "flight_delay.serving.app"]

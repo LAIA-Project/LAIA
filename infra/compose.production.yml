@@ -1,0 +1,9 @@
+# MOCK production stack. PRODUCTION_URL should be http://<VM2>:8000
+services:
+  api:
+    image: ${SERVING_IMAGE:?SERVING_IMAGE must be a digest reference}
+    environment:
+      RELEASE_ID: ${RELEASE_ID:?}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
