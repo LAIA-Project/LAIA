@@ -1,0 +1,34 @@
+# Chronological interaction index
+
+Bootstrap date: 2026-10-20, Europe/Lisbon. Confirmed current user: **José Nuno Monsanto**. GitHub username unverified. Future sessions must identify their user independently.
+
+| Known order / date | Record | User / coverage |
+| --- | --- | --- |
+| Before setup, exact original timestamps unavailable | [H01–H07](HISTORICAL_CHAT.md#h01--user) | José Nuno Monsanto; requested initial parent-folder reorganization, then undo/disregard; restored original layout |
+| Before setup, after undo | [H08–H12](HISTORICAL_CHAT.md#h08--user) | José Nuno Monsanto; manual Project/docs reorganization, inspection and clone question |
+| Before setup, repository access attempts | [H13–H19](HISTORICAL_CHAT.md#h13--user) | José Nuno Monsanto; repository supplied, GitHub plugin 404 then success, HTTPS clone blocked |
+| Before setup, successful SSH checkout | [H20–H22](HISTORICAL_CHAT.md#h20--user) | José Nuno Monsanto; SSH clone/import into Project, 14 docs preserved, no commit/push |
+| 2026-10-20 setup | [Daily log S01 onward](2026-10-20.md) | José Nuno Monsanto; exact setup prompt, assistant replies, reads/actions/failures/edits/validation; identifying name confirmed in S08 |
+| 2026-10-20 README follow-up, after setup | [Daily log R01 onward](2026-10-20.md#r02--readme-intake-correction-and-current-inspection) | José Nuno Monsanto; README, safe Docker demo instructions, new branch/review rule and AI/memory onboarding. R02 notes an incomplete prior intake; later correction preserves exact Portuguese line continuations. No commit/push/deployment. |
+
+Known relative order is preserved where exact original times cannot be recovered. Timestamped recording entries follow the same-day bootstrap entries. Do not assign fabricated earlier clock times.
+
+No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this is initial local consolidation of the available chat, not a claim of merging every member's remote records. At future authorized synchronization events apply the checklist in `../../MEMORY_RULES.md`, retain all authors' entries and update this index. Other chats referenced by older planning documents are unavailable; missing content remains a documented gap.
+
+- 2026-10-20T17:19:22+01:00: [J171922](2026-10-20.md#j171922--session-intake-and-repository-checkpoint), José Nuno Monsanto; startup rules, live local inspection and file checkpoint; no remote synchronization.
+
+- 2026-10-20T17:21:41+01:00: [C172141](2026-10-20.md#c172141--conventional-commits-readme-request), José Nuno Monsanto; mandatory commit convention documented in README; no commit/push.
+
+- 2026-10-20T17:23:58+01:00: [A172358](2026-10-20.md#a172358--commit-approval-workflow-documentation), José Nuno Monsanto; README commit/message approval and revision procedure; no commit/push.
+
+- 2026-10-20T17:26:11+01:00: [G172611](2026-10-20.md#g172611--standing-commit-rules-in-agents), José Nuno Monsanto; commit convention and approval workflow added to root AGENTS.md.
+
+- 2026-10-20T17:27:03+01:00: [R172703](2026-10-20.md#r172703--required-readme-reading), José Nuno Monsanto; README added to mandatory session-start reading order.
+
+- 2026-10-20T17:27:56+01:00: [P172756](2026-10-20.md#p172756--commit-preparation-awaiting-approval), José Nuno Monsanto; commit proposal prepared, approval pending, no commit/push.
+
+- 2026-10-20T17:32:35+01:00: [F173235](2026-10-20.md#f173235--explicit-commit-and-push-recording-sequence), José Nuno Monsanto; AGENTS/MEMORY_RULES/README recording sequence clarified; no Git mutation.
+
+- 2026-10-20T17:33:45+01:00: [M173345](2026-10-20.md#m173345--revised-conventional-commit-proposal), José Nuno Monsanto; revised full commit message, same scope, approval pending, no commit/push.
+
+- 2026-10-20T17:34:58+01:00: [Authorized execution](2026-10-20.md), José Nuno Monsanto; approved revised message and commit/push; fetched develop (unchanged), created codex/team-ai-workflow, pre-commit record prepared.
