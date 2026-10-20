@@ -97,3 +97,23 @@ José Nuno Monsanto authorized clarification of the proposed recording sequence.
 ### Authorized commit execution — 2026-10-20T17:34:58+01:00
 
 José Nuno Monsanto approved the revised message and commit/push scope. Fetched origin/develop unchanged at 4429874; created codex/team-ai-workflow preserving all existing files. Preparing one docs-only commit; actual hash and push result not yet known. Original domain documents remain excluded.
+
+### Verified local documentation commit — 2026-10-20T17:35:45+01:00
+
+Commit `0f80fc92e0acdf71cec14e3511ee3cf0a8d9db30` verified on codex/team-ai-workflow with exact approved message and 23 approved files. Push authorized but not yet observed. Post-commit log/state updates remain uncommitted; no automatic additional commit.
+
+### Verified task-branch push — 2026-10-20T17:36:29+01:00
+
+Commit `0f80fc92e0acdf71cec14e3511ee3cf0a8d9db30` pushed to origin/codex/team-ai-workflow; independently verified by ls-remote. 23 approved instruction/onboarding/memory files only. Existing domain documents and credential note excluded. No PR/merge. Post-commit memory records remain local; no additional commit authorized.
+
+### Remaining documentation tracking request — 2026-10-20T17:44:05+01:00
+
+José Nuno Monsanto requested tracking remaining files and another Conventional Commit for review before pushing. Proposed inclusion: 13 pre-existing non-credential docs plus outstanding memory records/checkpoints. Credential note remains excluded. New commit message approval pending; no additional push authorized.
+
+### Credential-note inclusion expressly authorized — 2026-10-20T17:46:32+01:00
+
+José Nuno Monsanto explicitly authorized existing docs/vm/vm-pws.txt as sole credential-bearing tracked file, a fail-safe. Supersedes earlier exclusion for the next approved scope; no other credentials authorized. AGENTS/README/MEMORY_RULES aligned. Contents never copied to memory or printed. Revised commit proposal pending approval; no new commit/push.
+
+### Approved second documentation commit — 2026-10-20T17:53:29+01:00
+
+José Nuno Monsanto approved revised message and commit/push including sole credential note. Fetched task branch unchanged at 0f80fc92e0acdf71cec14e3511ee3cf0a8d9db30; no incoming records or conflicts. Preparing second commit with all remaining documentation and latest records; credential contents untouched and omitted from output/logs.

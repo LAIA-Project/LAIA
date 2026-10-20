@@ -57,3 +57,7 @@ Redact credentials and sensitive personal/customer data explicitly before persis
 Retain technical rationale, alternatives, failures, measurements, raw evidence locations, work ownership and cross-reviews for the eventual detailed report and individual defenses. Do not treat AI authority as evidence. Report exactly what tests ran and what they establish. Reading workflow YAML does not mean it passed; reading a runbook does not mean a VM is configured.
 
 Bootstrap imported the visible chat history with unavailable original message times, and a separate action history. It cannot recover other chats, tool outputs no longer available, or earlier interactions alluded to in the older planning documents. See [handoff history](memory/HANDOFF_HISTORY.md) and [historical transcript](memory/interactions/HISTORICAL_CHAT.md). The user's earlier request to undo/disregard the first reorganization was carried out; its inclusion as historical evidence is authorized by the later explicit export request, not a revival of that plan.
+
+## Explicit repository credential exception
+
+José Nuno Monsanto expressly authorized tracking the existing `docs/vm/vm-pws.txt` on 2026-10-20 as the sole credential-bearing repository file (fail-safe). Include it only within approved commit/push scope; exclude every other credential. Do not duplicate its contents in memory, tool output, issues or PR text. Continue metadata-only inventory without content hashes, and exclude it from Docker build contexts. Preserve the original file unchanged unless separately instructed.

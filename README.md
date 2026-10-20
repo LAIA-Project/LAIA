@@ -202,9 +202,11 @@ Use this request when you want the agent to prepare a Conventional Commit and, a
 Please create a conventional commit with what has been done since our last commit, show me the message and ask for approval, then commit and push on approval. Otherwise, ask for the edit, show and await for authorization and then commit and push
 ```
 
-The agent must first review the changes since the last commit, refresh memory, and present the exact proposed Conventional Commit message, the specific safe files to include, the task branch and the push destination. Review the actual changes rather than assuming every modified or untracked file belongs to the task; exclude credentials and unrelated work. Preserve existing staged work and index flags, and follow the task-branch policy below before committing.
+The agent must first review the changes since the last commit, refresh memory, and present the exact proposed Conventional Commit message, the specific safe files to include, the task branch and the push destination. Review the actual changes rather than assuming every modified or untracked file belongs to the task; exclude credentials other than the explicitly authorized `docs/vm/vm-pws.txt` exception, and exclude unrelated work. Preserve existing staged work and index flags, and follow the task-branch policy below before committing.
 
 Wait for explicit approval of that proposal before creating the commit or pushing. If you request edits or decline the proposal, ask what should change when needed, show the revised message and scope, and wait for fresh authorization. Approval of this request authorizes both the proposed commit and its push; approval limited to committing does not authorize pushing. If the files, message, branch or destination change materially, present the revised proposal for approval. Verify and record the resulting commit and push separately. PR creation and merge still require their own authorization.
+
+The sole credential-bearing file authorized for tracking is `docs/vm/vm-pws.txt`, designated by José Nuno Monsanto as a fail-safe. This exception does not cover other credentials or permit copying its contents into logs, PR descriptions or build contexts. Commit and push approval still apply.
 
 For meetings, agents may read minutes, extract local proposed issues and identify owners/open questions. Actually creating/updating GitHub issues or posting comments requires specific authorization. Preserve the distinction between a proposed task, a meeting decision, an issue created remotely and completed work.
 
