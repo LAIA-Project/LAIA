@@ -246,3 +246,18 @@ f2e2186 Merge pull request #2 from LAIA-Project/codex/team-ai-workflow
 ## Meeting #2 pre-commit checkpoint — 2026-10-20T19:59:33+01:00
 
 Requester: José Nuno Monsanto. Branch codex/meeting-2026-10-20 created from refreshed origin/develop f2e2186f0c9b50411f65d197f2d987e5820e2cf3; temporarily tracks origin/develop until push -u. Index empty before approved staging; flags preserved. Minutes unchanged; memory records/checkpoints approved. Snapshot `snapshots/2026-10-20-meeting2-precommit-195933-files.tsv`; previous exclusions and credential metadata-only treatment retained. Commit/push outcomes pending; defer successful post-cutoff records to next interaction.
+
+## CI/CD review checkpoint — 2026-10-20T20:26:42+01:00
+
+Requester: José Nuno Monsanto. develop at 005e06755779993edc1f7033af0e3d78ea5d2e8a equals local origin/develop; no fetch this turn. At intake only summary untracked, empty index, H flags preserved. New review/memory updates now local; original summary/workflows unchanged. Snapshot `snapshots/2026-10-20-cicd-review-202642-files.tsv` excludes git/cache/interactions/snapshots and credential contents/hashes. No commit/push/PR/merge this turn.
+
+```text
+005e067 Merge pull request #4 from LAIA-Project/codex/meeting-2026-10-20
+479717a docs(meetings): record October 20 meeting and refresh project memory
+f2e2186 Merge pull request #2 from LAIA-Project/codex/team-ai-workflow
+266e70a docs: keep checkout clean after successful commits and pushes
+```
+
+## CI/CD pre-commit checkpoint — 2026-10-20T20:45:35+01:00
+
+Requester: José Nuno Monsanto. codex/cicd-summary from refreshed origin/develop 005e06755779993edc1f7033af0e3d78ea5d2e8a; temporary upstream origin/develop until push -u. Index empty before staging, flags preserved. Approved documents/memory only; original summary unchanged. Snapshot `snapshots/2026-10-20-cicd-precommit-204535-files.tsv` uses prior exclusions and credential metadata only. Outcomes pending, not proof of commit/push.
