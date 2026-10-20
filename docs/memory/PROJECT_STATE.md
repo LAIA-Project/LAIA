@@ -1,0 +1,99 @@
+# Current project state
+
+Recorded 2026-10-20, Europe/Lisbon. Setup requester: **José Nuno Monsanto**, confirmed in chat. This is a dated handoff, not live status.
+
+## Purpose, people and scope
+
+Group 6, Advanced Artificial Intelligence Laboratory, 2026–2027. The roster in `docs/assignment/groups_v2.pdf` lists José Nuno Monsanto, André Silva, Bruno Su Du and Miguel Santos. Git on this workstation reports `José Carvalho`; do not use that configuration to override José Nuno Monsanto's confirmed identifying name. GitHub usernames for all members have not been verified in this setup.
+
+The new Codex project is intended to be centered solely on this repository root (original local path `/mnt/Data/LAIA/Project`) and its code and docs. The parent `/mnt/Data/LAIA` also contains practical/lecture/topic materials, which are outside the new project's scope. Do not depend on parent-only files without explicitly importing authorized evidence.
+
+Current remote: `git@github.com:LAIA-Project/LAIA.git`; branch `develop`, tracking `origin/develop`. Successful SSH clone occurred in this visible chat. GitHub plugin access was initially denied (404), then succeeded after the user's retry. HTTPS local clone failed first on network restrictions and then missing local credentials; SSH worked after network approval. No commits or pushes were made by the assistant. No repository settings, PRs, issues, VM state or external application state were changed.
+
+## Assignment requirements
+
+Source: `docs/assignment/mlops_project_flight.v1.1.pdf`, updated 12 October 2026. The planning annotation PDF yields the same extracted text; extraction emitted a damaged-stream warning for that copy. Subsequent visual inspection of all eight annotated pages confirmed highlights on key requirements/deliverables and grading, plus the architecture diagram; no additional requirement was inferred from highlight color. Use the clean assignment for requirements.
+
+- Train/develop/validate on 2022–2023 BTS domestic Reporting Carrier On-Time Performance flight data. Future years are reserved for centralized evaluation. Exclude cancelled/diverted flights and missing/invalid recorded arrival delay.
+- Only pre-scheduled-departure information is legal as a predictor. Arrival delay is supervision; actual departure/arrival operations and delay causes are not predictor inputs.
+- Arrival delay <15 → `on_time`; 15–<60 → `moderate_delay`; ≥60 → `severe_delay`. Preserve early arrivals and exact boundaries.
+- Required batch endpoint `/classify`: JSON `instances` array of raw BTS-named flight records; response `classifications` array of these strings in input order. Meaningful validation errors and unseen-category robustness are required. FastAPI is an example, not mandated.
+- GitHub/GitHub Actions, automated tests/training, Docker packaging/deployment, reproducible preprocessing, MLflow or equivalent experiment/model tracking and promotion evidence.
+- Delayed-label overall and subgroup performance, particularly operating airline and origin airport; input/performance drift and demonstrated alerting.
+- At least two VMs; recommended project plan uses three. DVC and continuous training are optional bonuses, not prerequisites to core completion.
+- Checkpoint **10 November 2026** (5%): baseline, code/experiment versioning, automation, containerized training/serving and endpoint registration. Final **11 December 2026** (95%): full system, monitoring/drift, technical report, self- and peer-assessment. Five core evaluation dimensions carry 20% each; optional bonus up to +10%; the stated passing minimum is 35%.
+- Every member must demonstrate contribution and understand the whole project; merely copying a baseline or citing an AI as justification is insufficient.
+
+## Implemented source versus plans
+
+The checked-out source is a minimal Iris example: Flask `/predict` and `/predict_batch`, logistic-regression training on `load_iris`, a tracked joblib model, and two light API tests. It does not yet implement flight data, `/classify`, data normalization/eligibility, temporal evaluation, MLflow, DVC, durable prediction records or monitoring.
+
+Four checked-in workflows provide CI on develop, trusted push-derived delivery on a training runner, staging smoke checks and main/manual production rollout using image digests and checksum-chained JSON records. This is source behavior, not verified execution. Deployment matches staged artifacts by source tree hash. See inventory for exact files and limitations. Older tutorial reviews describe a different upstream repository, not the current local files.
+
+There is no lockfile, `.gitignore`, `.dockerignore`, Compose deployment definition, shared `src/flight_delay` package, dataset or verified report output in the initial checkout. Do not create missing implementation structures without an express request.
+
+## Existing planning direction (not implementation proof)
+
+`docs/feature-engineering/DATASET_PLAN.md`: acquire 24 monthly partitions, all geography, immutable source snapshots and checksums; recommended compact 19-column acquisition distinguishes eight predictor candidates, three label/eligibility fields and eight identity/audit fields. Predictor count differs from download count. Validate actual headers and evaluator fields before freezing schema.
+
+`docs/planning/IMPLEMENTATION_PLAN.md`: expanding chronological development folds through September 2023; protected October–December 2023 holdout; dummy/logistic baseline then bounded LightGBM challenger; macro-F1, severe-class PR/recall and subgroup support, probability-based ROC/PR with fixed class order; fold-contained preprocessing/EDA/selection/PCA/LDA, no leakage. Refit for deployment is distinct from the independently evaluated model. Shared predictor must give identical offline/API and single/batch results.
+
+`docs/cicd/implementation_plan_cicd.md`: four conceptual stages, trusted handoffs and original-source identity, immutable release manifests and image/model versions, actual staging, persistent production, fail-closed required checks, controlled rollout/rollback, delayed-label records and monitoring. Many target paths and names are proposals and differ from this checkout.
+
+## Infrastructure inventory and limitations
+
+Source: `docs/vm/VM-configs.md`; all Ubuntu Server 22.04, documented allocation, not a new live-host inspection.
+
+| Role | Host | IP | vCPU / RAM / disk |
+| --- | --- | --- | --- |
+| VM1 training, MLflow/data and staging | laia-dev | 10.17.0.202 | 6 / 8 GiB / 50 GB |
+| VM2 production and durable event spool | laia-prod | 10.17.0.230 | 2 / 4 GiB / 25 GB |
+| VM3 monitoring/events/labels | laia-monitor | 10.17.0.166 | 2 / 4 GiB / 25 GB |
+
+VM3 disk name is `laia-monitoring`, distinct from hostname. Three VMs are not high availability. Staging should match the production application envelope, not consume all VM1 resources. Documented initial training cap is 4 CPUs/~4 GiB with training paused during staging. These are proposed bounds, not benchmark evidence. Runner labels route jobs but do not secure them; Docker socket access is effectively host-root access.
+
+The runbooks report previously configured SSH accounts, but this setup did not connect to hosts. Actual deployment, protections, runner registration/health, MLflow, backups, evaluator route, TLS and DNS remain unverified here. The two consolidated VM configuration sheets are byte-identical. `VM1_runner_setup.md` contradicts VM2's inventory IP and references absent diagnostic workflows; read `OPEN_FINDINGS.md` before using it.
+
+## Meeting context
+
+Original minutes: `docs/meetings/Ata Reunião 1 10 13.txt` (13 October, year inferred from project context). They discuss 2 versus 3 VMs: three preferred, start with the professor's two-VM pipeline and expand if needed. This differs from later three-VM recommended plans; retain chronology instead of claiming unanimous final provisioning proof.
+
+Recorded preferences: André and José on feature engineering/initial models; Bruno on GitHub; Miguel on server configuration. André and Bruno tasked with obtaining GitHub student benefits. Weekly short meeting: Tuesday 21:15, approximately 15 minutes; original note has no explicit timezone (Europe/Lisbon is the working project timezone). These are meeting-record assignments/preferences, not verified completed work or permanent ownership.
+
+## Next handoff
+
+### Team onboarding update — 2026-10-20
+
+José Nuno Monsanto requested a root README for Docker operation and shared AI workflow. `README.md` now documents an explicit six-file tar build context (to exclude local docs/secrets), container-local Iris training/startup, demo requests and cleanup, current pipeline behavior, and AI instruction/memory onboarding. No Docker build, test, training or deployment was executed to write it; commands were checked structurally and against source/official Docker docs.
+
+New standing team policy: no direct commits/pushes on develop; use a task branch from up-to-date develop and a PR back into develop, with at least one other team member's approval and required checks. AGENTS now records this rule. Each commit, push, remote write, PR and merge still requires its specific express authorization; the request to encourage agent-assisted commits does not authorize a commit now. GitHub enforcement/settings remain unverified and unchanged. Do not merge every branch automatically in the name of memory synchronization. Preserve all contributors' interaction records and consolidate the chronological index at synchronization boundaries.
+
+Read root `AGENTS.md` and `docs/MEMORY_RULES.md` first. Identify the active user. Refresh live status/file monitoring; use the inventory to load relevant sources only. Resolve/document the existing discrepancies before executing runbooks. Current request authorizes documentation/memory setup only. Nothing is staged, committed, pushed or published by this setup. Preserve the existing credential file; never include its value in records or indiscriminate Git/build operations.
+
+### Commit convention — 2026-10-20T17:21:41+01:00
+
+José Nuno Monsanto requested that every commit follow Conventional Commits. README now requires the format, gives examples and breaking-change notation, and covers merge/squash messages. Documentation only; no enforcement tooling or commit created.
+
+### Commit proposal approval example — 2026-10-20T17:23:58+01:00
+
+José Nuno Monsanto requested a README example for proposing a Conventional Commit covering work since the last commit, showing the message, awaiting approval, revising on feedback, then committing and pushing only within that approval. README includes the verbatim request and clarifies file/branch/destination review, preservation of unrelated work, and independent PR/merge authorization. This documentation request did not authorize an actual commit or push.
+
+### Standing commit rules promoted to AGENTS — 2026-10-20T17:26:11+01:00
+
+At José Nuno Monsanto’s request, root AGENTS.md now makes Conventional Commits (including merge/squash) and the proposal/approval/revision workflow explicit standing agent instructions. Both commit and push require approval within their expressly requested scope. README remains the user-facing example; memory retains provenance. No commit/push authorized or performed.
+
+### Required README reading — 2026-10-20T17:27:03+01:00
+
+José Nuno Monsanto requested explicit README reading in AGENTS.md. The session-start reading route now requires root README.md after AGENTS.md, followed by memory rules, current state and relevant logs. Verified case-sensitive relative README link.
+
+### Commit preparation — 2026-10-20T17:27:56+01:00
+
+José Nuno Monsanto requested a Conventional Commit. Proposed `docs: add team onboarding and shared AI workflow rules` for AGENTS.md, README.md, docs/MEMORY_RULES.md and docs/memory/ only, on proposed codex/team-ai-workflow branch. Approval pending under standing rule; no branch/commit/push performed. Existing domain documents excluded.
+
+### Explicit pre/post commit and push recording — 2026-10-20T17:32:35+01:00
+
+José Nuno Monsanto authorized clarification of the proposed recording sequence. AGENTS now mandates pre-commit staged-record verification and pre/post push recording; MEMORY_RULES supplies the detailed four-step procedure and includes push in synchronization coverage; README aligns. Later records remain local until separately authorized commit/push. Existing commit proposal remains pending; no commit/push approval inferred.
+
+### Authorized commit execution — 2026-10-20T17:34:58+01:00
+
+José Nuno Monsanto approved the revised message and commit/push scope. Fetched origin/develop unchanged at 4429874; created codex/team-ai-workflow preserving all existing files. Preparing one docs-only commit; actual hash and push result not yet known. Original domain documents remain excluded.
