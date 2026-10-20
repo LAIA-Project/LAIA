@@ -29,3 +29,7 @@ Observed 2026-10-20 during read-only source/document inspection for José Nuno M
 - `docs/vm/THREE_VM_CONFIGURATION_SHEET.md`: `DATASET_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `TUTORIAL_REPOSITORY_ANALYSIS.md`, `implementation_plan_cicd.md`.
 
 Correct context paths can be found in `INVENTORY.md`. Other plain-text references inside runbooks may also assume the old flat layout; the automatic check covered Markdown link syntax only.
+
+### F06 authorization update — 2026-10-20T17:46:32+01:00
+
+José Nuno Monsanto explicitly authorized tracking docs/vm/vm-pws.txt as sole credential-file exception (fail-safe). Earlier exclusion applies historically; inclusion is now allowed within approved commit/push scope. Build-context exclusion and no duplication into logs/output still apply. Original file unchanged.

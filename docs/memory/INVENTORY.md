@@ -105,3 +105,11 @@ Initially empty directory retained by user. Intended for model-development plann
 `.git/` is Git-managed metadata, not documentation memory. Status/remotes/index flags/recent history were read through Git; object database, hooks and credential configuration were not exhaustively dumped. All original 24 working-tree files outside `.git` are represented here and in the initial manifest. There were ten tracked implementation/workflow/model files and fourteen pre-existing docs files.
 
 Binary model was not loaded/executed; model semantics cannot be certified by a filename or training script. PDFs were text-extracted; all eight annotated-assignment pages were additionally rendered and visually inspected, with clean assignment pages 4–5 reviewed for architecture comparison. Rendered content was readable despite the damaged-stream warning; this does not establish structural PDF integrity or recover any nonrendered hidden annotations. No source execution, Docker build, tests importing pickle, host configuration, network source revalidation, Git fetch/pull, commit, push or remote write was part of this documentation setup. No continuous watcher runs. Empty docs contexts are documented explicitly, not mistaken for missing implementation directories.
+
+## Tracking and credential authorization update — 2026-10-20T17:53:29+01:00
+
+José Nuno Monsanto authorized tracking all remaining original documentation, including existing docs/vm/vm-pws.txt as the sole credential-bearing fail-safe. Earlier exclusion references are historical. Contents remain excluded from memory/tool output and metadata-only checkpoints; build context still excludes docs. Second documentation commit/push authorized and being prepared on codex/team-ai-workflow; no PR/merge. Snapshot additions since README baseline are preserved under docs/memory/snapshots and identified in dated repository checkpoints.
+
+## Logging cutoff policy update — 2026-10-20T18:26:49+01:00
+
+AGENTS.md, docs/MEMORY_RULES.md and README.md now describe successful commit/push cutoff with chat-only results followed by next-interaction backfill. Existing dated snapshots/logs remain historical evidence; no continuous service added. Current checkpoint is listed in REPOSITORY_STATE.md.

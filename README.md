@@ -158,7 +158,7 @@ unless I explicitly authorize that specific action and scope.
 
 Some agents do not discover `AGENTS.md` automatically; explicitly load it. These are shared instructions and records, not a cross-provider software integration or a guarantee that an agent will obey them. Confirm it can read/write the project records and inspect what it records.
 
-Every interaction must be recorded **even without `(Record)`**. That prefix can be a reminder; it is not an opt-in switch. Records must include prompts/replies verbatim (including progress/final answers), attributed plans/decisions, tools/actions, validation, failures and outcomes. Use Europe/Lisbon timestamps when available, redact secrets explicitly, and never invent missing history. Never log hidden reasoning or private system instructions.
+Every interaction must be recorded **even without `(Record)`**. After a successful approved commit/push, the explicit logging cutoff below defers later events and the final reply to the next interaction so the checkout can remain clean. That prefix can be a reminder; it is not an opt-in switch. Records must include prompts/replies verbatim (including progress/final answers), attributed plans/decisions, tools/actions, validation, failures and outcomes. Use Europe/Lisbon timestamps when available, redact secrets explicitly, and never invent missing history. Never log hidden reasoning or private system instructions.
 
 ### Keep memory in the correct place
 
@@ -202,9 +202,11 @@ Use this request when you want the agent to prepare a Conventional Commit and, a
 Please create a conventional commit with what has been done since our last commit, show me the message and ask for approval, then commit and push on approval. Otherwise, ask for the edit, show and await for authorization and then commit and push
 ```
 
-The agent must first review the changes since the last commit, refresh memory, and present the exact proposed Conventional Commit message, the specific safe files to include, the task branch and the push destination. Review the actual changes rather than assuming every modified or untracked file belongs to the task; exclude credentials and unrelated work. Preserve existing staged work and index flags, and follow the task-branch policy below before committing.
+The agent must first review the changes since the last commit, refresh memory, and present the exact proposed Conventional Commit message, the specific safe files to include, the task branch and the push destination. Review the actual changes rather than assuming every modified or untracked file belongs to the task; exclude credentials other than the explicitly authorized `docs/vm/vm-pws.txt` exception, and exclude unrelated work. Preserve existing staged work and index flags, and follow the task-branch policy below before committing.
 
 Wait for explicit approval of that proposal before creating the commit or pushing. If you request edits or decline the proposal, ask what should change when needed, show the revised message and scope, and wait for fresh authorization. Approval of this request authorizes both the proposed commit and its push; approval limited to committing does not authorize pushing. If the files, message, branch or destination change materially, present the revised proposal for approval. Verify and record the resulting commit and push separately. PR creation and merge still require their own authorization.
+
+The sole credential-bearing file authorized for tracking is `docs/vm/vm-pws.txt`, designated by José Nuno Monsanto as a fail-safe. This exception does not cover other credentials or permit copying its contents into logs, PR descriptions or build contexts. Commit and push approval still apply.
 
 For meetings, agents may read minutes, extract local proposed issues and identify owners/open questions. Actually creating/updating GitHub issues or posting comments requires specific authorization. Preserve the distinction between a proposed task, a meeting decision, an issue created remotely and completed work.
 
@@ -236,10 +238,12 @@ When two people append to the same daily log, a merge conflict is possible. The 
 4. Refresh project state, affected topic notes, inventory, file snapshots and recent verified commit history. Distinguish local commits, remote PR state and actual deployments.
 5. Report conflicts and validation honestly. Stage/commit the resolution only with explicit authorization, and verify the actual resulting commit before recording its hash.
 
-Before committing, the agent must record the latest request, approval, replies and planned operation, refresh memory, and verify that the approved records are staged. After committing, it verifies and records the actual hash. Before an authorized push, it records the planned push and checks which committed records will be uploaded; afterward, it verifies and records the result. See the [detailed recording sequence](docs/MEMORY_RULES.md#commit-and-push-recording-sequence).
+### Finish an approved commit and push with a clean checkout
 
-A push uploads commits only. Post-commit records, including the pre-push entry and push result, remain local until a later expressly authorized commit and push. The agent must report this boundary rather than claim that everything has been synchronized.
+Before committing, record all available interactions, approval and planned operations, refresh memory/checkpoints, then stage and verify the approved records. Add a logging cutoff entry with outcomes marked pending. After that cutoff, execute the approved commit and authorized push, verify their actual results and check tracked, staged and untracked files **without writing more repository records**. Report the hash, push result and actual checkout status in chat. Commit-only approval still does not authorize pushing.
 
-A commit cannot contain a log entry naming its own final hash: record that verified hash **after** the commit in the working-tree log. The resulting memory update may remain uncommitted until the next expressly authorized commit. Do not silently amend, create a follow-up commit or enter an endless commit/log loop.
+Successful verification and the final reply remain in chat/tool history until the **next interaction**, when the agent must backfill them before new work. This is an explicit exception to immediate logging; the next interaction may make the checkout dirty again. If chat history is unavailable, record that gap rather than inventing messages. A clean checkout does not mean those deferred events are already recorded in Git.
+
+If an operation fails, verification is uncertain or unexpected changes remain, resume normal local logging and report the dirty state. Never discard unrelated work or create/amend extra commits to force cleanliness. Existing unrelated changes must be disclosed before proceeding. See the [detailed recording sequence](docs/MEMORY_RULES.md#commit-and-push-recording-sequence).
 
 These policies are instructions; they do not configure GitHub enforcement. An authorized administrator should separately configure repository rules requiring PRs, passing checks and another review, restricting direct pushes/bypasses and requiring renewed review when relevant changes occur. No such settings were changed by writing this documentation.

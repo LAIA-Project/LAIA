@@ -200,3 +200,33 @@ cf2d408 initial commit
 ## Pre-commit checkpoint — 2026-10-20T17:34:58+01:00
 
 Requester: José Nuno Monsanto. Branch codex/team-ai-workflow from fetched origin/develop 44298747208d3d86162b9aa881b4dce57d0519a7. No tracked/staged changes before approved staging; original ten H flags preserved. No incoming docs/logs. Snapshot `snapshots/2026-10-20-precommit-173458-files.tsv`; snapshots/interactions/git/cache directories excluded, credential metadata only.
+
+## Verified commit/push checkpoint — 2026-10-20T17:36:29+01:00
+
+Requester: José Nuno Monsanto. Branch codex/team-ai-workflow, upstream origin/codex/team-ai-workflow, local and independently verified remote HEAD `0f80fc92e0acdf71cec14e3511ee3cf0a8d9db30`. One approved commit, 23 added files. No staged work; post-commit PROJECT_STATE, REPOSITORY_STATE, interaction log/index and new snapshot remain local. Original domain docs remain untracked, excluded from commit. All original ten H flags preserved; new entries also H. No PR/merge/deployment claim. Snapshot `snapshots/2026-10-20-postpush-173629-files.tsv` excludes git/cache/interactions/snapshots and credential contents as before.
+
+## Remaining documentation checkpoint — 2026-10-20T17:44:05+01:00
+
+Requester: José Nuno Monsanto. Branch codex/team-ai-workflow HEAD 0f80fc92e0acdf71cec14e3511ee3cf0a8d9db30, no prior staged changes. Preparing tracking of 13 original non-credential docs plus memory updates; credential note excluded. New message approval pending, no commit/push. Snapshot `snapshots/2026-10-20-track-docs-174405-files.tsv` uses previous exclusions; credential metadata only.
+
+## Second pre-commit checkpoint — 2026-10-20T17:53:29+01:00
+
+Requester: José Nuno Monsanto. codex/team-ai-workflow, HEAD and freshly fetched upstream 0f80fc92e0acdf71cec14e3511ee3cf0a8d9db30; no incoming records. Staged scope approved including sole credential exception, all H flags preserved. Static checkpoint `snapshots/2026-10-20-second-precommit-175329-files.tsv` excludes git/cache/interactions/snapshots; credential metadata only. No second commit yet.
+
+## Verified second commit/push checkpoint — 2026-10-20T17:55:12+01:00
+
+Requester: José Nuno Monsanto. codex/team-ai-workflow, local/upstream/independently verified remote `80f995789a7a796859ab5f11cb57cbf2d3275011`. 26 approved changed paths in second commit; all original files tracked, sole credential exception explicitly included. Index empty; post-commit memory state/overview/log/index and new checkpoint remain local. No PR/merge/deployment evidence. Snapshot `snapshots/2026-10-20-second-postpush-175512-files.tsv` excludes git/cache/interactions/snapshots and credential contents/hashes.
+
+## Clean cutoff documentation checkpoint — 2026-10-20T18:26:49+01:00
+
+Requester: José Nuno Monsanto. HEAD `80f995789a7a796859ab5f11cb57cbf2d3275011`, codex/team-ai-workflow. Policy/README and memory edits only, index empty and H flags preserved. No fetch/commit/push this turn. Snapshot `snapshots/2026-10-20-clean-cutoff-182649-files.tsv`, same exclusions including credential contents/hash. Current request is not a commit/push flow, so ordinary logging continues and working tree remains dirty.
+
+```text
+80f9957 docs: track project references, plans and infrastructure runbooks
+0f80fc9 docs: establish team onboarding and AI collaboration rules
+4429874 Created CI/CD yml in .github/workflows
+```
+
+## Clean-cutoff pre-commit checkpoint — 2026-10-20T18:31:29+01:00
+
+Requester: José Nuno Monsanto. codex/team-ai-workflow, local/refreshed remote 80f995789a7a796859ab5f11cb57cbf2d3275011; empty index before staging, H flags preserved. Approved scope includes all pending files, no unrelated work observed. Snapshot `snapshots/2026-10-20-cutoff-precommit-183129-files.tsv` uses same exclusions; credential metadata only. Commit/push pending; successful post-cutoff state must be verified from Git/chat and backfilled next interaction, not inferred from this pre-operation snapshot.
