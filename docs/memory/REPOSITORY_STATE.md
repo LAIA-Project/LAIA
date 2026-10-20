@@ -261,3 +261,11 @@ f2e2186 Merge pull request #2 from LAIA-Project/codex/team-ai-workflow
 ## CI/CD pre-commit checkpoint — 2026-10-20T20:45:35+01:00
 
 Requester: José Nuno Monsanto. codex/cicd-summary from refreshed origin/develop 005e06755779993edc1f7033af0e3d78ea5d2e8a; temporary upstream origin/develop until push -u. Index empty before staging, flags preserved. Approved documents/memory only; original summary unchanged. Snapshot `snapshots/2026-10-20-cicd-precommit-204535-files.tsv` uses prior exclusions and credential metadata only. Outcomes pending, not proof of commit/push.
+
+## Meeting additions checkpoint — 2026-10-20T20:55:15+01:00
+
+Requester: José Nuno Monsanto. codex/cicd-summary HEAD 02ee6f86808769ffcc8ea05d155b1935f5da1362, tracks origin same branch. Saved origin/develop 005e067, no fetch this turn. At intake only five new minutes lines modified, empty index and H flags preserved. Local memory edits now added. Snapshot `snapshots/2026-10-20-meeting2-additions-205515-files.tsv` uses prior exclusions, credential metadata only. No new commit/push/PR/merge; proposal pending.
+
+## Meeting additions pre-commit checkpoint — 2026-10-20T20:56:48+01:00
+
+Requester: José Nuno Monsanto. codex/cicd-summary HEAD/refreshed upstream 02ee6f86808769ffcc8ea05d155b1935f5da1362; index empty before staging, flags preserved. Approved scope minutes plus memory; no unrelated edits observed. Snapshot `snapshots/2026-10-20-meeting-additions-precommit-205648-files.tsv` retains previous exclusions and credential metadata-only coverage. Commit/push pending; no implementation or infrastructure change.

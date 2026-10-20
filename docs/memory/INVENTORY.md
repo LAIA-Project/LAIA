@@ -119,3 +119,7 @@ AGENTS.md, docs/MEMORY_RULES.md and README.md now describe successful commit/pus
 
 - `docs/cicd/CICD_SUMMARY.md`: requester-added overview of commit 4429874/four-stage scaffold pipeline, manifests/digests/tree identity/prerequisites/recovery. Original unchanged; source claims require qualifications.
 - `docs/cicd/CICD_SUMMARY_REVIEW.md`: static comparison with actual workflows; conditional audit records, unverified rollback, Iris-versus-flight distinction, candidate null chain root, readiness timeout limit and tracked-credential build context. No execution or fixes.
+
+## Meeting #2 additions — 2026-10-20T20:55:15+01:00
+
+`docs/meetings/Ata Reunião 2 10 20.txt` now includes five user-added follow-up lines: VM1 app Docker exposure/Nginx, agent synchronization/rules, MLflow script and promotion exploration, app/MLflow Compose, and José’s personal-machine code integration. Original text retained, no implementation evidence. See dated PROJECT_STATE entry for analysis and unresolved scope.
