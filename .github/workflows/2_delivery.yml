@@ -1,0 +1,88 @@
+name: Delivery
+on:
+  workflow_run:
+    workflows: [ "CI" ]
+    types: [ completed ]
+    branches: [ "develop" ]
+concurrency:
+  group: training
+  cancel-in-progress: false
+permissions:
+  contents: read
+  packages: write
+jobs:
+  deliver:
+    # Only a successful CI run triggered by a push to develop in this repository may train.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'develop' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: [ self-hosted, flight-training ]
+    steps:
+      # Check out the exact commit CI tested, not the default-branch state github.sha would give here.
+      - name: Checkout tested source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Train model in container
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/work" -w /work python:3.10 \
+            sh -c "pip install --user -r requirements.txt && python train.py"
+      - name: Lowercase repo name for GHCR
+        id: img
+        run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ steps.img.outputs.repo }}/ml-flask-app:r${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Write candidate manifest
+        env:
+          IMAGE_REPO: ghcr.io/${{ steps.img.outputs.repo }}/ml-flask-app
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          test -w /srv/releases || { echo "::error::/srv/releases is missing or not writable"; exit 1; }
+          RELEASE_ID="r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          jq -n \
+            --arg release_id "$RELEASE_ID" \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg sha "$SOURCE_SHA" \
+            --arg tree "$(git rev-parse "${SOURCE_SHA}^{tree}")" \
+            --arg branch "$SOURCE_BRANCH" \
+            --arg ci_run_id "$CI_RUN_ID" \
+            --arg delivery_run_id "$GITHUB_RUN_ID" \
+            --arg delivery_attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg model_sha256 "$(sha256sum model_data/model.pkl | cut -d' ' -f1)" \
+            --arg image "${IMAGE_REPO}@${IMAGE_DIGEST}" \
+            --arg created "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{release_id: $release_id, phase: "candidate", created: $created,
+              source: {repository: $repository, sha: $sha, tree: $tree, branch: $branch, ci_run_id: $ci_run_id},
+              training: {delivery_run_id: $delivery_run_id, attempt: $delivery_attempt, model_sha256: $model_sha256},
+              serving: {image: $image},
+              previous_sha256: null}' > candidate.json
+          install -d "/srv/releases/${RELEASE_ID}"
+          cp candidate.json "/srv/releases/${RELEASE_ID}/candidate.json"
+          cat candidate.json
+      - name: Upload candidate manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: candidate.json
+          retention-days: 90
+          if-no-files-found: error

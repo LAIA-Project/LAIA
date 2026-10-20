@@ -1,0 +1,98 @@
+name: Staging
+on:
+  workflow_run:
+    workflows: [ "Delivery" ]
+    types: [ completed ]
+concurrency:
+  group: staging
+  cancel-in-progress: false
+permissions:
+  contents: read
+  packages: read
+  actions: read
+jobs:
+  stage:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: [ self-hosted, flight-staging ]
+    steps:
+      # Fetch the manifest from the exact upstream run, never "the latest artifact".
+      - name: Download candidate manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: staged
+      - name: Admit candidate
+        run: |
+          set -euo pipefail
+          M=staged/candidate.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" \
+            '.phase == "candidate" and .source.repository == $repo and .source.branch == "develop"' "$M" > /dev/null \
+            || { echo "::error::manifest failed admission"; exit 1; }
+          {
+            echo "RELEASE_ID=$(jq -r .release_id "$M")"
+            echo "IMAGE=$(jq -r .serving.image "$M")"
+            echo "TREE=$(jq -r .source.tree "$M")"
+            echo "CONTAINER=staging-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          } >> "$GITHUB_ENV"
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run staging checks
+        id: checks
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE"
+          docker run -d --name "$CONTAINER" -p 127.0.0.1::8000 "$IMAGE"
+          PORT=$(docker port "$CONTAINER" 8000/tcp | head -1 | sed 's/.*://')
+          URL="http://127.0.0.1:${PORT}"
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -sf -X POST -H 'Content-Type: application/json' \
+                 -d '{"features":[5.1,3.5,1.4,0.2]}' "$URL/predict" > /dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          [ "$ready" = 1 ] || { echo "::error::service never became ready"; docker logs "$CONTAINER"; exit 1; }
+          curl -sf -X POST -H 'Content-Type: application/json' \
+            -d '{"features":[5.1,3.5,1.4,0.2]}' "$URL/predict" | jq -e '.prediction | type == "number"'
+          curl -sf -X POST -H 'Content-Type: application/json' \
+            -d '{"features":[[5.1,3.5,1.4,0.2],[6.3,3.3,6.0,2.5]]}' "$URL/predict_batch" | jq -e '.predictions | length == 2'
+      - name: Remove staging container
+        if: always()
+        run: docker rm -f "$CONTAINER" || true
+      - name: Write staging record
+        if: always() && env.RELEASE_ID != ''
+        env:
+          RESULT: ${{ steps.checks.outcome == 'success' && 'pass' || 'fail' }}
+        run: |
+          set -euo pipefail
+          jq -n \
+            --arg release_id "$RELEASE_ID" \
+            --arg result "$RESULT" \
+            --arg previous "$(sha256sum staged/candidate.json | cut -d' ' -f1)" \
+            --arg run_id "$GITHUB_RUN_ID" \
+            --arg time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{release_id: $release_id, phase: "staging", result: $result, staging_run_id: $run_id,
+              validated_at: $time, previous_sha256: $previous}' > staged/staging.json
+          install -d "/srv/releases/${RELEASE_ID}"
+          cp staged/staging.json "/srv/releases/${RELEASE_ID}/staging.json"
+          cat staged/staging.json
+      # Named by tree hash so deployment can look a release up from the content that landed on main.
+      - name: Upload validated release
+        if: steps.checks.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: staged-${{ env.TREE }}
+          path: staged/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Fail if staging checks failed
+        if: steps.checks.outcome != 'success'
+        run: exit 1
