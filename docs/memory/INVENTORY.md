@@ -57,6 +57,7 @@ Eight proposed predictors: `FL_DATE`, `OP_UNIQUE_CARRIER`, `ORIGIN`, `DEST`, `CR
 | Path | Contents / use |
 | --- | --- |
 | `docs/meetings/Ata Reunião 1 10 13.txt` | Portuguese original minutes, meeting #1 dated 10/13 (year not explicit). Mentions Codex/Claude for reading assignment; debate of 2 versus 3 VMs, three preferred but two-VM professor pipeline first; André/Bruno on student GitHub benefits; André/José prefer feature engineering and initial models, Bruno GitHub work, Miguel server configuration. Weekly Tuesday 21:15, ~15-minute bullet-point meeting. Retain exact source wording/typos, distinguish preferences/assignments from verified completion. |
+| `docs/meetings/Ata Reunião 2 10 20.txt` | Original Portuguese meeting #2 minutes, 20 October (year inferred). MLflow/Grafana topics; Miguel’s reported VM/two-runner setup and prior test; unresolved GitHub Actions/VPN connectivity question; José’s contribution attribution, README and agent-recording reminders. Meeting claims, not live verification. Added by requesting user; original preserved. |
 
 Future issue/TODO extraction stays local until a specific GitHub write is requested. Preserve speaker/decision attribution; ask when minutes do not identify a decision-maker rather than guessing.
 
