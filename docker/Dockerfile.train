@@ -1,8 +1,0 @@
-# MOCK training image: stdlib-only scripts, no dependencies installed.
-FROM python:3.12-slim
-WORKDIR /app
-ENV PYTHONPATH=/app/src
-COPY src ./src
-COPY training ./training
-COPY model-promotion ./model-promotion
-COPY configs ./configs

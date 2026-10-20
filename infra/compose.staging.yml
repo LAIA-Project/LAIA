@@ -1,9 +1,0 @@
-# MOCK staging stack. STAGING_URL should be http://<VM1>:8001
-services:
-  api:
-    image: ${SERVING_IMAGE:?SERVING_IMAGE must be a digest reference}
-    environment:
-      RELEASE_ID: ${RELEASE_ID:?}
-    ports:
-      - "8001:8000"
-    restart: unless-stopped
