@@ -143,3 +143,21 @@ Previous cutoff commit 266e70a verified/pushed in prior exchange and now backfil
 ### Meeting #2 commit/push approved — 2026-10-20T19:59:33+01:00
 
 José Nuno Monsanto approved `docs(meetings): record October 20 meeting and refresh project memory`, source minutes plus related memory records/checkpoints. Refreshed origin/develop unchanged at f2e2186f0c9b50411f65d197f2d987e5820e2cf3; created codex/meeting-2026-10-20 preserving work. Commit and push pending at logging cutoff; successful results deferred to next interaction.
+
+### CI/CD summary reviewed — 2026-10-20T20:26:42+01:00
+
+José Nuno Monsanto added CICD_SUMMARY.md; registered and reviewed against four workflow sources and commit 4429874. See docs/cicd/CICD_SUMMARY_REVIEW.md for qualifications, especially conditional records and rollback without readiness verification. Source remains unchanged. Prior meeting cutoff outcomes backfilled (479717a pushed and verified clean). Current develop/local origin-develop at 005e067; merge message observed, live PR checks unverified. New commit/push proposal pending approval.
+
+### CI/CD documentation commit/push approved — 2026-10-20T20:45:35+01:00
+
+José Nuno Monsanto approved `docs(cicd): add pipeline summary and source-based review`, both docs/cicd/CICD_SUMMARY.md and CICD_SUMMARY_REVIEW.md plus related memory/checkpoints. Created codex/cicd-summary from refreshed unchanged origin/develop 005e06755779993edc1f7033af0e3d78ea5d2e8a. Commit/push pending; successful post-cutoff evidence to be backfilled next interaction.
+
+### Meeting #2 additional follow-ups — 2026-10-20T20:55:15+01:00
+
+Five requester-added lines in `docs/meetings/Ata Reunião 2 10 20.txt` record these follow-ups: have VM1 dev build/run the app image and expose the service with “NJINXS” (interpreted as Nginx, spelling not corrected); use agents in the project with AGENTS rules and synchronized context; install MLflow and create a run script based on the class tutorial, with model promotion still to investigate; create Docker Compose for app/MLflow; integrate code from José’s personal machine. These are planned tasks, not completed implementation. No explicit owners/deadlines are assigned by these new lines; placement under “José:” identifies the minutes section, not sole implementation ownership. Personal-machine code and the referenced tutorial/script are not supplied here and have not been reviewed. Network exposure/VPN routing, Compose topology, promotion criteria and import scope remain unspecified. Preserve existing credential/build-context constraints and source-versus-plan distinctions.
+
+Prior CI/CD cutoff results backfilled: 02ee6f8 pushed/verified clean on codex/cicd-summary. Current request authorizes recording/review and commit/push proposal only; quoted meeting tasks do not authorize execution.
+
+### Meeting follow-ups commit/push approved — 2026-10-20T20:56:48+01:00
+
+José Nuno Monsanto approved `docs(meetings): record deployment and MLflow follow-ups`, revised meeting #2 source plus related memory/checkpoints, using existing codex/cicd-summary. Refreshed remote unchanged at 02ee6f86808769ffcc8ea05d155b1935f5da1362. Commit/push outcomes pending cutoff; successful results deferred for next-interaction backfill.

@@ -37,3 +37,11 @@ José Nuno Monsanto explicitly authorized tracking docs/vm/vm-pws.txt as sole cr
 ### Meeting #2 follow-up — 2026-10-20T19:55:34+01:00
 
 Minutes `docs/meetings/Ata Reunião 2 10 20.txt` ask how GitHub Actions connectivity works with the VPN. Unresolved meeting question; runner installation/test reports remain unverified against live hosts/Actions. No issue created or technical investigation requested.
+
+### CI/CD summary review — 2026-10-20T20:26:42+01:00
+
+See `docs/cicd/CICD_SUMMARY_REVIEW.md`: summary overstates guaranteed record creation and rollback; candidate chain root is null; flight terminology exceeds current Iris implementation. Current Delivery context plus tracked credential strengthens F06 exposure concern; no builds/publishing executed here or fix authorized. Findings are local review notes, not new GitHub issues.
+
+### Meeting #2 follow-up scope — 2026-10-20T20:55:15+01:00
+
+New minutes lines propose external app exposure/Nginx, MLflow/script/promotion, Compose and personal-machine code import. Owners/deadlines, routing/VPN details, promotion gates and supplied code/tutorial evidence remain unspecified. No implementation authorized by minutes review; no issues created.

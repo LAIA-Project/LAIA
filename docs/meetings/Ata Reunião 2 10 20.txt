@@ -18,3 +18,8 @@ Foi referido nomear quem fez o quê para proteger caso haja merda
 README de como correr o Proj disponivel
 Referenciou-se ser importante tambem automatizar as questões
 Existe o fiicheiro agents.md que é importante caso se use agentes para usar gravar todas as questões / escolhas. Este ficheiro tem uma série de questoes.
+Colocar VM1 dev a montar a imagem de docker da app e expor isso ao mundo. Configurar a NJINXS (o resto esta sub entendido)
+À medida que se utilize o projeto utilizar dentro do projeto com as rules no agents.md com o agent sincronizado
+Por o MLFLOW na maquina e criar um script que corra (tutorial de hoje). Fazer o promote ao modelo ver depois como se faz
+Quando se for fazer isso criar um docker compose com o docker file da aplicação docker dile mlflow
+Fazer update ao codigo com o que o Encelentíssimo Senhor Doutor José Monsanto tem an sua máquina pessoal 
