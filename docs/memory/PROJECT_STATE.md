@@ -133,3 +133,13 @@ José Nuno Monsanto authorized replacing immediate post-commit logging with a su
 ### Approved cutoff-policy commit/push — 2026-10-20T18:31:29+01:00
 
 José Nuno Monsanto approved message `docs: keep checkout clean after successful commits and pushes` and scope AGENTS/README/MEMORY_RULES plus outstanding memory records/checkpoints, on codex/team-ai-workflow. Refreshed remote equals local 80f995789a7a796859ab5f11cb57cbf2d3275011. Preparing logging cutoff; commit/push outcomes pending. Successful events will be reported in chat and backfilled next interaction; failures resume logging.
+
+### Meeting #2 registered — 2026-10-20T19:55:34+01:00
+
+Meeting #2 source: `docs/meetings/Ata Reunião 2 10 20.txt`, dated 10/20 (2026 inferred from project context; no meeting time stated). User supplied the file; minute author not identified. Minutes mention an MLflow lesson and Grafana configuration as topics, not verified installations. They attribute VM/runner configuration discussion to Miguel, report two installed runners (staging and training) and a prior test while also saying the current setup does not yet do anything useful. Treat these as meeting-reported claims, not independently verified infrastructure/CI evidence. Open question: how GitHub Actions connectivity works with the VPN; no answer accepted or implementation authorized. José’s section emphasizes attributable contributions, README run instructions, automation of questions and AGENTS-based recording of questions/choices. Original wording/typos preserved; no new GitHub issues or tasks created.
+
+Previous cutoff commit 266e70a verified/pushed in prior exchange and now backfilled. Current local branch develop at f2e2186; merge messages observed locally, GitHub review/check/deployment state unverified. Proposed new task branch codex/meeting-2026-10-20; commit/push message approval pending.
+
+### Meeting #2 commit/push approved — 2026-10-20T19:59:33+01:00
+
+José Nuno Monsanto approved `docs(meetings): record October 20 meeting and refresh project memory`, source minutes plus related memory records/checkpoints. Refreshed origin/develop unchanged at f2e2186f0c9b50411f65d197f2d987e5820e2cf3; created codex/meeting-2026-10-20 preserving work. Commit and push pending at logging cutoff; successful results deferred to next interaction.
