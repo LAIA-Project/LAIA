@@ -1,0 +1,21 @@
+Ata Reunião #1  10/13
+
+Foi referido usar o CODEX e Claude para ajudar a ler o enunciado
+
+Estamos a discutir entre 2 e 3 VMs.
+Tecnmicamente 3 VM's é uma solução mais elegante mas é mais trabalhoso
+VM: DVC/MLflow
+VM2: Servidor Flask / modelo /promethus / Grafana
+VM3: Staging / Produção ou caso software seja pesado algum software da VM2
+
+Decidiu-se pelas 3 VMs, mas antes de fechar isso desenvolver-se para 2 VM's através do pipeline definido pelo professor. Caso seja preciso vamnos apra as 3 VMs. 
+
+André e Bruno ficaram responsaveis de obter 0o github estudante
+
+André ficar com feature Engineerig e primeiros testes de modelo, nao tem rpeferencias exceto nao querer server config
+Bruno quer fica com github cenas
+Miguel quer ficar com server configuration
+José quer ficar com feature engineeing e os primeiros testes de modelo
+
+Reunião Semanal às 21:15 de Terça Feira
+Objetivo Reunião curta de 15 min onde se discute bullet points

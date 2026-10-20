@@ -1,0 +1,115 @@
+# Repository and documentation inventory
+
+Initial audit: 2026-10-20 for José Nuno Monsanto. Paths below are relative to the repository root. Every original non-`.git` file was enumerated; text source/workflow/documents were read, PDFs text-extracted, the credential note handled without exposing its value, and the serialized model inspected as bytes only. See inspection boundaries below. Read current files before acting on this snapshot. This inventory describes purpose and behavior, not verified execution.
+
+## Root source and model
+
+| Path | What it contains / how it is used |
+| --- | --- |
+| `AGENTS.md` | Shared provider-independent entry instructions created in this setup: project context, mandatory language/logging/identity rules, independent authorization boundaries, docs routing and evidence handling. Load before all work. |
+| `README.md` | Team onboarding guide requested 20 October: safe allowlisted Docker demo build/run, current CI/CD behavior versus planned flight system, AI startup prompt, documentation routing, explicit action/commit/push/PR/merge authorizations, task branches from develop, independent approval and append-only memory conflict reconciliation. Commands documented, not deployed/tested end to end during authoring. Root entry-point exception expressly requested by user. |
+| `app.py` | Flask app; imports joblib/NumPy and immediately loads `model_data/model.pkl` using a relative path. POST `/predict` reads a single `features` vector and returns numeric `prediction`; POST `/predict_batch` reads vectors and returns integer `predictions`. Direct execution starts development server on `0.0.0.0:8000`. No `/classify`, explicit schema validation, readiness or durable event logging. Importing it executes model deserialization. |
+| `train.py` | Loads scikit-learn Iris, fits `LogisticRegression(max_iter=200)` on all rows, writes `model_data/model.pkl` with joblib. No held-out evaluation, BTS ingestion, MLflow, config, temporal split or model registry. Executing overwrites the tracked model; not executed in this audit. |
+| `test_api.py` | Two Flask test-client tests importing the actual app/model: one checks successful single prediction and presence of its key; the other checks batch response count of ten. Uses Iris vectors. Does not establish flight contract, class correctness, validation, unseen categories, parity or concurrency. Not run in inventory work. |
+| `requirements.txt` | Unpinned Flask, scikit-learn, joblib, NumPy and requests. pytest installed separately in CI. No lockfile or declared MLflow/DVC/FastAPI/monitoring dependencies. |
+| `Dockerfile` | `python:3.10`, `/app`, pip install requirements, `COPY . .`, then `python app.py`. Training not performed at image startup. Entire repository/build context is copied without a current ignore file, including local docs if built from this working tree. |
+| `model_data/model.pkl` | Tracked serialized joblib/pickle model asset loaded by app and replaced by training. Training source suggests Iris logistic regression; exact stored object/weights not verified. A non-executing opcode scan encounters joblib binary data at byte 537; that is an inspection limit, not proof of corruption. File size/hash recorded in snapshot, never unpickled in this setup. |
+
+## Automation: `.github/workflows/`
+
+| Path | Current source behavior |
+| --- | --- |
+| `.github/workflows/1_ci.yml` | Workflow `CI`; pull requests/pushes targeting develop; hosted Ubuntu, Python 3.10, pip requirements + pytest, `pytest -v`. Read-only contents, per-ref concurrency cancels earlier runs. No lock/lint/build/flight quality gates. |
+| `.github/workflows/2_delivery.yml` | `Delivery`; successful CI workflow_run on develop, admitted only for push in this repository. VM runner `flight-training`; checkout exact upstream tested SHA; train in Python container; build/push lowercase GHCR `ml-flask-app` image tagged by run/attempt, record immutable digest. Candidate JSON links source SHA/tree/CI run, delivery identity and model SHA-256. Requires writable `/srv/releases`; stores/upload artifact `release-candidate` with 90-day retention. No MLflow or BTS lineage. |
+| `.github/workflows/3_staging.yml` | `Staging`; successful Delivery in same repository; runner `flight-staging`. Downloads candidate from exact upstream run; checks candidate phase/repository/develop branch; pulls digest, starts temporary loopback container, waits via Iris `/predict`, checks numeric prediction and two-row batch count. Always attempts cleanup; writes staging pass/fail record referencing candidate checksum and persists `/srv/releases`. Uploads `staged-<source tree>` only after checks pass; explicitly fails failed checks. No actual flight contract/load/event/parity gates. |
+| `.github/workflows/4_deployment.yml` | `Deployment`; main pushes or manual source SHA, manual admitted only from main. Runner `flight-production`; checkout selected source, resolve tree, find nonexpired matching `staged-<tree>` artifact via GitHub read, verify candidate tree/repository and staging checksum/pass. Pull exact digest, replace persistent `flight-api` at port 8000, probe Iris endpoint, attempt prior-image restart on failed candidate. Writes chained deployment record and workflow artifact; uses `/srv/releases` if writable. Production concurrency serialized. Does not prove live evaluator reachability or current deployment. Rollback path does not probe restored image. |
+
+Workflow labels, `/srv/releases`, JSON artifacts and image namespace above are observed source contracts. Older plans use `/srv/laia/releases`, different filenames, main-driven chains and `laia-serving` images: do not assume equivalence without reconciliation.
+
+## `docs/assignment/` — assignment and team authority
+
+| Path | Contents / use |
+| --- | --- |
+| `docs/assignment/mlops_project_flight.v1.1.pdf` | Professor's full assignment, v1.1 of 12 October 2026. Defines flight-delay classes/population, legal pre-departure data, 2022–2023 development years, raw BTS batch `/classify` contract, validation/unknown categories, delayed-label and subgroup monitoring, minimum VM architecture, milestones, deliverables/grading and individual understanding requirements. Clean extraction succeeded; primary requirements source. |
+| `docs/assignment/groups_v2.pdf` | Administrative group roster. Group 6: José Nuno Monsanto, André Silva, Bruno Su Du, Miguel Santos. No technical requirements. Other groups' names are not copied into new memory. |
+
+## `docs/cicd/` — pipeline tasks and release documentation
+
+| Path | Contents / use |
+| --- | --- |
+| `docs/cicd/implementation_plan_cicd.md` | 15-section planning document (13 October, infrastructure authority revision 16 October). Maps professor tutorial's CI/delivery/staging/deployment responsibilities to hosted CI, VM1 training/staging, VM2 production, VM3 monitoring or two-VM fallback. Defines profile migration, tutorial fixes, immutable source/data/model/image manifests, phase checksum chains, trusted automatic/manual admission, search/selection policy and quality gates, secrets/permissions, delayed-label monitoring, optional CT/DVC and checkpoint increments. Refers to old owner/repository and proposed modules/files; does not establish implemented state. |
+| `docs/cicd/THREE_VM_CONFIGURATION_SHEET.md` | Byte-identical duplicate of VM context sheet below (verified 20 October). Keep it for historical organization; no deduplication performed. Contains architecture, concrete allocation, security, ordered command-level provisioning, GitHub/runner adaptation and commissioning checklist. Its old links/owner references need reconciliation. |
+
+## `docs/dvc/` — data versioning
+
+Initially empty directory retained by user. Intended for DVC/lineage design, data snapshot/version decisions, remote configuration documentation without credentials, pipeline provenance and clean-checkout reproduction evidence. No DVC code/configuration exists in the initial checkout. Empty directories are not retained by ordinary Git without a tracked file; no placeholder was added just to imply implementation.
+
+## `docs/feature-engineering/` — acquisition and data science
+
+| Path | Contents / use |
+| --- | --- |
+| `docs/feature-engineering/DATASET_PLAN.md` | 11-section BTS acquisition and ground-truth plan, 13 October. Describes prior read-only inspection of official field/download pages (not rechecked online in this setup). January–December 2022 and 2023, geography All, same reporting-carrier table. Recommends 19-field compact acquisition; separates predictor candidates, eligibility/target and audit identity. Discusses aliases/CSV headers, manual/prezipped/verified scripted acquisition tradeoffs, no guessed archive URLs, immutable originals/Parquet manifests and quality counts, temporal EDA/feature experiments and raw-record API/monitoring implications. Has no downloaded dataset. Its “current page selection” statements are historical, not current browser state. |
+
+Eight proposed predictors: `FL_DATE`, `OP_UNIQUE_CARRIER`, `ORIGIN`, `DEST`, `CRS_DEP_TIME`, `CRS_ARR_TIME`, `CRS_ELAPSED_TIME`, `DISTANCE`. Labels/filters: `ARR_DELAY`, `CANCELLED`, `DIVERTED`, excluded from `X`. Audit alternatives include flight number/carrier and airport IDs and calendar columns. Actual downloaded/evaluator schema remains to verify. Scheduled HHMM parsing, unknown categories and training-only transforms are core safeguards; PCA/LDA cannot legalize leaked outcomes.
+
+## `docs/meetings/` — original minutes and attributable decisions
+
+| Path | Contents / use |
+| --- | --- |
+| `docs/meetings/Ata Reunião 1 10 13.txt` | Portuguese original minutes, meeting #1 dated 10/13 (year not explicit). Mentions Codex/Claude for reading assignment; debate of 2 versus 3 VMs, three preferred but two-VM professor pipeline first; André/Bruno on student GitHub benefits; André/José prefer feature engineering and initial models, Bruno GitHub work, Miguel server configuration. Weekly Tuesday 21:15, ~15-minute bullet-point meeting. Retain exact source wording/typos, distinguish preferences/assignments from verified completion. |
+
+Future issue/TODO extraction stays local until a specific GitHub write is requested. Preserve speaker/decision attribution; ask when minutes do not identify a decision-maker rather than guessing.
+
+## `docs/model-development/` — modeling evidence
+
+Initially empty directory retained by user. Intended for model-development planning, comparative experiment summaries, temporal evaluation, model cards, class/subgroup metrics and accepted modeling decisions. Existing general model proposals remain in the implementation plan; they are not fitted/benchmarked flight models. New model notes belong here rather than generic memory when context fits.
+
+## `docs/planning/` — cross-domain plans and tutorial reference
+
+| Path | Contents / use |
+| --- | --- |
+| `docs/planning/IMPLEMENTATION_PLAN.md` | 15-section engineering roadmap, initially 12 October, three-VM revision 13 October and infrastructure authority update 16 October. Separates assignment requirements from recommendations; evaluator clarifications, two/three-VM topology/migration, ingestion and label legality, strict prediction-time leakage controls, chronological folds and holdout, macro/per-class/subgroup metrics and ROC/PR, EDA/H-tests/scaling/PCA/LDA, bounded model ladder, MLflow lineage, robust shared API predictor, CI/CD, durable events/delayed labels/drift/alerts, optional CT/DVC, meaningful tests, weekly schedule and definition of done. Original folder-state claims describe the planning date, not today's checkout. Parent lab references are outside the new project scope. |
+| `docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md` | Review of `joaoplay/laia-tutorial` snapshot `5649bc3c69728c98195227b977a36b80ab232660`. Explains four-stage structure, wrong workflow_run source identity, skipped manual/E2E paths, premature staging alias, moving tag/model divergence, ephemeral deployment, weak placeholder tests and missing flight/monitoring capabilities. Recommends deliberate reuse with attribution and project-specific implementation. Describes that tutorial snapshot, **not** these local workflow files. Links not re-fetched during this audit. |
+| `docs/planning/Projeto LAIA Anotarions.pdf` | Annotated assignment copy. Extracted text equals clean assignment, but pdftotext emits damaged flate-stream warning. All eight pages were rendered and visually inspected during setup: highlights emphasize 2022–2023 development data, future-year/eligibility restrictions, MLflow/DVC, automation, efficient resources, baseline checkpoint, report documentation and the grading/pass threshold. These highlights add emphasis, not new requirements. Page 5 architecture diagram matches the clean copy (VM1 tracking/optional data versioning; VM2 serving and monitoring). Preserve original copy; use clean assignment as textual requirements authority. |
+
+## `docs/vm/` — infrastructure inventory and runbooks
+
+| Path | Contents / use |
+| --- | --- |
+| `docs/vm/VM-configs.md` | Compact declared VM allocation table: Ubuntu 22.04, VM1 dev/training/staging 6 CPU/8 GiB/50 GB `.202`, VM2 production 2 CPU/4 GiB/25 GB `.230`, VM3 monitoring 2 CPU/4 GiB/25 GB `.166`. Includes host and disk names. Documentary inventory, no live capacity verification in this setup. |
+| `docs/vm/THREE_VM_CONFIGURATION_SHEET.md` | 833-line consolidated runbook, prepared 15 October/revised 16 October. Sections 1–8: architecture/selected resources, staging-production parity, prerequisite inventory/TBDs, network/credential ownership, bootstrap/runner/MLflow/production/monitoring/backups, four-stage release/immutable identity, proposed config/tree, commissioning A01–A17 and sources. Section 9: ordered portal/OS/SSH/firewall/TLS/Docker/storage/proxy and per-VM service procedures with placeholders, runner privilege, monitoring/labels/backups. Section 10: old BrunoSuDu repository settings, role-specific three-runner registration, tutorial adaptation, GHCR/config delivery and initial diagnostics. Commands are recipes, not execution evidence; many referenced files remain absent. |
+| `docs/vm/VM_USERS_CONFIG.md` | Individual VM account creation/sudo and SSH-key installation/hardening, verification in a second session, and migration of mistaken `adms-laia` account to `amds-laia`. Other account identifiers: `brunodu`, `miguels-laia`, `jnac-laia`. Contains public keys; bodies not duplicated in new memory. Describes an `admin` password-login exception unlike the generic consolidated SSH policy; confirm actual approved host policy before changing it. Some commands replace authorized_keys or retire accounts; never execute them as part of a read/planning request. |
+| `docs/vm/VM1_runner_setup.md` | Focused Docker/runner user/directory/registration/service/verification guide for training+staging, variables/secrets and diagnostics. Source uses old repository and wrong production IP versus inventory. References absent diagnostic workflows and older workflow names. Root-equivalent Docker access explicitly acknowledged. Not proof services were installed or passed diagnostics. |
+| `docs/vm/vm-pws.txt` | Existing sensitive credential note. Content reviewed only through a redacting inspection boundary; value withheld from output/new records. Preserve in place, metadata-only inventory, no content hash because low-entropy secret hashing risks disclosure. Do not stage, publish or include in build context. |
+
+## Memory documents created for this handoff
+
+| Path | Purpose / maintenance |
+| --- | --- |
+| `docs/MEMORY_RULES.md` | Detailed every-turn recording, append-only corrections, author identification, concurrency, sync/consolidation, file monitoring, redaction and final-report evidence procedure. |
+| `docs/memory/PROJECT_STATE.md` | Portable current-context summary: group, requirements, source versus plans, infrastructure, meeting context, authorization and handoff. Refresh with provenance. |
+| `docs/memory/INVENTORY.md` | This file; explanatory inventory and reading map for all source/docs and generated memory. |
+| `docs/memory/OPEN_FINDINGS.md` | Attributed observed discrepancies, limitations and proposed follow-ups; no remote issues created. |
+| `docs/memory/HANDOFF_HISTORY.md` | Visible chat's actions and project migration history, including undone work and evidence limitations. |
+| `docs/memory/REPOSITORY_STATE.md` | Timestamped local branch/remotes/status, recent commits, index flags and monitoring baseline. A saved snapshot, not live GitHub/deployment state. |
+| `docs/memory/snapshots/2026-10-20-initial-files.tsv` | Original pre-setup file manifest: relative paths, sizes, SHA-256 (secret excluded). Used to verify original source/docs stayed unchanged. |
+| `docs/memory/snapshots/2026-10-20-setup-files.tsv` | Post-setup monitoring baseline including new instructions/docs except recursive memory logs/snapshots; explicit exclusions recorded alongside Git state. |
+| `docs/memory/snapshots/2026-10-20-final-files.tsv` | Final static-file snapshot after PDF visual-review notes and final documentation verification; prior snapshots retained. |
+| `docs/memory/snapshots/2026-10-20-readme-files.tsv` | Static-file monitoring checkpoint after README authoring and the new branch/review policy; earlier baselines retained. |
+| `docs/memory/interactions/2026-10-20.md` | Append-only dated setup interaction/action record, attribution and exact prompt/replies. Backfills marked with unknown original times. |
+| `docs/memory/interactions/HISTORICAL_CHAT.md` | Verbatim visible user/assistant message backfill predating setup, preserving the initial undo/disregard request. No fabricated timestamps or unavailable chats. |
+| `docs/memory/interactions/INDEX.md` | Chronological exchange/source index and consolidation coverage; reconcile all users at synchronization events. |
+
+## Inspection boundaries
+
+`.git/` is Git-managed metadata, not documentation memory. Status/remotes/index flags/recent history were read through Git; object database, hooks and credential configuration were not exhaustively dumped. All original 24 working-tree files outside `.git` are represented here and in the initial manifest. There were ten tracked implementation/workflow/model files and fourteen pre-existing docs files.
+
+Binary model was not loaded/executed; model semantics cannot be certified by a filename or training script. PDFs were text-extracted; all eight annotated-assignment pages were additionally rendered and visually inspected, with clean assignment pages 4–5 reviewed for architecture comparison. Rendered content was readable despite the damaged-stream warning; this does not establish structural PDF integrity or recover any nonrendered hidden annotations. No source execution, Docker build, tests importing pickle, host configuration, network source revalidation, Git fetch/pull, commit, push or remote write was part of this documentation setup. No continuous watcher runs. Empty docs contexts are documented explicitly, not mistaken for missing implementation directories.
+
+## Tracking and credential authorization update — 2026-10-20T17:53:29+01:00
+
+José Nuno Monsanto authorized tracking all remaining original documentation, including existing docs/vm/vm-pws.txt as the sole credential-bearing fail-safe. Earlier exclusion references are historical. Contents remain excluded from memory/tool output and metadata-only checkpoints; build context still excludes docs. Second documentation commit/push authorized and being prepared on codex/team-ai-workflow; no PR/merge. Snapshot additions since README baseline are preserved under docs/memory/snapshots and identified in dated repository checkpoints.
+
+## Logging cutoff policy update — 2026-10-20T18:26:49+01:00
+
+AGENTS.md, docs/MEMORY_RULES.md and README.md now describe successful commit/push cutoff with chat-only results followed by next-interaction backfill. Existing dated snapshots/logs remain historical evidence; no continuous service added. Current checkpoint is listed in REPOSITORY_STATE.md.

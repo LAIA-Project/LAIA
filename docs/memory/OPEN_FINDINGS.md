@@ -1,0 +1,35 @@
+# Open findings and follow-up register
+
+Observed 2026-10-20 during read-only source/document inspection for José Nuno Monsanto. These are local findings and proposed follow-ups, **not GitHub issues or implementation authorization**. No changes to the original source/runbooks were made.
+
+| ID | Finding and evidence | Follow-up / status |
+| --- | --- | --- |
+| F01 | Actual remote is `LAIA-Project/LAIA`; CI/CD and VM notes repeatedly target `BrunoSuDu/LAIA` and its GHCR paths/settings. | Historical owner references must be reconciled before using commands. Current remote observed; settings not checked. |
+| F02 | `docs/vm/VM1_runner_setup.md` calls VM2 `10.17.0.166` and uses it in `PRODUCTION_URL`. `VM-configs.md` assigns production VM2 `.230` and monitoring VM3 `.166`. | Use inventory as documented allocation authority; verify live routing before implementation. |
+| F03 | Both `docs/vm/THREE_VM_CONFIGURATION_SHEET.md` and `docs/cicd/THREE_VM_CONFIGURATION_SHEET.md` have identical bytes. | Preserve both for now; choose a canonical document/redirect only if requested. |
+| F04 | Reorganization broke relative Markdown links between context folders (listed below). | Inventory/state links supply a valid navigation route. Existing document link edits were not requested in this setup. |
+| F05 | Source implements Iris `/predict` APIs; assignment requires raw BTS `/classify` and named delay classes. | Record as implementation gap, not completed work. Flight data/features/model/tracking/monitoring remain planned. |
+| F06 | `docs/vm/vm-pws.txt` contains a credential note; Dockerfile copies the whole context; no `.dockerignore`/`.gitignore` in initial checkout. | Do not duplicate the value or build/publish/stage wholesale. Secret handling/build exclusion needs an explicit implementation/change request. Original file untouched. |
+| F07 | Dependency versions are unpinned; tracked model loaded at Flask import; runtime is Python 3.10 versus proposed 3.12 in plans. | Reproducibility/compatibility are unverified. Do not load model to inspect it. |
+| F08 | Runner note references `diag_training_runner.yml` and `diag_staging_runner.yml`; neither exists in local develop. It uses old long workflow filenames unlike the four current files. | Distinguish proposed/external/default-branch diagnostics from local presence; no claim of successful diagnostics. |
+| F09 | Deployment artifacts are looked up by exact Git tree; adding docs changes that tree. A documentation commit may trigger existing CI/delivery because no path filtering exists. | Document the coupling before any requested commit/push. No workflow change or remote dispatch performed. |
+| F10 | Current staging checks cover only Iris smoke behavior. Workflow manifests omit planned full BTS/data/MLflow lineage; no current Compose or monitoring implementation. | Green workflow source is not proof of assignment completion. Runtime and Actions outcomes were not tested. |
+| F11 | Source rollback starts the previous image after failed candidate readiness but has no second readiness probe for that restored image. Staging admission also does not fully implement all planned provenance checks. | Static observations only; detailed engineering review/changes need a separate request. |
+| F12 | Annotation PDF extracts identical text to clean assignment but emits `Bad block header in flate stream`. | All eight pages rendered/read visually; highlights emphasize existing requirements. Clean PDF remains requirements source. Successful rendering does not prove structural integrity or recover hidden annotations. |
+| F13 | `.git` internals, model binary semantics, live VM state and older external chats are not exhaustively inspected. | Explicit inspection boundaries; never claim those were fully read or verified. Model byte/hash inventory is safe; no deserialization. |
+| F14 | Meeting's two-VM-first decision differs from later three-VM recommended architecture. | Preserve dates/provenance; obtain actual deployment decision/evidence when relevant. |
+| F15 | Git-configured name differs from roster/requester. | Resolved for this user: confirmed name José Nuno Monsanto. GitHub username remains unverified; future user must identify themselves. |
+
+## Broken local links observed
+
+- `docs/cicd/THREE_VM_CONFIGURATION_SHEET.md`: `DATASET_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `TUTORIAL_REPOSITORY_ANALYSIS.md`, `VM-configs.md`.
+- `docs/cicd/implementation_plan_cicd.md`: `IMPLEMENTATION_PLAN.md`, `TUTORIAL_REPOSITORY_ANALYSIS.md`, `VM-configs.md`.
+- `docs/feature-engineering/DATASET_PLAN.md`: `IMPLEMENTATION_PLAN.md`, `implementation_plan_cicd.md`.
+- `docs/planning/IMPLEMENTATION_PLAN.md`: `THREE_VM_CONFIGURATION_SHEET.md`, `VM-configs.md`.
+- `docs/vm/THREE_VM_CONFIGURATION_SHEET.md`: `DATASET_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `TUTORIAL_REPOSITORY_ANALYSIS.md`, `implementation_plan_cicd.md`.
+
+Correct context paths can be found in `INVENTORY.md`. Other plain-text references inside runbooks may also assume the old flat layout; the automatic check covered Markdown link syntax only.
+
+### F06 authorization update — 2026-10-20T17:46:32+01:00
+
+José Nuno Monsanto explicitly authorized tracking docs/vm/vm-pws.txt as sole credential-file exception (fail-safe). Earlier exclusion applies historically; inclusion is now allowed within approved commit/push scope. Build-context exclusion and no duplication into logs/output still apply. Original file unchanged.
