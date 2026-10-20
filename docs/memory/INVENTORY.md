@@ -109,3 +109,7 @@ Binary model was not loaded/executed; model semantics cannot be certified by a f
 ## Tracking and credential authorization update — 2026-10-20T17:53:29+01:00
 
 José Nuno Monsanto authorized tracking all remaining original documentation, including existing docs/vm/vm-pws.txt as the sole credential-bearing fail-safe. Earlier exclusion references are historical. Contents remain excluded from memory/tool output and metadata-only checkpoints; build context still excludes docs. Second documentation commit/push authorized and being prepared on codex/team-ai-workflow; no PR/merge. Snapshot additions since README baseline are preserved under docs/memory/snapshots and identified in dated repository checkpoints.
+
+## Logging cutoff policy update — 2026-10-20T18:26:49+01:00
+
+AGENTS.md, docs/MEMORY_RULES.md and README.md now describe successful commit/push cutoff with chat-only results followed by next-interaction backfill. Existing dated snapshots/logs remain historical evidence; no continuous service added. Current checkpoint is listed in REPOSITORY_STATE.md.

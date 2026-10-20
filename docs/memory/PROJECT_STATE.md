@@ -117,3 +117,19 @@ José Nuno Monsanto explicitly authorized existing docs/vm/vm-pws.txt as sole cr
 ### Approved second documentation commit — 2026-10-20T17:53:29+01:00
 
 José Nuno Monsanto approved revised message and commit/push including sole credential note. Fetched task branch unchanged at 0f80fc92e0acdf71cec14e3511ee3cf0a8d9db30; no incoming records or conflicts. Preparing second commit with all remaining documentation and latest records; credential contents untouched and omitted from output/logs.
+
+### Verified second local commit — 2026-10-20T17:54:39+01:00
+
+Commit `80f995789a7a796859ab5f11cb57cbf2d3275011` verified with exact approved message and 26 paths including the authorized credential note. All original files now tracked. Push authorized, result pending; post-commit records remain local.
+
+### Verified second push — 2026-10-20T17:55:12+01:00
+
+Commit `80f995789a7a796859ab5f11cb57cbf2d3275011` pushed and independently verified on origin/codex/team-ai-workflow. All original documentation tracked including sole authorized credential note. No untracked files before final generated snapshot; post-commit memory remains local until separately authorized commit/push. No PR/merge.
+
+### Clean checkout logging cutoff — 2026-10-20T18:26:49+01:00
+
+José Nuno Monsanto authorized replacing immediate post-commit logging with a successful-completion cutoff. AGENTS, MEMORY_RULES and README now require complete pre-commit records and cutoff, approved commit/push and read-only verification, chat-only successful outcome/final reply, and backfill at next interaction before new work. Failures/uncertainty/unexpected changes resume local logging. No extra commits, hidden/discarded work or push permission implied. Historical post-operation logging guidance above is superseded for successful cutoff flows. Current change authorizes policy edits only; no new commit/push. Previous unlogged question/reply repaired verbatim in daily record with unknown original times.
+
+### Approved cutoff-policy commit/push — 2026-10-20T18:31:29+01:00
+
+José Nuno Monsanto approved message `docs: keep checkout clean after successful commits and pushes` and scope AGENTS/README/MEMORY_RULES plus outstanding memory records/checkpoints, on codex/team-ai-workflow. Refreshed remote equals local 80f995789a7a796859ab5f11cb57cbf2d3275011. Preparing logging cutoff; commit/push outcomes pending. Successful events will be reported in chat and backfilled next interaction; failures resume logging.

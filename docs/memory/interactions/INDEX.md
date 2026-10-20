@@ -42,3 +42,13 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-10-20T17:46:32+01:00: [Credential exception](2026-10-20.md), José Nuno Monsanto; existing docs/vm/vm-pws.txt inclusion explicitly authorized, all other credentials excluded.
 
 - 2026-10-20T17:53:29+01:00: [Second commit approval](2026-10-20.md), José Nuno Monsanto; explicit commit/push approval including authorized credential note, task branch refresh unchanged, execution pending.
+
+- 2026-10-20T17:54:39+01:00: [Second commit verified](2026-10-20.md), José Nuno Monsanto; 80f995789a7a796859ab5f11cb57cbf2d3275011, 26 approved paths including sole credential exception; authorized push pending, post-commit records local.
+
+- 2026-10-20T17:55:12+01:00: [Second push verified](2026-10-20.md), José Nuno Monsanto; remote 80f995789a7a796859ab5f11cb57cbf2d3275011 confirmed independently, all original files tracked, post-commit memory local, no PR/merge.
+
+- 2026-10-20T18:26:49+01:00: [Clean checkout policy revision](2026-10-20.md), José Nuno Monsanto; previous unlogged exchange backfilled, successful commit/push cutoff and next-interaction backfill rules adopted; no commit/push.
+
+- 2026-10-20T18:29:40+01:00: [CP182940](2026-10-20.md#cp182940--clean-cutoff-conventional-commit-proposal), José Nuno Monsanto; proposed clean-checkout logging policy commit/push; message/scope approval pending.
+
+- 2026-10-20T18:31:29+01:00: [CUT183129](2026-10-20.md#cut183129--approved-clean-cutoff-commitpush), José Nuno Monsanto; cutoff-policy message/scope and commit/push approved, outcomes pending; successful post-cutoff events require next-interaction backfill.
