@@ -1,0 +1,20 @@
+Ata Reunião #2 10/20
+
+Aula de MLFlow para automatizar o monotree do modelo.
+Configurar o grafana e cenas de hoje
+
+(nÃO) foi chato configurar as maquinas e Miguel falou da configuração:
+se 2 users na maquina. 
+Para ligar as ruins do git na VM1 tem de se istalar docker, keys do github, criou-se 2 users na maquina. Se lerem ls dir da cmd na v1 nao se consegue aceder mas le-se os nomes por priv de adm
+Fez-se o config de run
+Consegue-se ver oe stado dos runners atraves das instruções indicadas
+Miguel refere que aquilo nao faz nada ainda, mas ja correu um teste que foi feito
+Instalou-se dois runners, um apra staging e outro para training
+Para automatizar ritinas o que foi sugerido foi um web hook a correr na VM atras de uma VM é tramado.
+QUESTÃO IMPORTANTE: COMO É QUE O GITHUB ACTIONS CONSEGUE FAZER BYPASS À VPN
+
+José:
+Foi referido nomear quem fez o quê para proteger caso haja merda
+README de como correr o Proj disponivel
+Referenciou-se ser importante tambem automatizar as questões
+Existe o fiicheiro agents.md que é importante caso se use agentes para usar gravar todas as questões / escolhas. Este ficheiro tem uma série de questoes.

@@ -33,3 +33,7 @@ Correct context paths can be found in `INVENTORY.md`. Other plain-text reference
 ### F06 authorization update — 2026-10-20T17:46:32+01:00
 
 José Nuno Monsanto explicitly authorized tracking docs/vm/vm-pws.txt as sole credential-file exception (fail-safe). Earlier exclusion applies historically; inclusion is now allowed within approved commit/push scope. Build-context exclusion and no duplication into logs/output still apply. Original file unchanged.
+
+### Meeting #2 follow-up — 2026-10-20T19:55:34+01:00
+
+Minutes `docs/meetings/Ata Reunião 2 10 20.txt` ask how GitHub Actions connectivity works with the VPN. Unresolved meeting question; runner installation/test reports remain unverified against live hosts/Actions. No issue created or technical investigation requested.

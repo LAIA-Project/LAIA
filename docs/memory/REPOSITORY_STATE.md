@@ -230,3 +230,19 @@ Requester: José Nuno Monsanto. HEAD `80f995789a7a796859ab5f11cb57cbf2d3275011`,
 ## Clean-cutoff pre-commit checkpoint — 2026-10-20T18:31:29+01:00
 
 Requester: José Nuno Monsanto. codex/team-ai-workflow, local/refreshed remote 80f995789a7a796859ab5f11cb57cbf2d3275011; empty index before staging, H flags preserved. Approved scope includes all pending files, no unrelated work observed. Snapshot `snapshots/2026-10-20-cutoff-precommit-183129-files.tsv` uses same exclusions; credential metadata only. Commit/push pending; successful post-cutoff state must be verified from Git/chat and backfilled next interaction, not inferred from this pre-operation snapshot.
+
+## Meeting #2 registration checkpoint — 2026-10-20T19:55:34+01:00
+
+Requester: José Nuno Monsanto. Branch develop, HEAD/local origin/develop f2e2186f0c9b50411f65d197f2d987e5820e2cf3; no fetch this turn. Original H flags preserved, index empty. At intake only new meeting minutes untracked; now mandatory memory edits/checkpoint added. Existing develop checkout change/merge history observed, not performed by assistant. No live PR approval/check or deployment assertion. New snapshot `snapshots/2026-10-20-meeting2-195534-files.tsv` with previous exclusions, credential metadata only.
+
+```text
+f2e2186 Merge pull request #2 from LAIA-Project/codex/team-ai-workflow
+266e70a docs: keep checkout clean after successful commits and pushes
+80f9957 docs: track project references, plans and infrastructure runbooks
+4bf4b8c Merge pull request #1 from LAIA-Project/codex/team-ai-workflow
+0f80fc9 docs: establish team onboarding and AI collaboration rules
+```
+
+## Meeting #2 pre-commit checkpoint — 2026-10-20T19:59:33+01:00
+
+Requester: José Nuno Monsanto. Branch codex/meeting-2026-10-20 created from refreshed origin/develop f2e2186f0c9b50411f65d197f2d987e5820e2cf3; temporarily tracks origin/develop until push -u. Index empty before approved staging; flags preserved. Minutes unchanged; memory records/checkpoints approved. Snapshot `snapshots/2026-10-20-meeting2-precommit-195933-files.tsv`; previous exclusions and credential metadata-only treatment retained. Commit/push outcomes pending; defer successful post-cutoff records to next interaction.
