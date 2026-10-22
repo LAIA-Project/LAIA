@@ -29,3 +29,11 @@ Local checkout baseline commit is `4429874` (full verified hash in repository st
 - The earlier undo/disregard request remains part of factual history. The later explicit request to export everything authorizes documenting its existence, not reviving canceled work.
 
 The new project can use these files without access to the parent chat. They provide source navigation, exact available message history, honest action summaries and gaps; they do not claim product-global/private memory was changed or that a new Codex project was created automatically.
+
+## VM expansion review — 2026-10-22T10:16:12.613993+01:00 — José Monsanto
+
+José Monsanto performed guided disk expansion on all three VMs; final root sizes .202 48G, .166/.230 23G, all VG free 0. Screenshot evidence and exact replies in interactions/2026-10-22.md. No code change or assistant SSH execution. Preparing docs-only commit proposal; approval pending. Prior 2026-10-20 cutoff exact final reply and remote-push evidence unavailable; local history only establishes commit 25e67cd and merge d589a50.
+
+### Approved VM documentation commit/push cutoff — 2026-10-22T10:20:33.912373+01:00
+
+José Monsanto approved `docs(vm): disk expansion across all three VMs`, eight memory paths. Refreshed origin/develop unchanged at d589a5047dbdd01c2349bd810c19fe852664169c; created codex/vm-disk-expansion preserving records. Commit/push outcomes pending; successful results deferred to next interaction. Prior proposals pending statements superseded by this approval.

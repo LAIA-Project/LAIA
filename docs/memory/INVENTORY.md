@@ -114,3 +114,16 @@ José Nuno Monsanto authorized tracking all remaining original documentation, in
 ## Logging cutoff policy update — 2026-10-20T18:26:49+01:00
 
 AGENTS.md, docs/MEMORY_RULES.md and README.md now describe successful commit/push cutoff with chat-only results followed by next-interaction backfill. Existing dated snapshots/logs remain historical evidence; no continuous service added. Current checkpoint is listed in REPOSITORY_STATE.md.
+
+## CI/CD summary added and reviewed — 2026-10-20T20:26:42+01:00
+
+- `docs/cicd/CICD_SUMMARY.md`: requester-added overview of commit 4429874/four-stage scaffold pipeline, manifests/digests/tree identity/prerequisites/recovery. Original unchanged; source claims require qualifications.
+- `docs/cicd/CICD_SUMMARY_REVIEW.md`: static comparison with actual workflows; conditional audit records, unverified rollback, Iris-versus-flight distinction, candidate null chain root, readiness timeout limit and tracked-credential build context. No execution or fixes.
+
+## Meeting #2 additions — 2026-10-20T20:55:15+01:00
+
+`docs/meetings/Ata Reunião 2 10 20.txt` now includes five user-added follow-up lines: VM1 app Docker exposure/Nginx, agent synchronization/rules, MLflow script and promotion exploration, app/MLflow Compose, and José’s personal-machine code integration. Original text retained, no implementation evidence. See dated PROJECT_STATE entry for analysis and unresolved scope.
+
+## VM expansion review — 2026-10-22T10:16:12.613993+01:00 — José Monsanto
+
+Today’s VM troubleshooting log: interactions/2026-10-22.md; chronological index updated. Checkpoints: snapshots/2026-10-22-vm1-intake-files.tsv and snapshots/2026-10-22-vm-expansion-review-files.tsv. Three screenshot-verified root expansions; original screenshots referenced as temporary attachments, not durable copies.
