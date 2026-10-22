@@ -161,3 +161,19 @@ Prior CI/CD cutoff results backfilled: 02ee6f8 pushed/verified clean on codex/ci
 ### Meeting follow-ups commit/push approved — 2026-10-20T20:56:48+01:00
 
 José Nuno Monsanto approved `docs(meetings): record deployment and MLflow follow-ups`, revised meeting #2 source plus related memory/checkpoints, using existing codex/cicd-summary. Refreshed remote unchanged at 02ee6f86808769ffcc8ea05d155b1935f5da1362. Commit/push outcomes pending cutoff; successful results deferred for next-interaction backfill.
+
+### VM1 disk expansion verified — 2026-10-22T10:00:33.566671+01:00
+
+Requester/operator: José Monsanto; assistant supplied guided steps, requester executed VM commands. Supplied terminal screenshots show GPT repair, partition 3 extension, pvresize, lvextend -r and online ext4 growth. Final df: root 48G total/11G used/35G available/24%; lsblk: 50G disk, 2G boot, 48G partition and root LV; vgs VFree 0. Evidence: [today's interaction record](interactions/2026-10-22.md), VM1-20261022-expansion-verified, attachment referenced there. Verified through screenshot, not assistant SSH access. No reboot needed for completed online resize; backup/snapshot existence unverified. Other VMs unchanged by this exchange.
+
+### VM3 (.166) root expansion verified — 2026-10-22T10:06:54.785513+01:00
+
+Requester/operator José Monsanto executed guided lvextend -r using 11.50 GiB already free in ubuntu-vg; no partition resize or pvresize needed. Screenshot final checks on 10.17.0.166 show root 23G total/6.1G used/16G available/29%; disk 25G, boot 2G, partition and root LV 23G, VG free 0. Evidence: [today's interaction record](interactions/2026-10-22.md), VM3-20261022-expansion-verified. Verification through user-supplied screenshots, not assistant SSH. Online resize completed; no reboot needed; backup existence unverified. VM2 .230 has not been inspected or changed in this chat.
+
+### VM2 (.230) root expansion verified; three-VM work complete — 2026-10-22T10:10:46.164399+01:00
+
+Requester/operator José Monsanto executed guided lvextend -r using existing VG free space. Final user screenshot on 10.17.0.230: root 23G total/6.2G used/16G available/29%; disk 25G, boot 2G, partition/root LV 23G; VG free 0. Evidence: [today's log](interactions/2026-10-22.md), VM2-20261022-expansion-verified. This supersedes earlier same-day statement that VM2 had not been inspected/changed. All three expansions now screenshot-verified: .202 root 48G/35G available; .166 root 23G/16G available; .230 root 23G/16G available. User executed VM operations; assistant provided guidance and records only. No reboot required for completed online resizes; no backup/snapshot existence claimed. No commit/push performed or authorized for these records.
+
+### Approved VM documentation commit/push cutoff — 2026-10-22T10:20:33.912373+01:00
+
+José Monsanto approved `docs(vm): disk expansion across all three VMs`, eight memory paths. Refreshed origin/develop unchanged at d589a5047dbdd01c2349bd810c19fe852664169c; created codex/vm-disk-expansion preserving records. Commit/push outcomes pending; successful results deferred to next interaction. Prior proposals pending statements superseded by this approval.

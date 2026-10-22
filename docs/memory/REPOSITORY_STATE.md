@@ -269,3 +269,11 @@ Requester: José Nuno Monsanto. codex/cicd-summary HEAD 02ee6f86808769ffcc8ea05d
 ## Meeting additions pre-commit checkpoint — 2026-10-20T20:56:48+01:00
 
 Requester: José Nuno Monsanto. codex/cicd-summary HEAD/refreshed upstream 02ee6f86808769ffcc8ea05d155b1935f5da1362; index empty before staging, flags preserved. Approved scope minutes plus memory; no unrelated edits observed. Snapshot `snapshots/2026-10-20-meeting-additions-precommit-205648-files.tsv` retains previous exclusions and credential metadata-only coverage. Commit/push pending; no implementation or infrastructure change.
+
+## VM expansion review — 2026-10-22T10:16:12.613993+01:00 — José Monsanto
+
+Local develop at d589a50, saved origin/develop equal; no fetch/live GitHub verification. Empty staging area, relevant tracked index flags H. Pending scope consists solely of eight docs/memory paths: project state, interaction index/log, intake/review snapshots, inventory, handoff and this overview. No source/credential modifications. Proposal codex/vm-disk-expansion from refreshed origin/develop, approval pending. Recent local history: d589a50 Merge pull request #6; 25e67cd docs(meetings): record deployment and MLflow follow-ups; 02ee6f8 docs(cicd): add pipeline summary and source-based review.
+
+### Approved VM documentation commit/push cutoff — 2026-10-22T10:20:33.912373+01:00
+
+José Monsanto approved `docs(vm): disk expansion across all three VMs`, eight memory paths. Refreshed origin/develop unchanged at d589a5047dbdd01c2349bd810c19fe852664169c; created codex/vm-disk-expansion preserving records. Commit/push outcomes pending; successful results deferred to next interaction. Prior proposals pending statements superseded by this approval.
