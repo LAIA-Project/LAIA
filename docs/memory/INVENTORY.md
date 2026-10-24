@@ -127,3 +127,35 @@ AGENTS.md, docs/MEMORY_RULES.md and README.md now describe successful commit/pus
 ## VM expansion review — 2026-10-22T10:16:12.613993+01:00 — José Monsanto
 
 Today’s VM troubleshooting log: interactions/2026-10-22.md; chronological index updated. Checkpoints: snapshots/2026-10-22-vm1-intake-files.tsv and snapshots/2026-10-22-vm-expansion-review-files.tsv. Three screenshot-verified root expansions; original screenshots referenced as temporary attachments, not durable copies.
+
+## VM1 release-permission work — 2026-10-24 — brunodu
+
+- docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md: attributed manual VM1 handoff, exact ACL commands, verified historical Delivery failure, two-line workflow fix, actual local Linux ACL/syntax evidence and remaining real-run/legacy-directory limits.
+- .github/workflows/2_delivery.yml and 3_staging.yml: release subdirectory creation now explicitly uses mode 0770; other behavior unchanged in this patch.
+- interactions/2026-10-24.md: attached request verbatim, language preference, reads/edits/validation/failures and commit proposal; no commit or remote mutation.
+- interactions/2026-10-22.md: existing José Monsanto history preserved; late brunodu CI/CD inspection backfill appended with unknown original clock times and original attachment.
+- snapshots/2026-10-24-brunodu-before-fetch-files.tsv and snapshots/2026-10-24-brunodu-final-files.tsv: work-boundary file/hash checkpoints; credential note metadata only, .git/caches/interactions/snapshots excluded from content hashes. The second checkpoint is produced at final verification; do not infer a continuous watcher.
+
+### Approved-scope pre-commit checkpoint — 24 October 2026 — brunodu
+
+The prior two standalone 24 October file snapshots remain preserved. A fresh checkpoint is embedded in REPOSITORY_STATE.md to retain the approved 13-path scope; interaction/snapshot/cache/Git contents, credential hashes and the checkpoint-containing overview itself are excluded. Approval and logging cutoff are in interactions/2026-10-24.md; no new repository file introduced.
+
+
+### Push-only checkpoint — 24 October 2026 — brunodu
+
+No new source file or implementation change. Existing local commit da975b4 verified; current uncommitted additions are mandatory interaction/state/index/handoff/checkpoint records. A safe pre-push checkpoint is embedded in REPOSITORY_STATE.md, excluding credential content hashes, self-reference and generated/log/cache/Git contents. Prior snapshots remain unchanged.
+
+
+### Outline-only exchange — 24 October 2026 — brunodu
+
+Existing daily log now contains verified da975b4 push backfill, exact current outline request, planning evidence and final outline. No separate outline artifact, implementation file, new snapshot file, commit or remote write created. Refreshed current state/index/handoff and embedded safe work-boundary checkpoint in REPOSITORY_STATE.md; existing records retained.
+
+
+### Implemented local CI hardening — 24 October 2026 — brunodu
+
+New implementation files: .dockerignore (default deny), .gitignore (generated Python cache only), .github/actionlint.yaml (known runner labels), requirements-dev.txt (pinned test dependencies), scripts/__init__.py, scripts/prepare_build_context.py (explicit new context), scripts/train_fixture_model.py (existing training in temp output), scripts/smoke_api.py (bounded stdlib HTTP checks), tests/test_build_context.py and tests/test_workflow_policies.py (packaging/authorization/admission regression gates). Updated four workflows, Dockerfile, runtime requirements, API tests and README. New narrative evidence/PR/bootstrap plan: docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md. No full Flight Delay implementation. Snapshot for this boundary is created after final memory refresh; old checkpoints retained.
+
+
+### Approved hardening publication — 24 October 2026 — brunodu
+
+Existing 27-path inventory/snapshot retained; new pre-commit checkpoint embedded in REPOSITORY_STATE.md rather than add a 28th path or overwrite the prior snapshot. PR #9 now exists; approval/initial-head/body evidence is in interactions/2026-10-24.md. The source remains the previously validated implementation.

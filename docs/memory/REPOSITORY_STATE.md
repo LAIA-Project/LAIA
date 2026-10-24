@@ -277,3 +277,252 @@ Local develop at d589a50, saved origin/develop equal; no fetch/live GitHub verif
 ### Approved VM documentation commit/push cutoff — 2026-10-22T10:20:33.912373+01:00
 
 José Monsanto approved `docs(vm): disk expansion across all three VMs`, eight memory paths. Refreshed origin/develop unchanged at d589a5047dbdd01c2349bd810c19fe852664169c; created codex/vm-disk-expansion preserving records. Commit/push outcomes pending; successful results deferred to next interaction. Prior proposals pending statements superseded by this approval.
+
+## VM1 release-permission checkpoint — 2026-10-24 — brunodu
+
+Initial local checkout was clean main at 93190bd560d7c20e2a89f3fff5fd570a01927468 with stale origin/main; HTTPS origin https://github.com/LAIA-Project/LAIA.git. Fetched only develop: origin/develop advanced from f2e2186 to 9463b1243fca6540ee9b105ac139d4c820068686. Created codex/fix-release-directory-acl from that base, currently tracking origin/develop until any separately authorized publication. Index was empty and all tracked flags ordinary H before source edits; final check follows in the daily log. No commit or push.
+
+Incoming changes deliberately incorporated by starting the requested task branch at fetched develop: CI/CD summary/review, meeting #2, expanded shared history and two VM snapshots; obsolete diagnostic workflows absent on develop. No merge conflict or contributor-log replacement. The source patch consists only of two explicit 0770 modes. Documentation/memory records and two new snapshots accompany it; intended checkout remains dirty with the requested uncommitted work, not claimed clean.
+
+Checkpoints: snapshots/2026-10-24-brunodu-before-fetch-files.tsv and snapshots/2026-10-24-brunodu-final-files.tsv. Coverage excludes Git internals, dependencies/caches, interaction content and generated snapshots; credential note size/path only, no content hash. Initial comparison with the old Linux-generated 20 October checkpoint found widespread byte differences consistent with Windows checkout line endings; Git initially showed no tracked content changes. Final comparison against the same-platform before-fetch checkpoint records both incoming branch changes and this task's edits; it cannot assign authorship from hashes alone. No separate immediate post-fetch disk snapshot was made before editing; do not interpret the final checkpoint as that earlier instant.
+
+Recent verified fetched history: 9463b12 merge PR #7; 664c231 docs(vm): disk expansion across all three VMs; d589a50 merge PR #6; 25e67cd meeting follow-ups; 02ee6f8 CI/CD summary/review. These are existing commits, not new contributions by this assistant. GitHub-observed Delivery failure and requester-reported VM configuration are documented separately from local Git state.
+
+## Approved local-commit checkpoint — 24 October 2026 — brunodu
+
+Recording reference: 2026-10-24T16:16:26+01:00 (clock reference; operations follow). Branch codex/fix-release-directory-acl; HEAD and saved origin/develop 9463b1243fca6540ee9b105ac139d4c820068686. Approved one local commit, exact subject fix(ci): preserve shared release directory ACL permissions, same 13 paths. No fetch this turn; current remote state not newly queried. Empty index/all ordinary H flags/no unrelated files before staging. Commit outcome pending; no push authorized.
+
+Checkpoint excludes .git, dependencies/caches, interaction contents, standalone snapshots and this overview itself to avoid circular hashes. Credential path metadata only. Prior snapshots preserved. Changed covered hashes since prior final snapshot: docs/memory/HANDOFF_HISTORY.md, docs/memory/INVENTORY.md, docs/memory/PROJECT_STATE.md. These are approval-record refreshes; no source changes since prior checks.
+
+```text
+path	bytes	sha256
+.github/workflows/1_ci.yml	621	7f0f90f2c64fef6740731e484713553af9d322f31e1412dd240d923e766f0ed5
+.github/workflows/2_delivery.yml	3915	ac6207e1e9dd9cbe1cb34ed39b709fb2b51fc7502c66a98c93e728756a80f555
+.github/workflows/3_staging.yml	4230	52035b9e98c05bc57010ce8468ef76381e297062823b9a6602e5823a162ae76b
+.github/workflows/4_deployment.yml	5907	9d6bcc991ce5bd86dbc3d0e8f23515bc41a8dc2c65bdcc054adf636e767b8e6d
+AGENTS.md	15520	83178d469c61251b617f013d43d6058d8ae1c378b57ee74ddd2a6c8ba4093a17
+Dockerfile	128	88e8d4ddacdd8726eb93068cf607d4d735f4f5df96195a76b51fe70c61f923f4
+README.md	20823	ad299b66912a36c8aea062e3cefcd1a4bf779c30b25884792e359b0d0c9bfa05
+app.py	688	956eb9912ab5379b7c9175e4083c183f01e826d4cb94d46f648ebbe6cf419ae5
+docs/MEMORY_RULES.md	13950	4991d3f1552a01d98c50c11ae1ab2367e8da5078b76fb8f2f8399194157d952c
+docs/assignment/groups_v2.pdf	28965	882257615adc64781be757f87138de771d907d21c478e01deab837c3d2f9dc1f
+docs/assignment/mlops_project_flight.v1.1.pdf	265465	e1f44861a94f6cbf9a63c81946fb5a2908fa207e9f8efc8897d76269bf6893f9
+docs/cicd/CICD_SUMMARY.md	6158	2c612a94a533674010eeb3a738720874b11320b5e3832b7937f7d087487a79e3
+docs/cicd/CICD_SUMMARY_REVIEW.md	2634	d491976b01d90e253863e466ba6f3f1160c0e04d1f20c85e9902fcdfbac22947
+docs/cicd/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/cicd/implementation_plan_cicd.md	40338	24f8b4f5170bb76ba7c09ee4964ee039bc777dfcad9d93964793416f7d374dbc
+docs/feature-engineering/DATASET_PLAN.md	22778	a99b9f93d008c58c47a903e4d97ef62ce4a1ce5d3346ce76a7fa287a8918ed4c
+docs/meetings/Ata Reunião 1 10 13.txt	970	745f8a1b4f524c76f5e0710b1c242bb6e8e6785c8114b1cba68a093340dc6ea5
+docs/meetings/Ata Reunião 2 10 20.txt	1751	dcc153090fc6fbb007f5e07ca3c289a0cc7ef3176acf472bab6ce45c6d3c8d10
+docs/memory/HANDOFF_HISTORY.md	9128	6fe6ab9ab8d8dfff9b3f94dbd7f6801eacf6426b35405bbe96efd578338f7f5a
+docs/memory/INVENTORY.md	23587	af31460334bf0373553a086cb9a785495b0b0275ea2862a59381b82fc8152bc6
+docs/memory/OPEN_FINDINGS.md	7870	441ffbd333bd365a45d03146200b24737b7f033f0d68f1c4cddf104e95b62974
+docs/memory/PROJECT_STATE.md	26295	27cb6f52c63626734b5a6dcbd481d2a502de94760da38279af614358443529e5
+docs/planning/IMPLEMENTATION_PLAN.md	82473	78677d16609229c93e7b0598db4b4070b09537978971374f2b68ac3ba60e86ae
+docs/planning/Projeto LAIA Anotarions.pdf	290292	1d3915df48eedf7c03bc05e7587c4be2a5d106ac0ffd24a5de805bc9f10b5cf0
+docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md	18213	d8292c3653acafbda1c981156fd4005d8d931b5ba4018b19b03c3340b11b78cc
+docs/vm/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/vm/VM-configs.md	626	44a3dd4d06825fb80253d1f4680e2165e988eaa71d3d222f2d87d5b29f8f0f1c
+docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md	7527	8a1936aa7f342a2c5105f8a6e4bd6d45eb2f3a1b299cfb8221e11cdf7175b4d8
+docs/vm/VM1_runner_setup.md	7816	a8e3e47ea7c014b39443c45386f4d5f8ccd2865133279c35ddfa040514b6d841
+docs/vm/VM_USERS_CONFIG.md	7437	1f6c0c0719233d9b085cf4aac3d5d45d6f2f5ffa5efeac652a9a80876d9c3647
+docs/vm/vm-pws.txt	11	METADATA_ONLY_SECRET
+model_data/model.pkl	991	9518ebbd9500c9438be5a1b0d509f8f8eca432d36b9b0cddc0df6118a2a7ba41
+requirements.txt	46	453808effc73fcf55d5890f4a62b0ffe42349a11abac4a4f2148ce6fb38f778c
+test_api.py	888	6e41a726fea1880d13635e0f3e769e1c02d369925dcd333bf87b7ad0f69d6dd2
+train.py	349	02fb13a138736560b09013961a6c9358b66b88c7a727e80691c25927ae69f610
+```
+
+Recent verified pre-commit history remains 9463b12, 664c231 and d589a50. Do not infer a new commit hash or successful push from this pending entry. Successful post-cutoff results/final reply belong in next-interaction backfill, not an extra commit.
+
+
+## Push-only preflight checkpoint — 24 October 2026 — brunodu
+
+HEAD da975b4419c5d429a587fca9111b440bcddf2f62; branch codex/fix-release-directory-acl; existing parent 9463b12 and subject fix(ci): preserve shared release directory ACL permissions verified. Initial intake clean; ordinary flags/empty index. HTTPS origin LAIA-Project/LAIA. Pre-push git ls-remote returned no refs/heads/codex/fix-release-directory-acl (exit 0). Saved origin/develop remains 9463b12; no fetch or claim of current remote develop. No incoming changes to merge.
+
+Previous successful local-commit cutoff is backfilled. Now expected six uncommitted memory/index/log/overview files; no source or standalone snapshot changes. Authorized push transfers existing da975b4 only; these new records stay local, with no additional commit/amend/stash/reset. Outcome pending.
+
+Safe file checkpoint excludes .git, dependency/cache directories, interaction/snapshot content and this overview; credential metadata only, no content hash. Earlier snapshots retained.
+
+```text
+path	bytes	sha256
+.github/workflows/1_ci.yml	621	7f0f90f2c64fef6740731e484713553af9d322f31e1412dd240d923e766f0ed5
+.github/workflows/2_delivery.yml	3915	ac6207e1e9dd9cbe1cb34ed39b709fb2b51fc7502c66a98c93e728756a80f555
+.github/workflows/3_staging.yml	4230	52035b9e98c05bc57010ce8468ef76381e297062823b9a6602e5823a162ae76b
+.github/workflows/4_deployment.yml	5907	9d6bcc991ce5bd86dbc3d0e8f23515bc41a8dc2c65bdcc054adf636e767b8e6d
+AGENTS.md	15520	83178d469c61251b617f013d43d6058d8ae1c378b57ee74ddd2a6c8ba4093a17
+Dockerfile	128	88e8d4ddacdd8726eb93068cf607d4d735f4f5df96195a76b51fe70c61f923f4
+README.md	20823	ad299b66912a36c8aea062e3cefcd1a4bf779c30b25884792e359b0d0c9bfa05
+app.py	688	956eb9912ab5379b7c9175e4083c183f01e826d4cb94d46f648ebbe6cf419ae5
+docs/MEMORY_RULES.md	13950	4991d3f1552a01d98c50c11ae1ab2367e8da5078b76fb8f2f8399194157d952c
+docs/assignment/groups_v2.pdf	28965	882257615adc64781be757f87138de771d907d21c478e01deab837c3d2f9dc1f
+docs/assignment/mlops_project_flight.v1.1.pdf	265465	e1f44861a94f6cbf9a63c81946fb5a2908fa207e9f8efc8897d76269bf6893f9
+docs/cicd/CICD_SUMMARY.md	6158	2c612a94a533674010eeb3a738720874b11320b5e3832b7937f7d087487a79e3
+docs/cicd/CICD_SUMMARY_REVIEW.md	2634	d491976b01d90e253863e466ba6f3f1160c0e04d1f20c85e9902fcdfbac22947
+docs/cicd/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/cicd/implementation_plan_cicd.md	40338	24f8b4f5170bb76ba7c09ee4964ee039bc777dfcad9d93964793416f7d374dbc
+docs/feature-engineering/DATASET_PLAN.md	22778	a99b9f93d008c58c47a903e4d97ef62ce4a1ce5d3346ce76a7fa287a8918ed4c
+docs/meetings/Ata Reunião 1 10 13.txt	970	745f8a1b4f524c76f5e0710b1c242bb6e8e6785c8114b1cba68a093340dc6ea5
+docs/meetings/Ata Reunião 2 10 20.txt	1751	dcc153090fc6fbb007f5e07ca3c289a0cc7ef3176acf472bab6ce45c6d3c8d10
+docs/memory/HANDOFF_HISTORY.md	9617	23957dd5c058dd99cde77618ea93ea2d343597a540e72f250d2123741bac786b
+docs/memory/INVENTORY.md	24015	c62075f22753b2ed5b5eb0d0c8f48e3e0a73868bd28a2c2468bd3ea311958611
+docs/memory/OPEN_FINDINGS.md	7870	441ffbd333bd365a45d03146200b24737b7f033f0d68f1c4cddf104e95b62974
+docs/memory/PROJECT_STATE.md	26914	c93be545b76e0c98cb0f14764180513a5e6f4574a796f82c576b506fca289303
+docs/planning/IMPLEMENTATION_PLAN.md	82473	78677d16609229c93e7b0598db4b4070b09537978971374f2b68ac3ba60e86ae
+docs/planning/Projeto LAIA Anotarions.pdf	290292	1d3915df48eedf7c03bc05e7587c4be2a5d106ac0ffd24a5de805bc9f10b5cf0
+docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md	18213	d8292c3653acafbda1c981156fd4005d8d931b5ba4018b19b03c3340b11b78cc
+docs/vm/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/vm/VM-configs.md	626	44a3dd4d06825fb80253d1f4680e2165e988eaa71d3d222f2d87d5b29f8f0f1c
+docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md	7527	8a1936aa7f342a2c5105f8a6e4bd6d45eb2f3a1b299cfb8221e11cdf7175b4d8
+docs/vm/VM1_runner_setup.md	7816	a8e3e47ea7c014b39443c45386f4d5f8ccd2865133279c35ddfa040514b6d841
+docs/vm/VM_USERS_CONFIG.md	7437	1f6c0c0719233d9b085cf4aac3d5d45d6f2f5ffa5efeac652a9a80876d9c3647
+docs/vm/vm-pws.txt	11	METADATA_ONLY_SECRET
+model_data/model.pkl	991	9518ebbd9500c9438be5a1b0d509f8f8eca432d36b9b0cddc0df6118a2a7ba41
+requirements.txt	46	453808effc73fcf55d5890f4a62b0ffe42349a11abac4a4f2148ce6fb38f778c
+test_api.py	888	6e41a726fea1880d13635e0f3e769e1c02d369925dcd333bf87b7ad0f69d6dd2
+train.py	349	02fb13a138736560b09013961a6c9358b66b88c7a727e80691c25927ae69f610
+```
+
+Existing verified history: da975b4, parent 9463b12, preceding 664c231. These are local commit facts, not proof of push success. Push/final reply will be verified and deferred for next-interaction backfill; current expected dirty state must be reported.
+
+
+## Outline-only work-boundary checkpoint — 24 October 2026 — brunodu
+
+Local HEAD da975b4419c5d429a587fca9111b440bcddf2f62, same saved origin task-branch ref/upstream, six known unstaged memory files, no staged/untracked work or special flags. No fetch/live remote query in this turn; prior actual push and ls-remote verification backfilled. No new commit, source change, runtime check or VM operation.
+
+Safe checkpoint excludes Git/dependencies/caches, interaction/snapshot contents and this overview; credential metadata only. Previous standalone snapshots retained.
+
+```text
+path	bytes	sha256
+.github/workflows/1_ci.yml	621	7f0f90f2c64fef6740731e484713553af9d322f31e1412dd240d923e766f0ed5
+.github/workflows/2_delivery.yml	3915	ac6207e1e9dd9cbe1cb34ed39b709fb2b51fc7502c66a98c93e728756a80f555
+.github/workflows/3_staging.yml	4230	52035b9e98c05bc57010ce8468ef76381e297062823b9a6602e5823a162ae76b
+.github/workflows/4_deployment.yml	5907	9d6bcc991ce5bd86dbc3d0e8f23515bc41a8dc2c65bdcc054adf636e767b8e6d
+AGENTS.md	15520	83178d469c61251b617f013d43d6058d8ae1c378b57ee74ddd2a6c8ba4093a17
+Dockerfile	128	88e8d4ddacdd8726eb93068cf607d4d735f4f5df96195a76b51fe70c61f923f4
+README.md	20823	ad299b66912a36c8aea062e3cefcd1a4bf779c30b25884792e359b0d0c9bfa05
+app.py	688	956eb9912ab5379b7c9175e4083c183f01e826d4cb94d46f648ebbe6cf419ae5
+docs/MEMORY_RULES.md	13950	4991d3f1552a01d98c50c11ae1ab2367e8da5078b76fb8f2f8399194157d952c
+docs/assignment/groups_v2.pdf	28965	882257615adc64781be757f87138de771d907d21c478e01deab837c3d2f9dc1f
+docs/assignment/mlops_project_flight.v1.1.pdf	265465	e1f44861a94f6cbf9a63c81946fb5a2908fa207e9f8efc8897d76269bf6893f9
+docs/cicd/CICD_SUMMARY.md	6158	2c612a94a533674010eeb3a738720874b11320b5e3832b7937f7d087487a79e3
+docs/cicd/CICD_SUMMARY_REVIEW.md	2634	d491976b01d90e253863e466ba6f3f1160c0e04d1f20c85e9902fcdfbac22947
+docs/cicd/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/cicd/implementation_plan_cicd.md	40338	24f8b4f5170bb76ba7c09ee4964ee039bc777dfcad9d93964793416f7d374dbc
+docs/feature-engineering/DATASET_PLAN.md	22778	a99b9f93d008c58c47a903e4d97ef62ce4a1ce5d3346ce76a7fa287a8918ed4c
+docs/meetings/Ata Reunião 1 10 13.txt	970	745f8a1b4f524c76f5e0710b1c242bb6e8e6785c8114b1cba68a093340dc6ea5
+docs/meetings/Ata Reunião 2 10 20.txt	1751	dcc153090fc6fbb007f5e07ca3c289a0cc7ef3176acf472bab6ce45c6d3c8d10
+docs/memory/HANDOFF_HISTORY.md	10206	dba3c98e3191d67b4de7a288f62d5875aa3b2fc7be9f3e9b43f68e894b735c0a
+docs/memory/INVENTORY.md	24442	7c8ec6a0c8a0295a8ef4a2e29fb5275a000b0e64c507baf01d33a7e0e09a5b2b
+docs/memory/OPEN_FINDINGS.md	7870	441ffbd333bd365a45d03146200b24737b7f033f0d68f1c4cddf104e95b62974
+docs/memory/PROJECT_STATE.md	28062	dc787858a8ad5028f90673e7a0e431fd54b350d66a32703d5550150593f09161
+docs/planning/IMPLEMENTATION_PLAN.md	82473	78677d16609229c93e7b0598db4b4070b09537978971374f2b68ac3ba60e86ae
+docs/planning/Projeto LAIA Anotarions.pdf	290292	1d3915df48eedf7c03bc05e7587c4be2a5d106ac0ffd24a5de805bc9f10b5cf0
+docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md	18213	d8292c3653acafbda1c981156fd4005d8d931b5ba4018b19b03c3340b11b78cc
+docs/vm/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/vm/VM-configs.md	626	44a3dd4d06825fb80253d1f4680e2165e988eaa71d3d222f2d87d5b29f8f0f1c
+docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md	7527	8a1936aa7f342a2c5105f8a6e4bd6d45eb2f3a1b299cfb8221e11cdf7175b4d8
+docs/vm/VM1_runner_setup.md	7816	a8e3e47ea7c014b39443c45386f4d5f8ccd2865133279c35ddfa040514b6d841
+docs/vm/VM_USERS_CONFIG.md	7437	1f6c0c0719233d9b085cf4aac3d5d45d6f2f5ffa5efeac652a9a80876d9c3647
+docs/vm/vm-pws.txt	11	METADATA_ONLY_SECRET
+model_data/model.pkl	991	9518ebbd9500c9438be5a1b0d509f8f8eca432d36b9b0cddc0df6118a2a7ba41
+requirements.txt	46	453808effc73fcf55d5890f4a62b0ffe42349a11abac4a4f2148ce6fb38f778c
+test_api.py	888	6e41a726fea1880d13635e0f3e769e1c02d369925dcd333bf87b7ad0f69d6dd2
+train.py	349	02fb13a138736560b09013961a6c9358b66b88c7a727e80691c25927ae69f610
+```
+
+Only planning/memory records changed after the verified push. Exact current prompt, reviewer actions and final outline are in the daily log; real Delivery-to-Staging/flight-service/production validation remains pending.
+
+
+## Local CI hardening checkpoint — 24 October 2026 — brunodu
+
+HEAD remains da975b4419c5d429a587fca9111b440bcddf2f62 on codex/fix-release-directory-acl; upstream same saved task ref. Existing six local memory changes preserved and extended. No staged work or special flags. New implementation remains uncommitted, no new push/PR/merge/workflow execution. Local Linux suite 24 passed; pinned actionlint/ShellCheck, actual synthetic Docker exclusion, nonroot training and runtime model/user/filesystem/HTTP checks passed. Original app.py/train.py/model unchanged.
+
+Checkpoint docs/memory/snapshots/2026-10-24-ci-hardening-local-files.tsv, 46 entries. Coverage excludes Git/dependencies/caches, logs/snapshots and this mutable overview; credential metadata only. Previous checkpoints retained. Compared with pre-hardening final snapshot (also includes intervening memory updates):
+
+```text
+added: .dockerignore
+added: .github/actionlint.yaml
+changed: .github/workflows/1_ci.yml
+changed: .github/workflows/2_delivery.yml
+changed: .github/workflows/3_staging.yml
+changed: .github/workflows/4_deployment.yml
+added: .gitignore
+changed: Dockerfile
+changed: README.md
+added: docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md
+changed: docs/memory/HANDOFF_HISTORY.md
+changed: docs/memory/INVENTORY.md
+changed: docs/memory/OPEN_FINDINGS.md
+changed: docs/memory/PROJECT_STATE.md
+added: requirements-dev.txt
+changed: requirements.txt
+added: scripts/__init__.py
+added: scripts/prepare_build_context.py
+added: scripts/smoke_api.py
+added: scripts/train_fixture_model.py
+changed: test_api.py
+added: tests/test_build_context.py
+added: tests/test_workflow_policies.py
+```
+
+Remote observations from this turn: develop 9463b12, main ffb0809b, both protected:false, no open PR at query time. Repository settings not changed. Workflow definitions on default main and actual VM/registry chain remain pending reviewed integration; local image label is explicitly local-uncommitted. No claim of live infrastructure success.
+
+
+## Approved CI hardening pre-commit checkpoint — 24 October 2026 — brunodu
+
+Branch codex/fix-release-directory-acl, pre-commit HEAD and live remote task ref da975b4419c5d429a587fca9111b440bcddf2f62. Live develop remains 9463b12; no incoming records or merge conflict. Initial index empty, exact 27 approved paths, all flags ordinary H. Source/document hashes matched prior tested snapshot before adding approval/PR metadata. PR #9 to develop created 2026-10-24T16:36:59Z with initial old head; new commit/push outcome pending. No merge or manual workflow dispatch.
+
+Embedded checkpoint preserves prior standalone snapshots and approved path scope. Git/dependency/cache, interaction/snapshot contents and this mutable overview excluded; credential metadata only.
+
+```text
+path	bytes	sha256
+.dockerignore	177	f6e57797df2cb2230b51ac2f5aad546aabd606c679ebd791ec312bcccc60e07a
+.github/actionlint.yaml	97	dc9586190e1aa63fd5df96db116152ad424c9badf47932073be82f83be083413
+.github/workflows/1_ci.yml	2534	cf9912a779792c285bc0885f03f93a7d4a1a84666d5f6890ebf348b643fb8f3b
+.github/workflows/2_delivery.yml	5198	9dcd39340a6ee27c1816ad00663da279eb2643be35a088aca598ec13afdbc39a
+.github/workflows/3_staging.yml	6126	6c2281dc72e4078787438110c6c94a694d7436c0aac09497d7adde8a1437533e
+.github/workflows/4_deployment.yml	5974	b2cd307b9598be57d0b5368f80100ed098375c61fd9ff1c408670140d000ab0c
+.gitignore	45	4cb18d750ab3d36453c88d0f1b380636848f501dadf444d3e442f2b7254ffe5f
+AGENTS.md	15520	83178d469c61251b617f013d43d6058d8ae1c378b57ee74ddd2a6c8ba4093a17
+Dockerfile	381	584f11fcc7d72d1c990e5b7f9fe2c237823bf7d3745e1254b9abd633034d41ce
+README.md	19259	2bf9f444a86bd23f83137a1c758682a44d606aee806d017c475f143995c93423
+app.py	688	956eb9912ab5379b7c9175e4083c183f01e826d4cb94d46f648ebbe6cf419ae5
+docs/MEMORY_RULES.md	13950	4991d3f1552a01d98c50c11ae1ab2367e8da5078b76fb8f2f8399194157d952c
+docs/assignment/groups_v2.pdf	28965	882257615adc64781be757f87138de771d907d21c478e01deab837c3d2f9dc1f
+docs/assignment/mlops_project_flight.v1.1.pdf	265465	e1f44861a94f6cbf9a63c81946fb5a2908fa207e9f8efc8897d76269bf6893f9
+docs/cicd/CICD_SUMMARY.md	6158	2c612a94a533674010eeb3a738720874b11320b5e3832b7937f7d087487a79e3
+docs/cicd/CICD_SUMMARY_REVIEW.md	2634	d491976b01d90e253863e466ba6f3f1160c0e04d1f20c85e9902fcdfbac22947
+docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md	11194	af4b0bcb104aea56fa8e78f63bb82751d5ce1ca9a83977b6985211c570a1cca3
+docs/cicd/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/cicd/implementation_plan_cicd.md	40338	24f8b4f5170bb76ba7c09ee4964ee039bc777dfcad9d93964793416f7d374dbc
+docs/feature-engineering/DATASET_PLAN.md	22778	a99b9f93d008c58c47a903e4d97ef62ce4a1ce5d3346ce76a7fa287a8918ed4c
+docs/meetings/Ata Reunião 1 10 13.txt	970	745f8a1b4f524c76f5e0710b1c242bb6e8e6785c8114b1cba68a093340dc6ea5
+docs/meetings/Ata Reunião 2 10 20.txt	1751	dcc153090fc6fbb007f5e07ca3c289a0cc7ef3176acf472bab6ce45c6d3c8d10
+docs/memory/HANDOFF_HISTORY.md	11448	cef799ede18fe979550c4409697f0ff9fb1d51b9889fa55d1867b466ede6360f
+docs/memory/INVENTORY.md	25700	8e23ef8373357188831757752a963a78a96420b67f0eff8b7484994865d3d1da
+docs/memory/OPEN_FINDINGS.md	8805	fa78e753eb83b7dfca11032adb87d330279827f2423031a28c702853e52259f2
+docs/memory/PROJECT_STATE.md	29996	fc7ab1b02b6fc5127865d89f22576296b63d039e56e3ba5331fc3b6b58f47166
+docs/planning/IMPLEMENTATION_PLAN.md	82473	78677d16609229c93e7b0598db4b4070b09537978971374f2b68ac3ba60e86ae
+docs/planning/Projeto LAIA Anotarions.pdf	290292	1d3915df48eedf7c03bc05e7587c4be2a5d106ac0ffd24a5de805bc9f10b5cf0
+docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md	18213	d8292c3653acafbda1c981156fd4005d8d931b5ba4018b19b03c3340b11b78cc
+docs/vm/THREE_VM_CONFIGURATION_SHEET.md	87194	9e0a9fe713c8f83867ebb334bd5fe07458127d88967bf92f8f7c6a83d23c2c55
+docs/vm/VM-configs.md	626	44a3dd4d06825fb80253d1f4680e2165e988eaa71d3d222f2d87d5b29f8f0f1c
+docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md	7527	8a1936aa7f342a2c5105f8a6e4bd6d45eb2f3a1b299cfb8221e11cdf7175b4d8
+docs/vm/VM1_runner_setup.md	7816	a8e3e47ea7c014b39443c45386f4d5f8ccd2865133279c35ddfa040514b6d841
+docs/vm/VM_USERS_CONFIG.md	7437	1f6c0c0719233d9b085cf4aac3d5d45d6f2f5ffa5efeac652a9a80876d9c3647
+docs/vm/vm-pws.txt	11	METADATA_ONLY_SECRET
+model_data/model.pkl	991	9518ebbd9500c9438be5a1b0d509f8f8eca432d36b9b0cddc0df6118a2a7ba41
+requirements-dev.txt	214	13cbf88f58ce95a6727871dfcf767f5e7d4d7da7c0eaa73d5016b087219e8975
+requirements.txt	362	e21240c0ac4c3405013326328400f6a0820652f3a626dd57cc8d04da7b5b05e2
+scripts/__init__.py	59	5367f3103f4057ff9ed931c70ee160ca16177f3d2201d2346956b8a6e3d30412
+scripts/prepare_build_context.py	1299	fdef06b67446537e197239b82e0dca4d2c873b97aaa63dffb7bebd9d8714429f
+scripts/smoke_api.py	2304	091fe5fa860f0420117d5cb2ae923119967bc199fa513ddfb51b7d9b900fc259
+scripts/train_fixture_model.py	1123	02d68d7c11d8fbe07098c3c9425bedccae1000f607c38e2dc3984130cb2cb1ba
+test_api.py	2199	72867680dfcd5acab1b72a95f8fc393fbbda7f0da553c544ab19054b6538fe8a
+tests/test_build_context.py	1254	619d837137400a33cfdfb41c79fa6053cb17798c6e5a2fe45696a22c0693ac9c
+tests/test_workflow_policies.py	3664	41aae938b4cd324e9973770f3d51119ede78765e053fc2fb2f4ccc5f329e7465
+train.py	349	02fb13a138736560b09013961a6c9358b66b88c7a727e80691c25927ae69f610
+```
+
+Existing observed commits da975b4, 9463b12, 664c231 retained; no new commit hash inferred. Approved pending subject ci: isolate Iris builds and validate trusted releases. After successful commit/push only read-only verification is planned; actual results/PR new head/CI status/final reply are deferred to next interaction.

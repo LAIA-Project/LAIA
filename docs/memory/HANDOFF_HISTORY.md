@@ -37,3 +37,35 @@ José Monsanto performed guided disk expansion on all three VMs; final root size
 ### Approved VM documentation commit/push cutoff — 2026-10-22T10:20:33.912373+01:00
 
 José Monsanto approved `docs(vm): disk expansion across all three VMs`, eight memory paths. Refreshed origin/develop unchanged at d589a5047dbdd01c2349bd810c19fe852664169c; created codex/vm-disk-expansion preserving records. Commit/push outcomes pending; successful results deferred to next interaction. Prior proposals pending statements superseded by this approval.
+
+## 24 October 2026 — VM1 release permissions — brunodu
+
+brunodu supplied an English infrastructure handoff, then explicitly requested Chinese replies. The handoff authorizes minimal Delivery/Staging fixes, local checks and documentation; actual commit/push/merge/rerun/deployment remain unapproved. Preserve the reported manual-server provenance separately from repository changes.
+
+Fetched develop and created codex/fix-release-directory-acl at 9463b12 without dropping local intake records. Exactly two source lines add -m 0770. Local WSL Linux ACL validation passed for fresh and existing shared directories under umask 022/077; legacy 0755 directories cannot be repaired by the nonowner Staging account. YAML parsing and eight Bash syntax checks passed. No VM connection, training, build, workflow execution or external write occurred in this exchange. Detailed evidence: ../vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md and interactions/2026-10-24.md.
+
+Consolidated incoming José Monsanto records and appended brunodu's previously deferred 22 October read-only exchange. Existing 664c231 disk-expansion commit is verified in fetched history; missing original post-cutoff reply/push-verification evidence remains explicitly unavailable. No authorship inferred from Git configuration.
+
+### 24 October local-commit approval — brunodu
+
+Approved the prior exact subject and 13-file scope for one local commit only. Existing source/checks unchanged; Git author configured as Bruno Su Du, requester independently confirmed as brunodu. No active local hooks/custom hooks path. Actual commit hash is unknown before execution; observe it after the logging cutoff and backfill next interaction. Push and all other remote mutations remain unapproved.
+
+
+### Push-only continuation — 24 October 2026 — brunodu
+
+Backfilled the verified da975b4 local commit and exact previous final reply under BDU-20261024-12. User requested push, independently of prior commit approval. Destination is the same task branch on origin; remote ref absent at read-only preflight. Publish the existing commit only. No extra commit/amend or remote PR/merge. Routine backfill makes memory dirty; preserve it and report it rather than claiming a clean checkout.
+
+
+### CI/CD ownership outline — 24 October 2026 — brunodu
+
+Backfilled verified previous task-branch push and exact reply. User requested only a simple detailed ordered outline, preserving collaboration interfaces for model/API/other owners. One read-only subagent independently checked sequencing; parent centralized logging, no concurrent writes. Outline emphasizes Docker-context exclusion before develop merges that auto-publish, and controlled default-main workflow definition updates before using revised workflow_run behavior. No code/remote state changed in this planning turn.
+
+
+### Existing-interface CI hardening implementation — 24 October 2026 — brunodu
+
+Implemented requested independent local portions of steps 2–5, retaining four stages and original Iris training/API code. New allowlist/context/fresh-model/smoke helpers and tests; exact dependencies and image digests; hosted no-publication CI; trusted handoff checks; manual-only production definition. Twenty-four Linux tests and container/context identity/API checks passed locally. Full evidence and proposed PR body in ../cicd/CI_VALIDATION_AND_COMMISSIONING.md. No GitHub settings/write, new commit/push/PR/merge, Actions rerun or VM connection in this turn. Prepare exact commit/push/PR request; peer review and real integration are still necessary.
+
+
+### 24 October hardening approval and PR provenance — brunodu
+
+Approved new Conventional Commit/push and the preceding PR proposal. Created PR #9 before final cutoff so its actual URL is included in records, then prepare the same approved 27 paths for publication. Initial PR head da975b4 will update after push; do not report new code remote before verification. No source modifications/retest needed this turn. Commit/push/new-head/CI outcomes pending; no merge or real VM chain authorized.

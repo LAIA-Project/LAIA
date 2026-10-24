@@ -16,20 +16,40 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.path == '.github/workflows/1_ci.yml' &&
       github.event.workflow_run.head_branch == 'develop' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [ self-hosted, flight-training ]
+    timeout-minutes: 30
     steps:
       # Check out the exact commit CI tested, not the default-branch state github.sha would give here.
       - name: Checkout tested source
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Check release storage and create isolated training directory
+        run: |
+          set -euo pipefail
+          command -v docker
+          command -v jq
+          command -v python3
+          docker info > /dev/null
+          test -w /srv/releases || { echo "::error::/srv/releases is missing or not writable"; exit 1; }
+          install -d -m 0770 "/srv/releases/r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          TRAIN_DIR=$(mktemp -d "${RUNNER_TEMP}/laia-training.XXXXXX")
+          install -d "$TRAIN_DIR/model_data"
+          cp train.py requirements.txt "$TRAIN_DIR/"
+          echo "TRAIN_DIR=$TRAIN_DIR" >> "$GITHUB_ENV"
+          echo "BUILD_CONTEXT=$TRAIN_DIR/context" >> "$GITHUB_ENV"
       - name: Train model in container
         run: |
+          set -euo pipefail
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -v "$PWD:/work" -w /work python:3.10 \
-            sh -c "pip install --user -r requirements.txt && python train.py"
+            -e OPENBLAS_NUM_THREADS=1 -v "$TRAIN_DIR:/work" -w /work \
+            python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d \
+            sh -c "pip install --no-cache-dir --user -r requirements.txt && python train.py"
+          python3 scripts/prepare_build_context.py --model "$TRAIN_DIR/model_data/model.pkl" --output "$BUILD_CONTEXT"
       - name: Lowercase repo name for GHCR
         id: img
         run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
@@ -45,8 +65,9 @@ jobs:
         id: build
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ${{ env.BUILD_CONTEXT }}
           push: true
+          labels: org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
           tags: ghcr.io/${{ steps.img.outputs.repo }}/ml-flask-app:r${{ github.run_id }}-${{ github.run_attempt }}
       - name: Write candidate manifest
         env:
@@ -68,7 +89,7 @@ jobs:
             --arg ci_run_id "$CI_RUN_ID" \
             --arg delivery_run_id "$GITHUB_RUN_ID" \
             --arg delivery_attempt "$GITHUB_RUN_ATTEMPT" \
-            --arg model_sha256 "$(sha256sum model_data/model.pkl | cut -d' ' -f1)" \
+            --arg model_sha256 "$(sha256sum "$TRAIN_DIR/model_data/model.pkl" | cut -d' ' -f1)" \
             --arg image "${IMAGE_REPO}@${IMAGE_DIGEST}" \
             --arg created "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{release_id: $release_id, phase: "candidate", created: $created,
@@ -76,7 +97,7 @@ jobs:
               training: {delivery_run_id: $delivery_run_id, attempt: $delivery_attempt, model_sha256: $model_sha256},
               serving: {image: $image},
               previous_sha256: null}' > candidate.json
-          install -d "/srv/releases/${RELEASE_ID}"
+          install -d -m 0770 "/srv/releases/${RELEASE_ID}"
           cp candidate.json "/srv/releases/${RELEASE_ID}/candidate.json"
           cat candidate.json
       - name: Upload candidate manifest

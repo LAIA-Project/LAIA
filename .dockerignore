@@ -1,0 +1,9 @@
+# Default deny: only runtime build inputs belong in the Docker context.
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!app.py
+!model_data/
+model_data/**
+!model_data/model.pkl
