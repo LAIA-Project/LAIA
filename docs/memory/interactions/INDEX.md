@@ -110,3 +110,12 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-10-22T10:17:51.234259+01:00: VM-COMMIT-MESSAGE-REVISION, José Monsanto; [requested revised commit subject](2026-10-22.md), fresh approval pending.
 
 - 2026-10-22T10:20:33.912373+01:00: VM-COMMIT-APPROVED, José Monsanto; exact revised subject/eight paths/branch/push approved; fetch unchanged, task branch created; cutoff outcomes pending.
+
+- 2026-10-22, original clock times unavailable; late record added 2026-10-24: [BDU-20261022-BACKFILL](2026-10-22.md), brunodu; separate read-only CI/CD investigation, identity, original request/attachment and exact visible replies. Existing José Monsanto records preserved; recording deferred originally at brunodu's express no-write request. Original event time is not the backfill time.
+
+- 2026-10-24, original prompt times unavailable: [BDU-20261024-01 onward](2026-10-24.md), brunodu; VM1 manual infrastructure handoff, permission implementation authorization, Chinese reply preference, fetched develop/task branch, Linux ACL and YAML/Bash checks, documentation and Conventional Commit proposal. No commit, push, PR, merge, rerun or deployment. Related manual VM work is supplied evidence, not assistant execution.
+
+- Historical reconciliation recorded 2026-10-24: incoming VM-COMMIT-APPROVED cutoff retained. Commit 664c231 verified in fetched develop; original post-cutoff final reply and independent push-check output unavailable in this chat. No fabricated transcript or remote outcome.
+
+
+- 2026-10-24, clock reference 16:16:26+01:00, original prompt time unavailable: [BDU-20261024-10 and commit cutoff](2026-10-24.md), brunodu; approved one local Conventional Commit with the previously proposed exact subject and 13 paths. Commit outcome pending at cutoff; no push or remote operation authorized. Successful verification/final reply deferred for next-interaction backfill.

@@ -76,7 +76,7 @@ jobs:
               training: {delivery_run_id: $delivery_run_id, attempt: $delivery_attempt, model_sha256: $model_sha256},
               serving: {image: $image},
               previous_sha256: null}' > candidate.json
-          install -d "/srv/releases/${RELEASE_ID}"
+          install -d -m 0770 "/srv/releases/${RELEASE_ID}"
           cp candidate.json "/srv/releases/${RELEASE_ID}/candidate.json"
           cat candidate.json
       - name: Upload candidate manifest

@@ -45,3 +45,11 @@ See `docs/cicd/CICD_SUMMARY_REVIEW.md`: summary overstates guaranteed record cre
 ### Meeting #2 follow-up scope — 2026-10-20T20:55:15+01:00
 
 New minutes lines propose external app exposure/Nginx, MLflow/script/promotion, Compose and personal-machine code import. Owners/deadlines, routing/VPN details, promotion gates and supplied code/tutorial evidence remain unspecified. No implementation authorized by minutes review; no issues created.
+
+### F16 — Shared release-directory ACL mask — 2026-10-24 — brunodu
+
+Delivery 39755307580 failed at manifest storage (verified GitHub job/log read). Requester-supplied handoff reports the missing /srv/releases and parent ACLs were fixed manually on VM1, then reproduces install -d masking inherited runner write access. Local correction adds -m 0770 in Delivery and Staging only; Linux ACL and YAML/Bash checks passed. Real-run verification remains pending. Existing 0755 Training-owned release directories cannot be repaired by Staging; owner/admin repair needs an explicitly authorized operation. See ../vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md.
+
+F06 remains open: the inspected historical run's image build/publication succeeded before manifest failure; current whole-repository build context can include the tracked credential note. No image contents inspected or secret copied. Review build exclusions before authorizing another build/publication; no Docker/credential changes in this patch.
+
+Historical cutoff evidence: commit 664c231 exists in fetched develop history, but this chat lacks José Monsanto's original post-cutoff final reply and independent push-verification output. Preserve the gap; do not reconstruct it from the merge alone.

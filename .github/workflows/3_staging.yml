@@ -81,7 +81,7 @@ jobs:
             --arg time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{release_id: $release_id, phase: "staging", result: $result, staging_run_id: $run_id,
               validated_at: $time, previous_sha256: $previous}' > staged/staging.json
-          install -d "/srv/releases/${RELEASE_ID}"
+          install -d -m 0770 "/srv/releases/${RELEASE_ID}"
           cp staged/staging.json "/srv/releases/${RELEASE_ID}/staging.json"
           cat staged/staging.json
       # Named by tree hash so deployment can look a release up from the content that landed on main.
