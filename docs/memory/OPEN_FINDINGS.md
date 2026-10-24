@@ -53,3 +53,9 @@ Delivery 39755307580 failed at manifest storage (verified GitHub job/log read). 
 F06 remains open: the inspected historical run's image build/publication succeeded before manifest failure; current whole-repository build context can include the tracked credential note. No image contents inspected or secret copied. Review build exclusions before authorizing another build/publication; no Docker/credential changes in this patch.
 
 Historical cutoff evidence: commit 664c231 exists in fetched develop history, but this chat lacks José Monsanto's original post-cutoff final reply and independent push-verification output. Preserve the gap; do not reconstruct it from the merge alone.
+
+### F06 local packaging remedy and F17 commissioning gate — 24 October 2026 — brunodu
+
+Local default-deny Docker context, explicit COPY and isolated allowlisted context helper implemented; actual synthetic exclusion and runtime filesystem checks passed. Existing credential note unchanged, never read/copied; any historical image exposure not inspected or claimed resolved. Local remedy is not remotely active until reviewed integration.
+
+F17: default-main workflow_run definitions must be updated deliberately; current new source includes manual-only production so main synchronization will not automatically deploy once integrated. Old definitions may run on the first develop push. Real reviewed CI push event rerun/Delivery/Staging acceptance, branch protection enforcement and peer review remain pending. Manual CI dispatch deliberately cannot bypass Delivery push admission. See ../cicd/CI_VALIDATION_AND_COMMISSIONING.md.

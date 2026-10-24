@@ -119,3 +119,15 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 
 
 - 2026-10-24, clock reference 16:16:26+01:00, original prompt time unavailable: [BDU-20261024-10 and commit cutoff](2026-10-24.md), brunodu; approved one local Conventional Commit with the previously proposed exact subject and 13 paths. Commit outcome pending at cutoff; no push or remote operation authorized. Successful verification/final reply deferred for next-interaction backfill.
+
+
+- 2026-10-24, recording clock reference 16:20:45+01:00; original message/action times unavailable: [BDU-20261024-12 onward](2026-10-24.md), brunodu; backfill successful da975b4 local commit/verification/exact final reply; separate push-only authorization to origin/codex/fix-release-directory-acl. Preflight destination ref absent. No new commit or PR/merge. Push outcome pending; current memory backfill remains uncommitted.
+
+
+- 2026-10-24, recording reference 16:25:15+01:00, original times unavailable: [BDU-20261024-14 onward](2026-10-24.md), brunodu; previous push success/exact reply backfilled; ordered CI/CD-only outline with model/API/infrastructure/monitoring interfaces, planning only. One read-only independent review; no implementation or remote mutation.
+
+
+- 2026-10-24, recording reference 16:33:43+01:00, original message clock time unavailable: [BDU-20261024-17 onward](2026-10-24.md), brunodu; explicit implementation of existing-interface CI/CD steps 2–5, skipping alignment. Safe packaging/pinned dependencies/hosted CI/strict handoffs/manual production source; 24 Linux tests and actual local container/context checks passed. No new commit/push/PR/merge/Actions/VM operation; remote integration/peer review pending.
+
+
+- 2026-10-24, approval clock reference 17:33:43+01:00, original prompt time unavailable: [BDU-20261024-23 onward](2026-10-24.md), brunodu; approved 27-file new Conventional Commit, task-branch push and PR proposal. PR #9 actually opened at 17:36:59+01:00 before cutoff; initial head da975b4, new commit/push results pending. No merge, real Delivery/Staging or production deployment. Successful cutoff results/final reply deferred for next-interaction backfill.
