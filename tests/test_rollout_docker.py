@@ -27,21 +27,26 @@ def test_real_container_replacement_and_recovery(scenario):
                             info["Id"], "model_data/model.pkl").split()[0]
         docker.call("run", "-d", "--name", name, "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m",
                     "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-                    "-e", "LAIA_TEST_PRESERVE=fixture", "-p", f"127.0.0.1:{port}:8000", info["Id"])
+                    "-e", "LAIA_TEST_PRESERVE=fixture", "-p", f"127.0.0.1:{port}:8000",
+                    # Exercise a real cold start longer than the fault-probe deadline.
+                    "--entrypoint", "sh", info["Id"], "-c", "sleep 3; exec python app.py")
         check_service(url, wait_seconds=20)
         old = docker.container(name)
 
         def probe():
             current = docker.container(name)
-            if scenario != "success" and (current["Id"] != old["Id"] or scenario == "rollback_failed"):
+            injected_failure = scenario != "success" and (current["Id"] != old["Id"] or scenario == "rollback_failed")
+            if injected_failure:
                 # Real stopped-container/HTTP failure, never a production service.
                 docker.call("stop", "--time", "1", name)
-            check_service(url, wait_seconds=1 if scenario != "success" else 20)
+            # A restored healthy process needs the same startup budget as the initial
+            # service. Only deliberately stopped containers use the short deadline.
+            check_service(url, wait_seconds=1 if injected_failure else 20)
 
         result = rollout(info["Id"], sha, model, name=name, port=port, docker=docker,
                          probe=probe, bind_address="127.0.0.1")
         expected = {"success": "deployed", "rollback": "rolled_back", "rollback_failed": "rollback_failed"}
-        assert result["result"] == expected[scenario]
+        assert result["result"] == expected[scenario], result
         current = docker.container(name)
         if scenario == "success":
             assert current["Id"] != old["Id"] and current["HostConfig"]["ReadonlyRootfs"]
