@@ -45,10 +45,15 @@ jobs:
           set -euo pipefail
           python scripts/train_fixture_model.py --output "$RUNNER_TEMP/ci-model.pkl"
           python scripts/prepare_build_context.py --model "$RUNNER_TEMP/ci-model.pkl" --output "$RUNNER_TEMP/ci-context"
-          docker build --tag "laia-ci:${GITHUB_SHA}" "$RUNNER_TEMP/ci-context"
+          docker build --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --tag "laia-ci:${GITHUB_SHA}" "$RUNNER_TEMP/ci-context"
           EXPECTED=$(sha256sum "$RUNNER_TEMP/ci-model.pkl" | cut -d' ' -f1)
           ACTUAL=$(docker run --rm --entrypoint sha256sum "laia-ci:${GITHUB_SHA}" model_data/model.pkl | cut -d' ' -f1)
           test "$EXPECTED" = "$ACTUAL"
+      - name: Exercise deployment and healthy rollback in isolated containers
+        env:
+          LAIA_ROLLOUT_TEST_IMAGE: laia-ci:${{ github.sha }}
+        run: python -m pytest -v tests/test_rollout_docker.py
       - name: Verify container API
         run: |
           set -euo pipefail
