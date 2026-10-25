@@ -1,12 +1,17 @@
 name: Deployment
 on:
-  push:
-    branches: [ "main" ]
+  # Production is deliberately manual while the CI/Delivery/Staging chain is validated.
   workflow_dispatch:
     inputs:
       source_sha:
         description: "Commit whose staged release to deploy (recovery or rollback)"
         required: true
+      staging_run_id:
+        description: "Optional exact successful Staging run; otherwise select newest creation time then artifact ID"
+        required: false
+      recovery_release:
+        description: "Optional pre-positioned /srv/releases bundle: r<delivery>-<attempt>/staging-<run>-<attempt>"
+        required: false
 concurrency:
   group: production
   cancel-in-progress: false
@@ -17,55 +22,53 @@ permissions:
 jobs:
   deploy:
     # Manual runs are only trusted from main.
-    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: [ self-hosted, flight-production ]
+    timeout-minutes: 20
     env:
       CONTAINER: flight-api
     steps:
-      - name: Checkout commit to deploy
+      - name: Checkout trusted deployment helpers
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+      - name: Check deployment prerequisites and isolate workspace
+        run: |
+          set -euo pipefail
+          python3 scripts/runner_preflight.py
+          RELEASE_DIR=$(python3 scripts/runtime_workspace.py create --root "$RUNNER_TEMP" --kind deployment)
+          echo "RELEASE_DIR=$RELEASE_DIR" >> "$GITHUB_ENV"
       - name: Find staged release with identical content
         id: find
         env:
           GH_TOKEN: ${{ github.token }}
+          REQUESTED_SHA: ${{ inputs.source_sha }}
+          REQUESTED_STAGING_RUN: ${{ inputs.staging_run_id }}
+          RECOVERY_RELEASE: ${{ inputs.recovery_release }}
         run: |
           set -euo pipefail
-          TREE=$(git rev-parse 'HEAD^{tree}')
-          RUN_ID=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts?name=staged-${TREE}" \
-            | jq -r '[.artifacts[] | select(.expired == false)][0].workflow_run.id // empty')
-          if [ -z "$RUN_ID" ]; then
-            echo "::error::no staging-validated release matches tree ${TREE}"
-            exit 1
-          fi
-          echo "tree=$TREE" >> "$GITHUB_OUTPUT"
-          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          python3 scripts/release.py select --source-sha "$REQUESTED_SHA" \
+            --staging-run "$REQUESTED_STAGING_RUN" --recovery-release "$RECOVERY_RELEASE" \
+            --destination "$RELEASE_DIR" --github-output "$GITHUB_OUTPUT"
       - name: Download staged release
+        if: steps.find.outputs.artifact_id != ''
         uses: actions/download-artifact@v4
         with:
-          name: staged-${{ steps.find.outputs.tree }}
+          artifact-ids: ${{ steps.find.outputs.artifact_id }}
+          merge-multiple: true
           run-id: ${{ steps.find.outputs.run_id }}
           github-token: ${{ github.token }}
-          path: staged
+          path: ${{ env.RELEASE_DIR }}
       - name: Verify release chain
         env:
           TREE: ${{ steps.find.outputs.tree }}
+          STAGING_RUN: ${{ steps.find.outputs.run_id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          C=staged/candidate.json
-          S=staged/staging.json
-          jq -e --arg tree "$TREE" --arg repo "$GITHUB_REPOSITORY" \
-            '.phase == "candidate" and .source.tree == $tree and .source.repository == $repo' "$C" > /dev/null \
-            || { echo "::error::candidate does not match this content"; exit 1; }
-          jq -e --arg sum "$(sha256sum "$C" | cut -d' ' -f1)" \
-            '.phase == "staging" and .result == "pass" and .previous_sha256 == $sum' "$S" > /dev/null \
-            || { echo "::error::staging record missing, failed or not chained to candidate"; exit 1; }
-          {
-            echo "RELEASE_ID=$(jq -r .release_id "$C")"
-            echo "IMAGE=$(jq -r .serving.image "$C")"
-          } >> "$GITHUB_ENV"
+          python3 scripts/release.py chain --candidate "$RELEASE_DIR/candidate.json" \
+            --staging "$RELEASE_DIR/staging.json" --tree "$TREE" --staging-run "$STAGING_RUN" \
+            --check-provenance --github-env "$GITHUB_ENV"
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -76,65 +79,38 @@ jobs:
         id: rollout
         continue-on-error: true
         run: |
-          set -uo pipefail
-          probe() {
-            for i in $(seq 1 30); do
-              curl -sf -X POST -H 'Content-Type: application/json' \
-                -d '{"features":[5.1,3.5,1.4,0.2]}' http://127.0.0.1:8000/predict > /dev/null && return 0
-              sleep 2
-            done
-            return 1
-          }
-          PREV=$(docker inspect -f '{{.Config.Image}}' "$CONTAINER" 2>/dev/null || true)
-          echo "previous=$PREV" >> "$GITHUB_OUTPUT"
-          docker pull "$IMAGE" || { echo "result=failed" >> "$GITHUB_OUTPUT"; exit 1; }
-          docker rm -f "$CONTAINER" 2>/dev/null || true
-          docker run -d --name "$CONTAINER" --restart unless-stopped -p 8000:8000 "$IMAGE"
-          if probe; then
-            echo "result=deployed" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          docker logs "$CONTAINER" || true
-          docker rm -f "$CONTAINER" || true
-          if [ -n "$PREV" ]; then
-            docker run -d --name "$CONTAINER" --restart unless-stopped -p 8000:8000 "$PREV"
-            echo "result=rolled_back" >> "$GITHUB_OUTPUT"
-          else
-            echo "result=failed" >> "$GITHUB_OUTPUT"
-          fi
-          exit 1
+          python3 scripts/rollout.py --image "$IMAGE" --source-sha "$SOURCE_SHA" --model-sha "$MODEL_SHA256" \
+            --name "$CONTAINER" --output "$RELEASE_DIR/rollout.json" --github-output "$GITHUB_OUTPUT"
       - name: Write deployment record
         if: always() && env.RELEASE_ID != ''
-        env:
-          RESULT: ${{ steps.rollout.outputs.result || 'failed' }}
-          PREVIOUS_IMAGE: ${{ steps.rollout.outputs.previous }}
         run: |
           set -euo pipefail
-          jq -n \
+          if [ ! -f "$RELEASE_DIR/rollout.json" ]; then
+            printf '%s\n' '{"result":"failed","service_healthy":false}' > "$RELEASE_DIR/rollout.json"
+          fi
+          jq -n --slurpfile rollout "$RELEASE_DIR/rollout.json" \
             --arg release_id "$RELEASE_ID" \
-            --arg result "$RESULT" \
             --arg image "$IMAGE" \
-            --arg previous_image "$PREVIOUS_IMAGE" \
-            --arg previous "$(sha256sum staged/staging.json | cut -d' ' -f1)" \
+            --arg previous "$(sha256sum "$RELEASE_DIR/staging.json" | cut -d' ' -f1)" \
             --arg run_id "$GITHUB_RUN_ID" \
             --arg time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            '{release_id: $release_id, phase: "deployment", result: $result, image: $image,
-              previous_image: $previous_image, deployment_run_id: $run_id, deployed_at: $time,
-              previous_sha256: $previous}' > staged/deployment.json
-          if [ -w /srv/releases ]; then
-            install -d "/srv/releases/${RELEASE_ID}"
-            cp staged/candidate.json staged/staging.json staged/deployment.json "/srv/releases/${RELEASE_ID}/"
-          else
-            echo "::warning::/srv/releases not writable on this host; record kept as artifact only"
-          fi
-          cat staged/deployment.json
+            '{release_id: $release_id, phase: "deployment", result: $rollout[0].result, image: $image,
+              previous_image: ($rollout[0].previous_image // ""), rollout: $rollout[0],
+              deployment_run_id: $run_id, deployed_at: $time,
+              previous_sha256: $previous}' > "$RELEASE_DIR/deployment.json"
+          install -d -m 0770 "/srv/releases/${RELEASE_ID}"
+          install -m 0660 "$RELEASE_DIR/deployment.json" "/srv/releases/${RELEASE_ID}/deployment-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          install -m 0660 "$RELEASE_DIR/deployment.json" "/srv/releases/${RELEASE_ID}/deployment.json"
       - name: Upload deployment record
         if: always() && env.RELEASE_ID != ''
         uses: actions/upload-artifact@v4
         with:
-          name: deployed-${{ env.RELEASE_ID }}
-          path: staged/deployment.json
+          name: deployed-${{ env.RELEASE_ID }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RELEASE_DIR }}/deployment.json
           retention-days: 90
       - name: Fail if rollout failed
-        if: steps.rollout.outcome != 'success'
+        if: always() && steps.rollout.outcome != 'success'
         run: exit 1
+      - name: Remove isolated deployment workspace
+        if: always() && env.RELEASE_DIR != ''
+        run: python3 scripts/runtime_workspace.py cleanup --root "$RUNNER_TEMP" --kind deployment --path "$RELEASE_DIR"

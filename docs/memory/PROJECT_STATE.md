@@ -177,3 +177,39 @@ Requester/operator José Monsanto executed guided lvextend -r using existing VG 
 ### Approved VM documentation commit/push cutoff — 2026-10-22T10:20:33.912373+01:00
 
 José Monsanto approved `docs(vm): disk expansion across all three VMs`, eight memory paths. Refreshed origin/develop unchanged at d589a5047dbdd01c2349bd810c19fe852664169c; created codex/vm-disk-expansion preserving records. Commit/push outcomes pending; successful results deferred to next interaction. Prior proposals pending statements superseded by this approval.
+
+### VM1 shared release-directory correction — 2026-10-24 — brunodu
+
+The supplied handoff reports VM1 root 48 GB/31 GB available, both runners active, ACL package installation, root-owned /srv/releases creation and named/default ACL grants for runner-training and runner-staging. These were manual server operations reported by the requester, not Git-applied infrastructure or assistant SSH work. Earlier disk expansion remains attributed to José Monsanto's screenshot-backed 22 October record.
+
+Live GitHub read on 24 October verified Delivery 39755307580 (22 October) passed training/image publication but failed writing candidate manifest because /srv/releases was missing or not writable. Local branch codex/fix-release-directory-acl starts at freshly fetched origin/develop 9463b1243fca6540ee9b105ac139d4c820068686. Two workflow commands now explicitly use install -d -m 0770. Actual local Linux ACL tests verified both runner identities, repeated existing-directory use, strict umasks, record handoff, unrelated-user denial and legacy restrictive-directory limitations; both YAML files and eight shell run blocks passed syntax checks. See ../vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md and interactions/2026-10-24.md.
+
+No commit/push/PR/merge/rerun/deployment performed. Real Delivery-to-Staging validation remains pending approval. Existing F06 Docker-context concern remains unresolved; the patch changes only directory mode. The formerly deferred brunodu 22 October read-only exchange has been appended to the shared daily record without rewriting José Monsanto's entries.
+
+### Local ACL commit approved — 24 October 2026 — brunodu
+
+brunodu approved the existing exact 13-file proposal and subject `fix(ci): preserve shared release directory ACL permissions` for one local commit on codex/fix-release-directory-acl. HEAD before commit 9463b1243fca6540ee9b105ac139d4c820068686. Source and validation unchanged; no extra test run required. Commit outcome pending at the daily logging cutoff; no push/PR/rerun/deployment approved. Successful result and final reply must be backfilled next interaction.
+
+
+### Local commit verified; push requested — 24 October 2026 — brunodu
+
+Commit da975b4419c5d429a587fca9111b440bcddf2f62 was created and verified locally with the approved subject and 13 paths, parent 9463b12. Previous post-commit checkout was clean; results/exact reply are now backfilled in the daily log. User separately requested push of the existing commit to origin/codex/fix-release-directory-acl. Pre-push ls-remote found no destination branch. No new commit, PR, merge, rerun or deployment authorized. Required new memory records remain local uncommitted changes; push outcome pending cutoff verification.
+
+
+### Push verified; CI/CD outline proposed — 24 October 2026 — brunodu
+
+Previous push was verified: origin/codex/fix-release-directory-acl at da975b4419c5d429a587fca9111b440bcddf2f62, matching local HEAD; no additional commit or PR. Current request is an ordered outline only. Proposed sequence: agree team interfaces; isolate build context and trusted publication/production; review/integrate existing ACL correction with default-main workflow definition coordination; strengthen hosted CI; validate existing demo Delivery-to-Staging; integrate real flight training/API; verify controlled VM2 deployment and healthy rollback; connect monitoring and retain reproduction/evidence. This is a proposal, not new implementation authorization or proof of successful real runs.
+
+Keep model/feature development with their owners. CI/CD consumes a versioned training interface, complete predictor/preprocessing artifact, evaluation report/threshold decision, API examples/startup/health interface, infrastructure routing/permissions and monitoring correlation/version/event contracts. Publishing/merging workflow changes remains separately authorized.
+
+
+### CI/CD steps 2–5: local implementation and validation — 24 October 2026 — brunodu
+
+User explicitly skipped alignment and requested implementation using existing interfaces. Preserved original train.py/app.py/tracked model, adopted Iris contracts. Working-tree changes now implement allowlisted image context, pinned runtime/dev dependencies/base images, fresh-model API tests, hosted CI with unpublished build/smoke/policy checks, isolated Delivery training and strict source/model/image Staging validation. Production source trigger is manual-only from main. Local Python 3.10/Linux suite: 24 passed; pip check/actionlint/ShellCheck passed; actual nonroot container training, image build, checksum/filesystem/user and HTTP checks passed; synthetic Docker exclusion check passed. See ../cicd/CI_VALIDATION_AND_COMMISSIONING.md.
+
+These new edits are not committed/pushed. Current HEAD remains da975b4. Remote PR/review, controlled default-main definition update and a real reviewed develop-push CI-to-Delivery-to-Staging run remain unperformed and require independent authorization/another reviewer. Branch list observed protected:false; administrator enforcement not configured. Do not claim all five steps or real VM chain acceptance completed.
+
+
+### Hardening publication approved; PR opened — 24 October 2026 — brunodu
+
+User approved the exact 27-file subject/branch/push/PR proposal. PR #9 opened to develop: https://github.com/LAIA-Project/LAIA/pull/9, initial head da975b4 pending the immediate new commit/push. Commit subject ci: isolate Iris builds and validate trusted releases. No source change since the passing local checks; 19 implementation/document hashes matched the reviewed snapshot. Other-team-member review, merge, controlled default-main synchronization and real chain execution remain pending/unapproved. Final new hash/push/CI results unknown before cutoff and must be observed/backfilled later.

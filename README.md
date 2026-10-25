@@ -30,59 +30,44 @@ Open this directory as the AI project's root. Give your identifying name or GitH
 
 ## Run the Docker demo locally
 
-This starts the existing Iris application for development. It is **not** deployment of the complete flight system, and the Flask development server is not the intended production serving stack.
+Use Python 3.10 and Docker. This is the existing Iris demo, with `/predict` and `/predict_batch`; the flight `/classify` service remains future work. The image uses Flask's development server and is not the final production serving stack.
 
-### 1. Check Docker and the build inputs
-
-Run from the directory containing `Dockerfile`:
+Create a local environment and install the exact tested dependency versions:
 
 ```bash
-docker version
-test -f Dockerfile
-test -f model_data/model.pkl
+python3.10 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m pytest -v
 ```
 
-Use a trusted checkout. Serialized joblib/pickle models can execute code when loaded. Do not substitute an untrusted model.
+Tests train a new model in temporary storage. They do not deserialize or replace the tracked model. Serialized models must come from a trusted training run.
 
-The current Dockerfile uses `COPY . .`, and the checkout has no `.dockerignore`. **Do not build from the whole working directory:** the local docs include a credential note. Use the explicit allowlist below, which keeps documentation, interaction records, secrets and Git metadata out of the build context. No source/ignore-file change is required for this procedure.
-
-### 2. Build the image
+Build from a new explicit runtime-only context:
 
 ```bash
-set -o pipefail
-tar -cf - \
-  Dockerfile requirements.txt app.py train.py test_api.py model_data/model.pkl \
-  | docker build --load -t laia:local -
+LAIA_WORK=$(mktemp -d)
+python scripts/train_fixture_model.py --output "$LAIA_WORK/model.pkl"
+python scripts/prepare_build_context.py --model "$LAIA_WORK/model.pkl" --output "$LAIA_WORK/context"
+docker build --tag laia:local "$LAIA_WORK/context"
 ```
 
-Only those six files are sent to Docker. `pipefail` makes a missing input/archive failure visible. The existing Dockerfile installs unpinned dependencies on Python 3.10; this is not a reproducibly locked production image. If the application gains new required files, review and update the allowlist before building.
+The context contains Dockerfile, `.dockerignore`, pinned requirements, app.py and the supplied model only. Both the default-deny ignore file and explicit Dockerfile COPY instructions exclude documentation, Git data and credentials. Training/serving use the same pinned Python base and runtime requirements in Delivery. Do not substitute an untrusted model or publish a whole-checkout context.
 
-Docker supports a tar archive on standard input as the [build context](https://docs.docker.com/build/concepts/context/). Build failures downloading dependencies require working registry/package network access.
-
-### 3. Train in the container and start serving
+Start an isolated local service, bound to loopback:
 
 ```bash
-docker run -d \
-  --name laia-local \
-  --restart unless-stopped \
-  -p 127.0.0.1:8000:8000 \
-  laia:local \
-  sh -c 'python train.py && exec python app.py'
+docker run -d --name laia-local --restart unless-stopped \
+  --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL --security-opt no-new-privileges \
+  -p 127.0.0.1:8000:8000 laia:local
+python scripts/smoke_api.py --url http://127.0.0.1:8000
 ```
 
-This explicitly trains the current **Iris** model inside the container before starting Flask, ensuring the model was generated with that image's installed scikit-learn version. It does not modify the model in your checkout. Training runs again whenever this container starts; the trained file lives in its writable container layer and is lost when the container is removed. This convenience is for the demo; production must promote an already trained, validated release without retraining on startup.
+The image already contains the trained model and runs as UID/GID 10001; it does not retrain on startup. The shared smoke check waits for readiness with timeouts, validates integer Iris classes and checks batch ordering against single predictions.
 
-Wait for startup in the logs:
-
-```bash
-docker logs --tail 100 laia-local
-```
-
-The host port is bound to loopback, as described in Docker's [port-publishing documentation](https://docs.docker.com/engine/network/port-publishing/). Use a reviewed proxy/network configuration for remote access; do not expose the development server publicly by changing the binding indiscriminately. On a remote VM, `127.0.0.1` refers to that VM, not your laptop.
-
-### 4. Send demo requests
-
-Single Iris record:
+Example request:
 
 ```bash
 curl --fail-with-body -sS http://127.0.0.1:8000/predict \
@@ -90,48 +75,20 @@ curl --fail-with-body -sS http://127.0.0.1:8000/predict \
   -d '{"features":[5.1,3.5,1.4,0.2]}'
 ```
 
-Response shape: `{"prediction": <integer class>}`. A class value depends on the fitted model; it is not a flight-delay category.
+Inspect with `docker logs --tail 100 laia-local`. Stop with `docker stop laia-local`; explicitly remove with `docker rm laia-local` when replacing it. If that name already exists, inspect it before changing anything. Rebuilding a tag does not update an existing container. These local commands do not deploy to VM1/VM2 or publish an image.
 
-Batch:
-
-```bash
-curl --fail-with-body -sS http://127.0.0.1:8000/predict_batch \
-  -H 'Content-Type: application/json' \
-  -d '{"features":[[5.1,3.5,1.4,0.2],[6.3,3.3,6.0,2.5]]}'
-```
-
-Response shape: `{"predictions": [<integer class>, <integer class>]}`. Use the existing endpoint paths; visiting `/` or requesting `/classify` currently returns 404. This demo does not provide a readiness endpoint.
-
-### 5. Inspect, stop and remove
-
-```bash
-docker ps --filter name=laia-local
-docker logs --tail 100 laia-local
-docker stop laia-local
-```
-
-Restart that stopped container with `docker start laia-local`. To replace it after a rebuild, stop it and then explicitly remove it:
-
-```bash
-docker rm laia-local
-```
-
-Then repeat the run command. Rebuilding a tag does not update an existing container. Removing it discards its container-local model and logs; retain any evidence you need first. Do not remove production containers using these local-demo instructions.
-
-If the name already exists, inspect it before stopping/removing anything. If port 8000 is occupied, use another host port, such as `127.0.0.1:8001:8000`, and adjust requests to port 8001. If model loading fails, check training/startup logs; do not silently replace artifacts or suppress errors.
-
-These commands are documented instructions, not a claim that a build or deployment was executed while writing this README.
+On Windows, use the equivalent PowerShell environment activation and a fresh temporary work directory. The same Python helper commands apply. For the current commissioning evidence and reviewed integration order, read [CI/CD validation and commissioning](docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md).
 
 ## How shared deployment automation is currently wired
 
 | Stage | Current trigger | Runner / behavior |
 | --- | --- | --- |
-| CI | PR targeting `develop`, or push to `develop` | Hosted Ubuntu; Python 3.10; runs pytest |
+| CI | PR targeting `develop`/`main`, develop push, or manual validation | Hosted Ubuntu; pinned Python dependencies; API/context/provenance tests, actionlint/ShellCheck, image build and smoke checks; no publication |
 | Delivery | Successful CI for a same-repository push to `develop` | `flight-training`; trains Iris, builds/pushes GHCR image, emits candidate manifest |
 | Staging | Successful Delivery | `flight-staging`; pulls candidate digest, checks Iris endpoints, emits staged evidence |
-| Deployment | Push to `main`, or authorized manual recovery from `main` | `flight-production`; deploys the digest matching staged source-tree evidence, attempts rollback on failure |
+| Deployment | Explicit manual dispatch from `main` | `flight-production`; deploys the digest matching staged source-tree evidence, attempts rollback on failure |
 
-After a reviewed PR is merged into `develop`, GitHub generates a push event; that event can start the delivery chain. **Direct commits/pushes to `develop` are prohibited.** PR test success alone does not train or deploy a candidate. Production promotion to `main` is a separate reviewed/authorized release operation, not something to do automatically after finishing a feature.
+After a reviewed PR is merged into `develop`, GitHub generates a push event; that event can start the delivery chain. **Direct commits/pushes to `develop` are prohibited.** PR test success alone does not train or deploy a candidate. Production promotion to `main` is a separate reviewed/authorized release operation. Production deployment is manual-only; updating main does not automatically deploy. Delivery/Staging workflow definitions still need a controlled default-main update; see the commissioning runbook before integrating changes.
 
 Operating the shared chain requires properly restricted self-hosted runners, Docker/GHCR access, required host tools and writable release storage (`/srv/releases` in current workflows). The documented topology uses VM1 for training/staging, VM2 for production, VM3 for monitoring. Read [VM inventory](docs/vm/VM-configs.md), [runbook](docs/vm/THREE_VM_CONFIGURATION_SHEET.md), [CI/CD plan](docs/cicd/implementation_plan_cicd.md), and [known discrepancies](docs/memory/OPEN_FINDINGS.md) before provisioning.
 

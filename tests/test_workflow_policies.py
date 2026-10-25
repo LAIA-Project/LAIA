@@ -1,0 +1,100 @@
+"""Regression gates for PR isolation, production admission and candidate provenance."""
+import copy
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def workflow(name):
+    return yaml.load((ROOT / ".github/workflows" / name).read_text(), Loader=yaml.BaseLoader)
+
+
+def test_pr_checks_are_hosted_and_cannot_publish():
+    ci = workflow("1_ci.yml")
+    assert "pull_request" in ci["on"]
+    assert ci["permissions"] == {"contents": "read"}
+    assert all(job["runs-on"] == "ubuntu-latest" for job in ci["jobs"].values())
+    text = (ROOT / ".github/workflows/1_ci.yml").read_text()
+    for forbidden in ("docker push", "docker/login-action", "packages: write", "pull_request_target"):
+        assert forbidden not in text
+
+
+def test_production_requires_manual_main_dispatch():
+    deploy = workflow("4_deployment.yml")
+    assert set(deploy["on"]) == {"workflow_dispatch"}
+    gate = deploy["jobs"]["deploy"]["if"]
+    assert "workflow_dispatch" in gate and "refs/heads/main" in gate
+
+
+def test_delivery_requires_tested_same_repository_push():
+    delivery = workflow("2_delivery.yml")["jobs"]["deliver"]
+    for required in ("conclusion == 'success'", "event == 'push'", "head_branch == 'develop'",
+                     "head_repository.full_name == github.repository"):
+        assert required in delivery["if"]
+    checkout = next(step for step in delivery["steps"] if step.get("uses", "").startswith("actions/checkout"))
+    assert checkout["with"]["ref"] == "${{ github.event.workflow_run.head_sha }}"
+    build = next(step for step in delivery["steps"] if step.get("id") == "build")
+    assert build["with"]["context"] == "${{ env.BUILD_CONTEXT }}"
+
+
+BASE_CANDIDATE = {
+    "phase": "candidate", "release_id": "r123-1",
+    "source": {"repository": "LAIA-Project/LAIA", "branch": "develop",
+               "sha": "a" * 40, "tree": "b" * 40, "ci_run_id": "122"},
+    "training": {"delivery_run_id": "123", "attempt": "1", "model_sha256": "c" * 64},
+    "serving": {"image": "ghcr.io/laia-project/laia/ml-flask-app@sha256:" + "d" * 64},
+}
+
+
+@pytest.mark.parametrize("field,value,passes", [
+    (None, None, True),
+    ("phase", "staging", False),
+    ("release_id", "../../outside", False),
+    ("source.repository", "other/repo", False),
+    ("source.branch", "main", False),
+    ("source.sha", "bad\nvalue", False),
+    ("training.delivery_run_id", "999", False),
+    ("training.model_sha256", "short", False),
+    ("serving.image", "ghcr.io/other/image@sha256:" + "d" * 64, False),
+    ("serving.image", "ghcr.io/laia-project/laia/ml-flask-app:latest", False),
+])
+def test_actual_staging_admission_rejects_invalid_candidates(tmp_path, field, value, passes):
+    candidate = copy.deepcopy(BASE_CANDIDATE)
+    if field:
+        parts = field.split(".")
+        target = candidate
+        for part in parts[:-1]:
+            target = target[part]
+        target[parts[-1]] = value
+    (tmp_path / "candidate.json").write_text(json.dumps(candidate))
+    output = tmp_path / "environment"
+    result = subprocess.run([sys.executable, str(ROOT / "scripts/release.py"), "candidate",
+                             "--repository", "LAIA-Project/LAIA", "--candidate", str(tmp_path / "candidate.json"),
+                             "--delivery-run", "123", "--attempt", "1", "--github-env", str(output)],
+                            capture_output=True, text=True, env=os.environ.copy())
+    assert (result.returncode == 0) is passes, result.stderr
+    assert output.exists() is passes
+
+
+def test_staging_cannot_publish_before_record_and_cleanup_succeed():
+    steps = workflow("3_staging.yml")["jobs"]["stage"]["steps"]
+    upload = next(step for step in steps if step["name"] == "Upload validated release")
+    for name in ("checks", "cleanup", "record"):
+        assert f"steps.{name}.outcome == 'success'" in upload["if"]
+    admission = next(step["run"] for step in steps if step["name"] == "Admit candidate")
+    assert "--check-provenance" in admission and "--attempt" in admission
+
+
+def test_all_internal_jobs_use_marked_workspace_cleanup():
+    for filename in ("2_delivery.yml", "3_staging.yml", "4_deployment.yml"):
+        jobs = workflow(filename)["jobs"]
+        steps = next(iter(jobs.values()))["steps"]
+        cleanup = next(step for step in steps if "runtime_workspace.py cleanup --root" in step.get("run", ""))
+        assert "always()" in cleanup["if"]
