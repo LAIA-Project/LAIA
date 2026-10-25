@@ -1,0 +1,7 @@
+# The separate flight service reuses the pinned Iris runtime, without changing it.
+-r requirements-dev.txt
+pandas==2.3.3
+matplotlib==3.10.7
+nbformat==5.10.4
+nbclient==0.10.2
+ipykernel==6.30.1

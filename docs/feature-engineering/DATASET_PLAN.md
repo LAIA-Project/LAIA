@@ -1,5 +1,7 @@
 # BTS dataset acquisition, field selection and ground-truth plan
 
+> **25 October 2026 — jnmonsanto revision:** acquire all columns in the 24 official 2022–2023 monthly archives, retaining raw outcomes for audit while selecting predictors through a shared configuration. The compact-download recommendation below is historical. The implemented feature contract, strict API conventions and fixed disjoint train/validation/test periods are documented in [FEATURE_CONTRACT.md](FEATURE_CONTRACT.md).
+
 Created: 13 October 2026. Planning only: no dataset was downloaded and no browser selections were changed during this review.
 
 Sources inspected: the user's open [field dictionary](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ) and [download form](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr). Both identify **Reporting Carrier On-Time Performance (1987-present)**. The download form lists all the selectable field families, including the diversion fields beyond the dictionary's first page. The two tabs were read without clicking, scrolling, selecting fields or submitting downloads in the final inspection.

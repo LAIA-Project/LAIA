@@ -1,5 +1,7 @@
 # Repository and documentation inventory
 
+> Consolidated refresh at 2026-10-25T12:57:34.252764+00:00, requested by jnmonsanto: read the [current context](CONSOLIDATED_CONTEXT.md), [interaction catalogue](INTERACTION_CATALOG.md) and [coverage record](REFRESH_COVERAGE_2026-10-25.md). Historical sections below retain their original scope. Active branch `model-feature-engineering`, HEAD `6e2c3cf`; nine staged memory files preserved.
+
 Initial audit: 2026-10-20 for José Nuno Monsanto. Paths below are relative to the repository root. Every original non-`.git` file was enumerated; text source/workflow/documents were read, PDFs text-extracted, the credential note handled without exposing its value, and the serialized model inspected as bytes only. See inspection boundaries below. Read current files before acting on this snapshot. This inventory describes purpose and behavior, not verified execution.
 
 ## Root source and model
@@ -159,3 +161,164 @@ New implementation files: .dockerignore (default deny), .gitignore (generated Py
 ### Approved hardening publication — 24 October 2026 — brunodu
 
 Existing 27-path inventory/snapshot retained; new pre-commit checkpoint embedded in REPOSITORY_STATE.md rather than add a 28th path or overwrite the prior snapshot. PR #9 now exists; approval/initial-head/body evidence is in interactions/2026-10-24.md. The source remains the previously validated implementation.
+
+## 2026-10-25T12:32:28.381790+00:00 — jnmonsanto fetch records
+New 2026-10-25 daily log, fetched-interaction navigation and file checkpoint under memory; fetched source files remain in origin/develop only.
+
+## Develop synchronization — 2026-10-25T12:35:08.183027+00:00 — jnmonsanto
+Fetched origin/develop unchanged at 6e2c3cff25f8c2f6c8bf2a77bbf73782436979d0; switched existing develop and fast-forwarded d589a50 to that commit. Preserved exact five local memory append suffixes via verified /tmp backup and restored after fast-forward; original incoming records retained. No conflicts, source implementation, commit or push. Previous fetch-only checkpoint above is historical; current branch is develop, matching origin/develop. Incoming guidance/state/all interaction records read; chronological index retains incoming contributors and this chat. Only mandatory local memory remains dirty; empty staging and all H flags verified.
+
+## Complete checkpoint inventory — 2026-10-25T12:57:34.252764+00:00 — jnmonsanto
+
+At intake, 99 eligible files were present. Each path below was checked; source semantics remain as previously reviewed because source hashes are unchanged. Snapshot files are historical checkpoints, not current state. Exclusions: .git internals, protected tool configuration, dependencies/caches and symlink targets. Credential note received size-only coverage; model received a byte hash without deserialization. Empty context directories: docs/dvc, docs/model-development.
+
+| Path | Coverage |
+| --- | --- |
+| `.dockerignore` | Text identity and structural/context reconciliation |
+| `.gitignore` | Text identity and structural/context reconciliation |
+| `AGENTS.md` | Text identity and structural/context reconciliation |
+| `Dockerfile` | Text identity and structural/context reconciliation |
+| `README.md` | Text identity and structural/context reconciliation |
+| `app.py` | Text identity and structural/context reconciliation |
+| `requirements-dev.txt` | Text identity and structural/context reconciliation |
+| `requirements.txt` | Text identity and structural/context reconciliation |
+| `test_api.py` | Text identity and structural/context reconciliation |
+| `train.py` | Text identity and structural/context reconciliation |
+| `.github/actionlint.yaml` | Text identity and structural/context reconciliation |
+| `.github/workflows/1_ci.yml` | Text identity and structural/context reconciliation |
+| `.github/workflows/2_delivery.yml` | Text identity and structural/context reconciliation |
+| `.github/workflows/3_staging.yml` | Text identity and structural/context reconciliation |
+| `.github/workflows/4_deployment.yml` | Text identity and structural/context reconciliation |
+| `docs/MEMORY_RULES.md` | Text identity and structural/context reconciliation |
+| `docs/assignment/groups_v2.pdf` | PDF byte identity; prior text/metadata review retained |
+| `docs/assignment/mlops_project_flight.v1.1.pdf` | PDF byte identity; prior text/metadata review retained |
+| `docs/cicd/CICD_IMPLEMENTATION_REPORT_2026-10-24.md` | Text identity and structural/context reconciliation |
+| `docs/cicd/CICD_SUMMARY.md` | Text identity and structural/context reconciliation |
+| `docs/cicd/CICD_SUMMARY_REVIEW.md` | Text identity and structural/context reconciliation |
+| `docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md` | Text identity and structural/context reconciliation |
+| `docs/cicd/THREE_VM_CONFIGURATION_SHEET.md` | Text identity and structural/context reconciliation |
+| `docs/cicd/implementation_plan_cicd.md` | Text identity and structural/context reconciliation |
+| `docs/feature-engineering/DATASET_PLAN.md` | Text identity and structural/context reconciliation |
+| `docs/meetings/Ata Reunião 1 10 13.txt` | Text identity and structural/context reconciliation |
+| `docs/meetings/Ata Reunião 2 10 20.txt` | Text identity and structural/context reconciliation |
+| `docs/memory/CONSOLIDATED_CONTEXT.md` | Text identity and structural/context reconciliation |
+| `docs/memory/HANDOFF_HISTORY.md` | Text identity and structural/context reconciliation |
+| `docs/memory/INTERACTION_CATALOG.md` | Text identity and structural/context reconciliation |
+| `docs/memory/INVENTORY.md` | Text identity and structural/context reconciliation |
+| `docs/memory/OPEN_FINDINGS.md` | Text identity and structural/context reconciliation |
+| `docs/memory/PROJECT_STATE.md` | Text identity and structural/context reconciliation |
+| `docs/memory/REFRESH_COVERAGE_2026-10-25.md` | Text identity and structural/context reconciliation |
+| `docs/memory/REPOSITORY_STATE.md` | Text identity and structural/context reconciliation |
+| `docs/memory/interactions/2026-10-20.md` | Text identity and structural/context reconciliation |
+| `docs/memory/interactions/2026-10-22.md` | Text identity and structural/context reconciliation |
+| `docs/memory/interactions/2026-10-24.md` | Text identity and structural/context reconciliation |
+| `docs/memory/interactions/2026-10-25.md` | Text identity and structural/context reconciliation |
+| `docs/memory/interactions/HISTORICAL_CHAT.md` | Text identity and structural/context reconciliation |
+| `docs/memory/interactions/INDEX.md` | Text identity and structural/context reconciliation |
+| `docs/memory/snapshots/2026-10-20-agents-commits-172611-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-approval-172358-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-cicd-precommit-204535-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-cicd-review-202642-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-clean-cutoff-182649-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-commit-proposal-172756-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-conventional-172141-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-cutoff-precommit-183129-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-final-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-initial-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-meeting-additions-precommit-205648-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-meeting2-195534-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-meeting2-additions-205515-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-meeting2-precommit-195933-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-postpush-173629-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-precommit-173458-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-readme-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-readme-route-172703-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-recording-flow-173235-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-second-postpush-175512-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-second-precommit-175329-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-session-171922-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-setup-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-20-track-docs-174405-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-22-vm-expansion-review-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-22-vm1-intake-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-24-brunodu-before-fetch-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-24-brunodu-final-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-24-ci-hardening-local-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-25-develop-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-25-english-memory-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-25-fetch-files.tsv` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-25-fetched-interaction-index.md` | Historical checkpoint inventory |
+| `docs/memory/snapshots/2026-10-25-refresh-files.tsv` | Historical checkpoint inventory |
+| `docs/planning/IMPLEMENTATION_PLAN.md` | Text identity and structural/context reconciliation |
+| `docs/planning/Projeto LAIA Anotarions.pdf` | PDF byte identity; prior text/metadata review retained |
+| `docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md` | Text identity and structural/context reconciliation |
+| `docs/vm/THREE_VM_CONFIGURATION_SHEET.md` | Text identity and structural/context reconciliation |
+| `docs/vm/VM-configs.md` | Text identity and structural/context reconciliation |
+| `docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md` | Text identity and structural/context reconciliation |
+| `docs/vm/VM1_runner_setup.md` | Text identity and structural/context reconciliation |
+| `docs/vm/VM_USERS_CONFIG.md` | Text identity and structural/context reconciliation |
+| `docs/vm/vm-pws.txt` | Metadata only; credential contents excluded |
+| `model_data/model.pkl` | Binary hash; no deserialization |
+| `scripts/__init__.py` | Text identity and structural/context reconciliation |
+| `scripts/prepare_build_context.py` | Text identity and structural/context reconciliation |
+| `scripts/release.py` | Text identity and structural/context reconciliation |
+| `scripts/rollout.py` | Text identity and structural/context reconciliation |
+| `scripts/runner_preflight.py` | Text identity and structural/context reconciliation |
+| `scripts/runtime_workspace.py` | Text identity and structural/context reconciliation |
+| `scripts/smoke_api.py` | Text identity and structural/context reconciliation |
+| `scripts/train_fixture_model.py` | Text identity and structural/context reconciliation |
+| `tests/test_build_context.py` | Text identity and structural/context reconciliation |
+| `tests/test_release.py` | Text identity and structural/context reconciliation |
+| `tests/test_rollout.py` | Text identity and structural/context reconciliation |
+| `tests/test_rollout_docker.py` | Text identity and structural/context reconciliation |
+| `tests/test_runtime_workspace.py` | Text identity and structural/context reconciliation |
+| `tests/test_workflow_policies.py` | Text identity and structural/context reconciliation |
+
+## L03 adaptation additions — 2026-10-25T13:12:33.020590+00:00 — jnmonsanto
+- `docs/feature-engineering/L03_ADAPTATION_PLAN.md`: detailed proposed adaptation, evidence, review gates and validation choices.
+- `docs/memory/snapshots/2026-10-25-l03-plan-files.tsv`: boundary checkpoint; excludes Git/dependencies/caches/protected directories and snapshot subtree; credential metadata only. Captured before final memory appends; not a continuous watcher.
+
+## Flight adaptation inventory — 2026-10-25T15:19:33.385597+00:00 — jnmonsanto
+- `configs/flight_features.json` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `laia_flights/__init__.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `laia_flights/features.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `laia_flights/data.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `laia_flights/model.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `laia_flights/evaluation.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `laia_flights/api.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `laia_flights/contract.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `flight_app.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `scripts/download_bts.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `scripts/train_flights.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `requirements-flight-dev.txt` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `notebooks/01_flight_features_baseline.ipynb` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `tests/test_flight_features.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `tests/test_flight_api.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `tests/test_bts_acquisition.py` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `docs/feature-engineering/FEATURE_CONTRACT.md` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `docs/feature-engineering/ACQUISITION_AND_PILOT_EVIDENCE.md` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `docs/feature-engineering/BTS_SOURCE_MANIFEST.json` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `docs/feature-engineering/flight-openapi.json` — new local feature-stage implementation/evidence; see FEATURE_CONTRACT for responsibilities.
+- `data/raw/bts/`: ignored24 original ZIPs/manifest; raw archive checksums preserved in domain manifest. `artifacts/flight-pilot-20261025/`: ignored trusted new pilot artifact/report/config, not production.
+- `docs/memory/snapshots/2026-10-25-flight-implementation-files.tsv`: source/document boundary checkpoint; data/artifacts covered separately, secret metadata-only.
+
+## Flight comments checkpoint — 2026-10-25T18:09:49.685570+00:00 — jnmonsanto
+`snapshots/2026-10-25-flight-comments-files.tsv` records current source/document hashes after annotation. Coverage excludes Git/protected paths/dependencies/caches/data/artifacts/snapshot subtree; credential metadata only. No new implementation paths beyond existing annotated files.
+
+## L03 analysis inventory — 2026-10-25T18:32:53.331154+00:00 — jnmonsanto
+- `laia_flights/experiments.py`: shared safe-feature association/selection/projection/grid code, with complete serializable predictors.
+- `laia_flights/eda_plots.py`: numeric violins, nominal comparisons, ROC and PCA/LDA plot helpers.
+- `tests/test_flight_experiments.py`: eight new leakage/selection/projection/inference tests.
+- `notebooks/01_flight_features_baseline.ipynb`: expanded19-cell source notebook, no stored outputs.
+- `docs/feature-engineering/L03_FEATURE_EXPERIMENTS.md`: methods and limitations; `L03_PILOT_RESULTS_2026-10-25.md`: corrected real pilot evidence.
+- `artifacts/feature-experiments-20261025-182902-895963/`: ignored executed pilot notebook,45PNG figures, screening/comparison CSVs and source/data/config-hashed JSON evidence. Earlier synthetic and pre-label-correction runs retained separately.
+- `docs/memory/snapshots/2026-10-25-flight-eda-files.tsv`: boundary checkpoint; raw data/artifacts covered separately by experiment manifests.
+
+## Correlation preview — 2026-10-25T18:36:08.136607+00:00 — jnmonsanto
+Updated21-cell notebook and L03_FEATURE_EXPERIMENTS.md protocol. Ignored artifacts/feature-experiments-20261025-183433-039260 holds fresh8-cell EDA preview,14figures and correlationCSV. New checkpoint snapshots/2026-10-25-flight-correlation-files.tsv excludes raw/artifact assets (separate evidence), protected dirs/Git/dependencies/cache/snapshot subtree; credential metadata only.
+
+## Environment metadata — 2026-10-25T18:52:26.381646+00:00 — jnmonsanto
+`.laia-venv/` is now the verified projectPython3.10.22 environment,71installed packages; installed/runtime content is excluded from source inventory/hashing. Old `.venv/` removed within express user scope. `.gitignore` adds .laia-venv/. New metadata/source checkpoint: snapshots/2026-10-25-laia-environment-files.tsv.
+
+## Commit review records — 2026-10-25T20:50:02.637613+00:00 — jnmonsanto
+`COMMIT_PROPOSAL_2026-10-25.md` contains exact message/branch/destination and53safe paths pending approval. `snapshots/2026-10-25-feature-commit-files.tsv` records timestamped append-only source/document checkpoint batches; runtime/protected/Git/rawdata/artifact/snapshot subtrees excluded and credential metadata-only.
