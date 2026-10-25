@@ -21,6 +21,10 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [ self-hosted, flight-training ]
     timeout-minutes: 30
+    env:
+      TRAIN_CONTAINER: training-${{ github.run_id }}-${{ github.run_attempt }}
+      TRAIN_CPUS: "1"
+      TRAIN_MEMORY: 1g
     steps:
       # Check out the exact commit CI tested, not the default-branch state github.sha would give here.
       - name: Checkout tested source
@@ -31,21 +35,18 @@ jobs:
       - name: Check release storage and create isolated training directory
         run: |
           set -euo pipefail
-          command -v docker
-          command -v jq
-          command -v python3
-          docker info > /dev/null
-          test -w /srv/releases || { echo "::error::/srv/releases is missing or not writable"; exit 1; }
-          install -d -m 0770 "/srv/releases/r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          TRAIN_DIR=$(mktemp -d "${RUNNER_TEMP}/laia-training.XXXXXX")
-          install -d "$TRAIN_DIR/model_data"
-          cp train.py requirements.txt "$TRAIN_DIR/"
+          python3 scripts/runner_preflight.py
+          TRAIN_DIR=$(python3 scripts/runtime_workspace.py create --root "$RUNNER_TEMP" --kind training)
           echo "TRAIN_DIR=$TRAIN_DIR" >> "$GITHUB_ENV"
           echo "BUILD_CONTEXT=$TRAIN_DIR/context" >> "$GITHUB_ENV"
+          install -d "$TRAIN_DIR/model_data"
+          cp train.py requirements.txt "$TRAIN_DIR/"
       - name: Train model in container
         run: |
           set -euo pipefail
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+          docker run --rm --name "$TRAIN_CONTAINER" --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --cpus "$TRAIN_CPUS" --memory "$TRAIN_MEMORY" --pids-limit 256 \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -e OPENBLAS_NUM_THREADS=1 -v "$TRAIN_DIR:/work" -w /work \
             python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d \
             sh -c "pip install --no-cache-dir --user -r requirements.txt && python train.py"
@@ -78,7 +79,7 @@ jobs:
           CI_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
-          test -w /srv/releases || { echo "::error::/srv/releases is missing or not writable"; exit 1; }
+          test -s "$TRAIN_DIR/model_data/model.pkl"
           RELEASE_ID="r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           jq -n \
             --arg release_id "$RELEASE_ID" \
@@ -96,14 +97,21 @@ jobs:
               source: {repository: $repository, sha: $sha, tree: $tree, branch: $branch, ci_run_id: $ci_run_id},
               training: {delivery_run_id: $delivery_run_id, attempt: $delivery_attempt, model_sha256: $model_sha256},
               serving: {image: $image},
-              previous_sha256: null}' > candidate.json
-          install -d -m 0770 "/srv/releases/${RELEASE_ID}"
-          cp candidate.json "/srv/releases/${RELEASE_ID}/candidate.json"
-          cat candidate.json
+              previous_sha256: null}' > "$TRAIN_DIR/candidate.json"
+          python3 scripts/release.py candidate --candidate "$TRAIN_DIR/candidate.json" \
+            --delivery-run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --persist-root /srv/releases
       - name: Upload candidate manifest
         uses: actions/upload-artifact@v4
         with:
-          name: release-candidate
-          path: candidate.json
+          name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.TRAIN_DIR }}/candidate.json
           retention-days: 90
           if-no-files-found: error
+      - name: Remove training container
+        if: always()
+        run: |
+          python3 scripts/runtime_workspace.py cleanup-container --name "$TRAIN_CONTAINER" \
+            --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Remove isolated training workspace
+        if: always() && env.TRAIN_DIR != ''
+        run: python3 scripts/runtime_workspace.py cleanup --root "$RUNNER_TEMP" --kind training --path "$TRAIN_DIR"

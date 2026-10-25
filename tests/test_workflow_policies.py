@@ -3,7 +3,6 @@ import copy
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -54,7 +53,6 @@ BASE_CANDIDATE = {
 }
 
 
-@pytest.mark.skipif(sys.platform != "linux" or not shutil.which("jq"), reason="Linux Bash/jq check")
 @pytest.mark.parametrize("field,value,passes", [
     (None, None, True),
     ("phase", "staging", False),
@@ -76,10 +74,27 @@ def test_actual_staging_admission_rejects_invalid_candidates(tmp_path, field, va
             target = target[part]
         target[parts[-1]] = value
     (tmp_path / "candidate.json").write_text(json.dumps(candidate))
-    steps = workflow("3_staging.yml")["jobs"]["stage"]["steps"]
-    admission = next(step["run"] for step in steps if step["name"] == "Admit candidate")
-    local_gate = admission.split("SOURCE_SHA=$(", 1)[0]
-    env = dict(os.environ, RELEASE_DIR=str(tmp_path), GITHUB_REPOSITORY="LAIA-Project/LAIA",
-               DELIVERY_RUN_ID="123")
-    result = subprocess.run(["bash", "-c", local_gate], env=env, capture_output=True, text=True)
+    output = tmp_path / "environment"
+    result = subprocess.run([sys.executable, str(ROOT / "scripts/release.py"), "candidate",
+                             "--repository", "LAIA-Project/LAIA", "--candidate", str(tmp_path / "candidate.json"),
+                             "--delivery-run", "123", "--attempt", "1", "--github-env", str(output)],
+                            capture_output=True, text=True, env=os.environ.copy())
     assert (result.returncode == 0) is passes, result.stderr
+    assert output.exists() is passes
+
+
+def test_staging_cannot_publish_before_record_and_cleanup_succeed():
+    steps = workflow("3_staging.yml")["jobs"]["stage"]["steps"]
+    upload = next(step for step in steps if step["name"] == "Upload validated release")
+    for name in ("checks", "cleanup", "record"):
+        assert f"steps.{name}.outcome == 'success'" in upload["if"]
+    admission = next(step["run"] for step in steps if step["name"] == "Admit candidate")
+    assert "--check-provenance" in admission and "--attempt" in admission
+
+
+def test_all_internal_jobs_use_marked_workspace_cleanup():
+    for filename in ("2_delivery.yml", "3_staging.yml", "4_deployment.yml"):
+        jobs = workflow(filename)["jobs"]
+        steps = next(iter(jobs.values()))["steps"]
+        cleanup = next(step for step in steps if "runtime_workspace.py cleanup --root" in step.get("run", ""))
+        assert "always()" in cleanup["if"]
