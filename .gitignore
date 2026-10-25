@@ -2,3 +2,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+
+# Full BTS snapshots and generated experiments are local assets, not Git data.
+/data/
+/artifacts/
+**/.ipynb_checkpoints/
+.laia-venv/

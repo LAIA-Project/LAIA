@@ -1,0 +1,58 @@
+"""A complete, configuration-bound predictor; no model is loaded on import."""
+from copy import deepcopy
+
+from .features import feature_rows, fingerprint, validate_config
+
+
+class FlightPredictor:
+    """Serializable raw-record predictor with its complete preprocessing contract.
+
+    The estimator holds learned encoding/scaling/model state; config holds the
+    deterministic raw-input transformations. Both travel together to serving.
+    """
+    def __init__(self, config, estimator):
+        validate_config(config)
+        # Freeze caller-owned dictionaries to avoid accidental experiment/API
+        # changes mutating a predictor after it has been fitted.
+        self.config = deepcopy(config)
+        self.config_hash = fingerprint(config)
+        self.estimator = estimator
+
+    def predict(self, records):
+        """Return one class per raw input, retaining its original position."""
+        return self.estimator.predict(feature_rows(records, self.config))
+
+    def predict_proba(self, records):
+        """Probabilities in configured class order, independent of sklearn order."""
+        indices = [list(self.estimator.classes_).index(c) for c in self.config["classes"]]
+        return self.estimator.predict_proba(feature_rows(records, self.config))[:, indices]
+
+
+def fit_baseline(records, labels, config, model="logistic", seed=42):
+    """Fit an honest reference using training records/labels supplied by the caller.
+
+    Extraction is chunked to respect the shared batch limit. Vocabulary, scaling
+    and classifier are fitted together here; validation/test records must not be
+    supplied to this function by the development workflow.
+    """
+    from sklearn.dummy import DummyClassifier
+    from sklearn.feature_extraction import DictVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import MaxAbsScaler
+
+    if model not in {"dummy", "logistic"}:
+        raise ValueError("Expected dummy or logistic")
+    if set(labels) != set(config["classes"]):
+        raise ValueError("Training sample must contain all three classes")
+    features = []
+    size = config["max_batch_size"]
+    for start in range(0, len(records), size):
+        features.extend(feature_rows(records[start:start + size], config))
+    classifier = (DummyClassifier(strategy="most_frequent") if model == "dummy" else
+                  LogisticRegression(max_iter=1000, random_state=seed))
+    # MaxAbsScaler preserves sparse one-hot indicators and scales numeric ranges;
+    # it is fitted on training only, alongside the categorical vocabulary.
+    estimator = make_pipeline(DictVectorizer(sparse=True), MaxAbsScaler(), classifier)
+    estimator.fit(features, labels)
+    return FlightPredictor(config, estimator)

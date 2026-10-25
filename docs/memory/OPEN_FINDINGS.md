@@ -1,5 +1,21 @@
 # Open findings and follow-up register
 
+## Current status at 2026-10-25T12:57:34.252764+00:00 — jnmonsanto
+
+| Findings | Current interpretation |
+| --- | --- |
+| F01/F02/F04/F08 | Historical repository/IP/path/workflow references remain inconsistent; original runbooks retained. |
+| F03 | Duplicate VM configuration sheets still byte-identical. |
+| F05/F10 | Flight data/model/API/lineage/monitoring requirements remain implementation gaps. |
+| F06/F07 | Current packaging exclusions, pinned dependencies/base and nonroot runtime remedy earlier source issues; historical published images and import-time model loading retain their documented limits. |
+| F09 | Release identity still depends on the exact source tree; documentation changes matter. |
+| F11 | Current rollback source verifies recovery health; the older missing-probe observation is historical. |
+| F12/F13/F18 | Damaged annotated-PDF stream warning and inspection/transcript gaps remain explicit. |
+| F14/F15 | Keep meeting/topology chronology and requester attribution; this requester confirmed jnmonsanto. |
+| F16/F17 | Later report documents VM1 checks/VM2 foundations, while complete new-chain/production acceptance and live main/protection state remain unverified here. |
+
+Local history includes merge 6e2c3cf (PR #10 message), superseding older pending-integration statements for this checkout. No live PR review/check assertion follows from that fact. The original dated findings below are preserved.
+
 Observed 2026-10-20 during read-only source/document inspection for José Nuno Monsanto. These are local findings and proposed follow-ups, **not GitHub issues or implementation authorization**. No changes to the original source/runbooks were made.
 
 | ID | Finding and evidence | Follow-up / status |
@@ -59,3 +75,27 @@ Historical cutoff evidence: commit 664c231 exists in fetched develop history, bu
 Local default-deny Docker context, explicit COPY and isolated allowlisted context helper implemented; actual synthetic exclusion and runtime filesystem checks passed. Existing credential note unchanged, never read/copied; any historical image exposure not inspected or claimed resolved. Local remedy is not remotely active until reviewed integration.
 
 F17: default-main workflow_run definitions must be updated deliberately; current new source includes manual-only production so main synchronization will not automatically deploy once integrated. Old definitions may run on the first develop push. Real reviewed CI push event rerun/Delivery/Staging acceptance, branch protection enforcement and peer review remain pending. Manual CI dispatch deliberately cannot bypass Delivery push admission. See ../cicd/CI_VALIDATION_AND_COMMISSIONING.md.
+
+## Findings reconciliation — 2026-10-25T12:48:56.435000+00:00 — jnmonsanto
+
+- F01/F02/F04: old owner references, VM2 address .166 and relative links remain historical documentation issues; use the inventory and current paths. Original runbooks were not corrected.
+- F03: duplicate VM sheets will be checked at the checkpoint; originals retained.
+- F06: packaging remedy present in HEAD (default-deny, explicit COPY and context helper); historical image exposure not audited. Credential note preserved with metadata-only coverage.
+- F07: dependencies/base now pinned to Python 3.10; app.py still loads the model during import. Do not infer flight reproducibility or permanent security.
+- F11: current rollout checks health after rollback and preserves the previous container/configuration; the missing check concerned an older version. The latest report documents Docker tests; no new tests were executed here.
+- F15: requester confirmed jnmonsanto in this chat; identity was not inferred from the local account.
+- F16/F17: the later report documents actual jq/ACL checks on VM1 and VM2 preparation. Complete automatic-chain acceptance, Production Runner registration and main integration need current evidence. PR #10 appears as a merge in local history; live state/reviews were not consulted.
+- F18: transcript gap for post-cutoff operations on 24 October, partly described by the technical report; do not claim a complete transcript or reconstruct missing messages.
+
+Summary and provenance: [consolidated context](CONSOLIDATED_CONTEXT.md).
+
+## Flight implementation findings — 2026-10-25T15:19:33.385597+00:00 — jnmonsanto
+- Shared feature schema/validator and separate local flight API now implemented; the deployed/Iris release path is unchanged. No claim of flight deployment.
+- All24 full-feature2022–2023 archives downloaded, each109 columns,673536711 compressed bytes. Archive/size/SHA integrity verified; full row-level duplicate/key/population audit beyond the2-month pilot remains open.
+- Tail identity is retrospectively operated aircraft; as-of-scheduled-departure assignment evidence missing. Flights constant1.00 in all537902 January2022 rows, not demonstrated aircraft lifetime counter. Both withheld from model inputs.
+- Strict2400 rejection, required raw fields/evaluator schema and final limits need review. No UTC timestamp without timezone/DST/rollover semantics.
+- Three fixed disjoint windows implemented; final-test outcomes unconsumed by development. One-time final testing still pending model/feature freeze.
+- Small real pilot severely underdetects delays (severe recall2/164); no production-quality claim. Weighting/ablation/challengers/full-data scaling and shared experiment tracking remain future work.
+
+## L03 analysis evidence — 2026-10-25T18:32:53.331154+00:00 — jnmonsanto
+PCA/LDA and statistical/ROC feature selection are now implemented and locally verified.72 real pilot configurations/45figures generated, but evidence covers January-only2000/2000 samples, not a full2022/2023 temporal comparison. Best pilot numeric/PCA95/tree macro-F1 .353637 vs Dummy .293915; weak severe recall remains a concern. Sparse categorical expected counts, dependent flights, constant January calendar variables and lack of date-block uncertainty limit selection claims. Complete source/data/config provenance retained, test_evaluatedFalse. No final production feature/model selection accepted.
