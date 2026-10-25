@@ -131,3 +131,45 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 
 
 - 2026-10-24, approval clock reference 17:33:43+01:00, original prompt time unavailable: [BDU-20261024-23 onward](2026-10-24.md), brunodu; approved 27-file new Conventional Commit, task-branch push and PR proposal. PR #9 actually opened at 17:36:59+01:00 before cutoff; initial head da975b4, new commit/push results pending. No merge, real Delivery/Staging or production deployment. Successful cutoff results/final reply deferred for next-interaction backfill.
+
+- 2026-10-25T12:31:55.296086+00:00: FETCH-20261025-01, jnmonsanto; [develop fetch, requester confirmation and prior cutoff gap](2026-10-25.md).
+
+- 2026-10-25T12:32:28.381790+00:00: reconciliation, jnmonsanto; incoming 20/22/24 October logs inspected at origin/develop 6e2c3cff25f8c2f6c8bf2a77bbf73782436979d0. Local logs preserved; [remote event navigation](../snapshots/2026-10-25-fetched-interaction-index.md). No working-tree integration/conflict resolution performed.
+
+- 2026-10-25T12:35:08.183027+00:00: SWITCH-20261025-02, jnmonsanto; [develop fast-forward and preservation reconciliation](2026-10-25.md). Incoming original dated/attributed entries retained in place.
+
+- 2026-10-25T12:35:55.741895+00:00: MEMORY-AUDIT-20261025-03, jnmonsanto; [consolidation scope verified; historical evidence gaps retained](2026-10-25.md).
+
+- 2026-10-25T12:39:07.154040+00:00: BRANCH-20261025-04, jnmonsanto; [created model-feature-engineering and staging authorized](2026-10-25.md).
+
+- 2026-10-25T12:49:33.150169+00:00: REFRESH-20261025-05, jnmonsanto; [pedido de consolidação global](2026-10-25.md), [síntese atual](../CONSOLIDATED_CONTEXT.md), [catálogo](../INTERACTION_CATALOG.md) e [cobertura/limites](../REFRESH_COVERAGE_2026-10-25.md). Datas/origens antigas preservadas; não reconstruídas lacunas.
+
+- 2026-10-25T12:57:34.252764+00:00: reconciliation for jnmonsanto — ENGLISH-MEMORY-20261025-06 (request plus narrowed scope and interruption), TRANSLATION-LIST-20261025-07, REFRESH-20261025-08; [original append-only records](2026-10-25.md), [current context](../CONSOLIDATED_CONTEXT.md). Later English-only memory preference applies outside original transcripts. Unknown original message times remain unknown; recording references are retained in daily entries.
+
+- 2026-10-25T13:12:33.020590+00:00 — jnmonsanto — [L03-ADAPT-20261025-10](2026-10-25.md): read class/project sources, detailed adaptation proposal; identity confirmed; choices pending; no implementation.
+
+- 2026-10-25T15:19:33.385597+00:00 — jnmonsanto — [L03-IMPLEMENT-20261025-11](2026-10-25.md): explicit code authorization, full-feature acquisition, shared config/API/time encodings/disjoint test; first implementation/validation/pilot evidence. No commit/push.
+
+- 2026-10-25T18:02:34.342022+00:00 — jnmonsanto — [L03-RESUME-20261025-12](2026-10-25.md): resumed interrupted handoff; verified completed implementation unchanged,24 archives and preserved index; delivered first-stage review.
+
+- 2026-10-25T18:09:49.685570+00:00 — jnmonsanto — [L03-COMMENTS-20261025-13](2026-10-25.md): requested comments/docstrings; annotated flight modules/scripts/tests/notebook, AST parity and140-test verification.
+
+- 2026-10-25T18:32:53.331154+00:00 — jnmonsanto — [L03-EDA-20261025-14](2026-10-25.md): implemented train-only violin/H/FDR/inner-AUC/PCA/LDA feature comparisons; corrected72-run real pilot and45figures;148 tests passed, test period protected.
+
+- 2026-10-25T18:36:08.136607+00:00 — jnmonsanto — [L03-CORRELATION-20261025-15](2026-10-25.md): inserted visible training-only correlation heatmap after violin plots/before H-tests; fresh pilot preview verified; experiment cells unchanged.
+
+- 2026-10-25T18:37:14.810195+00:00 — jnmonsanto — [L03-FDR-20261025-16](2026-10-25.md): explained FDR/BH adjusted p-values, feature-screening rule and interpretation limits; no implementation change.
+
+- 2026-10-25T18:42:51.630515+00:00 — jnmonsanto — [L03-VSCODE-ENV-20261025-17](2026-10-25.md): verified dependencies/tool availability and supplied project-local uv/Python3.10 environment and VS Code kernel setup guidance; no installation performed.
+
+- 2026-10-25T18:45:26.196906+00:00 — jnmonsanto — [L03-VSCODE-DETECT-20261025-18](2026-10-25.md): checked absent project .venv/present temporary kernel and clarified VS Code discovery.
+
+- 2026-10-25T18:45:56.458583+00:00 — jnmonsanto — [L03-VSCODE-COMMAND-20261025-19](2026-10-25.md): supplied exact local environment creation/activation/install commands and kernel choice.
+
+- 2026-10-25T18:49:41.635792+00:00 — jnmonsanto — [L03-VENV-NAME-20261025-20](2026-10-25.md): requester specified .laia-venv; supplied recreate-under-new-name guidance, no environment modification performed.
+
+- 2026-10-25T18:52:26.381646+00:00 — jnmonsanto — [L03-VENV-RECREATE-20261025-21](2026-10-25.md): created/installed/verified .laia-venv; removed verified old .venv;148 tests passed; external VS Code shell selection remains user action.
+
+- 2026-10-25T20:50:02.637613+00:00 — jnmonsanto — [L03-COMMIT-PROPOSAL-20261025-22](2026-10-25.md): reviewed53safe-file Conventional Commit/push proposal; live remote base confirmed/destination absent; exact approval pending.
+
+- 2026-10-25T20:52:54.160905+00:00 — jnmonsanto — L03-COMMIT-EXEC-20261025-23: exact proposal approved ("approved. push"); 53-file scope/base/flags and tested non-memory hashes verified. Commit/push pending at logging cutoff; results deferred to next interaction on success.

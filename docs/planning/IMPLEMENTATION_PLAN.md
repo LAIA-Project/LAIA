@@ -1,5 +1,7 @@
 # Flight delay severity prediction: engineering and delivery plan
 
+> **25 October 2026 feature implementation revision — jnmonsanto:** the first local flight adaptation uses full-column raw monthly archives, shared configured feature/API validation, and fixed disjoint 2022 train / January–September 2023 validation / October–December 2023 test periods. These replace the earlier compact acquisition/expanding-fold defaults for this iteration. See [feature contract](../feature-engineering/FEATURE_CONTRACT.md); other architecture recommendations below remain proposals unless independently verified.
+
 > Infrastructure authority, updated 16 October 2026: use [VM-configs.md](VM-configs.md) for actual VM resources/IPs and [THREE_VM_CONFIGURATION_SHEET.md](THREE_VM_CONFIGURATION_SHEET.md) for consolidated provisioning, security and per-VM setup. Older sizing hypotheses and generic hostnames below are planning history, not the selected allocation.
 
 Planning date: 12 October 2026. Assignment reviewed: v1.1, updated 12 October 2026.
