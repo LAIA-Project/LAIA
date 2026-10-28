@@ -173,3 +173,15 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-10-25T20:50:02.637613+00:00 — jnmonsanto — [L03-COMMIT-PROPOSAL-20261025-22](2026-10-25.md): reviewed53safe-file Conventional Commit/push proposal; live remote base confirmed/destination absent; exact approval pending.
 
 - 2026-10-25T20:52:54.160905+00:00 — jnmonsanto — L03-COMMIT-EXEC-20261025-23: exact proposal approved ("approved. push"); 53-file scope/base/flags and tested non-memory hashes verified. Commit/push pending at logging cutoff; results deferred to next interaction on success.
+
+- 2026-10-28T15:58:15.253023+00:00 — identity pending — [VM-IP-20261028-01](2026-10-28.md): documented laia-dev IP lookup; identity requested; previous cutoff evidence unavailable in chat.
+
+- 2026-10-28 — identity pending — [VM-SHUTDOWN-20261028-02](2026-10-28.md): unexpected VM shutdown investigation intake; guest/portal evidence and access identity pending.
+
+- 2026-10-28 — identity pending — [VM-SHUTDOWN-20261028-03](2026-10-28.md): pasted guest logs show orderly poweroff; admin-session correlation, initiator unverified.
+
+- 2026-10-28 — identity pending — [VM-SHUTDOWN-20261028-04](2026-10-28.md): admin sudo poweroff confirmed; source 10.16.2.196; hostname/root-password/package changes observed; person and authorization unknown.
+
+- 2026-10-28T16:31:39.917349+00:00 — identity pending — [COMMIT-PREP-20261028-05](2026-10-28.md): notebook output-only Conventional Commit/push proposal; identity and approval pending; no commit/push.
+
+- 2026-10-28T16:37:03.983274+00:00 — José Nuno Monsanto — [COMMIT-EXEC-20261028-06](2026-10-28.md): identity confirmed for commit exchange05; exact four-file commit approved; push pending; logging cutoff, results deferred.
