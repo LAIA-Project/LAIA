@@ -90,11 +90,56 @@ jobs:
           python3 scripts/runtime_workspace.py cleanup-container --name "$MODEL_CONTAINER" --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || status=1
           python3 scripts/runtime_workspace.py cleanup-container --name "$CONTAINER" --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || status=1
           exit "$status"
+      # Keeps one long-lived staging service (behind host Nginx on VM1) on the newest validated image.
+      # It only runs after the throwaway checks and cleanup passed, so a rejected image never replaces
+      # a working service. If the new image fails its smoke check, the previous image is restored.
+      - name: Replace persistent staging service
+        id: deploy
+        if: steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success'
+        env:
+          SERVICE: laia-staging
+          SERVICE_PORT: "8001"
+        run: |
+          set -euo pipefail
+          start_service() {
+            docker run -d --name "$SERVICE" --restart unless-stopped \
+              --label laia.role=staging-service --label "laia.release=$2" \
+              --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+              --cpus 1 --memory 1g --pids-limit 256 \
+              --cap-drop ALL --security-opt no-new-privileges \
+              -p "127.0.0.1:${SERVICE_PORT}:8000" "$1"
+          }
+          PREVIOUS_IMAGE=""
+          PREVIOUS_RELEASE=""
+          if docker container inspect "$SERVICE" >/dev/null 2>&1; then
+            ROLE=$(docker inspect -f '{{ index .Config.Labels "laia.role" }}' "$SERVICE")
+            if [ "$ROLE" != "staging-service" ]; then
+              echo "Container $SERVICE exists but was not created by this workflow; refusing to replace it." >&2
+              exit 1
+            fi
+            PREVIOUS_IMAGE=$(docker inspect -f '{{ .Config.Image }}' "$SERVICE")
+            PREVIOUS_RELEASE=$(docker inspect -f '{{ index .Config.Labels "laia.release" }}' "$SERVICE")
+            docker rm -f "$SERVICE"
+          fi
+          if start_service "$IMAGE" "$RELEASE_ID" \
+              && python3 scripts/smoke_api.py --url "http://127.0.0.1:${SERVICE_PORT}"; then
+            echo "Staging service now runs $IMAGE (release $RELEASE_ID)"
+            exit 0
+          fi
+          echo "New image failed on port ${SERVICE_PORT}; restoring the previous service." >&2
+          docker logs --tail 50 "$SERVICE" >&2 || true
+          docker rm -f "$SERVICE" || true
+          if [ -n "$PREVIOUS_IMAGE" ]; then
+            start_service "$PREVIOUS_IMAGE" "$PREVIOUS_RELEASE" \
+              && echo "Restored $PREVIOUS_IMAGE" >&2 \
+              || echo "Could not restore $PREVIOUS_IMAGE" >&2
+          fi
+          exit 1
       - name: Write staging record
         id: record
         if: always() && env.RELEASE_ID != ''
         env:
-          RESULT: ${{ steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && 'pass' || 'fail' }}
+          RESULT: ${{ steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.deploy.outcome == 'success' && 'pass' || 'fail' }}
         run: |
           set -euo pipefail
           python3 scripts/release.py record --candidate "$RELEASE_DIR/candidate.json" \
@@ -102,7 +147,7 @@ jobs:
             --attempt "$GITHUB_RUN_ATTEMPT" --persist-root /srv/releases
       # Named by tree hash so deployment can look a release up from the content that landed on main.
       - name: Upload validated release
-        if: success() && steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.record.outcome == 'success'
+        if: success() && steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.deploy.outcome == 'success' && steps.record.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: staged-${{ env.TREE }}
@@ -113,7 +158,7 @@ jobs:
           retention-days: 90
           if-no-files-found: error
       - name: Fail if staging checks failed
-        if: always() && (steps.checks.outcome != 'success' || steps.cleanup.outcome != 'success' || steps.record.outcome != 'success')
+        if: always() && (steps.checks.outcome != 'success' || steps.cleanup.outcome != 'success' || steps.deploy.outcome != 'success' || steps.record.outcome != 'success')
         run: exit 1
       - name: Remove isolated release workspace
         if: always() && env.RELEASE_DIR != ''
