@@ -92,6 +92,23 @@ def test_staging_cannot_publish_before_record_and_cleanup_succeed():
     assert "--check-provenance" in admission and "--attempt" in admission
 
 
+def test_persistent_staging_service_is_gated_loopback_only_and_required_for_publication():
+    steps = workflow("3_staging.yml")["jobs"]["stage"]["steps"]
+    deploy = next(step for step in steps if step.get("id") == "deploy")
+    # Only a fully validated image may replace the running service.
+    for name in ("checks", "cleanup"):
+        assert f"steps.{name}.outcome == 'success'" in deploy["if"]
+    # Reachable only through the host proxy, never published on all interfaces.
+    assert '-p "127.0.0.1:${SERVICE_PORT}:8000"' in deploy["run"]
+    assert "0.0.0.0" not in deploy["run"]
+    # Never replace or delete a container this workflow did not create.
+    assert "staging-service" in deploy["run"] and "refusing to replace" in deploy["run"]
+    upload = next(step for step in steps if step["name"] == "Upload validated release")
+    assert "steps.deploy.outcome == 'success'" in upload["if"]
+    record = next(step for step in steps if step.get("id") == "record")
+    assert "steps.deploy.outcome == 'success'" in record["env"]["RESULT"]
+
+
 def test_all_internal_jobs_use_marked_workspace_cleanup():
     for filename in ("2_delivery.yml", "3_staging.yml", "4_deployment.yml"):
         jobs = workflow(filename)["jobs"]
