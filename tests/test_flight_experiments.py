@@ -3,7 +3,7 @@ import joblib
 import numpy as np
 import pytest
 
-from laia_flights.experiments import (FeatureRepresentation, adjusted_p_values,
+from laia_flights.experiments import (adjusted_p_values,
     extract_rows, fit_experiment, retain_cyclic_pairs, run_comparison,
     training_associations, univariate_auc)
 from laia_flights.features import load_config

@@ -7,7 +7,7 @@ import joblib
 import pytest
 
 from laia_flights.api import create_app
-from laia_flights.features import feature_rows, load_config, with_profile
+from laia_flights.features import load_config, with_profile
 from laia_flights.model import fit_baseline
 
 
