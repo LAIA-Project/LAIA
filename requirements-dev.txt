@@ -10,7 +10,7 @@ PyYAML==6.0.3
 ruff==0.17.3
 tomli==2.5.0
 typing_extensions==4.16.0
-check-jsonschema==0.39.0
+check-jsonschema==0.38.2
 mypy==2.4.1
 types-PyYAML==6.0.12.20261030
 types-requests==2.33.0.20261030
