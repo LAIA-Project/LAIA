@@ -86,7 +86,7 @@ On Windows, use the equivalent PowerShell environment activation and a fresh tem
 | CI | PR targeting `develop`/`main`, develop push, or manual validation | Hosted Ubuntu; pinned Python dependencies; API/context/provenance tests, actionlint/ShellCheck, image build and smoke checks; no publication |
 | Delivery | Successful CI for a same-repository push to `develop` | `flight-training`; downloads BTS development months (never the protected test period), trains the flight baseline in a container, builds/pushes GHCR image, emits candidate manifest and a training report artifact |
 | Staging | Successful Delivery | `flight-staging`; pulls candidate digest, checks `/classify` behavior, emits staged evidence |
-| Deployment | Explicit manual dispatch from `main` | `flight-production`; deploys the digest matching staged source-tree evidence, attempts rollback on failure |
+| Deployment | Push (merge) to `main`, automatic | `flight-production`; deploys the digest matching staged source-tree evidence, attempts rollback on failure |
 
 After a reviewed PR is merged into `develop`, GitHub generates a push event; that event can start the delivery chain. **Direct commits/pushes to `develop` are prohibited.** PR test success alone does not train or deploy a candidate. Production promotion to `main` is a separate reviewed/authorized release operation. Production deployment is manual-only; updating main does not automatically deploy. Delivery/Staging workflow definitions still need a controlled default-main update; see the commissioning runbook before integrating changes.
 
