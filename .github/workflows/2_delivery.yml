@@ -24,8 +24,8 @@ jobs:
     timeout-minutes: 90
     env:
       TRAIN_CONTAINER: training-${{ github.run_id }}-${{ github.run_attempt }}
-      TRAIN_CPUS: "1"
-      TRAIN_MEMORY: 2g
+      TRAIN_CPUS: "4"
+      TRAIN_MEMORY: 6g
       # Reservoir-sample size per period (train, validation); a bound on memory and fit time.
       TRAIN_SAMPLE_LIMIT: "50000"
       TRAIN_MODEL: logistic
