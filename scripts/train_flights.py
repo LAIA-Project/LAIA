@@ -6,6 +6,7 @@ Use a new output directory; existing artifacts are never overwritten.
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -15,6 +16,14 @@ import joblib
 from laia_flights.data import development_sample
 from laia_flights.features import fingerprint, load_config, with_profile
 from laia_flights.model import fit_baseline
+
+
+def source_state():
+    """Return (commit, dirty). Delivery's container has no Git, so it passes LAIA_SOURCE_SHA."""
+    if os.environ.get('LAIA_SOURCE_SHA'):
+        return os.environ['LAIA_SOURCE_SHA'], False
+    return (subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+            bool(subprocess.check_output(['git', 'status', '--porcelain'])))
 
 
 def train(paths, output, config, model='logistic', limit=10000):
@@ -29,6 +38,7 @@ def train(paths, output, config, model='logistic', limit=10000):
     if output.exists():
         raise ValueError('Use a new output directory')
     start = time.monotonic()
+    source_sha, source_dirty = source_state()
     samples, counts = development_sample(paths, config, max_per_split=limit)
     if any(not samples[name] for name in ('train', 'validation')):
         raise ValueError('Both train and validation data are required; no test fallback')
@@ -46,8 +56,7 @@ def train(paths, output, config, model='logistic', limit=10000):
                                   for name, values in samples.items()},
                   validation=metrics,
                   elapsed_seconds=time.monotonic() - start,
-                  source_sha=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-                  source_dirty=bool(subprocess.check_output(['git', 'status', '--porcelain'])),
+                  source_sha=source_sha, source_dirty=source_dirty,
                   input_paths=[str(p) for p in paths], test_evaluated=False)
     from scripts.download_bts import sha256
     # A Git SHA alone cannot reproduce an uncommitted experiment. Include the

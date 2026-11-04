@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LAIA flight feature configuration",
+  "description": "Structural schema for configs/flight_features.json. Semantic rules (availability cleared per profile, alias uniqueness, split ordering) stay in laia_flights/features.py.",
+  "type": "object",
+  "required": ["version", "classes", "extra_fields", "max_batch_size", "max_request_bytes", "fields", "active_profile", "profiles", "splits", "time_conventions"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "classes": {"const": ["on_time", "moderate_delay", "severe_delay"]},
+    "extra_fields": {"enum": ["ignore", "reject"]},
+    "max_batch_size": {"type": "integer", "minimum": 1},
+    "max_request_bytes": {"type": "integer", "minimum": 1},
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/field"}
+    },
+    "active_profile": {"type": "string"},
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {"$ref": "#/$defs/feature"}
+      }
+    },
+    "splits": {
+      "type": "object",
+      "required": ["train", "validation", "test"],
+      "additionalProperties": false,
+      "properties": {
+        "train": {"$ref": "#/$defs/window"},
+        "validation": {"$ref": "#/$defs/window"},
+        "test": {"$ref": "#/$defs/window"}
+      }
+    },
+    "time_conventions": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    }
+  },
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "window": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"$ref": "#/$defs/date"},
+        "end": {"$ref": "#/$defs/date"}
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["type", "aliases", "availability", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["date", "string", "hhmm", "number"]},
+        "aliases": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "pattern": {"type": "string", "minLength": 1},
+        "minimum": {"type": "number"},
+        "maximum": {"type": "number"},
+        "availability": {"enum": ["before_scheduled_departure", "unverified_as_of_scheduled_departure", "audit_only", "after_arrival", "outcome"]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "feature": {
+      "type": "object",
+      "required": ["name", "source", "extract", "encoding"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "source": {"enum": ["FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]},
+        "extract": {"enum": ["identity", "year", "month", "month_name", "day", "weekday", "weekday_name", "hour", "minute", "minutes_since_midnight"]},
+        "encoding": {"enum": ["categorical", "numeric", "cyclic"]},
+        "period": {"oneOf": [{"type": "number", "exclusiveMinimum": 0}, {"const": "days_in_month"}]},
+        "offset": {"type": "number"}
+      },
+      "if": {"properties": {"encoding": {"const": "cyclic"}}, "required": ["encoding"]},
+      "then": {"required": ["period", "offset"]},
+      "else": {"not": {"anyOf": [{"required": ["period"]}, {"required": ["offset"]}]}}
+    }
+  }
+}

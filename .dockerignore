@@ -3,7 +3,13 @@
 !Dockerfile
 !.dockerignore
 !requirements.txt
-!app.py
+!flight_app.py
+!laia_flights/
+laia_flights/**
+!laia_flights/*.py
+!configs/
+configs/**
+!configs/flight_features.json
 !model_data/
 model_data/**
 !model_data/model.pkl

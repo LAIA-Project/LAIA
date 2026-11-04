@@ -20,11 +20,15 @@ jobs:
       github.event.workflow_run.head_branch == 'develop' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [ self-hosted, flight-training ]
-    timeout-minutes: 30
+    # The first run on a runner downloads about two years of BTS archives; later runs reuse the cache.
+    timeout-minutes: 90
     env:
       TRAIN_CONTAINER: training-${{ github.run_id }}-${{ github.run_attempt }}
       TRAIN_CPUS: "1"
-      TRAIN_MEMORY: 1g
+      TRAIN_MEMORY: 2g
+      # Reservoir-sample size per period (train, validation); a bound on memory and fit time.
+      TRAIN_SAMPLE_LIMIT: "50000"
+      TRAIN_MODEL: logistic
     steps:
       # Check out the exact commit CI tested, not the default-branch state github.sha would give here.
       - name: Checkout tested source
@@ -39,18 +43,55 @@ jobs:
           TRAIN_DIR=$(python3 scripts/runtime_workspace.py create --root "$RUNNER_TEMP" --kind training)
           echo "TRAIN_DIR=$TRAIN_DIR" >> "$GITHUB_ENV"
           echo "BUILD_CONTEXT=$TRAIN_DIR/context" >> "$GITHUB_ENV"
-          install -d "$TRAIN_DIR/model_data"
-          cp train.py requirements.txt "$TRAIN_DIR/"
-      - name: Train model in container
+          install -d "$TRAIN_DIR/model_data" "$TRAIN_DIR/scripts" "$TRAIN_DIR/configs"
+          cp requirements.txt "$TRAIN_DIR/"
+          cp -r laia_flights "$TRAIN_DIR/laia_flights"
+          cp scripts/__init__.py scripts/download_bts.py scripts/train_flights.py "$TRAIN_DIR/scripts/"
+          cp configs/flight_features.json "$TRAIN_DIR/configs/"
+      # Only months before the protected test period (splits.test.start in the feature config) are
+      # fetched, so final-test data never reaches the training runner. Archives are verified by
+      # SHA-256 against the cached manifest and reused across runs.
+      - name: Fetch BTS development archives
+        run: |
+          set -euo pipefail
+          BTS_DIR="${HOME}/.cache/laia/bts"
+          mkdir -p "$BTS_DIR"
+          TEST_START=$(jq -r '.splits.test.start' configs/flight_features.json)
+          MONTHS=()
+          for year in 2022 2023; do
+            for month in 01 02 03 04 05 06 07 08 09 10 11 12; do
+              if [[ "${year}-${month}" < "${TEST_START:0:7}" ]]; then MONTHS+=("${year}-${month}"); fi
+            done
+          done
+          ARGS=()
+          for m in "${MONTHS[@]}"; do ARGS+=(--partition "$m"); done
+          python3 scripts/download_bts.py --output "$BTS_DIR" "${ARGS[@]}"
+          : > "$TRAIN_DIR/data_files.txt"
+          for m in "${MONTHS[@]}"; do
+            jq -r --arg p "$m" '.archives[$p].filename' "$BTS_DIR/manifest.json" >> "$TRAIN_DIR/data_files.txt"
+          done
+          echo "BTS_DIR=$BTS_DIR" >> "$GITHUB_ENV"
+      - name: Train flight model in container
+        env:
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           docker run --rm --name "$TRAIN_CONTAINER" --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --cpus "$TRAIN_CPUS" --memory "$TRAIN_MEMORY" --pids-limit 256 \
             --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -e OPENBLAS_NUM_THREADS=1 -v "$TRAIN_DIR:/work" -w /work \
+            -e OPENBLAS_NUM_THREADS=1 -e PYTHONPATH=/work \
+            -e LAIA_SOURCE_SHA="$SOURCE_SHA" \
+            -e TRAIN_SAMPLE_LIMIT -e TRAIN_MODEL \
+            -v "$TRAIN_DIR:/work" -v "$BTS_DIR:/data:ro" -w /work \
             python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d \
-            sh -c "pip install --no-cache-dir --user -r requirements.txt && python train.py"
+            sh -c 'pip install --no-cache-dir --user -r requirements.txt \
+              && python -m scripts.train_flights --output /work/run --model "$TRAIN_MODEL" \
+                   --limit "$TRAIN_SAMPLE_LIMIT" --data $(sed "s#^#/data/#" data_files.txt)'
+          test -s "$TRAIN_DIR/run/predictor.joblib"
+          # The serving image keeps the historical packaged model path checked by Staging and rollout.
+          cp "$TRAIN_DIR/run/predictor.joblib" "$TRAIN_DIR/model_data/model.pkl"
           python3 scripts/prepare_build_context.py --model "$TRAIN_DIR/model_data/model.pkl" --output "$BUILD_CONTEXT"
+          jq '{model, validation, counts, sample_support, elapsed_seconds, test_evaluated}' "$TRAIN_DIR/run/report.json"
       - name: Lowercase repo name for GHCR
         id: img
         run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
@@ -105,6 +146,15 @@ jobs:
         with:
           name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.TRAIN_DIR }}/candidate.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Upload training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.TRAIN_DIR }}/run/report.json
+            ${{ env.TRAIN_DIR }}/run/feature_config.json
           retention-days: 90
           if-no-files-found: error
       - name: Remove training container

@@ -3,7 +3,6 @@
 Fixtures are synthetic and tiny. Boundary cases assert the flight requirements,
 not statistical model quality or behavior of a historical serialized artifact.
 """
-from copy import deepcopy
 import math
 
 import pytest

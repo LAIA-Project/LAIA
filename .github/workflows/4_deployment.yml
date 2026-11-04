@@ -1,17 +1,8 @@
 name: Deployment
 on:
-  # Production is deliberately manual while the CI/Delivery/Staging chain is validated.
-  workflow_dispatch:
-    inputs:
-      source_sha:
-        description: "Commit whose staged release to deploy (recovery or rollback)"
-        required: true
-      staging_run_id:
-        description: "Optional exact successful Staging run; otherwise select newest creation time then artifact ID"
-        required: false
-      recovery_release:
-        description: "Optional pre-positioned /srv/releases bundle: r<delivery>-<attempt>/staging-<run>-<attempt>"
-        required: false
+  # A merge to main deploys the staged release whose source tree matches the merged commit.
+  push:
+    branches: [ "main" ]
 concurrency:
   group: production
   cancel-in-progress: false
@@ -21,8 +12,7 @@ permissions:
   actions: read
 jobs:
   deploy:
-    # Manual runs are only trusted from main.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'LAIA-Project/LAIA'
     runs-on: [ self-hosted, flight-production ]
     timeout-minutes: 20
     env:
@@ -42,13 +32,10 @@ jobs:
         id: find
         env:
           GH_TOKEN: ${{ github.token }}
-          REQUESTED_SHA: ${{ inputs.source_sha }}
-          REQUESTED_STAGING_RUN: ${{ inputs.staging_run_id }}
-          RECOVERY_RELEASE: ${{ inputs.recovery_release }}
+          REQUESTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           python3 scripts/release.py select --source-sha "$REQUESTED_SHA" \
-            --staging-run "$REQUESTED_STAGING_RUN" --recovery-release "$RECOVERY_RELEASE" \
             --destination "$RELEASE_DIR" --github-output "$GITHUB_OUTPUT"
       - name: Download staged release
         if: steps.find.outputs.artifact_id != ''

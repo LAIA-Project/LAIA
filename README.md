@@ -8,7 +8,7 @@ Team: José Nuno Monsanto, André Silva, Bruno Su Du and Miguel Santos.
 
 ## Current implementation
 
-The repository currently contains an **Iris classification demo**, with Flask, scikit-learn, Docker and four GitHub Actions workflows. The flight-delay system is still planned. The demo exposes `/predict` and `/predict_batch`; it does **not** yet expose the assignment's raw-BTS `/classify` endpoint or implement MLflow, DVC, delayed-label monitoring or the planned full infrastructure stack.
+The repository contains the flight feature pipeline and baseline model (`laia_flights/`), a Flask `/classify` service (`flight_app.py`), and four GitHub Actions workflows. Delivery trains the flight baseline on BTS 2022-01..2023-09 and packages it for Staging and Deployment. The original Iris demo (`app.py`, `train.py`) remains only as legacy files and is no longer built or deployed. MLflow, DVC, delayed-label monitoring and the planned full infrastructure stack are not implemented.
 
 The assignment requires development on eligible 2022–2023 BTS flights using pre-scheduled-departure information only, and three output classes: `on_time`, `moderate_delay`, `severe_delay`. See the [assignment](docs/assignment/mlops_project_flight.v1.1.pdf), [engineering plan](docs/planning/IMPLEMENTATION_PLAN.md), and [inventory](docs/memory/INVENTORY.md) for requirements, plans and actual file responsibilities.
 
@@ -30,7 +30,7 @@ Open this directory as the AI project's root. Give your identifying name or GitH
 
 ## Run the Docker demo locally
 
-Use Python 3.10 and Docker. This is the existing Iris demo, with `/predict` and `/predict_batch`; the flight `/classify` service remains future work. The image uses Flask's development server and is not the final production serving stack.
+Use Python 3.10 and Docker. The image serves the flight `/classify` and `/health` endpoints. It uses Flask's development server and is not the final production serving stack. Local builds use a tiny synthetic fixture model, never real flight data.
 
 Create a local environment and install the exact tested dependency versions:
 
@@ -48,12 +48,12 @@ Build from a new explicit runtime-only context:
 
 ```bash
 LAIA_WORK=$(mktemp -d)
-python scripts/train_fixture_model.py --output "$LAIA_WORK/model.pkl"
+python -m scripts.train_flight_fixture --output "$LAIA_WORK/model.pkl"
 python scripts/prepare_build_context.py --model "$LAIA_WORK/model.pkl" --output "$LAIA_WORK/context"
 docker build --tag laia:local "$LAIA_WORK/context"
 ```
 
-The context contains Dockerfile, `.dockerignore`, pinned requirements, app.py and the supplied model only. Both the default-deny ignore file and explicit Dockerfile COPY instructions exclude documentation, Git data and credentials. Training/serving use the same pinned Python base and runtime requirements in Delivery. Do not substitute an untrusted model or publish a whole-checkout context.
+The context contains Dockerfile, `.dockerignore`, pinned requirements, `flight_app.py`, the `laia_flights` modules, `configs/flight_features.json` and the supplied model only. Both the default-deny ignore file and explicit Dockerfile COPY instructions exclude documentation, Git data and credentials. Training/serving use the same pinned Python base and runtime requirements in Delivery. Do not substitute an untrusted model or publish a whole-checkout context.
 
 Start an isolated local service, bound to loopback:
 
@@ -65,14 +65,14 @@ docker run -d --name laia-local --restart unless-stopped \
 python scripts/smoke_api.py --url http://127.0.0.1:8000
 ```
 
-The image already contains the trained model and runs as UID/GID 10001; it does not retrain on startup. The shared smoke check waits for readiness with timeouts, validates integer Iris classes and checks batch ordering against single predictions.
+The image already contains the trained model and runs as UID/GID 10001; it does not retrain on startup. The shared smoke check waits for readiness with timeouts, validates class labels, checks batch ordering against single predictions and expects a structured 400 for invalid input.
 
 Example request:
 
 ```bash
-curl --fail-with-body -sS http://127.0.0.1:8000/predict \
+curl --fail-with-body -sS http://127.0.0.1:8000/classify \
   -H 'Content-Type: application/json' \
-  -d '{"features":[5.1,3.5,1.4,0.2]}'
+  -d '{"instances":[{"FL_DATE":"2023-03-15","OP_UNIQUE_CARRIER":"AA","ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ELAPSED_TIME":350,"DISTANCE":2475}]}'
 ```
 
 Inspect with `docker logs --tail 100 laia-local`. Stop with `docker stop laia-local`; explicitly remove with `docker rm laia-local` when replacing it. If that name already exists, inspect it before changing anything. Rebuilding a tag does not update an existing container. These local commands do not deploy to VM1/VM2 or publish an image.
@@ -84,9 +84,9 @@ On Windows, use the equivalent PowerShell environment activation and a fresh tem
 | Stage | Current trigger | Runner / behavior |
 | --- | --- | --- |
 | CI | PR targeting `develop`/`main`, develop push, or manual validation | Hosted Ubuntu; pinned Python dependencies; API/context/provenance tests, actionlint/ShellCheck, image build and smoke checks; no publication |
-| Delivery | Successful CI for a same-repository push to `develop` | `flight-training`; trains Iris, builds/pushes GHCR image, emits candidate manifest |
-| Staging | Successful Delivery | `flight-staging`; pulls candidate digest, checks Iris endpoints, emits staged evidence |
-| Deployment | Explicit manual dispatch from `main` | `flight-production`; deploys the digest matching staged source-tree evidence, attempts rollback on failure |
+| Delivery | Successful CI for a same-repository push to `develop` | `flight-training`; downloads BTS development months (never the protected test period), trains the flight baseline in a container, builds/pushes GHCR image, emits candidate manifest and a training report artifact |
+| Staging | Successful Delivery | `flight-staging`; pulls candidate digest, checks `/classify` behavior, emits staged evidence |
+| Deployment | Push (merge) to `main`, automatic | `flight-production`; deploys the digest matching staged source-tree evidence, attempts rollback on failure |
 
 After a reviewed PR is merged into `develop`, GitHub generates a push event; that event can start the delivery chain. **Direct commits/pushes to `develop` are prohibited.** PR test success alone does not train or deploy a candidate. Production promotion to `main` is a separate reviewed/authorized release operation. Production deployment is manual-only; updating main does not automatically deploy. Delivery/Staging workflow definitions still need a controlled default-main update; see the commissioning runbook before integrating changes.
 

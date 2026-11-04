@@ -1,7 +1,7 @@
 name: CI
 on:
   pull_request:
-    branches: [ "develop", "main" ]
+    branches: [ "develop" ]
   push:
     branches: [ "develop" ]
   workflow_dispatch:
@@ -38,12 +38,18 @@ jobs:
           docker run --rm -v "$PWD/.github:/repo/.github:ro" -w /repo \
             rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
             -config-file .github/actionlint.yaml .github/workflows/*.yml
+      - name: Lint Python code
+        run: python -m ruff check .
+      - name: Type check Python code
+        run: python -m mypy
+      - name: Validate feature configuration schema
+        run: python -m check_jsonschema --schemafile configs/flight_features.schema.json configs/flight_features.json
       - name: Run tests
         run: python -m pytest -v
       - name: Build runtime-only image without publication
         run: |
           set -euo pipefail
-          python scripts/train_fixture_model.py --output "$RUNNER_TEMP/ci-model.pkl"
+          python -m scripts.train_flight_fixture --output "$RUNNER_TEMP/ci-model.pkl"
           python scripts/prepare_build_context.py --model "$RUNNER_TEMP/ci-model.pkl" --output "$RUNNER_TEMP/ci-context"
           docker build --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
             --tag "laia-ci:${GITHUB_SHA}" "$RUNNER_TEMP/ci-context"

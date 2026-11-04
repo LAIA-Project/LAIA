@@ -4,7 +4,9 @@ from pathlib import Path
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "app.py")
+RUNTIME_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "flight_app.py",
+                 "configs/flight_features.json")
+RUNTIME_PACKAGES = ("laia_flights",)
 
 
 def prepare_context(destination, model_path, source=ROOT):
@@ -16,9 +18,18 @@ def prepare_context(destination, model_path, source=ROOT):
     for name in RUNTIME_FILES:
         if not (source / name).is_file():
             raise ValueError(f"Missing build input: {name}")
+    packages = {name: sorted((source / name).glob("*.py")) for name in RUNTIME_PACKAGES}
+    if not all(packages.values()):
+        raise ValueError("Missing build input: " + ", ".join(n for n, f in packages.items() if not f))
     destination.mkdir(parents=True)
     for name in RUNTIME_FILES:
+        (destination / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / name, destination / name)
+    # Only top-level Python modules ship; notebooks, caches and docs never do.
+    for name, files in packages.items():
+        (destination / name).mkdir()
+        for file in files:
+            shutil.copyfile(file, destination / name / file.name)
     (destination / "model_data").mkdir()
     shutil.copyfile(model_path, destination / "model_data/model.pkl")
     return destination
