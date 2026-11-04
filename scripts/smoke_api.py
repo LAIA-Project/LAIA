@@ -1,45 +1,67 @@
-"""Bounded HTTP smoke check shared by CI and Staging; uses only the stdlib."""
+"""Bounded HTTP smoke check shared by CI, Staging and rollout; uses only the stdlib."""
 import argparse
 import json
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-SAMPLES = ([5.1, 3.5, 1.4, 0.2], [6.0, 2.9, 4.5, 1.5], [6.3, 3.3, 6.0, 2.5])
+CLASSES = ("on_time", "moderate_delay", "severe_delay")
+# Raw BTS-named, pre-departure records. The last uses airports no training run
+# is guaranteed to have seen, exercising the unseen-category requirement.
+SAMPLES = (
+    {"FL_DATE": "2023-03-15", "OP_UNIQUE_CARRIER": "AA", "ORIGIN": "JFK", "DEST": "LAX",
+     "CRS_DEP_TIME": 800, "CRS_ELAPSED_TIME": 350, "DISTANCE": 2475},
+    {"FL_DATE": "2023-07-04", "OP_UNIQUE_CARRIER": "DL", "ORIGIN": "ATL", "DEST": "ORD",
+     "CRS_DEP_TIME": 1745, "CRS_ELAPSED_TIME": 125, "DISTANCE": 606},
+    {"FL_DATE": "2023-09-30", "OP_UNIQUE_CARRIER": "ZZ", "ORIGIN": "QQQ", "DEST": "XXX",
+     "CRS_DEP_TIME": 2359, "CRS_ELAPSED_TIME": 60, "DISTANCE": 300},
+)
 
 
-def post(base, path, payload, timeout=3):
+def request_json(base, path, payload=None, timeout=3, expect=200):
+    """GET, or POST when a payload is given; return the decoded JSON body."""
     request = Request(base.rstrip("/") + path,
-                      data=json.dumps(payload).encode(),
-                      headers={"Content-Type": "application/json"}, method="POST")
-    with urlopen(request, timeout=timeout) as response:
-        if response.status != 200:
-            raise AssertionError(f"{path}: unexpected status {response.status}")
-        return json.load(response)
+                      data=None if payload is None else json.dumps(payload).encode(),
+                      headers={"Content-Type": "application/json"},
+                      method="GET" if payload is None else "POST")
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            status, body = response.status, response.read()
+    except HTTPError as error:
+        status, body = error.code, error.read()
+    if status != expect:
+        raise AssertionError(f"{path}: expected status {expect}, got {status}")
+    return json.loads(body)
+
+
+def classify(base, rows):
+    return request_json(base, "/classify", {"instances": list(rows)}).get("classifications")
 
 
 def check_service(base, wait_seconds=60):
     deadline = time.monotonic() + wait_seconds
     while True:
         try:
-            post(base, "/predict", {"features": SAMPLES[0]},
-                 timeout=min(2, max(0.1, deadline - time.monotonic())))
+            # /health is 503 until a trained predictor is loaded, so this waits for a usable model.
+            request_json(base, "/health", timeout=min(2, max(0.1, deadline - time.monotonic())))
             break
-        except (URLError, HTTPError, TimeoutError, OSError) as error:
+        except (URLError, HTTPError, AssertionError, TimeoutError, OSError) as error:
             if time.monotonic() >= deadline:
                 raise AssertionError("Service did not become ready") from error
             time.sleep(min(1, max(0, deadline - time.monotonic())))
-    singles = [post(base, "/predict", {"features": row})["prediction"] for row in SAMPLES]
-    if any(type(value) is not int or value not in (0, 1, 2) for value in singles):
-        raise AssertionError("Invalid Iris class in single response")
+    singles = [classify(base, [row])[0] for row in SAMPLES]
+    if any(value not in CLASSES for value in singles):
+        raise AssertionError("Invalid class label in single response")
     order = [2, 0, 1, 2]
-    batch = post(base, "/predict_batch", {"features": [SAMPLES[i] for i in order]})
-    predictions = batch.get("predictions")
-    if not isinstance(predictions, list) or any(type(value) is not int for value in predictions):
-        raise AssertionError("Invalid batch class types")
-    if predictions != [singles[i] for i in order]:
-        raise AssertionError("Batch predictions differ from input-order single predictions")
-    print("PASS readiness, integer classes and single/batch ordering")
+    batch = classify(base, [SAMPLES[i] for i in order])
+    if not isinstance(batch, list) or len(batch) != len(order):
+        raise AssertionError("Batch must return one classification per instance")
+    if batch != [singles[i] for i in order]:
+        raise AssertionError("Batch classifications differ from input-order single classifications")
+    bad = request_json(base, "/classify", {"instances": [{**SAMPLES[0], "DISTANCE": "far"}]}, expect=400)
+    if bad.get("error") != "invalid_input":
+        raise AssertionError("Invalid input must be rejected with a structured error")
+    print("PASS readiness, valid classes, single/batch ordering and input validation")
 
 
 if __name__ == "__main__":

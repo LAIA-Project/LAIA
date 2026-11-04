@@ -26,11 +26,12 @@ def test_pr_checks_are_hosted_and_cannot_publish():
         assert forbidden not in text
 
 
-def test_production_requires_manual_main_dispatch():
+def test_production_deploys_on_push_to_main_only():
     deploy = workflow("4_deployment.yml")
-    assert set(deploy["on"]) == {"workflow_dispatch"}
+    assert set(deploy["on"]) == {"push"}
+    assert deploy["on"]["push"]["branches"] == ["main"]
     gate = deploy["jobs"]["deploy"]["if"]
-    assert "workflow_dispatch" in gate and "refs/heads/main" in gate
+    assert "event_name == 'push'" in gate and "refs/heads/main" in gate
 
 
 def test_delivery_requires_tested_same_repository_push():

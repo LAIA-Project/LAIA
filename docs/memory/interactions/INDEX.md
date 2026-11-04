@@ -185,3 +185,7 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-10-28T16:31:39.917349+00:00 — identity pending — [COMMIT-PREP-20261028-05](2026-10-28.md): notebook output-only Conventional Commit/push proposal; identity and approval pending; no commit/push.
 
 - 2026-10-28T16:37:03.983274+00:00 — José Nuno Monsanto — [COMMIT-EXEC-20261028-06](2026-10-28.md): identity confirmed for commit exchange05; exact four-file commit approved; push pending; logging cutoff, results deferred.
+
+- 2026-11-03 — Miguel Santos — [CI-DEPLOY-20261103-01](2026-11-03.md): workflow explanation; CI limited to PRs to develop; Deployment automated on push to main (edits uncommitted); local-testing question; backfilled from chat; exact times and reply wording unavailable.
+- 2026-11-03 — Miguel Santos — [PROD-RUNNER-20261103-02](2026-11-03.md): production VM (laia-prod, 10.17.0.230) GitHub runner setup guidance from repository docs; user-reported VM output shows runner service active and listening; GitHub Idle state, /srv/releases test and reboot not verified; backfilled from chat; times and reply wording unavailable.
+- 2026-11-03 — Miguel Santos — [MERGE-READINESS-20261103-03](2026-11-03.md): local validation (pytest 149 passed/5 skipped, ruff, mypy, schema ok; actionlint not run); merge-path blockers identified (main tree differs from develop by two diag workflows; Delivery runs from main definitions); backfilled in-turn; times and reply wording unavailable.

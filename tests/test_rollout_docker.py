@@ -29,7 +29,7 @@ def test_real_container_replacement_and_recovery(scenario):
                     "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                     "-e", "LAIA_TEST_PRESERVE=fixture", "-p", f"127.0.0.1:{port}:8000",
                     # Exercise a real cold start longer than the fault-probe deadline.
-                    "--entrypoint", "sh", info["Id"], "-c", "sleep 3; exec python app.py")
+                    "--entrypoint", "sh", info["Id"], "-c", "sleep 3; exec python flight_app.py --model model_data/model.pkl --host 0.0.0.0 --port 8000")
         check_service(url, wait_seconds=20)
         old = docker.container(name)
 
