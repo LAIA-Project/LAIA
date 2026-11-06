@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 20
     env:
       CONTAINER: ci-${{ github.run_id }}-${{ github.run_attempt }}
+      COMPOSE_PROJECT_NAME: monitoring-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -71,3 +72,61 @@ jobs:
       - name: Remove CI container
         if: always()
         run: docker rm -f "$CONTAINER" || true
+      - name: Validate monitoring alert rules
+        run: |
+          set -euo pipefail
+          docker run --rm --read-only --network none \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL \
+            --security-opt no-new-privileges --cpus 0.5 --memory 256m \
+            -v "$PWD/deploy/monitoring/prometheus:/etc/prometheus:ro" -w /etc/prometheus \
+            --entrypoint /bin/sh prom/prometheus:v3.5.0 \
+            -c '/bin/promtool check rules alerts.yml && /bin/promtool test rules rules.test.yml'
+      - name: Initialize isolated monitoring CI runtime
+        run: |
+          set -euo pipefail
+          python -m scripts.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture
+          # Compose file secrets preserve host permissions. The fixed container
+          # group may read these three fresh files; no values enter CI output.
+          sudo chgrp 10001 \
+            "$RUNNER_TEMP/monitoring-runtime/secrets/ingest_token" \
+            "$RUNNER_TEMP/monitoring-runtime/secrets/read_token" \
+            "$RUNNER_TEMP/monitoring-runtime/secrets/grafana_password"
+          chmod 0640 \
+            "$RUNNER_TEMP/monitoring-runtime/secrets/ingest_token" \
+            "$RUNNER_TEMP/monitoring-runtime/secrets/read_token" \
+            "$RUNNER_TEMP/monitoring-runtime/secrets/grafana_password"
+      - name: Build and start isolated monitoring stack
+        run: |
+          set -euo pipefail
+          docker compose --env-file "$RUNNER_TEMP/monitoring-runtime/.env" \
+            -f deploy/monitoring/compose.yaml -f deploy/monitoring/compose.local.yaml build
+          docker compose --env-file "$RUNNER_TEMP/monitoring-runtime/.env" \
+            -f deploy/monitoring/compose.yaml -f deploy/monitoring/compose.local.yaml \
+            up -d --wait --wait-timeout 120
+      - name: Validate complete monitoring loop
+        run: |
+          set -euo pipefail
+          python -m scripts.validate_monitoring_stack \
+            --runtime-dir "$RUNNER_TEMP/monitoring-runtime" \
+            --output "$RUNNER_TEMP/monitoring-runtime/stack-validation.json" --timeout 180
+      - name: Remove isolated monitoring CI stack
+        id: monitoring_cleanup
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/monitoring-runtime/stack-validation.json" ]; then
+            echo 'report_exists=true' >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f "$RUNNER_TEMP/monitoring-runtime/.env" ]; then
+            docker compose --env-file "$RUNNER_TEMP/monitoring-runtime/.env" \
+              -f deploy/monitoring/compose.yaml -f deploy/monitoring/compose.local.yaml \
+              down --volumes --timeout 10
+          fi
+      - name: Upload sanitized monitoring acceptance report
+        if: always() && steps.monitoring_cleanup.outputs.report_exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitoring-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/monitoring-runtime/stack-validation.json
+          retention-days: 7
+          if-no-files-found: ignore

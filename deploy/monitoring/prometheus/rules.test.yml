@@ -1,0 +1,55 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - name: endpoint failure fires after the observation period
+    interval: 1m
+    input_series:
+      - series: 'probe_success{job="blackbox",instance="http://flight-api:8000/health",service="flight-api"}'
+        values: 0+0x5
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: LAIAEndpointUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: blackbox
+              instance: http://flight-api:8000/health
+              service: flight-api
+              severity: critical
+            exp_annotations:
+              summary: Endpoint health check failed
+              description: The configured health endpoint has failed continuously for one minute.
+  - name: report alerts preserve model identity and resolve when omitted
+    interval: 1m
+    input_series:
+      - series: 'laia_monitor_alert_active{kind="low_macro_f1",scope="overall",group="all",model_version="model-a",config_sha256="config-a",metric="macro_f1"}'
+        values: 1 1 1 stale _ _
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: LAIAMonitorReportAlert
+        exp_alerts:
+          - exp_labels:
+              kind: low_macro_f1
+              scope: overall
+              group: all
+              model_version: model-a
+              config_sha256: config-a
+              metric: macro_f1
+              severity: warning
+            exp_annotations:
+              summary: Model or data monitoring threshold breached
+              description: An adequately supported report threshold is breached; inspect the authenticated report for evidence.
+      - eval_time: 5m
+        alertname: LAIAMonitorReportAlert
+        exp_alerts: []
+  - name: a healthy service and unsupported absent metrics do not alert
+    interval: 1m
+    input_series:
+      - series: 'probe_success{job="blackbox",instance="http://monitoring:8002/healthz"}'
+        values: 1+0x5
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: LAIAEndpointUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: LAIAMonitorReportAlert
+        exp_alerts: []

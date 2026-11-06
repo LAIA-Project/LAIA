@@ -1,0 +1,30 @@
+# VM3 only. Layer over compose.yaml; do not combine with compose.local.yaml.
+# Load the reviewed image first and supply its local sha256 ID. The inherited
+# build section is intentionally unused: production startup must use --no-build.
+services:
+  monitoring:
+    image: ${LAIA_MONITORING_IMAGE:?Set LAIA_MONITORING_IMAGE to the loaded immutable image ID}
+    pull_policy: never
+
+  notification-sink:
+    image: ${LAIA_MONITORING_IMAGE:?Set LAIA_MONITORING_IMAGE to the loaded immutable image ID}
+    pull_policy: never
+
+  prometheus:
+    volumes:
+      - ./prometheus/prometheus.vm.yml:/etc/prometheus/prometheus.yml:ro
+      - ./targets/production-producers.json:/etc/prometheus/targets/producers.json:ro
+      - ./targets/production-probes.json:/etc/prometheus/targets/probes.json:ro
+      - ${LAIA_MONITOR_CA_FILE:-/etc/laia/tls/monitor-ca.crt}:/run/certs/monitor-ca.crt:ro
+
+  blackbox:
+    volumes:
+      - ./blackbox/blackbox.vm.yml:/etc/blackbox/blackbox.yml:ro
+      - ${LAIA_MONITOR_CA_FILE:-/etc/laia/tls/monitor-ca.crt}:/run/certs/monitor-ca.crt:ro
+
+  grafana:
+    environment:
+      GF_SERVER_DOMAIN: 10.17.0.166
+      GF_SERVER_ROOT_URL: https://10.17.0.166:8443/
+      GF_SERVER_PROTOCOL: http
+
