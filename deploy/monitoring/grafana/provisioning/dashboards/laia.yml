@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: LAIA
+    orgId: 1
+    folder: LAIA monitoring
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards

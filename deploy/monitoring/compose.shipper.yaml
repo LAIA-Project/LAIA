@@ -1,0 +1,95 @@
+# Production forwarding is independent of the API container managed by rollout.py.
+# Install/upgrade this runtime deliberately; model releases reuse its immutable image.
+name: laia-producer
+
+x-runtime: &runtime
+  image: ${LAIA_MONITORING_IMAGE:?Set LAIA_MONITORING_IMAGE to an installed immutable monitoring image}
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  cpus: 0.25
+  mem_limit: 256m
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  spool-init:
+    <<: *runtime
+    network_mode: none
+    command:
+      - python
+      - -c
+      - |
+        from pathlib import Path
+        import sqlite3
+        import ssl
+        from laia_flights.monitoring_store import MonitoringStore
+        from laia_flights.monitoring_transport import read_secret
+        path = Path('/spool/events.sqlite3')
+        if path.exists():
+            with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as connection:
+                version = connection.execute('PRAGMA user_version').fetchone()[0]
+                tables = connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+                if version == 3 and connection.execute('SELECT 1 FROM checkpoints c LEFT JOIN requests r ON c.sequence=r.sequence WHERE c.sequence > 0 AND r.sequence IS NULL LIMIT 1').fetchone():
+                    raise SystemExit('Spool delivery checkpoint requires operator reconciliation')
+            if version != 3 and (version != 0 or tables):
+                raise SystemExit('Spool schema upgrade requires a coordinated maintenance operation')
+        ingest = read_secret('/run/secrets/ingest_token')
+        read = read_secret('/run/secrets/read_token')
+        if ingest == read:
+            raise SystemExit('Ingestion and read credentials must differ')
+        ssl.create_default_context(cafile='/run/certs/monitor-ca.crt')
+        MonitoringStore(path)
+    volumes:
+      - producer-spool:/spool
+      - ${LAIA_MONITOR_CA_FILE:-/etc/laia/tls/monitor-ca.crt}:/run/certs/monitor-ca.crt:ro
+    secrets: [ingest_token, read_token]
+
+  shipper:
+    <<: *runtime
+    restart: unless-stopped
+    command:
+      - python
+      - -m
+      - scripts.monitoring
+      - ship
+      - --db
+      - /spool/events.sqlite3
+      - --target
+      - ${MONITOR_URL:?Set MONITOR_URL to the authenticated HTTPS monitoring ingress}
+      - --token-file
+      - /run/secrets/ingest_token
+      - --ca-file
+      - /run/certs/monitor-ca.crt
+      - --interval
+      - "5"
+    volumes:
+      - producer-spool:/spool
+      - ${LAIA_MONITOR_CA_FILE:-/etc/laia/tls/monitor-ca.crt}:/run/certs/monitor-ca.crt:ro
+    secrets: [ingest_token]
+    depends_on:
+      spool-init: {condition: service_completed_successfully}
+    healthcheck:
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sqlite3; c=sqlite3.connect('file:/spool/events.sqlite3?mode=ro', uri=True); assert c.execute('PRAGMA user_version').fetchone()[0] == 3; c.execute('SELECT sequence FROM checkpoints').fetchall(); c.close()"
+
+volumes:
+  producer-spool:
+    name: laia-production-spool
+    external: true
+
+secrets:
+  ingest_token:
+    file: ${LAIA_INGEST_TOKEN_FILE:-/etc/laia/secrets/ingest_token}
+  read_token:
+    file: ${LAIA_READ_TOKEN_FILE:-/etc/laia/secrets/read_token}

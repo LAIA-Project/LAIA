@@ -1,0 +1,34 @@
+# VM2 Linux-only override; activate with --profile linux-host. Publish only on
+# loopback until an operator explicitly supplies a private address and firewall.
+services:
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    profiles: [linux-host]
+    user: "65534:65534"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.25
+    mem_limit: 128m
+    pids_limit: 64
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host/root
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)
+    ports: ["${LAIA_NODE_BIND_IP:-127.0.0.1}:${LAIA_NODE_PORT:-9100}:9100"]
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
+    healthcheck:
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      test: [CMD, /bin/wget, -q, -O, /dev/null, http://127.0.0.1:9100/metrics]

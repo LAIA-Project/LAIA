@@ -1,0 +1,15 @@
+# Dockerfile-specific default deny; excludes raw data, models, docs and secrets.
+**
+!requirements.txt
+!requirements-monitoring.txt
+!laia_flights/
+!laia_flights/*.py
+!scripts/
+!scripts/__init__.py
+!scripts/monitoring.py
+!configs/
+!configs/flight_features.json
+!deploy/
+!deploy/monitoring/
+!deploy/monitoring/Dockerfile.monitoring
+!deploy/monitoring/Dockerfile.monitoring.dockerignore

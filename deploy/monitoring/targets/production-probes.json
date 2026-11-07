@@ -1,0 +1,4 @@
+[
+  {"targets": ["https://10.17.0.166/healthz"], "labels": {"service": "central-monitor"}},
+  {"targets": ["https://10.17.0.230/health"], "labels": {"service": "flight-api"}}
+]

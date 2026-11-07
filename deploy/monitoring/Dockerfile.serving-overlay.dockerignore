@@ -1,0 +1,14 @@
+**
+!flight_app.py
+!laia_flights/
+!laia_flights/api.py
+!laia_flights/flight_identity.py
+!laia_flights/monitoring_store.py
+!laia_flights/monitoring_report.py
+!laia_flights/monitoring_service.py
+!laia_flights/monitoring_sink.py
+!laia_flights/monitoring_transport.py
+!deploy/
+!deploy/monitoring/
+!deploy/monitoring/Dockerfile.serving-overlay
+!deploy/monitoring/Dockerfile.serving-overlay.dockerignore

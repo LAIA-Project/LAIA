@@ -99,3 +99,30 @@ Summary and provenance: [consolidated context](CONSOLIDATED_CONTEXT.md).
 
 ## L03 analysis evidence — 2026-10-25T18:32:53.331154+00:00 — jnmonsanto
 PCA/LDA and statistical/ROC feature selection are now implemented and locally verified.72 real pilot configurations/45figures generated, but evidence covers January-only2000/2000 samples, not a full2022/2023 temporal comparison. Best pilot numeric/PCA95/tree macro-F1 .353637 vs Dummy .293915; weak severe recall remains a concern. Sparse categorical expected counts, dependent flights, constant January calendar variables and lack of date-block uncertainty limit selection claims. Complete source/data/config provenance retained, test_evaluatedFalse. No final production feature/model selection accepted.
+
+## Monitoring findings — 2026-11-06T21:50:18+00:00 — Bruno Su Du (brunodu)
+
+Sources: [MONITORING-REVIEW-20261106-01 and CODEX-MONITORING-20261106-02](interactions/2026-11-06.md). Open unless stated.
+
+- M01 (high): with monitoring enabled, `/classify` returns 400 for rows the model can classify when `OP_CARRIER_FL_NUM` is null, empty, non-numeric, 0, boolean or space-padded (`laia_flights/api.py`). Reproduced locally by Claude. VM2 production reportedly runs in monitored mode.
+- M02 (high/medium): flight-identity label import rejects the whole file if any flight has no matching prediction (`laia_flights/monitoring_store.py`); a raw BTS monthly file will fail unless pre-filtered. Reproduced locally.
+- M03: production VM2/VM3 changed from uncommitted code outside the PR/review policy; until merged, a normal main Deployment replaces the monitored container without monitoring.
+- M04: Deployment workflow now requires VM2 monitoring provisioning (`/etc/laia/config/producer.env`, `laia-production-spool`, `/etc/laia/secrets/*`, CA).
+- M05: Codex used `docs/vm/vm-pws.txt` for sudo, installed server software before the "confirm first" constraint, removed VM3's default Nginx site symlink and cleaned up remote diagnostic resources without an explicit chat approval. Review with the team.
+- M06: no contemporaneous interaction log for the Codex session (the requester limited logging to "[记录]" messages); backfilled with paraphrased prompts.
+- M07 (lower): central `/metrics` recomputes the full report per scrape (~2 s for 100k predictions locally); a permanently rejected batch blocks the shipper; no retention policy; 7-day default window vs possibly monthly label release; CI `timeout-minutes: 20` with the added full-stack job; the notification sink reuses the read token.
+
+### Status update — 2026-11-06T23:37:07+00:00 — Bruno Su Du (brunodu)
+
+Source: [MONITORING-FIXES-20261106-04](interactions/2026-11-06.md).
+
+- M01: fixed — invalid flight-identity metadata is stored as null; the `/classify` outcome is unchanged. Not yet deployed to VM2.
+- M02: fixed — unmatched and cancelled/diverted outcomes are skipped and reported; `--require-all-matched` keeps the strict mode. Not yet deployed to VM3.
+- M08 (new, fixed): re-importing the same label with a later availability time rejected the whole import; it is now a duplicate that keeps the first availability.
+- M09 (new, open): the default 7-day rolling window and previous-window drift baseline may not fit round-based label releases; there is no training-data drift reference; node exporters are not deployed, so host alerts are inactive; alerts reach only the local sink on VM3.
+- M10 (new, open, low): `tests/test_rollout_docker.py:129` compares container mounts in order, which Docker does not guarantee.
+- M03/M04: unchanged until this branch is merged and deployed.
+
+### Status update — 2026-11-07T00:44:37+00:00 — Bruno Su Du (brunodu)
+
+- M10: fixed in the working tree — the Docker rollback test compares mounts by destination; it was the cause of the PR #24 CI failure. See [CI-FIX-20261107-03](interactions/2026-11-07.md).

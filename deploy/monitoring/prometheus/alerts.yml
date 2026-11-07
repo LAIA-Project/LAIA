@@ -1,0 +1,83 @@
+groups:
+  - name: laia-availability
+    rules:
+      - alert: LAIAEndpointUnavailable
+        expr: probe_success{job="blackbox"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: Endpoint health check failed
+          description: The configured health endpoint has failed continuously for one minute.
+      - alert: LAIAMonitorExporterDown
+        expr: up{job="monitoring"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: Central monitoring metrics unavailable
+          description: Prometheus cannot collect the central monitoring report.
+      - alert: LAIAProducerExporterDown
+        expr: up{job="flight-producer"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Producer monitoring metrics unavailable
+          description: A configured producer exporter cannot be scraped.
+      - alert: LAIABlackboxExporterDown
+        expr: up{job="blackbox-exporter"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Health probe exporter unavailable
+          description: Endpoint availability cannot be checked while the probe exporter is unavailable.
+      - alert: LAIAMonitorReportAlert
+        expr: laia_monitor_alert_active > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Model or data monitoring threshold breached
+          description: An adequately supported report threshold is breached; inspect the authenticated report for evidence.
+      - alert: LAIAProducerBacklog
+        expr: laia_monitor_pending_events > 1000
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Event shipping backlog is growing
+          description: More than one thousand durable producer events remain unacknowledged.
+      - alert: LAIAProducerShippingDelayed
+        expr: time() - laia_monitor_oldest_pending_timestamp_seconds > 180
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Durable events are waiting for delivery
+          description: The oldest pending producer event has waited longer than three minutes.
+
+  - name: laia-linux-host
+    rules:
+      - alert: LAIANodeExporterDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Linux host metrics unavailable
+          description: A configured node exporter cannot be scraped.
+      - alert: LAIAHostCPUHigh
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.9
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Host CPU is saturated
+          description: Host CPU usage has exceeded ninety percent for five minutes.
+      - alert: LAIAHostMemoryHigh
+        expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Host memory is nearly exhausted
+          description: Available host memory has remained below ten percent for five minutes.
+      - alert: LAIAHostDiskLow
+        expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} < 0.1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Host filesystem has little free space
+          description: A monitored filesystem has remained below ten percent available space for five minutes.
