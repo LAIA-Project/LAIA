@@ -1,0 +1,3 @@
+[
+  {"targets": ["flight-api:8000"], "labels": {"service": "flight-api"}}
+]

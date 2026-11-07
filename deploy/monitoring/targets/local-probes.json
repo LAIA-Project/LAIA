@@ -1,0 +1,4 @@
+[
+  {"targets": ["http://monitoring:8002/healthz"], "labels": {"service": "central-monitor"}},
+  {"targets": ["http://flight-api:8000/health"], "labels": {"service": "flight-api"}}
+]

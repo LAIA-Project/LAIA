@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 5m
+route:
+  receiver: local-evidence
+  group_by: [alertname, kind, scope, group, model_version, config_sha256]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 3h
+receivers:
+  - name: local-evidence
+    webhook_configs:
+      - url: http://notification-sink:8003/alerts
+        send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /run/secrets/read_token

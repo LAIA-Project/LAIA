@@ -62,12 +62,29 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Prepare persistent production monitoring
+        id: monitoring_prepare
+        run: |
+          set -euo pipefail
+          python3 -m scripts.producer_runtime prepare \
+            --env-file /etc/laia/config/producer.env \
+            --compose-file deploy/monitoring/compose.shipper.yaml --github-env "$GITHUB_ENV"
       - name: Roll out exact image digest
         id: rollout
         continue-on-error: true
         run: |
           python3 scripts/rollout.py --image "$IMAGE" --source-sha "$SOURCE_SHA" --model-sha "$MODEL_SHA256" \
-            --name "$CONTAINER" --output "$RELEASE_DIR/rollout.json" --github-output "$GITHUB_OUTPUT"
+            --name "$CONTAINER" --monitor-volume "$PRODUCER_MONITOR_VOLUME" \
+            --monitor-read-token-file "$PRODUCER_MONITOR_READ_TOKEN_FILE" \
+            --output "$RELEASE_DIR/rollout.json" --github-output "$GITHUB_OUTPUT"
+      - name: Verify production forwarding runtime
+        id: monitoring_verify
+        if: steps.rollout.outcome == 'success'
+        run: |
+          set -euo pipefail
+          python3 -m scripts.producer_runtime verify \
+            --env-file /etc/laia/config/producer.env \
+            --compose-file deploy/monitoring/compose.shipper.yaml
       - name: Write deployment record
         if: always() && env.RELEASE_ID != ''
         run: |
@@ -80,9 +97,12 @@ jobs:
             --arg image "$IMAGE" \
             --arg previous "$(sha256sum "$RELEASE_DIR/staging.json" | cut -d' ' -f1)" \
             --arg run_id "$GITHUB_RUN_ID" \
+            --arg monitoring_prepare "${{ steps.monitoring_prepare.outcome }}" \
+            --arg monitoring_verify "${{ steps.monitoring_verify.outcome }}" \
             --arg time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{release_id: $release_id, phase: "deployment", result: $rollout[0].result, image: $image,
               previous_image: ($rollout[0].previous_image // ""), rollout: $rollout[0],
+              monitoring_prepare: $monitoring_prepare, monitoring_verify: $monitoring_verify,
               deployment_run_id: $run_id, deployed_at: $time,
               previous_sha256: $previous}' > "$RELEASE_DIR/deployment.json"
           install -d -m 0770 "/srv/releases/${RELEASE_ID}"
@@ -95,8 +115,10 @@ jobs:
           name: deployed-${{ env.RELEASE_ID }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.RELEASE_DIR }}/deployment.json
           retention-days: 90
-      - name: Fail if rollout failed
-        if: always() && steps.rollout.outcome != 'success'
+      - name: Fail if deployment or monitoring failed
+        if: >-
+          always() && (steps.rollout.outcome != 'success' ||
+          steps.monitoring_prepare.outcome != 'success' || steps.monitoring_verify.outcome != 'success')
         run: exit 1
       - name: Remove isolated deployment workspace
         if: always() && env.RELEASE_DIR != ''

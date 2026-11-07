@@ -1,0 +1,13 @@
+FROM python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1
+WORKDIR /app
+COPY requirements.txt requirements-monitoring.txt ./
+RUN pip install --no-cache-dir -r requirements-monitoring.txt \
+    && mkdir -p /state /spool \
+    && chown 10001:10001 /state /spool
+COPY laia_flights/ laia_flights/
+COPY scripts/ scripts/
+COPY configs/flight_features.json configs/flight_features.json
+USER 10001:10001
+EXPOSE 8002
+CMD ["python", "-m", "scripts.monitoring", "serve", "--db", "/state/events.sqlite3", "--host", "0.0.0.0", "--port", "8002"]

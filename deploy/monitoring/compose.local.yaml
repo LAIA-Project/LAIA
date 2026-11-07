@@ -1,0 +1,105 @@
+# Optional local complete loop: the image must contain a newly trained trusted
+# flight fixture. This override never downloads real data or publishes an image.
+x-bounded-logging: &bounded-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  spool-init:
+    image: laia-monitoring:local
+    logging: *bounded-logging
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.1
+    mem_limit: 64m
+    pids_limit: 32
+    command: [python, -c, "from laia_flights.monitoring_store import MonitoringStore; MonitoringStore('/spool/events.sqlite3')"]
+    volumes: [producer-spool:/spool]
+    network_mode: none
+
+  flight-api:
+    image: ${FLIGHT_IMAGE:-laia:monitoring-local}
+    logging: *bounded-logging
+    build:
+      context: ${FLIGHT_BUILD_CONTEXT:-../../artifacts/monitoring/flight-context}
+      dockerfile: Dockerfile
+    user: "10001:10001"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    cpus: 1
+    mem_limit: 1g
+    pids_limit: 128
+    command:
+      - python
+      - flight_app.py
+      - --model
+      - model_data/model.pkl
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --monitor-db
+      - /spool/events.sqlite3
+      - --monitor-read-token-file
+      - /run/secrets/read_token
+    ports: ["127.0.0.1:${LAIA_LOCAL_API_PORT:-8000}:8000"]
+    volumes: [producer-spool:/spool]
+    secrets: [read_token]
+    depends_on:
+      spool-init: {condition: service_completed_successfully}
+    healthcheck:
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
+    networks: [monitoring]
+
+  shipper:
+    image: laia-monitoring:local
+    logging: *bounded-logging
+    user: "10001:10001"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    cpus: 0.25
+    mem_limit: 256m
+    pids_limit: 64
+    command:
+      - python
+      - -m
+      - scripts.monitoring
+      - ship
+      - --db
+      - /spool/events.sqlite3
+      - --target
+      - http://monitoring:8002
+      - --token-file
+      - /run/secrets/ingest_token
+      - --interval
+      - "5"
+      - --allow-http
+    volumes: [producer-spool:/spool]
+    secrets: [ingest_token]
+    depends_on:
+      spool-init: {condition: service_completed_successfully}
+      monitoring: {condition: service_healthy}
+      flight-api: {condition: service_healthy}
+    networks: [monitoring]
+
+  prometheus:
+    volumes:
+      - ./targets/local-producers.json:/etc/prometheus/targets/producers.json:ro
+      - ./targets/local-probes.json:/etc/prometheus/targets/probes.json:ro
+
+volumes:
+  producer-spool:

@@ -1,0 +1,13 @@
+{
+  "minimum_support": 30,
+  "minimum_severe_support": 5,
+  "min_macro_f1": 0.3,
+  "min_severe_recall": 0.2,
+  "max_f1_drop": 0.1,
+  "drift_threshold": 0.2,
+  "max_error_rate": 0.05,
+  "max_client_error_rate": 0.1,
+  "max_latency_ms": 1000.0,
+  "expected_label_delay_seconds": 172800,
+  "min_mature_label_coverage": 0.8
+}
