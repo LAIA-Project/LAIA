@@ -126,7 +126,12 @@ def test_monitored_release_and_rollback_preserve_spool_without_recording_synthet
         assert recovered["result"] == "rolled_back" and recovered["service_healthy"], recovered
         current = docker.container(name)
         assert current["Id"] == previous["Id"]
-        assert current["Mounts"] == previous["Mounts"]
+
+        def mounts(container):
+            # Docker inspect does not guarantee the order of "Mounts"; compare by destination.
+            return sorted(container["Mounts"], key=lambda mount: mount["Destination"])
+
+        assert mounts(current) == mounts(previous)
         assert counts() == {"requests": 1, "predictions": 1, "sentinel": "durable"}
     finally:
         names = docker.call("container", "ls", "--all", "--filter", "name=^/" + name, "--format", "{{.Names}}")

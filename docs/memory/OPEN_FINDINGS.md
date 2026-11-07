@@ -122,3 +122,7 @@ Source: [MONITORING-FIXES-20261106-04](interactions/2026-11-06.md).
 - M09 (new, open): the default 7-day rolling window and previous-window drift baseline may not fit round-based label releases; there is no training-data drift reference; node exporters are not deployed, so host alerts are inactive; alerts reach only the local sink on VM3.
 - M10 (new, open, low): `tests/test_rollout_docker.py:129` compares container mounts in order, which Docker does not guarantee.
 - M03/M04: unchanged until this branch is merged and deployed.
+
+### Status update — 2026-11-07T00:44:37+00:00 — Bruno Su Du (brunodu)
+
+- M10: fixed in the working tree — the Docker rollback test compares mounts by destination; it was the cause of the PR #24 CI failure. See [CI-FIX-20261107-03](interactions/2026-11-07.md).

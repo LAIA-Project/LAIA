@@ -194,3 +194,5 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-11-06 22:54 UTC — Bruno Su Du (brunodu) — [GITHUB-VM-RELATION-20261106-03](2026-11-06.md): how the GitHub workflows deploy to the VMs.
 - 2026-11-06 23:37 UTC — Bruno Su Du (brunodu) — [MONITORING-FIXES-20261106-04](2026-11-06.md): three monitoring fixes and removal of redundant files.
 - 2026-11-06 23:40 UTC — Bruno Su Du (brunodu) — [COMMIT-CUTOFF-20261106-05](2026-11-06.md): logging cutoff before the approved monitoring commit and push (outcome pending).
+- 2026-11-06 23:48 UTC — Bruno Su Du (brunodu) — [COMMIT-OUTCOME-20261106-06](2026-11-06.md): monitoring commit `11853e7` pushed; PR #24 opened against develop.
+- 2026-11-07 00:44 UTC — Bruno Su Du (brunodu) — [CI-FIX-20261107-03](2026-11-07.md): PR #24 CI failure fixed (order-independent mount comparison in a Docker test).
