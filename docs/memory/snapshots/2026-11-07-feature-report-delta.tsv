@@ -1,0 +1,13 @@
+# Changes for FEATURE-STUDY-REPORT-20261107-12, compared with the immediately pre-report state and 2026-11-07-feature-study-5seed checkpoint.
+# captured_at=2026-11-07; exact status observation=2026-11-07T21:02:59+00:00
+change	path	detail
+added	docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md	Standalone detailed five-seed results report.
+modified	docs/feature-engineering/BASELINE_FEATURE_STUDY.md	Cross-link to detailed report.
+modified	docs/memory/INVENTORY.md	Inventory entry for detailed report.
+modified	docs/memory/PROJECT_STATE.md	Dated report pointer; decision remains no-freeze.
+modified	docs/memory/HANDOFF_HISTORY.md	Dated report handoff.
+modified	docs/memory/REPOSITORY_STATE.md	Report work-boundary record.
+modified	docs/memory/interactions/INDEX.md	Chronological event index entry.
+modified	docs/memory/interactions/2026-11-07.md	Prompt, actions, failures, validations, and final reply record; excluded from content-hash manifest.
+unchanged	application/source/workflows/config/notebook	No task edits to these surfaces.
+unchanged	HEAD/branch/staging	HEAD and branch preserved; no staged changes, commit, push, or external write.

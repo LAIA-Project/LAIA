@@ -1,0 +1,258 @@
+# Stage7 proposal only; requester jnmonsanto; no files staged/committed.
+# Generated from actual changed and untracked paths; original deletions and contextual additions both included.
+# Excluded paths preserved locally; ignored credentials/data/models/environments not enumerated.
+git_status	path	proposal	reason
+M	.dockerignore	include	coherent flight training/context migration and related evidence
+M	.github/workflows/1_ci.yml	include	coherent flight training/context migration and related evidence
+M	.github/workflows/2_delivery.yml	include	coherent flight training/context migration and related evidence
+M	.github/workflows/3_staging.yml	include	coherent flight training/context migration and related evidence
+M	.github/workflows/4_deployment.yml	include	coherent flight training/context migration and related evidence
+M	Dockerfile	include	coherent flight training/context migration and related evidence
+M	README.md	include	coherent flight training/context migration and related evidence
+D	app.py	include	coherent flight training/context migration and related evidence
+M	configs/flight_features.json	include	coherent flight training/context migration and related evidence
+M	configs/flight_features.schema.json	include	coherent flight training/context migration and related evidence
+??	configs/training/all_models.json	include	coherent flight training/context migration and related evidence
+??	configs/training/delivery.json	include	coherent flight training/context migration and related evidence
+??	configs/training/logistic_feature_grid.json	include	coherent flight training/context migration and related evidence
+??	configs/training/schema.json	include	coherent flight training/context migration and related evidence
+??	configs/training/unified_training.json	include	coherent flight training/context migration and related evidence
+M	deploy/monitoring/Dockerfile.monitoring	include	coherent flight training/context migration and related evidence
+M	deploy/monitoring/Dockerfile.monitoring.dockerignore	include	coherent flight training/context migration and related evidence
+M	deploy/monitoring/Dockerfile.serving-overlay	include	coherent flight training/context migration and related evidence
+M	deploy/monitoring/Dockerfile.serving-overlay.dockerignore	include	coherent flight training/context migration and related evidence
+M	deploy/monitoring/compose.local.yaml	include	coherent flight training/context migration and related evidence
+M	deploy/monitoring/compose.shipper.yaml	include	coherent flight training/context migration and related evidence
+M	deploy/monitoring/compose.yaml	include	coherent flight training/context migration and related evidence
+??	deploy/training/Dockerfile	include	coherent flight training/context migration and related evidence
+M	docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md	include	coherent flight training/context migration and related evidence
+??	docs/cicd/CONFIGURABLE_DELIVERY.md	include	coherent flight training/context migration and related evidence
+??	docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md	include	coherent flight training/context migration and related evidence
+??	docs/cicd/UNIFIED_TRAINING_COMMISSIONING.md	include	coherent flight training/context migration and related evidence
+??	docs/feature-engineering/BASELINE_FEATURE_STUDY.md	include	coherent flight training/context migration and related evidence
+??	docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md	include	coherent flight training/context migration and related evidence
+M	docs/feature-engineering/FEATURE_CONTRACT.md	include	coherent flight training/context migration and related evidence
+??	docs/feature-engineering/FEATURE_ONLY_NOTEBOOK.md	include	coherent flight training/context migration and related evidence
+??	docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md	include	coherent flight training/context migration and related evidence
+??	docs/feature-engineering/FROZEN_BASELINE_CONFIGURATION.md	include	coherent flight training/context migration and related evidence
+??	docs/feature-engineering/L03_HOLDOUT_TEST_RESULTS_2026-11-07.md	exclude	separate historical/synchronization record; preserve locally
+M	docs/memory/CONSOLIDATED_CONTEXT.md	exclude	separate historical/synchronization record; preserve locally
+M	docs/memory/HANDOFF_HISTORY.md	include	coherent flight training/context migration and related evidence
+M	docs/memory/INVENTORY.md	include	coherent flight training/context migration and related evidence
+M	docs/memory/OPEN_FINDINGS.md	include	coherent flight training/context migration and related evidence
+M	docs/memory/PROJECT_STATE.md	include	coherent flight training/context migration and related evidence
+M	docs/memory/REPOSITORY_STATE.md	include	coherent flight training/context migration and related evidence
+M	docs/memory/interactions/2026-10-28.md	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/interactions/2026-11-04.md	exclude	separate historical/synchronization record; preserve locally
+M	docs/memory/interactions/2026-11-07.md	include	coherent flight training/context migration and related evidence
+??	docs/memory/interactions/2026-11-08.md	include	coherent flight training/context migration and related evidence
+M	docs/memory/interactions/INDEX.md	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-04-checkpoint-delta.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-04-files.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-04-git.txt	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-04-incoming-paths.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-04-remote-interactions.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-checkpoint-delta.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-date-scale-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-date-scale-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-date-scale-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-epoch-features-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-epoch-features-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-epoch-features-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-metrics-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-metrics-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-metrics-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-notebook-revision-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-notebook-revision-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-notebook-revision-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-report-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-report-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-report-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-study-5seed-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-study-5seed-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-feature-study-5seed-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-files.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-frozen-baseline-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-frozen-baseline-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-frozen-baseline-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-git.txt	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-holdout-census-delta.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-holdout-census-files.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-holdout-census-git.txt	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-mlflow-actions-final-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-actions-final-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-cv-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-cv-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-final-records.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-implementation-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-implementation-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-implementation-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-mlflow-ssh-delta.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-mlflow-ssh-files.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-mlflow-undo-delta.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-mlflow-undo-files.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-mlflow-undo-git.txt	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-real-feature-study-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-real-feature-study-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-real-feature-study-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-remote-interactions.tsv	exclude	separate historical/synchronization record; preserve locally
+??	docs/memory/snapshots/2026-11-07-reorganization-plan.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-research-config-delta.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-research-config-files.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-research-config-git.txt	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-07-stage2-model-config.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-08-stage3-training.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-08-stage4-contextual.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-08-stage5-features.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-08-stage6-delivery.tsv	include	coherent flight training/context migration and related evidence
+??	docs/memory/snapshots/2026-11-08-stage7-commissioning.tsv	include	coherent flight training/context migration and related evidence
+??	docs/model-development/CONFIGURABLE_TRAINING.md	include	coherent flight training/context migration and related evidence
+M	docs/monitoring/LOCAL_MONITORING.md	include	coherent flight training/context migration and related evidence
+M	docs/monitoring/VALIDATION.md	include	coherent flight training/context migration and related evidence
+M	docs/monitoring/VM_DEPLOYMENT.md	include	coherent flight training/context migration and related evidence
+??	docs/planning/CONTEXTUAL_REPOSITORY_LAYOUT.md	include	coherent flight training/context migration and related evidence
+??	docs/planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md	include	coherent flight training/context migration and related evidence
+??	docs/planning/UNIFIED_TRAINING_COMMIT_PROPOSAL.md	include	coherent flight training/context migration and related evidence
+??	docs/planning/UNIFIED_TRAINING_COMMIT_SCOPE.tsv	include	coherent flight training/context migration and related evidence
+M	flight_app.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/api.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/contract.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/data.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/data/__init__.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/eda_plots.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/evaluation.py	include	coherent flight training/context migration and related evidence
+M	laia_flights/experiments.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/features.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/features/__init__.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/features/plots.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/features/study.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/flight_identity.py	include	coherent flight training/context migration and related evidence
+M	laia_flights/model.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/models/__init__.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/models/predictor.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/models/registry.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/monitoring/__init__.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/monitoring/identity.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/monitoring/report.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/monitoring/service.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/monitoring/sink.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/monitoring/store.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/monitoring/transport.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/monitoring_report.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/monitoring_service.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/monitoring_sink.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/monitoring_store.py	include	coherent flight training/context migration and related evidence
+D	laia_flights/monitoring_transport.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/research.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/research_models.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/serving/__init__.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/serving/api.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/serving/contract.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/training/__init__.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/training/configuration.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/training/evaluation.py	include	coherent flight training/context migration and related evidence
+??	laia_flights/training/representations.py	include	coherent flight training/context migration and related evidence
+D	model_data/model.pkl	include	coherent flight training/context migration and related evidence
+M	mypy.ini	include	coherent flight training/context migration and related evidence
+M	notebooks/01_flight_feature_analysis.ipynb	include	current notebook path; historical proposal remains superseded and requires live Git review
+M	requirements-dev.txt	include	coherent flight training/context migration and related evidence
+??	requirements-experiments.txt	include	coherent flight training/context migration and related evidence
+??	requirements-tracking.txt	include	coherent flight training/context migration and related evidence
+M	requirements.txt	include	coherent flight training/context migration and related evidence
+??	scripts/data/__init__.py	include	coherent flight training/context migration and related evidence
+??	scripts/data/download_bts.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/__init__.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/prepare_build_context.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/producer_runtime.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/release.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/rollout.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/runner_preflight.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/runtime_workspace.py	include	coherent flight training/context migration and related evidence
+??	scripts/deployment/smoke_api.py	include	coherent flight training/context migration and related evidence
+D	scripts/download_bts.py	include	coherent flight training/context migration and related evidence
+??	scripts/fixtures/__init__.py	include	coherent flight training/context migration and related evidence
+??	scripts/fixtures/train_flight_fixture.py	include	coherent flight training/context migration and related evidence
+D	scripts/monitoring.py	include	coherent flight training/context migration and related evidence
+??	scripts/monitoring/__init__.py	include	coherent flight training/context migration and related evidence
+??	scripts/monitoring/monitoring.py	include	coherent flight training/context migration and related evidence
+??	scripts/monitoring/validate_monitoring_stack.py	include	coherent flight training/context migration and related evidence
+D	scripts/prepare_build_context.py	include	coherent flight training/context migration and related evidence
+D	scripts/producer_runtime.py	include	coherent flight training/context migration and related evidence
+D	scripts/release.py	include	coherent flight training/context migration and related evidence
+D	scripts/rollout.py	include	coherent flight training/context migration and related evidence
+D	scripts/runner_preflight.py	include	coherent flight training/context migration and related evidence
+D	scripts/runtime_workspace.py	include	coherent flight training/context migration and related evidence
+D	scripts/smoke_api.py	include	coherent flight training/context migration and related evidence
+??	scripts/tracking/__init__.py	include	coherent flight training/context migration and related evidence
+??	scripts/tracking/mlflow_tracking.py	include	coherent flight training/context migration and related evidence
+D	scripts/train_fixture_model.py	include	coherent flight training/context migration and related evidence
+D	scripts/train_flight_fixture.py	include	coherent flight training/context migration and related evidence
+D	scripts/train_flights.py	include	coherent flight training/context migration and related evidence
+??	scripts/training/__init__.py	include	coherent flight training/context migration and related evidence
+??	scripts/training/delivery.py	include	coherent flight training/context migration and related evidence
+??	scripts/training/run_experiments.py	include	coherent flight training/context migration and related evidence
+??	scripts/training/train_candidates.py	include	coherent flight training/context migration and related evidence
+??	scripts/training/train_flights.py	include	coherent flight training/context migration and related evidence
+D	scripts/validate_monitoring_stack.py	include	coherent flight training/context migration and related evidence
+D	test_api.py	include	coherent flight training/context migration and related evidence
+??	tests/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/data/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/data/test_bts_acquisition.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_build_context.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_flight_fixture.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_model_runtime.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_producer_runtime.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_release.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_rollout.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_rollout_docker.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_runtime_workspace.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_training_runtime.py	include	coherent flight training/context migration and related evidence
+??	tests/deployment/test_workflow_policies.py	include	coherent flight training/context migration and related evidence
+??	tests/features/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/features/test_feature_notebook.py	include	coherent flight training/context migration and related evidence
+??	tests/features/test_feature_study.py	include	coherent flight training/context migration and related evidence
+??	tests/features/test_flight_features.py	include	coherent flight training/context migration and related evidence
+??	tests/models/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/models/test_flight_experiments.py	include	coherent flight training/context migration and related evidence
+??	tests/models/test_migration_compatibility.py	include	coherent flight training/context migration and related evidence
+??	tests/models/test_research_experiments.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/test_flight_identity.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/test_flight_label_matching.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/test_monitoring_config.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/test_monitoring_integration.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/test_monitoring_report.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/test_monitoring_store.py	include	coherent flight training/context migration and related evidence
+??	tests/monitoring/test_monitoring_transport.py	include	coherent flight training/context migration and related evidence
+??	tests/serving/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/serving/test_flight_api.py	include	coherent flight training/context migration and related evidence
+??	tests/serving/test_flight_identity_api.py	include	coherent flight training/context migration and related evidence
+D	tests/test_bts_acquisition.py	include	coherent flight training/context migration and related evidence
+D	tests/test_build_context.py	include	coherent flight training/context migration and related evidence
+D	tests/test_flight_api.py	include	coherent flight training/context migration and related evidence
+D	tests/test_flight_experiments.py	include	coherent flight training/context migration and related evidence
+D	tests/test_flight_features.py	include	coherent flight training/context migration and related evidence
+D	tests/test_flight_fixture.py	include	coherent flight training/context migration and related evidence
+D	tests/test_flight_identity.py	include	coherent flight training/context migration and related evidence
+D	tests/test_flight_identity_api.py	include	coherent flight training/context migration and related evidence
+D	tests/test_flight_label_matching.py	include	coherent flight training/context migration and related evidence
+D	tests/test_monitoring_config.py	include	coherent flight training/context migration and related evidence
+D	tests/test_monitoring_integration.py	include	coherent flight training/context migration and related evidence
+D	tests/test_monitoring_report.py	include	coherent flight training/context migration and related evidence
+D	tests/test_monitoring_store.py	include	coherent flight training/context migration and related evidence
+D	tests/test_monitoring_transport.py	include	coherent flight training/context migration and related evidence
+D	tests/test_producer_runtime.py	include	coherent flight training/context migration and related evidence
+D	tests/test_release.py	include	coherent flight training/context migration and related evidence
+D	tests/test_rollout.py	include	coherent flight training/context migration and related evidence
+D	tests/test_rollout_docker.py	include	coherent flight training/context migration and related evidence
+D	tests/test_runtime_workspace.py	include	coherent flight training/context migration and related evidence
+D	tests/test_workflow_policies.py	include	coherent flight training/context migration and related evidence
+??	tests/tracking/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/tracking/test_mlflow_http.py	include	coherent flight training/context migration and related evidence
+??	tests/tracking/test_mlflow_pipeline.py	include	coherent flight training/context migration and related evidence
+??	tests/training/__init__.py	include	coherent flight training/context migration and related evidence
+??	tests/training/test_chronological_training.py	include	coherent flight training/context migration and related evidence
+??	tests/training/test_delivery.py	include	coherent flight training/context migration and related evidence
+??	tests/training/test_training_configuration.py	include	coherent flight training/context migration and related evidence
+D	train.py	include	coherent flight training/context migration and related evidence

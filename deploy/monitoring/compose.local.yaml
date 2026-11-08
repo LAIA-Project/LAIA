@@ -17,7 +17,7 @@ services:
     cpus: 0.1
     mem_limit: 64m
     pids_limit: 32
-    command: [python, -c, "from laia_flights.monitoring_store import MonitoringStore; MonitoringStore('/spool/events.sqlite3')"]
+    command: [python, -c, "from laia_flights.monitoring.store import MonitoringStore; MonitoringStore('/spool/events.sqlite3')"]
     volumes: [producer-spool:/spool]
     network_mode: none
 
@@ -77,7 +77,7 @@ services:
     command:
       - python
       - -m
-      - scripts.monitoring
+      - scripts.monitoring.monitoring
       - ship
       - --db
       - /spool/events.sqlite3

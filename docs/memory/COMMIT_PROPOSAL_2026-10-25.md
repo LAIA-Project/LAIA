@@ -1,5 +1,10 @@
 # Conventional Commit and push proposal — 25 October 2026
 
+> Notebook path update, 2026-11-08 — jnmonsanto: current notebook is
+> [01_flight_feature_analysis.ipynb](../../notebooks/01_flight_feature_analysis.ipynb).
+> This dated proposal's original filenames are historical, not a current staging
+> list; future proposals must review live paths and separate authorization.
+
 Requester: **jnmonsanto**. Prepared at 2026-10-25T20:50:02.637613+00:00. **Approval pending: no commit/push performed.**
 
 ## Exact proposed message

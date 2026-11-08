@@ -1,0 +1,45 @@
+# Chronological narrative-document migration; requester jnmonsanto, 2026-11-08.
+# Date is creation evidence or earliest tracked addition fallback, not mtime.
+# Numbers restart in each parent; original basename retained; no hidden creation time invented.
+old_path	new_path	ordering_date	evidence
+docs/cicd/implementation_plan_cicd.md	docs/cicd/0_implementation_plan_cicd.md	2026-10-13	explicit Created date; imported later in 80f9957
+docs/cicd/THREE_VM_CONFIGURATION_SHEET.md	docs/cicd/1_THREE_VM_CONFIGURATION_SHEET.md	2026-10-15	explicit Prepared date; October16 is a revision, not creation
+docs/cicd/CICD_SUMMARY.md	docs/cicd/2_CICD_SUMMARY.md	2026-10-20	earliest tracked addition 02ee6f8, later than initial import
+docs/cicd/CICD_SUMMARY_REVIEW.md	docs/cicd/3_CICD_SUMMARY_REVIEW.md	2026-10-20	earliest tracked addition 02ee6f8; review follows summary
+docs/cicd/CICD_IMPLEMENTATION_REPORT_2026-10-24.md	docs/cicd/4_CICD_IMPLEMENTATION_REPORT_2026-10-24.md	2026-10-24	documented report date; Git addition e1f17b5 on October25
+docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md	docs/cicd/5_CI_VALIDATION_AND_COMMISSIONING.md	2026-10-24	dated heading and Git addition 7c7171c; date tie by basename
+docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md	docs/cicd/6_MLFLOW_DEVELOP_INTEGRATION.md	2026-11-07	local creation recorded at 17:37 in November7 interaction log
+docs/cicd/CONFIGURABLE_DELIVERY.md	docs/cicd/7_CONFIGURABLE_DELIVERY.md	2026-11-08	Stage6 creation, before Stage7
+docs/cicd/UNIFIED_TRAINING_COMMISSIONING.md	docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md	2026-11-08	Stage7 creation
+docs/feature-engineering/DATASET_PLAN.md	docs/feature-engineering/0_DATASET_PLAN.md	2026-10-13	explicit Created date; imported later in 80f9957
+docs/feature-engineering/ACQUISITION_AND_PILOT_EVIDENCE.md	docs/feature-engineering/1_ACQUISITION_AND_PILOT_EVIDENCE.md	2026-10-25	dated heading and Git addition 3f5765d; tied commit by basename
+docs/feature-engineering/FEATURE_CONTRACT.md	docs/feature-engineering/2_FEATURE_CONTRACT.md	2026-10-25	earliest tracked addition 3f5765d; tied commit by basename
+docs/feature-engineering/L03_ADAPTATION_PLAN.md	docs/feature-engineering/3_L03_ADAPTATION_PLAN.md	2026-10-25	earliest tracked addition 3f5765d; tied commit by basename
+docs/feature-engineering/L03_FEATURE_EXPERIMENTS.md	docs/feature-engineering/4_L03_FEATURE_EXPERIMENTS.md	2026-10-25	earliest tracked addition 3f5765d; tied commit by basename
+docs/feature-engineering/L03_PILOT_RESULTS_2026-10-25.md	docs/feature-engineering/5_L03_PILOT_RESULTS_2026-10-25.md	2026-10-25	dated filename and Git addition 3f5765d; tied commit by basename
+docs/feature-engineering/L03_HOLDOUT_TEST_RESULTS_2026-11-07.md	docs/feature-engineering/6_L03_HOLDOUT_TEST_RESULTS_2026-11-07.md	2026-11-07	historical Q4 report predates subsequent feature study in visible session
+docs/feature-engineering/BASELINE_FEATURE_STUDY.md	docs/feature-engineering/7_BASELINE_FEATURE_STUDY.md	2026-11-07	study revision creation at 18:39 recorded in interaction/state
+docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md	docs/feature-engineering/8_FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md	2026-11-07	report creation recorded at 20:55
+docs/feature-engineering/FROZEN_BASELINE_CONFIGURATION.md	docs/feature-engineering/9_FROZEN_BASELINE_CONFIGURATION.md	2026-11-07	freeze recorded at 22:33
+docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md	docs/feature-engineering/10_CONFIGURATION_DRIVEN_EXPERIMENTS.md	2026-11-07	research guide creation recorded at 22:59
+docs/feature-engineering/FEATURE_ONLY_NOTEBOOK.md	docs/feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md	2026-11-08	Stage5 guide creation
+docs/meetings/Ata Reunião 1 10 13.txt	docs/meetings/0_Ata Reunião 1 10 13.txt	2026-10-13	meeting date in original filename; imported October20
+docs/meetings/Ata Reunião 2 10 20.txt	docs/meetings/1_Ata Reunião 2 10 20.txt	2026-10-20	meeting date and earliest addition 479717a
+docs/model-development/CONFIGURABLE_TRAINING.md	docs/model-development/0_CONFIGURABLE_TRAINING.md	2026-11-08	Stage3 guide creation
+docs/monitoring/ARCHITECTURE.md	docs/monitoring/0_ARCHITECTURE.md	2026-11-06	earliest tracked addition 11853e7; tied commit by basename
+docs/monitoring/LOCAL_MONITORING.md	docs/monitoring/1_LOCAL_MONITORING.md	2026-11-06	earliest tracked addition 11853e7; tied commit by basename
+docs/monitoring/VALIDATION.md	docs/monitoring/2_VALIDATION.md	2026-11-06	dated heading and Git addition 11853e7; tied commit by basename
+docs/monitoring/VM_DEPLOYMENT.md	docs/monitoring/3_VM_DEPLOYMENT.md	2026-11-06	earliest tracked addition 11853e7; tied commit by basename
+docs/monitoring/VM_VALIDATION_2026-11-06.md	docs/monitoring/4_VM_VALIDATION_2026-11-06.md	2026-11-06	dated heading and Git addition 11853e7; tied commit by basename
+docs/monitoring/proposals/PRODUCTION_INTEGRATION_REVIEW.md	docs/monitoring/proposals/0_PRODUCTION_INTEGRATION_REVIEW.md	2026-11-06	earliest tracked addition 11853e7
+docs/planning/IMPLEMENTATION_PLAN.md	docs/planning/0_IMPLEMENTATION_PLAN.md	2026-10-12	explicit Planning date; later architecture revisions do not change creation
+docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md	docs/planning/1_TUTORIAL_REPOSITORY_ANALYSIS.md	2026-10-13	explicit Reviewed date; imported later in 80f9957
+docs/planning/Projeto LAIA Anotarions.pdf	docs/planning/2_Projeto LAIA Anotarions.pdf	2026-10-20	earliest tracked addition 80f9957; original creation unknown
+docs/planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md	docs/planning/3_UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md	2026-11-07	dated original request at 23:27:18 UTC
+docs/planning/CONTEXTUAL_REPOSITORY_LAYOUT.md	docs/planning/4_CONTEXTUAL_REPOSITORY_LAYOUT.md	2026-11-08	Stage4 creation
+docs/planning/UNIFIED_TRAINING_COMMIT_PROPOSAL.md	docs/planning/5_UNIFIED_TRAINING_COMMIT_PROPOSAL.md	2026-11-08	Stage7 creation
+docs/vm/THREE_VM_CONFIGURATION_SHEET.md	docs/vm/0_THREE_VM_CONFIGURATION_SHEET.md	2026-10-15	explicit Prepared date; October16 is a revision
+docs/vm/VM-configs.md	docs/vm/1_VM-configs.md	2026-10-16	inventory authority dated October16 in companion plans; exact original creation unknown
+docs/vm/VM1_runner_setup.md	docs/vm/2_VM1_runner_setup.md	2026-10-20	earliest tracked addition 80f9957; tied import by basename
+docs/vm/VM_USERS_CONFIG.md	docs/vm/3_VM_USERS_CONFIG.md	2026-10-20	earliest tracked addition 80f9957; tied import by basename
+docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md	docs/vm/4_VM1_RELEASE_PERMISSIONS_2026-10-24.md	2026-10-24	dated filename and Git addition da975b4

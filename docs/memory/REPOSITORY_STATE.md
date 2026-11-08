@@ -1,5 +1,123 @@
 # Repository and monitoring snapshot
 
+## All-changes replacement checkpoint — 2026-11-08 — jnmonsanto
+
+Observed old local commit3c48d7ea5dec318555935a224616ecfe2b0433b7, parent
+0eff0c4a3a2c77a43557dd4942befc82ea1a7b85; codex/mlflow-actions, no push.
+Pre-replacement index empty, normal flags.20previously excluded records plus
+new daily backfill pending. User approved all318reviewed changed paths with
+current memory updates, same exact message. Replacement intentionally includes
+older independent records that previous scope preserved uncommitted. Source/
+config/workflow unchanged since716passed21skipped test run.
+Replacement outcome/cleanliness pending; post-cutoff result backfilled next turn.
+
+## Commit preparation — 2026-11-08 — jnmonsanto
+
+Actual branch codex/mlflow-actions, HEAD/local origin/develop
+0eff0c4a3a2c77a43557dd4942befc82ea1a7b85, local divergence0/0, no fetch.
+Index empty, normal flags. Read-only agent and main review318dirty individual
+paths (32modified78deleted208untracked);298proposed inclusion/20excluded older
+sync checkpoints/records, preserved locally. No credentials/models inspected
+for execution. Safe VM-users guide is byte-identical renamed setup instructions.
+Exact message/scope in session artifacts for approval; no commit/push yet.
+The older Stage7 proposal is historical and does not govern this proposal.
+Final pre-cutoff verification: exact318live status/path coverage,298include/
+20exclude, empty index, expected branch/HEAD and all tracked flags normal.
+Approved revised message SHA256:
+2252d8e7044b9e0ffff889a9f82576128ca5e5222ad69add8d053bc9dd1d5055.
+Approved scope TSV SHA256:
+736617861c71fc98865883111bd8bc1468e4817d919a61f0250cb6cf59e004b8.
+The message omits Copilot coauthor at explicit user request. Commit pending;
+successful post-cutoff outcome/verification/chat reply deferred to next interaction.
+
+## Q4 selection checkpoint — 2026-11-08 — jnmonsanto
+
+Live branch codex/mlflow-actions,32modified78deleted132untracked status entries,
+zero staged paths; existing work preserved. New Q4 source/test reside under
+already untracked contextual directories. Runtime/workflow/schema/config/doc
+hashes recorded in daily interaction log. No fetch/commit/push or VM check.
+This is checkpoint monitoring, not a background watcher. Baseline fullQ4
+admission60010fits and118targeted tests verified locally, not real-data training.
+
+## Notebook rename checkpoint — 2026-11-08 — jnmonsanto
+
+Current path: [01_flight_feature_analysis.ipynb](../../notebooks/01_flight_feature_analysis.ipynb).
+Original tracked path deleted/new path untracked pending an authorized commit;
+only notebook self-hash path and consumers changed, no real data execution.
+Earlier hash snapshots refer to the original name and are not rewritten.
+
+## Stage7 local checkpoint — 2026-11-08 — jnmonsanto
+
+Observed HEAD/local origin/develop0eff0c4a3a2c77a43557dd4942befc82ea1a7b85,
+branch codex/mlflow-actions,local divergence0/0,no Stage7 fetch. Latest local
+history:0eff0c4 merge #24,878e04e rollout mount-order test,11853e7 monitoring.
+No new commits inferred. Origin SSH LAIA-Project/LAIA; no live checks/protection/
+VM/GitHub state asserted.37 modified49 deleted tracked/168 untracked after new
+Stage7 docs and inventory headers; zero staged,no special index flags.
+New4 documentation/checkpoint files, no application/config/workflow change.
+Scoped checkpoint compares known Stage6 paths plus new plan/proposal identities;
+proposal TSV independently enumerates exact dirty-path inclusion/exclusion.
+Credentials/model/cache/environment/mutable interaction contents excluded from
+content checkpoint. Other pre-existing dirty work and flags preserved; no watcher.
+
+## Stage6 final local checkpoint — 2026-11-08T01:20:12+00:00 — jnmonsanto
+
+Branch codex/mlflow-actions, HEAD0eff0c4a3a2c77a43557dd4942befc82ea1a7b85 unchanged;
+86 dirty tracked/164 untracked/zero staged/no non-H index flags. No commit/fetch/
+push; five prior local commits unchanged. Notebook and root runtime feature JSON
+hashes match Stage5. Stage6 adds configurable Delivery/config/training image/
+tests/guide, updates3 workflows/runtime Dockerfile/exact config release identity.
+[Scoped142-file checkpoint](snapshots/2026-11-08-stage6-delivery.tsv), generated
+01:20:34Z:120 unchanged,13 changed,9 outside prior scoped coverage. Credential/
+model/environment/cache/mutable memory excluded. No source deletions by Stage6.
+Full software688/21 opt-in skipped; actual serving14/training1/localhost MLflow2
+passed separately. Final static/schema/workflow/whitespace/dry-run26 checks passed.
+Owned local test images removed. No VM/live GitHub/publication claim.
+
+## Stage 5 local checkpoint — 2026-11-08T00:53:26+00:00 — jnmonsanto
+
+Branch codex/mlflow-actions, HEAD0eff0c4a3a2c77a43557dd4942befc82ea1a7b85 unchanged.
+Before final memory/checkpoint writes85 dirty tracked/155 untracked/zero staged;
+no non-H flags observed. No commit/fetch/push; prior five local commits unchanged.
+Notebook SHA-2567fcfbdac2b2b570fbd5b70901ec73d7e569c232dc8db9e243f56630fdd787fc7.
+Runtime feature JSON not edited in this stage; observed SHA-256
+8945d48ea885a7dd96d2211ee5bd60db3754ebd1a1b5f73ffd5576a22bd09579.
+At00:56:17Z final full suite663/6 skipped, lint/type49 and925-fit dry-run passed.
+Two actual localhost MLflow tests passed separately. No live deployment/GitHub
+claim. [Scoped comparison](snapshots/2026-11-08-stage5-features.tsv) excludes
+credentials/model contents, caches/environments and circular memory identities.
+
+Final Stage5 checkpoint observed00:57:53+00:00:85 dirty tracked/156 untracked/
+zero staged. Last five local commits unchanged.134 scoped files hashed:111 match
+Stage4,19 changed,4 absent from prior scoped coverage. Four temporary exports
+removed metadata-only; no credentials/models hashed. No new source edits after
+final663-test acceptance; final additions are documentation/memory/checkpoint.
+
+## Stage 4 local checkpoint — 2026-11-08T00:34:06+00:00 — jnmonsanto
+
+Branch `codex/mlflow-actions`, HEAD
+`0eff0c4a3a2c77a43557dd4942befc82ea1a7b85` unchanged. Before final memory writes:
+84 dirty tracked, 153 untracked, zero staged; no non-H index flags observed.
+No commits/fetches/pushes; last five local commits unchanged from Stage 3.
+Source path additions/deletions are the contextual moves and five approved Iris
+retirements, not staged Git renames. Existing dirty work retained.
+[Scoped checkpoint](snapshots/2026-11-08-stage4-contextual.tsv) provides current
+source/config/packaging hashes, available Stage 3 comparisons and old/new map.
+Historical Iris model excluded from content inspection; credential path excluded.
+Full suite640/6 skipped, two actual localhost MLflow integrations, static checks
+and workflow validators passed. No deployment/live GitHub inference.
+
+## Stage 3 local checkpoint — 2026-11-08T00:15:11+00:00 — jnmonsanto
+
+Branch `codex/mlflow-actions`, local HEAD
+`0eff0c4a3a2c77a43557dd4942befc82ea1a7b85`; no new commit/fetch/push.
+Before final memory/checkpoint writes: 27 dirty tracked, 83 untracked, zero staged.
+Existing changes retained. No non-H index flags observed. Last five actual local
+commits unchanged; see [scoped snapshot](snapshots/2026-11-08-stage3-training.tsv).
+Scope is Stage 3 library/CLI/config/tests/docs plus unchanged notebook identity,
+not a filesystem-wide or continuous watcher. Credentials and serialized-model
+contents excluded. No live GitHub/deployment inference from local Git state.
+
 > Consolidated refresh at 2026-10-25T12:57:34.252764+00:00, requested by jnmonsanto: read the [current context](CONSOLIDATED_CONTEXT.md), [interaction catalogue](INTERACTION_CATALOG.md) and [coverage record](REFRESH_COVERAGE_2026-10-25.md). Historical sections below retain their original scope. Active branch `model-feature-engineering`, HEAD `6e2c3cf`; nine staged memory files preserved.
 
 Observed: 2026-10-20T17:02:48+01:00 (Europe/Lisbon). Requester: José Nuno Monsanto. Local observation only; refresh before changes.
@@ -574,3 +692,66 @@ Compared to last source checkpoint: modified .gitignore, docs/memory/HANDOFF_HIS
 Prepared exact53-file proposal `feat(features): add leakage-safe flight feature experiments` on model-feature-engineering to origin/model-feature-engineering, including pending session memory. Live ls-remote confirms develop6e2c3cff25f8c2f6c8bf2a77bbf73782436979d0 and no destination branch; no fetch/merge. Approval pending under standing rules; index/flags untouched, no commit/push. See COMMIT_PROPOSAL_2026-10-25.md. Latest148-pass/3skip environment check reused after source-hash equality; data/environment/models/artifacts/credentials excluded.
 
 - 2026-10-25T20:52:54.160905+00:00 — jnmonsanto — L03-COMMIT-EXEC-20261025-23: exact proposal approved ("approved. push"); 53-file scope/base/flags and tested non-memory hashes verified. Commit/push pending at logging cutoff; results deferred to next interaction on success.
+
+<!-- Local additions preserved 2026-11-07T17:18:38.626603+00:00; prior checkout model-feature-engineering; jnmonsanto; incoming content retained above. -->
+
+## Fetched project reconciliation — 2026-11-04T11:20:27.143610+00:00 — jnmonsanto
+
+Scope: fetch and memory synchronization only. Local branch `model-feature-engineering` remains at `2cd0e8bd75b7ffc460310e81e4bd48105a1592f3`; no pull, merge, branch switch, source edit, commit or push. `origin/develop` is `3a604f3f5e4393fe661de4777ed0f5fdacdbcb11`; `origin/main` is `2ceea3ebbb392dfea03f2c363b7faf2e738eb646`. Fetched source differs from this checkout.
+
+- Incoming Git history: flight features merged in #12/#14; persistent staging #16; flight serving/Delivery #18; promotions to main #13/#15/#17/#19 (merge subjects observed locally, live GitHub reviews/checks not verified). Miguel Santos authored 6fb86e6, d0bc188, 7b8876c and 98749b1 per Git metadata; his incoming records confirm his work scope. Git author identity is separate from requester identity.
+- Fetched Docker/context/CI now package flight_app.py, laia_flights and feature config, use a synthetic flight fixture, check /health and /classify labels/order/invalid input, and retain legacy Iris files. CI adds Ruff, permissive mypy and structural JSON Schema validation, with check-jsonschema pinned to 0.38.2. CI runs for develop PRs and develop pushes (not main PRs).
+- Delivery downloads/caches 21 official BTS months (2022-01 through 2023-09), selects months before protected test start, trains logistic baseline with 50,000 rows per development split, 2GiB/90-minute limits, passes source SHA into container and uploads training report/config. Model quality gate, actual runner resource adequacy and complete end-to-end success remain unverified. Test period remains protected.
+- Staging maintains labeled loopback service laia-staging on port8001 after checks/cleanup; attempts previous-image restoration on failed replacement; publication now requires deployment success. Nginx installation appears only in a Git commit message, not assistant-verified host evidence.
+- Production workflow now automatically deploys on pushes to main; manual dispatch removed. Source-tree release matching remains. Current main differs from develop by `.github/workflows/diag_staging_runner.yml` and `diag_training_runner.yml`, so exact tree matching can block deployment. No live Actions or deployment inspected.
+- Incoming Miguel Santos records report149 tests passed/5skipped, Ruff/mypy/schema passing; actionlint/container build/real BTS runner chain not validated there. These are historical reported checks, not checks rerun today. User-pasted production VM output in his record shows runner service connected/listening and Docker access; labels, ACL write test, reboot persistence, variables and real deployment remain unverified.
+- README still incorrectly says production is manual-only and CI targets main PRs; local AGENTS/project-state historical Iris claims are stale relative to fetched source. Preserve original historical entries; this reconciliation supersedes their current-state implications. MLflow, DVC, delayed-label monitoring, final-model acceptance, final-test evaluation and subgroup analysis remain outstanding.
+- Original November1/3 logs imported byte-for-byte; all earlier original logs and October28 local suffix preserved. Remote interaction blob inventory: [snapshot](snapshots/2026-11-04-remote-interactions.tsv). Incoming reply summaries and unknown times remain summaries/unknown; no transcript reconstruction. Prior cutoff exact chat/push-verification evidence unavailable; fetched ancestry establishes commits reached remote history, not original operation times or replies.
+
+## Fetch reconciliation — 2026-11-07T15:37:56.659833+00:00 — jnmonsanto
+
+Fetched origin/main `2ceea3e` → `db21945f4bcd2a2d6c832ab675ac57d9c05cd737` and origin/develop `3a604f3` → `0eff0c4a3a2c77a43557dd4942befc82ea1a7b85`. Local HEAD remains `2cd0e8bd75b7ffc460310e81e4bd48105a1592f3` on model-feature-engineering. No pull/merge/branch switch/source changes/commit/push. Remote-tracking observations only; live GitHub checks/reviews and current VM deployment not inspected.
+
+Incoming history adds Miguel Santos's Delivery limits (4 CPUs/6g), removes temporary diagnostic workflows, and merges Bruno Su Du's delayed-label monitoring plus mount-order test correction (11853e7/878e04e, merge subjects #24/#25). Main and develop have identical Git trees; prior diagnostic-workflow tree mismatch is resolved in fetched source. Monitoring includes durable spool/central ledger, authenticated transport, flight-identity label matching, airline/origin metrics and drift, Prometheus/Grafana/Alertmanager, monitored rollout/CI. Historical reports say497 tests passed/6 skipped after fixes; no tests rerun in this fetch. Incoming November6/7 records and docs describe earlier VM commissioning, but pre-fix VM code/latest deployment remain unverified here. MLflow, final-model acceptance, real-label acceptance, release gates, retention/load/reboot/restore, notification destinations and drift calibration remain pending or require verification.
+
+Preserved original remote November6 daily record and appended original November7 record with provenance to existing local intake; existing daily logs/local suffixes retained. Incoming project-state/findings/index additions retained with attribution. Historical open-PR/uncommitted statements are superseded only as to fetched Git ancestry; they do not prove deployment or required review. See interactions/2026-11-07.md and snapshots/2026-11-07-remote-interactions.tsv.
+
+- 2026-11-07T16:34:17.742036+00:00 — jnmonsanto — MLflow implementation checkpoint: snapshots/2026-11-07-mlflow-implementation-{files,delta,git} capture local boundary; final repository-state append outside hash coverage. Source on approved isolated task worktree; original checkout memory-only dirty. Empty staging and Hflags preserved; no commit/push.
+
+## Local MLflow work undone — 2026-11-07T16:38:47.581253+00:00 — jnmonsanto
+
+User expressly requested undo of local work before VM installation. Removed codex/mlflow-staging branch (unchanged0eff0c4tip) and /tmp/laia-mlflow-worktree via authorized Git cleanup; removed isolated /tmp/laia-mlflow-staging source copy, three temporary dependency targets, mypy cache, setupbundle/manifest and three response files. Removed verified own pytest runs5/6/7/currentlink. Removed downloaded actionlintimage by exactdigest withoutforce; pre-existing Nginx image and all unrelatedDockerworkloads preserved. No disposableMLflowproxycontainer remains. Shared package-download cache was not swept because ownership of individual pre-existing entries cannot be established; original projectvenv was never changed.
+
+Verified originalcheckout model-feature-engineering2cd0e8bd75b7ffc460310e81e4bd48105a1592f3 unchanged, emptyindex, allHflags, onlydocs/memory modifications; no taskbranch/worktree or /tmp/laia-mlflow* remains. Earlier implementation/runbook/bundle links are now historical and unavailable, not active deliverables. Candidate set and provisional gates from discarded local code are not binding VMrequirements. Keep original priorwork and append-only records/snapshots as evidence. No VM/GitHub modification, commit, push or newtestexecution. Next: guided installation onVM110.17.0.202, persistentMLflow/PostgreSQL and HTTPS/mlflow sharedadmin; VMHTTPS/currentinstallation/certificate/VPNsource details still pending.
+
+### MLflow Actions local checkpoint — 2026-11-07T17:37:55.957981+00:00 — requester jnmonsanto
+Local uncommitted implementation on codex/mlflow-actions (origin/develop 0eff0c4): Delivery tracks/selects/registers exact candidate; Staging approves matching registry version after rollout/checks and cleanup. Macro-F1 ranking plus required delay-precision gate; selection mode and all numeric thresholds remain unapproved/unset. See docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md. Final affected tests65 passed including real local MLflow roundtrip; earlier full suite517 passed4 skipped. Ruff/mypy/actionlint/ShellCheck pass. No VM/GitHub/commit/push action. Preserve concurrent holdout census evidence and all pre-existing memory.
+
+- 2026-11-07T18:26:20.917711+00:00 — jnmonsanto: five-fold logistic-only selection/no thresholds implemented locally; 66 affected tests passed; Ruff/mypy/actionlint/ShellCheck passed. See integration guide and daily CV final verification.
+
+### Offline feature-study revision — 2026-11-07T18:39:07.785507+00:00 — jnmonsanto
+Revised notebooks/01_flight_features_baseline.ipynb:36 independent date/clock/scaler logistic configurations and10conditional ablations, five whole-date folds inside2022, manual reviewedproposal before2023report, no Q4. Added feature_study.py, numeric_scaling options(defaultstandardunchanged), ordinal_day extractor; no activeprofilechange. 528tests passed4skipped; notebook synthetic smoke allcells passed. Historical94embeddedoutputs preserved at ignored artifacts/feature-notebook-before-revision-20261107.ipynb; source output-free. New realflightwinner NOT established; earlier textual/all/logistic0.3774 provisional. Pipeline stillfourprofile comparison pending realstudy/reviewedrecipe adoption. GitHub variables/secrets user-reported configured; no newexternal action/commit/push. See docs/feature-engineering/BASELINE_FEATURE_STUDY.md.
+
+## Real-data feature-study checkpoint — 2026-11-07T19:09:19+00:00 — jnmonsanto
+
+Live local observation: branch `codex/mlflow-actions`, HEAD `0eff0c4a3a2c77a43557dd4942befc82ea1a7b85`; tracking `origin/develop`. Staging is empty and `git ls-files -v` reported no non-H index flags. The worktree remains dirty with existing concurrent changes; this continuation made memory/documentation updates only. No commit, push, source/workflow/config change, or new experiment execution. The completed notebook run and evidence are recorded in `PROJECT_STATE.md`, `INVENTORY.md`, and `BASELINE_FEATURE_STUDY.md`.
+
+`git diff --check` reported trailing whitespace in existing transcript/terminal-output lines in `docs/memory/interactions/2026-11-07.md`; these raw append-only records were not normalized. Current file/Git checkpoints: `snapshots/2026-11-07-real-feature-study-{files,delta,git}.*`. The file manifest excludes snapshot recursion, ignored runtime/data artifacts, and the secret-bearing `docs/vm/vm-pws.txt`; the append-only interaction log is excluded from content hashing.
+
+## Five-seed feature-study checkpoint — 2026-11-07T20:42:50+00:00 — jnmonsanto
+
+Observed after all five runs: branch `codex/mlflow-actions`, HEAD `0eff0c4a3a2c77a43557dd4942befc82ea1a7b85`, tracking `origin/develop`; 16 tracked dirty paths, 51 untracked, no staged paths, all tracked flags H. These changes include existing concurrent work and the documentation/memory updates recorded for this request. No source notebook or feature implementation was edited by this repeat. Ignored real-data evidence occupies five per-seed feature-experiment folders plus one aggregate folder; source notebook hash remains `327dddc9e64a082fa37704c38f5611782ade82f5f75307dfe787da37a7b3b321`. No temporary run directory remains. No commit/push or remote write.
+
+Current snapshots: `snapshots/2026-11-07-feature-study-5seed-{files,git,delta}.*`. File coverage excludes ignored artifacts/data/dependencies, recursive snapshots and append-only interaction log; credential contents excluded. Comparison is against `2026-11-07-real-feature-study-files.tsv`.
+
+## Detailed feature-study report — 2026-11-07T20:55+00:00 — jnmonsanto
+
+Added `docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md`; updated the baseline-study cross-reference and memory inventory/state/handoff/index. These are documentation and memory edits only. The pre-existing dirty implementation/workflow paths were not modified by this request. The ignored experiment artifacts remain local evidence, with SHA-256 values recorded in the report.
+
+## Frozen baseline update — 2026-11-07T22:33:27+00:00 — jnmonsanto
+
+Live branch/HEAD remain `codex/mlflow-actions` / `0eff0c4a3a2c77a43557dd4942befc82ea1a7b85`. Local configuration/training/tests/Delivery now freeze `categorical_robust`; earlier MLflow and research work integrated without discarding other dirty paths. No staged work was present before implementation. No commit, push, fetch, remote setting/workflow dispatch or VM mutation. Scope checkpoint follows in `snapshots/2026-11-07-frozen-baseline-*`; it excludes credential contents and ignored data/dependencies.
+
+## Research runner update — 2026-11-07T22:59:30+00:00 — jnmonsanto
+
+Same branch/HEAD, no staged paths or non-H index flags; 26 dirty tracked and 69 untracked paths before new checkpoint bundle. New research modules/config/docs/requirements/tests; shared evaluator handles models without probability APIs; CI dev dependencies/cache updated. Earlier frozen-production settings preserved; original dirty work retained. Final full suite 589 passed/5 skipped, optional real local MLflow test passed. Scope snapshot follows in `snapshots/2026-11-07-research-config-*`. No commit/push/fetch/remote/VM operations.

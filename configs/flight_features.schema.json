@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "LAIA flight feature configuration",
-  "description": "Structural schema for configs/flight_features.json. Semantic rules (availability cleared per profile, alias uniqueness, split ordering) stay in laia_flights/features.py.",
+  "description": "Structural schema for configs/flight_features.json. Semantic rules (availability cleared per profile, alias uniqueness, split ordering) stay in laia_flights/features/__init__.py.",
   "type": "object",
   "required": ["version", "classes", "extra_fields", "max_batch_size", "max_request_bytes", "fields", "active_profile", "profiles", "splits", "time_conventions"],
   "additionalProperties": false,
@@ -73,7 +73,7 @@
       "properties": {
         "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
         "source": {"enum": ["FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]},
-        "extract": {"enum": ["identity", "year", "month", "month_name", "day", "weekday", "weekday_name", "hour", "minute", "minutes_since_midnight"]},
+        "extract": {"enum": ["identity", "year", "month", "month_name", "day", "weekday", "weekday_name", "ordinal_day", "hour", "minute", "minutes_since_midnight"]},
         "encoding": {"enum": ["categorical", "numeric", "cyclic"]},
         "period": {"oneOf": [{"type": "number", "exclusiveMinimum": 0}, {"const": "days_in_month"}]},
         "offset": {"type": "number"}

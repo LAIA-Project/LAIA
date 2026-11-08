@@ -1,5 +1,33 @@
 # Open findings and follow-up register
 
+## Q4 selection boundary update — 2026-11-08 — jnmonsanto
+
+User expressly authorized selecting the best development recipe per family,
+then the best frozen family finalist using Q4. Historical no-Q4-selection
+statements are superseded; Q4-fitting/retuning and independent-holdout claims
+remain prohibited. Current baseline fullQ4 inference plus60010fits has no real
+VM runtime/RAM certification. A new untouched dataset would be needed for
+independent generalization evaluation. Smoke inputs now contain arrival, fixing
+the locally identified full-feature Staging blocker; real rollout still unverified.
+
+Notebook navigation update — 2026-11-08 — jnmonsanto:
+[01_flight_feature_analysis.ipynb](../../notebooks/01_flight_feature_analysis.ipynb)
+is the current feature-only notebook. Earlier findings retain historical paths.
+
+## Stage7 commissioning boundaries — 2026-11-08 — jnmonsanto
+
+Stage6 local engine/notebook/images/temporary MLflow acceptance complete, no
+real expanded-family utility/VM capacity/hosted release proof. Empty explicit
+minima allowed per user; the historical80% warning precision is not an active
+floor unless configured. Required LAIA_TRAINING_CONFIG has not been set here.
+Default-branch workflow publication requires deliberate bootstrap; current main
+push source automatically attempts production, unlike older manual/Iris guidance.
+Runner capacity preflight still has historical Iris wording and only basic
+1CPU/1GiB/storage gates,not4GiB all-model certification. No code fix or remote
+disable authorized in Stage7. M04/M07/M09 operation limits remain unless verified
+in later separately authorized work. Exact scope excludes older independent
+records; commit would leave dirty work. Safe proposal is not commit/push approval.
+
 ## Current status at 2026-10-25T12:57:34.252764+00:00 — jnmonsanto
 
 | Findings | Current interpretation |
@@ -126,3 +154,54 @@ Source: [MONITORING-FIXES-20261106-04](interactions/2026-11-06.md).
 ### Status update — 2026-11-07T00:44:37+00:00 — Bruno Su Du (brunodu)
 
 - M10: fixed in the working tree — the Docker rollback test compares mounts by destination; it was the cause of the PR #24 CI failure. See [CI-FIX-20261107-03](interactions/2026-11-07.md).
+
+<!-- Local additions preserved 2026-11-07T17:18:38.626603+00:00; prior checkout model-feature-engineering; jnmonsanto; incoming content retained above. -->
+
+## Fetch findings — 2026-11-04T11:20:27.143610+00:00 — jnmonsanto
+
+Current fetched source supersedes older Iris/manual-production assumptions. Main/develop diagnostic-workflow tree mismatch persists and may prevent staged-release lookup; README CI/manual-production prose is stale. No trained-model quality gate seen in incoming Delivery changes. Historical image exposure remains unaudited. Production-runner evidence is user-reported, not a new live check. See [reconciliation](PROJECT_STATE.md) and original [November3 record](interactions/2026-11-03.md).
+
+<!-- Incoming append from origin/develop, reconciled 2026-11-07T15:37:56.659833+00:00 by jnmonsanto exchange FETCH-20261107-01 -->
+
+## Monitoring findings — 2026-11-06T21:50:18+00:00 — Bruno Su Du (brunodu)
+
+Sources: [MONITORING-REVIEW-20261106-01 and CODEX-MONITORING-20261106-02](interactions/2026-11-06.md). Open unless stated.
+
+- M01 (high): with monitoring enabled, `/classify` returns 400 for rows the model can classify when `OP_CARRIER_FL_NUM` is null, empty, non-numeric, 0, boolean or space-padded (`laia_flights/api.py`). Reproduced locally by Claude. VM2 production reportedly runs in monitored mode.
+- M02 (high/medium): flight-identity label import rejects the whole file if any flight has no matching prediction (`laia_flights/monitoring_store.py`); a raw BTS monthly file will fail unless pre-filtered. Reproduced locally.
+- M03: production VM2/VM3 changed from uncommitted code outside the PR/review policy; until merged, a normal main Deployment replaces the monitored container without monitoring.
+- M04: Deployment workflow now requires VM2 monitoring provisioning (`/etc/laia/config/producer.env`, `laia-production-spool`, `/etc/laia/secrets/*`, CA).
+- M05: Codex used `docs/vm/vm-pws.txt` for sudo, installed server software before the "confirm first" constraint, removed VM3's default Nginx site symlink and cleaned up remote diagnostic resources without an explicit chat approval. Review with the team.
+- M06: no contemporaneous interaction log for the Codex session (the requester limited logging to "[记录]" messages); backfilled with paraphrased prompts.
+- M07 (lower): central `/metrics` recomputes the full report per scrape (~2 s for 100k predictions locally); a permanently rejected batch blocks the shipper; no retention policy; 7-day default window vs possibly monthly label release; CI `timeout-minutes: 20` with the added full-stack job; the notification sink reuses the read token.
+
+### Status update — 2026-11-06T23:37:07+00:00 — Bruno Su Du (brunodu)
+
+Source: [MONITORING-FIXES-20261106-04](interactions/2026-11-06.md).
+
+- M01: fixed — invalid flight-identity metadata is stored as null; the `/classify` outcome is unchanged. Not yet deployed to VM2.
+- M02: fixed — unmatched and cancelled/diverted outcomes are skipped and reported; `--require-all-matched` keeps the strict mode. Not yet deployed to VM3.
+- M08 (new, fixed): re-importing the same label with a later availability time rejected the whole import; it is now a duplicate that keeps the first availability.
+- M09 (new, open): the default 7-day rolling window and previous-window drift baseline may not fit round-based label releases; there is no training-data drift reference; node exporters are not deployed, so host alerts are inactive; alerts reach only the local sink on VM3.
+- M10 (new, open, low): `tests/test_rollout_docker.py:129` compares container mounts in order, which Docker does not guarantee.
+- M03/M04: unchanged until this branch is merged and deployed.
+
+### Status update — 2026-11-07T00:44:37+00:00 — Bruno Su Du (brunodu)
+
+- M10: fixed in the working tree — the Docker rollback test compares mounts by destination; it was the cause of the PR #24 CI failure. See [CI-FIX-20261107-03](interactions/2026-11-07.md).
+
+### Fetch status — 2026-11-07T15:37:56.659833+00:00 — jnmonsanto
+Fetched main/develop trees now identical: prior diagnostic-workflow mismatch resolved. Monitoring M01/M02/M08/M10 fixes are committed in fetched ancestry; latest server rollout and hosted check/review status unverified. M04/M07/M09 operational boundaries remain; no claim of current VM fixes.
+
+- 2026-11-07T16:34:17.742036+00:00 — jnmonsanto — MLflow commissioning pending: local implementation validated, but actual HTTPS/VPN/current installation/real CI chain/PostgreSQL/serverimage/reboot/restore not established. Provisional candidate gates need calibration; see MLFLOW-IMPLEMENT-20261107-11.
+
+- 2026-11-07T16:38:47.581253+00:00 — jnmonsanto — Supersedes localimplementationavailability: discarded and removed as requested. VM-guided installation remains pending; no trackedcandidatepolicy or localMLflowcode now available.
+
+### MLflow Actions local checkpoint — 2026-11-07T17:37:55.957981+00:00 — requester jnmonsanto
+Local uncommitted implementation on codex/mlflow-actions (origin/develop 0eff0c4): Delivery tracks/selects/registers exact candidate; Staging approves matching registry version after rollout/checks and cleanup. Macro-F1 ranking plus required delay-precision gate; selection mode and all numeric thresholds remain unapproved/unset. See docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md. Final affected tests65 passed including real local MLflow roundtrip; earlier full suite517 passed4 skipped. Ruff/mypy/actionlint/ShellCheck pass. No VM/GitHub/commit/push action. Preserve concurrent holdout census evidence and all pre-existing memory.
+
+### Superseding selection decision — jnmonsanto — 2026-11-07
+User chose five chronological folds, logistic regression only, no minimum performance thresholds. Current code compares four encodings by mean macro-F1 over expanding whole-date development folds; Q4 holdout remains outside selection; dummy diagnostic only. MODEL_MIN_* and MODEL_SELECTION_MODE are no longer required. See docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md. Local uncommitted edits; live verification pending.
+
+### Offline feature-study revision — 2026-11-07T18:39:07.785507+00:00 — jnmonsanto
+Revised notebooks/01_flight_features_baseline.ipynb:36 independent date/clock/scaler logistic configurations and10conditional ablations, five whole-date folds inside2022, manual reviewedproposal before2023report, no Q4. Added feature_study.py, numeric_scaling options(defaultstandardunchanged), ordinal_day extractor; no activeprofilechange. 528tests passed4skipped; notebook synthetic smoke allcells passed. Historical94embeddedoutputs preserved at ignored artifacts/feature-notebook-before-revision-20261107.ipynb; source output-free. New realflightwinner NOT established; earlier textual/all/logistic0.3774 provisional. Pipeline stillfourprofile comparison pending realstudy/reviewedrecipe adoption. GitHub variables/secrets user-reported configured; no newexternal action/commit/push. See docs/feature-engineering/BASELINE_FEATURE_STUDY.md.

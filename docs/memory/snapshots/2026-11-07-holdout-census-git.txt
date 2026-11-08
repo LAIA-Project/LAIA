@@ -1,0 +1,72 @@
+# Git checkpoint 2026-11-07T17:37:34+00:00
+
+## HEAD and branch
+## codex/mlflow-actions...origin/develop
+ M .github/workflows/2_delivery.yml
+ M .github/workflows/3_staging.yml
+ M docs/memory/CONSOLIDATED_CONTEXT.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-10-28.md
+ M docs/memory/interactions/2026-11-07.md
+ M docs/memory/interactions/INDEX.md
+ M scripts/prepare_build_context.py
+ M scripts/release.py
+?? docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md
+?? docs/feature-engineering/L03_HOLDOUT_TEST_RESULTS_2026-11-07.md
+?? docs/memory/interactions/2026-11-04.md
+?? docs/memory/snapshots/2026-11-04-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-04-files.tsv
+?? docs/memory/snapshots/2026-11-04-git.txt
+?? docs/memory/snapshots/2026-11-04-incoming-paths.tsv
+?? docs/memory/snapshots/2026-11-04-remote-interactions.tsv
+?? docs/memory/snapshots/2026-11-07-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-07-files.tsv
+?? docs/memory/snapshots/2026-11-07-git.txt
+?? docs/memory/snapshots/2026-11-07-holdout-census-delta.tsv
+?? docs/memory/snapshots/2026-11-07-holdout-census-files.tsv
+?? docs/memory/snapshots/2026-11-07-holdout-census-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-final-records.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-git.txt
+?? docs/memory/snapshots/2026-11-07-remote-interactions.tsv
+?? requirements-tracking.txt
+?? scripts/mlflow_tracking.py
+?? scripts/train_candidates.py
+?? tests/test_mlflow_http.py
+?? tests/test_mlflow_pipeline.py
+0eff0c4a3a2c77a43557dd4942befc82ea1a7b85
+
+## Recent commits
+0eff0c4 2026-11-07T15:09:50+00:00 Merge pull request #24 from LAIA-Project/codex/monitoring-local-loop
+878e04e 2026-11-07T00:51:16+00:00 test(rollout): compare container mounts independent of order
+11853e7 2026-11-06T23:40:30+00:00 feat(monitoring): add delayed-label prediction monitoring
+6d67a06 2026-11-04T14:13:19+00:00 Merge pull request #22 from LAIA-Project/ci/remove-diag-workflows
+a141209 2026-11-04T13:12:11+00:00 ci: remove temporary runner diagnostic workflows
+
+## Staged and unstaged summary
+ .github/workflows/2_delivery.yml       |   50 +-
+ .github/workflows/3_staging.yml        |   34 +-
+ docs/memory/CONSOLIDATED_CONTEXT.md    |   37 +
+ docs/memory/HANDOFF_HISTORY.md         |   37 +
+ docs/memory/INVENTORY.md               |   19 +
+ docs/memory/OPEN_FINDINGS.md           |   42 +
+ docs/memory/PROJECT_STATE.md           |   94 ++
+ docs/memory/REPOSITORY_STATE.md        |   31 +
+ docs/memory/interactions/2026-10-28.md |   26 +
+ docs/memory/interactions/2026-11-07.md | 1872 ++++++++++++++++++++++++++++++++
+ docs/memory/interactions/INDEX.md      |   59 +
+ scripts/prepare_build_context.py       |   10 +-
+ scripts/release.py                     |    5 +
+ 13 files changed, 2301 insertions(+), 15 deletions(-)
+
+## Non-default index flags (empty means all tracked paths have H)

@@ -24,11 +24,15 @@ jobs:
     timeout-minutes: 90
     env:
       TRAIN_CONTAINER: training-${{ github.run_id }}-${{ github.run_attempt }}
+      TRAIN_IMAGE: laia-training:${{ github.run_id }}-${{ github.run_attempt }}
       TRAIN_CPUS: "4"
-      TRAIN_MEMORY: 6g
-      # Reservoir-sample size per period (train, validation); a bound on memory and fit time.
-      TRAIN_SAMPLE_LIMIT: "50000"
-      TRAIN_MODEL: logistic
+      TRAIN_MEMORY: 4g
+      LAIA_TRAINING_CONFIG: ${{ vars.LAIA_TRAINING_CONFIG }}
+      MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+      MLFLOW_EXPERIMENT_NAME: ${{ vars.MLFLOW_EXPERIMENT_NAME }}
+      MLFLOW_MODEL_NAME: ${{ vars.MLFLOW_MODEL_NAME }}
+      MLFLOW_HTTP_REQUEST_TIMEOUT: "30"
+      MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
     steps:
       # Check out the exact commit CI tested, not the default-branch state github.sha would give here.
       - name: Checkout tested source
@@ -36,44 +40,74 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
+      - name: Verify authenticated MLflow API access
+        env:
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$MLFLOW_EXPERIMENT_NAME"
+          test -n "$MLFLOW_MODEL_NAME"
+          test -n "$LAIA_TRAINING_CONFIG"
+          # Limit the selected configuration to a regular checked-out training JSON.
+          [[ "$LAIA_TRAINING_CONFIG" =~ ^configs/training/[A-Za-z0-9_.-]+\.json$ ]]
+          test -f "$LAIA_TRAINING_CONFIG"
+          test ! -L "$LAIA_TRAINING_CONFIG"
+          python3 -m scripts.tracking.mlflow_tracking check
       - name: Check release storage and create isolated training directory
         run: |
           set -euo pipefail
-          python3 scripts/runner_preflight.py
-          TRAIN_DIR=$(python3 scripts/runtime_workspace.py create --root "$RUNNER_TEMP" --kind training)
+          python3 -m scripts.deployment.runner_preflight
+          TRAIN_DIR=$(python3 -m scripts.deployment.runtime_workspace create --root "$RUNNER_TEMP" --kind training)
           echo "TRAIN_DIR=$TRAIN_DIR" >> "$GITHUB_ENV"
           echo "BUILD_CONTEXT=$TRAIN_DIR/context" >> "$GITHUB_ENV"
           install -d "$TRAIN_DIR/model_data" "$TRAIN_DIR/scripts" "$TRAIN_DIR/configs"
-          cp requirements.txt "$TRAIN_DIR/"
+          cp requirements.txt requirements-experiments.txt requirements-tracking.txt "$TRAIN_DIR/"
           cp -r laia_flights "$TRAIN_DIR/laia_flights"
-          cp scripts/__init__.py scripts/download_bts.py scripts/train_flights.py "$TRAIN_DIR/scripts/"
+          cp scripts/__init__.py "$TRAIN_DIR/scripts/"
+          install -d "$TRAIN_DIR/scripts/data" "$TRAIN_DIR/scripts/training" "$TRAIN_DIR/scripts/tracking"
+          cp scripts/data/__init__.py scripts/data/download_bts.py "$TRAIN_DIR/scripts/data/"
+          cp scripts/training/__init__.py scripts/training/train_flights.py scripts/training/run_experiments.py scripts/training/delivery.py "$TRAIN_DIR/scripts/training/"
+          cp scripts/tracking/__init__.py scripts/tracking/mlflow_tracking.py "$TRAIN_DIR/scripts/tracking/"
           cp configs/flight_features.json "$TRAIN_DIR/configs/"
-      # Only months before the protected test period (splits.test.start in the feature config) are
-      # fetched, so final-test data never reaches the training runner. Archives are verified by
-      # SHA-256 against the cached manifest and reused across runs.
+          install -d "$TRAIN_DIR/configs/training"
+          cp configs/training/schema.json "$TRAIN_DIR/configs/training/"
+          cp "$LAIA_TRAINING_CONFIG" "$TRAIN_DIR/configs/training/selected.json"
+      - name: Build pinned CPU training environment and validate workload
+        run: |
+          set -euo pipefail
+          docker build --file deploy/training/Dockerfile --tag "$TRAIN_IMAGE" "$TRAIN_DIR"
+          docker run --rm --name "$TRAIN_CONTAINER" --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --cpus "$TRAIN_CPUS" --memory "$TRAIN_MEMORY" --pids-limit 256 \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/work \
+            -v "$TRAIN_DIR:/work" -w /work "$TRAIN_IMAGE" \
+            python -m scripts.training.delivery --training-config configs/training/selected.json --dry-run
+      # Development fitting excludes Q4. Q4 archives are used only after one
+      # finalist per family is frozen, for explicit second-stage selection.
       - name: Fetch BTS development archives
         run: |
           set -euo pipefail
           BTS_DIR="${HOME}/.cache/laia/bts"
           mkdir -p "$BTS_DIR"
-          TEST_START=$(jq -r '.splits.test.start' configs/flight_features.json)
           MONTHS=()
           for year in 2022 2023; do
             for month in 01 02 03 04 05 06 07 08 09 10 11 12; do
-              if [[ "${year}-${month}" < "${TEST_START:0:7}" ]]; then MONTHS+=("${year}-${month}"); fi
+              MONTHS+=("${year}-${month}")
             done
           done
           ARGS=()
           for m in "${MONTHS[@]}"; do ARGS+=(--partition "$m"); done
-          python3 scripts/download_bts.py --output "$BTS_DIR" "${ARGS[@]}"
+          python3 -m scripts.data.download_bts --output "$BTS_DIR" "${ARGS[@]}"
           : > "$TRAIN_DIR/data_files.txt"
           for m in "${MONTHS[@]}"; do
             jq -r --arg p "$m" '.archives[$p].filename' "$BTS_DIR/manifest.json" >> "$TRAIN_DIR/data_files.txt"
           done
           echo "BTS_DIR=$BTS_DIR" >> "$GITHUB_ENV"
-      - name: Train flight model in container
+      - name: Train, track and select flight candidates in container
         env:
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
         run: |
           set -euo pipefail
           docker run --rm --name "$TRAIN_CONTAINER" --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
@@ -81,17 +115,22 @@ jobs:
             --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -e OPENBLAS_NUM_THREADS=1 -e PYTHONPATH=/work \
             -e LAIA_SOURCE_SHA="$SOURCE_SHA" \
-            -e TRAIN_SAMPLE_LIMIT -e TRAIN_MODEL \
+            -e MLFLOW_TRACKING_URI -e MLFLOW_EXPERIMENT_NAME -e MLFLOW_MODEL_NAME \
+            -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
+            -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \
+            -e LAIA_RELEASE_ID="r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             -v "$TRAIN_DIR:/work" -v "$BTS_DIR:/data:ro" -w /work \
-            python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d \
-            sh -c 'pip install --no-cache-dir --user -r requirements.txt \
-              && python -m scripts.train_flights --output /work/run --model "$TRAIN_MODEL" \
-                   --limit "$TRAIN_SAMPLE_LIMIT" --data $(sed "s#^#/data/#" data_files.txt)'
+            "$TRAIN_IMAGE" \
+            sh -c 'python -m scripts.training.delivery --training-config configs/training/selected.json \
+              --output /work/run --data $(sed "s#^#/data/#" data_files.txt)'
           test -s "$TRAIN_DIR/run/predictor.joblib"
+          jq -e '.status == "refitted" and .test_evaluated == false and
+            .q4_selection_evaluated == true and .q4_selection.eligible == true and
+            .model == .settings.model.name and .mlflow.model_version != null' "$TRAIN_DIR/run/report.json" > /dev/null
           # The serving image keeps the historical packaged model path checked by Staging and rollout.
           cp "$TRAIN_DIR/run/predictor.joblib" "$TRAIN_DIR/model_data/model.pkl"
-          python3 scripts/prepare_build_context.py --model "$TRAIN_DIR/model_data/model.pkl" --output "$BUILD_CONTEXT"
-          jq '{model, validation, counts, sample_support, elapsed_seconds, test_evaluated}' "$TRAIN_DIR/run/report.json"
+          python3 -m scripts.deployment.prepare_build_context --model "$TRAIN_DIR/model_data/model.pkl" --output "$BUILD_CONTEXT" --config "$TRAIN_DIR/run/feature_config.json"
+          jq '{model, profile, scores, q4_selection, selection, final_refit_seed, refit_rows, counts, procedure_status, test_evaluated, mlflow}' "$TRAIN_DIR/run/report.json"
       - name: Lowercase repo name for GHCR
         id: img
         run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
@@ -132,14 +171,16 @@ jobs:
             --arg delivery_run_id "$GITHUB_RUN_ID" \
             --arg delivery_attempt "$GITHUB_RUN_ATTEMPT" \
             --arg model_sha256 "$(sha256sum "$TRAIN_DIR/model_data/model.pkl" | cut -d' ' -f1)" \
+            --arg feature_config_sha256 "$(sha256sum "$TRAIN_DIR/run/feature_config.json" | cut -d' ' -f1)" \
+            --argjson mlflow "$(cat "$TRAIN_DIR/run/mlflow.json")" \
             --arg image "${IMAGE_REPO}@${IMAGE_DIGEST}" \
             --arg created "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{release_id: $release_id, phase: "candidate", created: $created,
               source: {repository: $repository, sha: $sha, tree: $tree, branch: $branch, ci_run_id: $ci_run_id},
-              training: {delivery_run_id: $delivery_run_id, attempt: $delivery_attempt, model_sha256: $model_sha256},
+              training: {delivery_run_id: $delivery_run_id, attempt: $delivery_attempt, model_sha256: $model_sha256, feature_config_sha256: $feature_config_sha256, mlflow: $mlflow},
               serving: {image: $image},
               previous_sha256: null}' > "$TRAIN_DIR/candidate.json"
-          python3 scripts/release.py candidate --candidate "$TRAIN_DIR/candidate.json" \
+          python3 -m scripts.deployment.release candidate --candidate "$TRAIN_DIR/candidate.json" \
             --delivery-run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --persist-root /srv/releases
       - name: Upload candidate manifest
         uses: actions/upload-artifact@v4
@@ -153,15 +194,21 @@ jobs:
         with:
           name: training-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ env.TRAIN_DIR }}/run/report.json
-            ${{ env.TRAIN_DIR }}/run/feature_config.json
+            ${{ env.TRAIN_DIR }}/run/
+            !${{ env.TRAIN_DIR }}/run/q4-population.jsonl
           retention-days: 90
           if-no-files-found: error
       - name: Remove training container
         if: always()
         run: |
-          python3 scripts/runtime_workspace.py cleanup-container --name "$TRAIN_CONTAINER" \
+          python3 -m scripts.deployment.runtime_workspace cleanup-container --name "$TRAIN_CONTAINER" \
             --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - name: Remove isolated training workspace
         if: always() && env.TRAIN_DIR != ''
-        run: python3 scripts/runtime_workspace.py cleanup --root "$RUNNER_TEMP" --kind training --path "$TRAIN_DIR"
+        run: python3 -m scripts.deployment.runtime_workspace cleanup --root "$RUNNER_TEMP" --kind training --path "$TRAIN_DIR"
+      - name: Remove job training image
+        if: always()
+        run: |
+          if docker image inspect "$TRAIN_IMAGE" >/dev/null 2>&1; then
+            docker image rm "$TRAIN_IMAGE"
+          fi

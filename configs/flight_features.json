@@ -124,8 +124,70 @@
       "reason": "Eligibility only, never a predictor."
     }
   },
-  "active_profile": "cyclical",
+  "active_profile": "categorical_robust",
   "profiles": {
+    "categorical_robust": [
+      {
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "origin",
+        "source": "ORIGIN",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "destination",
+        "source": "DEST",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "distance",
+        "source": "DISTANCE",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "month",
+        "source": "FL_DATE",
+        "extract": "month",
+        "encoding": "categorical"
+      },
+      {
+        "name": "day_of_month",
+        "source": "FL_DATE",
+        "extract": "day",
+        "encoding": "categorical"
+      },
+      {
+        "name": "day_of_week",
+        "source": "FL_DATE",
+        "extract": "weekday",
+        "encoding": "categorical"
+      },
+      {
+        "name": "departure_hour",
+        "source": "CRS_DEP_TIME",
+        "extract": "hour",
+        "encoding": "categorical"
+      },
+      {
+        "name": "departure_minute",
+        "source": "CRS_DEP_TIME",
+        "extract": "minute",
+        "encoding": "categorical"
+      }
+    ],
     "numeric": [
       {
         "name": "carrier",

@@ -1,0 +1,53 @@
+## model-feature-engineering...origin/model-feature-engineering
+ M docs/memory/CONSOLIDATED_CONTEXT.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-10-28.md
+ M docs/memory/interactions/INDEX.md
+?? docs/memory/interactions/2026-11-01.md
+?? docs/memory/interactions/2026-11-03.md
+?? docs/memory/interactions/2026-11-04.md
+?? docs/memory/snapshots/2026-11-04-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-04-files.tsv
+?? docs/memory/snapshots/2026-11-04-incoming-paths.tsv
+?? docs/memory/snapshots/2026-11-04-remote-interactions.tsv
+2ceea3ebbb392dfea03f2c363b7faf2e738eb646 2026-11-04T10:58:50+00:00 Miguel Santos Merge pull request #19 from LAIA-Project/develop
+3a604f3f5e4393fe661de4777ed0f5fdacdbcb11 2026-11-04T10:51:22+00:00 jnmonsanto Merge pull request #18 from LAIA-Project/feat/flight-serving-delivery
+98749b181023eca62a3c10c32a02c7a74e1e9d6b 2026-11-03T22:42:50+00:00 Miguel Santos pinned check-jsonschema==0.38.2
+7b8876c6cd026f067b2c0a2efe97c1d5a433d78b 2026-11-03T22:29:14+00:00 Miguel Santos Changed deployment to automatic on push to main, removed tests from push to main to avoid double testing. Updated readme with new workflow.
+d0bc188a901846eb9cb5a60d8759fa5a7c881c1a 2026-11-01T23:47:54+00:00 Miguel Santos feat(delivery): serve flight /classify and train on BTS data in CI
+d9db67b322f57ab2460e86bb19b8b7e4f911ffba 2026-10-30T14:49:27+00:00 jnmonsanto Merge pull request #17 from LAIA-Project/develop
+b743f8afc5bcdd0d1e4fac821b1d4f8e0cc25c35 2026-10-30T14:29:07+00:00 jnmonsanto Merge pull request #16 from LAIA-Project/ci/staging-persistent-deploy
+6fb86e63148617ac96bd765443e110d1492eda6c 2026-10-29T22:15:26+00:00 Miguel Santos Added staging script to serve automatically on pass. Also added NGINX in the VMs tonight (not reflected in the repo) 2
+7601908667cacd14948ad7fef8c7afa9b49cd8e3 2026-10-28T16:55:03+00:00 jnmonsanto Merge pull request #15 from LAIA-Project/develop
+cda85fe4eeeb309b51301adcab56a9ba3c53b48a 2026-10-28T16:50:13+00:00 jnmonsanto Merge pull request #14 from LAIA-Project/model-feature-engineering
+2cd0e8bd75b7ffc460310e81e4bd48105a1592f3 2026-10-28T16:39:57+00:00 José Carvalho docs(notebook): save flight feature analysis outputs
+d617a07dec2d286f7f7d2485aa48f4e7cbbba542 2026-10-25T21:15:30+00:00 jnmonsanto Merge pull request #13 from LAIA-Project/develop
+31f908f5bac4acdd8ddb9b16a4516460d4348186 2026-10-25T21:12:13+00:00 jnmonsanto Merge pull request #12 from LAIA-Project/model-feature-engineering
+3f5765d8005574ccd830b41b15dea424d1a5ec09 2026-10-25T20:53:19+00:00 José Carvalho feat(features): add leakage-safe flight feature experiments
+72a34c00f673ad584ca6516c9cf1ff64e9412ec5 2026-10-25T18:12:19+00:00 jnmonsanto Merge pull request #11 from LAIA-Project/develop
+6e2c3cff25f8c2f6c8bf2a77bbf73782436979d0 2026-10-25T12:24:17+00:00 jnmonsanto Merge pull request #10 from LAIA-Project/codex/cicd-release-hardening
+e1f17b5498a93c8acf341f1d05767a0b7c30b06d 2026-10-25T00:01:59+01:00 Bruno Su Du docs(cicd): document implementation and validation in Portuguese
+9530a1576e6b8781cfb4be90dacd08172c80cedf 2026-10-24T21:38:30+01:00 Bruno Su Du test(ci): allow cold starts during rollback checks
+3328d86f25df21164f41a7645e8e1e2e28b64115 2026-10-24T20:25:45+01:00 Bruno Su Du ci: harden release selection and verified rollback
+ad89dfd59c9e4a4e9e4b8f1249f3e5c0cbd637a0 2026-10-24T18:10:24+01:00 Bruno Du Merge pull request #9 from LAIA-Project/codex/fix-release-directory-acl
+7c7171cc84074b821bab93f340e0682e58436d7d 2026-10-24T17:39:55+01:00 Bruno Su Du ci: isolate Iris builds and validate trusted releases
+da975b4419c5d429a587fca9111b440bcddf2f62 2026-10-24T16:20:23+01:00 Bruno Su Du fix(ci): preserve shared release directory ACL permissions
+ffb0809bb36d7f7fb8a3b2311becf7d24a1a5d1b 2026-10-22T10:26:06+01:00 jnmonsanto Merge pull request #8 from LAIA-Project/develop
+9463b1243fca6540ee9b105ac139d4c820068686 2026-10-22T10:24:51+01:00 jnmonsanto Merge pull request #7 from LAIA-Project/codex/vm-disk-expansion
+664c2310d2f49a2df73a6019dbb226d152b3df79 2026-10-22T10:21:04+01:00 José Carvalho docs(vm): disk expansion across all three VMs
+origin 2ceea3ebbb392dfea03f2c363b7faf2e738eb646
+origin/ci/staging-persistent-deploy 6fb86e63148617ac96bd765443e110d1492eda6c
+origin/codex/cicd-release-hardening e1f17b5498a93c8acf341f1d05767a0b7c30b06d
+origin/codex/cicd-summary 25e67cd776b59a1b64a5a5f2f30de355e99cbf09
+origin/codex/fix-release-directory-acl 7c7171cc84074b821bab93f340e0682e58436d7d
+origin/codex/meeting-2026-10-20 479717a9b734ac98d0298f9ed96de8bb80f87d05
+origin/codex/team-ai-workflow 266e70add3f14735030bd8a61d2058fb6c651524
+origin/codex/vm-disk-expansion 664c2310d2f49a2df73a6019dbb226d152b3df79
+origin/develop 3a604f3f5e4393fe661de4777ed0f5fdacdbcb11
+origin/feat/flight-serving-delivery 98749b181023eca62a3c10c32a02c7a74e1e9d6b
+origin/main 2ceea3ebbb392dfea03f2c363b7faf2e738eb646
+origin/model-feature-engineering 2cd0e8bd75b7ffc460310e81e4bd48105a1592f3

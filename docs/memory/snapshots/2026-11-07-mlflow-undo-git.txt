@@ -1,0 +1,36 @@
+# 2026-11-07T16:38:47.581253+00:00; jnmonsanto
+## model-feature-engineering...origin/model-feature-engineering
+ M docs/memory/CONSOLIDATED_CONTEXT.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-10-28.md
+ M docs/memory/interactions/INDEX.md
+?? docs/memory/interactions/2026-11-01.md
+?? docs/memory/interactions/2026-11-03.md
+?? docs/memory/interactions/2026-11-04.md
+?? docs/memory/interactions/2026-11-06.md
+?? docs/memory/interactions/2026-11-07.md
+?? docs/memory/snapshots/2026-11-04-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-04-files.tsv
+?? docs/memory/snapshots/2026-11-04-git.txt
+?? docs/memory/snapshots/2026-11-04-incoming-paths.tsv
+?? docs/memory/snapshots/2026-11-04-remote-interactions.tsv
+?? docs/memory/snapshots/2026-11-07-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-07-files.tsv
+?? docs/memory/snapshots/2026-11-07-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-final-records.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-files.tsv
+?? docs/memory/snapshots/2026-11-07-remote-interactions.tsv
+/mnt/Data/LAIA/Project  2cd0e8b [model-feature-engineering]
+2cd0e8b docs(notebook): save flight feature analysis outputs
+3f5765d feat(features): add leakage-safe flight feature experiments
+6e2c3cf Merge pull request #10 from LAIA-Project/codex/cicd-release-hardening

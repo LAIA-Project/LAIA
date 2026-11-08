@@ -1,0 +1,35 @@
+# Stage 3 scoped checkpoint; requester jnmonsanto; observed 2026-11-08T00:15:11–00:16:22+00:00.
+# Compare Stage 2 model-config snapshot (2026-11-07); evaluation comparison from research-config snapshot.
+# Files outside these paths not re-inventoried. Logs/mutable memory excluded to avoid circular identities.
+# Dependency environments/caches/Git internals excluded. No secret values/hashes or historical model loading.
+# No paths moved/deleted by this stage. This is checkpoint monitoring, not a continuous watcher.
+path	bytes	sha256	comparison
+laia_flights/evaluation.py	5532	c129b3b25f9467ebecaea81991d679457e92282a5f9ac002cacdf6125148f8c3	changed-from-research-shared-folds
+laia_flights/research.py	12835	226145fe5b4193457c9ebe03887e0ac0432b4524a39f35ca55d30e0c661719ef	changed-from-stage2
+laia_flights/training.py	18545	9d87dafbcbca292f9d451f84ad246e0284e5c92cb80a176aee0c62d4950f221c	added-stage3
+laia_flights/research_models.py	9905	d73b8d49d20b42f3f5ef761ae35b90d1fdd6a6affc8bb9c99561568c9f91c8ec	unchanged-from-stage2
+scripts/train_candidates.py	8756	9da1f25b5fbf0d5ec9dd388a256377e38b4a26ecadcc0ebd52ed6e4c34b4d532	changed-helper-imports-frozen-policy-preserved
+scripts/run_experiments.py	3155	c1d52946437fdbebe172ca305bc39481afec9ce3cb28861700fa394ba60844bb	changed-from-stage2-thin-cli
+scripts/mlflow_tracking.py	9921	b1c3d351ae2520eb958ce0cfc2d6fc64cf2d83fa65157a3b1e23854c8184a8dc	changed-optional-adapter
+configs/experiments/schema.json	4811	b94d17997bff60f5007d99c42899e7a75631b86e7b806e3c67e6d8c45104e60e	changed-from-stage2
+configs/experiments/unified_training.json	1293	71944db9c3122726170a2ab66819c56a25c4f4590909842ce5208489a39d9265	changed-from-stage2-budget
+tests/test_chronological_training.py	16373	a8aaa7eac8d1e1e01507df1db8dbbafaae4f0072a74b6b282c4f7b68c4dc6c84	added-stage3
+tests/test_training_configuration.py	5938	50712556e892588e36b70de13e276d3e684aa66ae506b1d930b04bc45e0985bf	changed-from-stage2
+tests/test_research_experiments.py	13733	4b4492813aaa30ac3f9d757fd37a1144dbb2fa1ebbc66576121a8b682d4d09de	changed-from-stage2-export-contract
+tests/test_mlflow_http.py	8443	ede8ca896f7fd0eff21d34ecee6b05187e671de39bbc70f999ae0422619cdba7	changed-new-temporary-roundtrip
+requirements.txt	534	cdbfed5c176ecb9f9f6c0453f6773fd026b391b820e7e875f87302f336a51322	unchanged-from-stage2
+requirements-experiments.txt	121	fa6fd260ce5faa482f80e539c95e74ace04156409f8c9d78f623274b45d29046	unchanged-from-stage2
+docs/model-development/CONFIGURABLE_TRAINING.md	12245	eeab9d41a9993381bb204479b200137370e4f42ddfdadd6ac15f3b0e8635ebd0	added-stage3-guide
+docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md	18882	052eaaabc5ac29b3a1d0f430be765a798133d6d6f65700777029270487822883	changed-current-engine-contract
+docs/planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md	22941	b1e03a34c05c96a5dfdb55d4d6a8a03a5a5c7d10ca4b0dc6f6f096d9e144bc4e	changed-stage3-evidence
+notebooks/01_flight_features_baseline.ipynb	28144	327dddc9e64a082fa37704c38f5611782ade82f5f75307dfe787da37a7b3b321	unchanged-from-stage2
+# Delivery workflow SHA-256 observed 848904c92f4e3654b6183810c6aed0d7e6dd01b31a2875c281b75d5d2087ac9c.
+# No workflow edit performed during Stage 3; preserved existing dirty workflow from earlier work.
+# Branch codex/mlflow-actions; HEAD 0eff0c4a3a2c77a43557dd4942befc82ea1a7b85; staged0; non-H flags none.
+# Before final memory/checkpoint writes: tracked_dirty27/untracked83. No new commits/fetch/push.
+# Last 5 actual local commits (unchanged, read-only verification):
+# 0eff0c4a3a2c77a43557dd4942befc82ea1a7b85 Merge pull request #24 from LAIA-Project/codex/monitoring-local-loop
+# 878e04e2ac88ecd608e51a41a4c22b2c86706049 test(rollout): compare container mounts independent of order
+# 11853e7eb8d297eb376f1ad4358d5ca419a4b058 feat(monitoring): add delayed-label prediction monitoring
+# 6d67a061cac2c11e43451d551ec9fef4cebe13f4 Merge pull request #22 from LAIA-Project/ci/remove-diag-workflows
+# a141209bb88ce53dc9e5ca360b6f326a4ecc2741 ci: remove temporary runner diagnostic workflows

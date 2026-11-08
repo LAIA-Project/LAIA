@@ -8,13 +8,7 @@ LABEL org.opencontainers.image.base.digest="${BASE_IMAGE_DIGEST}" \
       laia.source-state="local-uncommitted-monitoring-overlay" \
       laia.monitoring.source-sha256="${MONITORING_SOURCE_SHA256}"
 COPY flight_app.py ./
-COPY laia_flights/api.py \
-     laia_flights/flight_identity.py \
-     laia_flights/monitoring_store.py \
-     laia_flights/monitoring_report.py \
-     laia_flights/monitoring_service.py \
-     laia_flights/monitoring_sink.py \
-     laia_flights/monitoring_transport.py \
-     laia_flights/
+COPY laia_flights/serving/ laia_flights/serving/
+COPY laia_flights/monitoring/ laia_flights/monitoring/
 # The base image retains its model bytes, feature configuration, dependencies,
 # nonroot user, working directory and default serving command.

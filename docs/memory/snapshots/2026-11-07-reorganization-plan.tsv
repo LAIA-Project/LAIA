@@ -1,0 +1,7 @@
+# Stage 1 checkpoint captured_at=2026-11-07T23:30:22+00:00; requester=jnmonsanto.
+# Scoped evidence; no credentials/serialized model content covered.
+path	sha256	status
+docs/planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md	21fe17fcfa835b53ce925d337c99911a783b21eec38fbde094adbab39734cc4b	added-plan
+notebooks/01_flight_features_baseline.ipynb	327dddc9e64a082fa37704c38f5611782ade82f5f75307dfe787da37a7b3b321	unchanged-from-study
+# Git branch=codex/mlflow-actions HEAD=0eff0c4a3a2c77a43557dd4942befc82ea1a7b85 staged=0 non-H-flags=none.
+# Before this task tracked_dirty=26 untracked=72; after plan before this snapshot tracked_dirty=26 untracked=73.

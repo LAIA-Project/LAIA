@@ -1,0 +1,110 @@
+# 2026-11-07T20:45:23+00:00; local Git checkpoint; no remote state inferred
+
+$ git status --short --branch
+## codex/mlflow-actions...origin/develop
+ M .github/workflows/2_delivery.yml
+ M .github/workflows/3_staging.yml
+ M docs/memory/CONSOLIDATED_CONTEXT.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-10-28.md
+ M docs/memory/interactions/2026-11-07.md
+ M docs/memory/interactions/INDEX.md
+ M laia_flights/experiments.py
+ M laia_flights/features.py
+ M notebooks/01_flight_features_baseline.ipynb
+ M scripts/prepare_build_context.py
+ M scripts/release.py
+?? docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md
+?? docs/feature-engineering/BASELINE_FEATURE_STUDY.md
+?? docs/feature-engineering/L03_HOLDOUT_TEST_RESULTS_2026-11-07.md
+?? docs/memory/interactions/2026-11-04.md
+?? docs/memory/snapshots/2026-11-04-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-04-files.tsv
+?? docs/memory/snapshots/2026-11-04-git.txt
+?? docs/memory/snapshots/2026-11-04-incoming-paths.tsv
+?? docs/memory/snapshots/2026-11-04-remote-interactions.tsv
+?? docs/memory/snapshots/2026-11-07-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-07-date-scale-delta.tsv
+?? docs/memory/snapshots/2026-11-07-date-scale-files.tsv
+?? docs/memory/snapshots/2026-11-07-date-scale-git.txt
+?? docs/memory/snapshots/2026-11-07-epoch-features-delta.tsv
+?? docs/memory/snapshots/2026-11-07-epoch-features-files.tsv
+?? docs/memory/snapshots/2026-11-07-epoch-features-git.txt
+?? docs/memory/snapshots/2026-11-07-feature-metrics-delta.tsv
+?? docs/memory/snapshots/2026-11-07-feature-metrics-files.tsv
+?? docs/memory/snapshots/2026-11-07-feature-metrics-git.txt
+?? docs/memory/snapshots/2026-11-07-feature-notebook-revision-delta.tsv
+?? docs/memory/snapshots/2026-11-07-feature-notebook-revision-files.tsv
+?? docs/memory/snapshots/2026-11-07-feature-notebook-revision-git.txt
+?? docs/memory/snapshots/2026-11-07-feature-study-5seed-delta.tsv
+?? docs/memory/snapshots/2026-11-07-feature-study-5seed-files.tsv
+?? docs/memory/snapshots/2026-11-07-feature-study-5seed-git.txt
+?? docs/memory/snapshots/2026-11-07-files.tsv
+?? docs/memory/snapshots/2026-11-07-git.txt
+?? docs/memory/snapshots/2026-11-07-holdout-census-delta.tsv
+?? docs/memory/snapshots/2026-11-07-holdout-census-files.tsv
+?? docs/memory/snapshots/2026-11-07-holdout-census-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-actions-final-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-actions-final-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-cv-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-cv-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-final-records.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-git.txt
+?? docs/memory/snapshots/2026-11-07-real-feature-study-delta.tsv
+?? docs/memory/snapshots/2026-11-07-real-feature-study-files.tsv
+?? docs/memory/snapshots/2026-11-07-real-feature-study-git.txt
+?? docs/memory/snapshots/2026-11-07-remote-interactions.tsv
+?? laia_flights/feature_study.py
+?? requirements-tracking.txt
+?? scripts/mlflow_tracking.py
+?? scripts/train_candidates.py
+?? tests/test_feature_study.py
+?? tests/test_mlflow_http.py
+?? tests/test_mlflow_pipeline.py
+
+$ git rev-parse HEAD
+0eff0c4a3a2c77a43557dd4942befc82ea1a7b85
+
+$ git diff --cached --stat
+
+$ git diff --stat
+ .github/workflows/2_delivery.yml            |   44 +-
+ .github/workflows/3_staging.yml             |   34 +-
+ docs/memory/CONSOLIDATED_CONTEXT.md         |   46 +
+ docs/memory/HANDOFF_HISTORY.md              |   54 +
+ docs/memory/INVENTORY.md                    |   50 +
+ docs/memory/OPEN_FINDINGS.md                |   51 +
+ docs/memory/PROJECT_STATE.md                |  115 +
+ docs/memory/REPOSITORY_STATE.md             |   51 +
+ docs/memory/interactions/2026-10-28.md      |   26 +
+ docs/memory/interactions/2026-11-07.md      | 2422 +++++++++++++
+ docs/memory/interactions/INDEX.md           |   75 +
+ laia_flights/experiments.py                 |   24 +-
+ laia_flights/features.py                    |    3 +-
+ notebooks/01_flight_features_baseline.ipynb | 5043 ++-------------------------
+ scripts/prepare_build_context.py            |   10 +-
+ scripts/release.py                          |    5 +
+ 16 files changed, 3228 insertions(+), 4825 deletions(-)
+
+$ git ls-files -v (non-H flags)
+
+$ git --no-pager log -8 --oneline --decorate
+0eff0c4 (HEAD -> codex/mlflow-actions, origin/develop) Merge pull request #24 from LAIA-Project/codex/monitoring-local-loop
+878e04e test(rollout): compare container mounts independent of order
+11853e7 feat(monitoring): add delayed-label prediction monitoring
+6d67a06 Merge pull request #22 from LAIA-Project/ci/remove-diag-workflows
+a141209 ci: remove temporary runner diagnostic workflows
+d22c786 Merge pull request #21 from LAIA-Project/develop
+d6c3c93 Merge pull request #20 from LAIA-Project/ci/raise-training-limits
+d516949 ci(delivery): raise training container limits to 4 CPUs and 6g

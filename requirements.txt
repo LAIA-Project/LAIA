@@ -17,3 +17,7 @@ scipy==1.15.3
 threadpoolctl==3.7.0
 urllib3==2.8.0
 Werkzeug==3.1.9
+# All supported flight model families use the same CPU serving runtime.
+xgboost-cpu==3.1.2; sys_platform == "linux"
+xgboost==3.1.2; sys_platform != "linux"
+lightgbm==4.6.0

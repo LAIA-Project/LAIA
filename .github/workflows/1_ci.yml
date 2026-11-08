@@ -30,9 +30,11 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            requirements-experiments.txt
+            requirements-flight-dev.txt
       - name: Install dependencies
         run: |
-          python -m pip install -r requirements-dev.txt
+          python -m pip install -r requirements-flight-dev.txt
           python -m pip check
       - name: Validate workflows and embedded shell
         run: |
@@ -44,14 +46,20 @@ jobs:
       - name: Type check Python code
         run: python -m mypy
       - name: Validate feature configuration schema
-        run: python -m check_jsonschema --schemafile configs/flight_features.schema.json configs/flight_features.json
+        run: |
+          python -m check_jsonschema --schemafile configs/flight_features.schema.json configs/flight_features.json
+          for config in configs/training/*.json; do
+            if [ "$config" != configs/training/schema.json ]; then
+              python -m check_jsonschema --schemafile configs/training/schema.json "$config"
+            fi
+          done
       - name: Run tests
         run: python -m pytest -v
       - name: Build runtime-only image without publication
         run: |
           set -euo pipefail
-          python -m scripts.train_flight_fixture --output "$RUNNER_TEMP/ci-model.pkl"
-          python scripts/prepare_build_context.py --model "$RUNNER_TEMP/ci-model.pkl" --output "$RUNNER_TEMP/ci-context"
+          python -m scripts.fixtures.train_flight_fixture --output "$RUNNER_TEMP/ci-model.pkl"
+          python -m scripts.deployment.prepare_build_context --model "$RUNNER_TEMP/ci-model.pkl" --output "$RUNNER_TEMP/ci-context"
           docker build --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
             --tag "laia-ci:${GITHUB_SHA}" "$RUNNER_TEMP/ci-context"
           EXPECTED=$(sha256sum "$RUNNER_TEMP/ci-model.pkl" | cut -d' ' -f1)
@@ -60,14 +68,18 @@ jobs:
       - name: Exercise deployment and healthy rollback in isolated containers
         env:
           LAIA_ROLLOUT_TEST_IMAGE: laia-ci:${{ github.sha }}
-        run: python -m pytest -v tests/test_rollout_docker.py
+        run: python -m pytest -v tests/deployment/test_rollout_docker.py
+      - name: Verify every registered model in the serving image
+        env:
+          LAIA_MODEL_RUNTIME_IMAGE: laia-ci:${{ github.sha }}
+        run: python -m pytest -v tests/deployment/test_model_runtime.py
       - name: Verify container API
         run: |
           set -euo pipefail
           docker run -d --name "$CONTAINER" --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1::8000 "laia-ci:${GITHUB_SHA}"
           PORT=$(docker port "$CONTAINER" 8000/tcp | head -1 | sed 's/.*://')
-          python scripts/smoke_api.py --url "http://127.0.0.1:${PORT}"
+          python -m scripts.deployment.smoke_api --url "http://127.0.0.1:${PORT}"
           docker exec "$CONTAINER" python -c 'import os; assert os.getuid() != 0'
       - name: Remove CI container
         if: always()
@@ -84,7 +96,7 @@ jobs:
       - name: Initialize isolated monitoring CI runtime
         run: |
           set -euo pipefail
-          python -m scripts.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture
+          python -m scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture
           # Compose file secrets preserve host permissions. The fixed container
           # group may read these three fresh files; no values enter CI output.
           sudo chgrp 10001 \
@@ -106,7 +118,7 @@ jobs:
       - name: Validate complete monitoring loop
         run: |
           set -euo pipefail
-          python -m scripts.validate_monitoring_stack \
+          python -m scripts.monitoring.validate_monitoring_stack \
             --runtime-dir "$RUNNER_TEMP/monitoring-runtime" \
             --output "$RUNNER_TEMP/monitoring-runtime/stack-validation.json" --timeout 180
       - name: Remove isolated monitoring CI stack

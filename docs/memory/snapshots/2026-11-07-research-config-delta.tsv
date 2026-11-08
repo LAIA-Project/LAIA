@@ -1,0 +1,16 @@
+# Against 2026-11-07-frozen-baseline-files.tsv, captured_at=2026-11-07T23:02:01+00:00.
+# newly-covered is not a claim that the repository file was newly created.
+path	status
+laia_flights/model.py	changed
+laia_flights/research.py	added-by-task
+laia_flights/research_models.py	added-by-task
+scripts/run_experiments.py	added-by-task
+configs/experiments/schema.json	added-by-task
+configs/experiments/all_models.json	added-by-task
+configs/experiments/logistic_feature_grid.json	added-by-task
+requirements-experiments.txt	added-by-task
+tests/test_research_experiments.py	added-by-task
+docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md	added-by-task
+laia_flights/evaluation.py	newly-covered
+requirements-dev.txt	newly-covered
+.github/workflows/1_ci.yml	newly-covered

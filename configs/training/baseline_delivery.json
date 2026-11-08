@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "logistic",
+      "parameters": {"max_iter": 1500},
+      "search": {"enabled": true, "param_grid": {"C": [0.1, 1.0, 10.0]}}
+    }
+  ],
+  "features": {
+    "date_encodings": ["numeric", "categorical", "cyclic", "cyclic_trend"],
+    "clock_encodings": ["numeric", "categorical", "cyclic"],
+    "numeric_scalers": ["standard", "robust", "maxabs", "none"],
+    "drop_sources": []
+  },
+  "representations": [
+    {"kind": "none", "scope": "numeric"},
+    {"kind": "pca", "scope": "numeric", "components": 0.95},
+    {"kind": "pca", "scope": "all", "components": 0.95},
+    {"kind": "lda", "scope": "numeric", "components": 2},
+    {"kind": "lda", "scope": "all", "components": 2}
+  ],
+  "validation": {
+    "period": "pooled_development",
+    "folds": 5,
+    "inner_folds": 3,
+    "seed_count": 5,
+    "base_seed": 42,
+    "classifier_seed": 42,
+    "final_refit_seed": 42,
+    "max_per_split": 10000
+  },
+  "selection": {"metric": "macro_f1", "minimum": {}, "q4_comparison": {"seed": 42}},
+  "resources": {
+    "max_dense_bytes": 268435456,
+    "max_runs": 1200,
+    "max_fits": 60010
+  },
+  "export_models": true
+}

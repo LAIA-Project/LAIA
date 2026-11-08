@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "models": [
+    {"name": "logistic", "parameters": {}},
+    {"name": "mdc", "parameters": {}},
+    {"name": "mahalanobis", "parameters": {}},
+    {"name": "lda", "parameters": {}},
+    {"name": "fisher_lda", "parameters": {}},
+    {"name": "gaussian_nb", "parameters": {}},
+    {"name": "qda", "parameters": {"reg_param": 0.1}},
+    {"name": "knn", "parameters": {"n_neighbors": 5}},
+    {"name": "svm", "parameters": {"C": 1.0, "kernel": "rbf", "probability": false}},
+    {"name": "tree", "parameters": {}},
+    {"name": "forest", "parameters": {}},
+    {"name": "adaboost", "parameters": {}},
+    {"name": "xgboost", "parameters": {}},
+    {"name": "lightgbm", "parameters": {}}
+  ],
+  "features": {
+    "date_encodings": ["categorical"],
+    "clock_encodings": ["categorical"],
+    "numeric_scalers": ["robust"],
+    "drop_sources": ["CRS_ARR_TIME"]
+  },
+  "representations": [
+    {"kind": "none", "scope": "numeric"},
+    {"kind": "pca", "scope": "numeric", "components": 0.95},
+    {"kind": "pca", "scope": "all", "components": 0.95},
+    {"kind": "lda", "scope": "numeric", "components": 2},
+    {"kind": "lda", "scope": "all", "components": 2}
+  ],
+  "validation": {
+    "period": "2022_only",
+    "folds": 5,
+    "seeds": [42, 43, 44, 45, 46],
+    "max_per_split": 10000
+  },
+  "resources": {
+    "max_dense_bytes": 268435456,
+    "max_runs": 350
+  },
+  "export_models": true
+}

@@ -1,0 +1,276 @@
+$ git status --short --branch
+## codex/mlflow-actions...origin/develop
+ M .github/workflows/2_delivery.yml
+ M .github/workflows/3_staging.yml
+ M docs/memory/CONSOLIDATED_CONTEXT.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-10-28.md
+ M docs/memory/interactions/2026-11-07.md
+ M docs/memory/interactions/INDEX.md
+ M laia_flights/experiments.py
+ M laia_flights/features.py
+ M notebooks/01_flight_features_baseline.ipynb
+ M scripts/prepare_build_context.py
+ M scripts/release.py
+?? docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md
+?? docs/feature-engineering/BASELINE_FEATURE_STUDY.md
+?? docs/feature-engineering/L03_HOLDOUT_TEST_RESULTS_2026-11-07.md
+?? docs/memory/interactions/2026-11-04.md
+?? docs/memory/snapshots/2026-11-04-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-04-files.tsv
+?? docs/memory/snapshots/2026-11-04-git.txt
+?? docs/memory/snapshots/2026-11-04-incoming-paths.tsv
+?? docs/memory/snapshots/2026-11-04-remote-interactions.tsv
+?? docs/memory/snapshots/2026-11-07-checkpoint-delta.tsv
+?? docs/memory/snapshots/2026-11-07-date-scale-delta.tsv
+?? docs/memory/snapshots/2026-11-07-date-scale-files.tsv
+?? docs/memory/snapshots/2026-11-07-date-scale-git.txt
+?? docs/memory/snapshots/2026-11-07-epoch-features-delta.tsv
+?? docs/memory/snapshots/2026-11-07-epoch-features-files.tsv
+?? docs/memory/snapshots/2026-11-07-epoch-features-git.txt
+?? docs/memory/snapshots/2026-11-07-feature-metrics-delta.tsv
+?? docs/memory/snapshots/2026-11-07-feature-metrics-files.tsv
+?? docs/memory/snapshots/2026-11-07-feature-metrics-git.txt
+?? docs/memory/snapshots/2026-11-07-feature-notebook-revision-delta.tsv
+?? docs/memory/snapshots/2026-11-07-feature-notebook-revision-files.tsv
+?? docs/memory/snapshots/2026-11-07-files.tsv
+?? docs/memory/snapshots/2026-11-07-git.txt
+?? docs/memory/snapshots/2026-11-07-holdout-census-delta.tsv
+?? docs/memory/snapshots/2026-11-07-holdout-census-files.tsv
+?? docs/memory/snapshots/2026-11-07-holdout-census-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-actions-final-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-actions-final-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-cv-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-cv-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-final-records.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-implementation-git.txt
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-ssh-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-delta.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-files.tsv
+?? docs/memory/snapshots/2026-11-07-mlflow-undo-git.txt
+?? docs/memory/snapshots/2026-11-07-remote-interactions.tsv
+?? laia_flights/feature_study.py
+?? requirements-tracking.txt
+?? scripts/mlflow_tracking.py
+?? scripts/train_candidates.py
+?? tests/test_feature_study.py
+?? tests/test_mlflow_http.py
+?? tests/test_mlflow_pipeline.py
+
+$ git log -5 --oneline
+0eff0c4 Merge pull request #24 from LAIA-Project/codex/monitoring-local-loop
+878e04e test(rollout): compare container mounts independent of order
+11853e7 feat(monitoring): add delayed-label prediction monitoring
+6d67a06 Merge pull request #22 from LAIA-Project/ci/remove-diag-workflows
+a141209 ci: remove temporary runner diagnostic workflows
+
+$ git ls-files -v
+H .dockerignore
+H .github/actionlint.yaml
+H .github/workflows/1_ci.yml
+H .github/workflows/2_delivery.yml
+H .github/workflows/3_staging.yml
+H .github/workflows/4_deployment.yml
+H .gitignore
+H AGENTS.md
+H Dockerfile
+H README.md
+H app.py
+H configs/flight_features.json
+H configs/flight_features.schema.json
+H deploy/monitoring/.env.example
+H deploy/monitoring/Dockerfile.monitoring
+H deploy/monitoring/Dockerfile.monitoring.dockerignore
+H deploy/monitoring/Dockerfile.serving-overlay
+H deploy/monitoring/Dockerfile.serving-overlay.dockerignore
+H deploy/monitoring/alertmanager/alertmanager.yml
+H deploy/monitoring/blackbox/blackbox.vm.yml
+H deploy/monitoring/blackbox/blackbox.yml
+H deploy/monitoring/compose.local.yaml
+H deploy/monitoring/compose.node.yaml
+H deploy/monitoring/compose.producer-node.yaml
+H deploy/monitoring/compose.shipper.yaml
+H deploy/monitoring/compose.vm.yaml
+H deploy/monitoring/compose.yaml
+H deploy/monitoring/grafana/dashboards/flight-monitoring.json
+H deploy/monitoring/grafana/provisioning/dashboards/laia.yml
+H deploy/monitoring/grafana/provisioning/datasources/prometheus.yml
+H deploy/monitoring/nginx/vm2-producer-metrics.conf
+H deploy/monitoring/nginx/vm3-monitoring.conf
+H deploy/monitoring/prometheus/alerts.yml
+H deploy/monitoring/prometheus/prometheus.vm.yml
+H deploy/monitoring/prometheus/prometheus.yml
+H deploy/monitoring/prometheus/rules.test.yml
+H deploy/monitoring/targets/local-nodes.json
+H deploy/monitoring/targets/local-probes.json
+H deploy/monitoring/targets/local-producers.json
+H deploy/monitoring/targets/nodes.json
+H deploy/monitoring/targets/probes.json
+H deploy/monitoring/targets/producers.json
+H deploy/monitoring/targets/production-probes.json
+H deploy/monitoring/targets/production-producers.json
+H deploy/monitoring/thresholds.json
+H docs/MEMORY_RULES.md
+H docs/assignment/groups_v2.pdf
+H docs/assignment/mlops_project_flight.v1.1.pdf
+H docs/cicd/CICD_IMPLEMENTATION_REPORT_2026-10-24.md
+H docs/cicd/CICD_SUMMARY.md
+H docs/cicd/CICD_SUMMARY_REVIEW.md
+H docs/cicd/CI_VALIDATION_AND_COMMISSIONING.md
+H docs/cicd/THREE_VM_CONFIGURATION_SHEET.md
+H docs/cicd/implementation_plan_cicd.md
+H docs/feature-engineering/ACQUISITION_AND_PILOT_EVIDENCE.md
+H docs/feature-engineering/BTS_SOURCE_MANIFEST.json
+H docs/feature-engineering/DATASET_PLAN.md
+H docs/feature-engineering/FEATURE_CONTRACT.md
+H docs/feature-engineering/L03_ADAPTATION_PLAN.md
+H docs/feature-engineering/L03_FEATURE_EXPERIMENTS.md
+H docs/feature-engineering/L03_PILOT_RESULTS_2026-10-25.md
+H docs/feature-engineering/flight-openapi.json
+H "docs/meetings/Ata Reuni\303\243o 1 10 13.txt"
+H "docs/meetings/Ata Reuni\303\243o 2 10 20.txt"
+H docs/memory/COMMIT_PROPOSAL_2026-10-25.md
+H docs/memory/CONSOLIDATED_CONTEXT.md
+H docs/memory/HANDOFF_HISTORY.md
+H docs/memory/INTERACTION_CATALOG.md
+H docs/memory/INVENTORY.md
+H docs/memory/OPEN_FINDINGS.md
+H docs/memory/PROJECT_STATE.md
+H docs/memory/REFRESH_COVERAGE_2026-10-25.md
+H docs/memory/REPOSITORY_STATE.md
+H docs/memory/interactions/2026-10-20.md
+H docs/memory/interactions/2026-10-22.md
+H docs/memory/interactions/2026-10-24.md
+H docs/memory/interactions/2026-10-25.md
+H docs/memory/interactions/2026-10-28.md
+H docs/memory/interactions/2026-11-01.md
+H docs/memory/interactions/2026-11-03.md
+H docs/memory/interactions/2026-11-06.md
+H docs/memory/interactions/2026-11-07.md
+H docs/memory/interactions/HISTORICAL_CHAT.md
+H docs/memory/interactions/INDEX.md
+H docs/memory/snapshots/2026-10-20-agents-commits-172611-files.tsv
+H docs/memory/snapshots/2026-10-20-approval-172358-files.tsv
+H docs/memory/snapshots/2026-10-20-cicd-precommit-204535-files.tsv
+H docs/memory/snapshots/2026-10-20-cicd-review-202642-files.tsv
+H docs/memory/snapshots/2026-10-20-clean-cutoff-182649-files.tsv
+H docs/memory/snapshots/2026-10-20-commit-proposal-172756-files.tsv
+H docs/memory/snapshots/2026-10-20-conventional-172141-files.tsv
+H docs/memory/snapshots/2026-10-20-cutoff-precommit-183129-files.tsv
+H docs/memory/snapshots/2026-10-20-final-files.tsv
+H docs/memory/snapshots/2026-10-20-initial-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting-additions-precommit-205648-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting2-195534-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting2-additions-205515-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting2-precommit-195933-files.tsv
+H docs/memory/snapshots/2026-10-20-postpush-173629-files.tsv
+H docs/memory/snapshots/2026-10-20-precommit-173458-files.tsv
+H docs/memory/snapshots/2026-10-20-readme-files.tsv
+H docs/memory/snapshots/2026-10-20-readme-route-172703-files.tsv
+H docs/memory/snapshots/2026-10-20-recording-flow-173235-files.tsv
+H docs/memory/snapshots/2026-10-20-second-postpush-175512-files.tsv
+H docs/memory/snapshots/2026-10-20-second-precommit-175329-files.tsv
+H docs/memory/snapshots/2026-10-20-session-171922-files.tsv
+H docs/memory/snapshots/2026-10-20-setup-files.tsv
+H docs/memory/snapshots/2026-10-20-track-docs-174405-files.tsv
+H docs/memory/snapshots/2026-10-22-vm-expansion-review-files.tsv
+H docs/memory/snapshots/2026-10-22-vm1-intake-files.tsv
+H docs/memory/snapshots/2026-10-24-brunodu-before-fetch-files.tsv
+H docs/memory/snapshots/2026-10-24-brunodu-final-files.tsv
+H docs/memory/snapshots/2026-10-24-ci-hardening-local-files.tsv
+H docs/memory/snapshots/2026-10-25-consolidated-refresh-files.tsv
+H docs/memory/snapshots/2026-10-25-develop-files.tsv
+H docs/memory/snapshots/2026-10-25-english-memory-files.tsv
+H docs/memory/snapshots/2026-10-25-feature-commit-files.tsv
+H docs/memory/snapshots/2026-10-25-fetch-files.tsv
+H docs/memory/snapshots/2026-10-25-fetched-interaction-index.md
+H docs/memory/snapshots/2026-10-25-flight-comments-files.tsv
+H docs/memory/snapshots/2026-10-25-flight-correlation-files.tsv
+H docs/memory/snapshots/2026-10-25-flight-eda-files.tsv
+H docs/memory/snapshots/2026-10-25-flight-implementation-files.tsv
+H docs/memory/snapshots/2026-10-25-l03-plan-files.tsv
+H docs/memory/snapshots/2026-10-25-laia-environment-files.tsv
+H docs/memory/snapshots/2026-10-25-refresh-files.tsv
+H docs/memory/snapshots/2026-10-28-commit-review.tsv
+H docs/monitoring/ARCHITECTURE.md
+H docs/monitoring/LOCAL_MONITORING.md
+H docs/monitoring/VALIDATION.md
+H docs/monitoring/VM_DEPLOYMENT.md
+H docs/monitoring/VM_VALIDATION_2026-11-06.md
+H docs/monitoring/proposals/PRODUCTION_INTEGRATION_REVIEW.md
+H docs/planning/IMPLEMENTATION_PLAN.md
+H docs/planning/Projeto LAIA Anotarions.pdf
+H docs/planning/TUTORIAL_REPOSITORY_ANALYSIS.md
+H docs/vm/THREE_VM_CONFIGURATION_SHEET.md
+H docs/vm/VM-configs.md
+H docs/vm/VM1_RELEASE_PERMISSIONS_2026-10-24.md
+H docs/vm/VM1_runner_setup.md
+H docs/vm/VM_USERS_CONFIG.md
+H docs/vm/vm-pws.txt
+H flight_app.py
+H laia_flights/__init__.py
+H laia_flights/api.py
+H laia_flights/contract.py
+H laia_flights/data.py
+H laia_flights/eda_plots.py
+H laia_flights/evaluation.py
+H laia_flights/experiments.py
+H laia_flights/features.py
+H laia_flights/flight_identity.py
+H laia_flights/model.py
+H laia_flights/monitoring_report.py
+H laia_flights/monitoring_service.py
+H laia_flights/monitoring_sink.py
+H laia_flights/monitoring_store.py
+H laia_flights/monitoring_transport.py
+H model_data/model.pkl
+H mypy.ini
+H notebooks/01_flight_features_baseline.ipynb
+H requirements-dev.txt
+H requirements-flight-dev.txt
+H requirements-monitoring.txt
+H requirements.txt
+H ruff.toml
+H scripts/__init__.py
+H scripts/download_bts.py
+H scripts/monitoring.py
+H scripts/prepare_build_context.py
+H scripts/producer_runtime.py
+H scripts/release.py
+H scripts/rollout.py
+H scripts/runner_preflight.py
+H scripts/runtime_workspace.py
+H scripts/smoke_api.py
+H scripts/train_fixture_model.py
+H scripts/train_flight_fixture.py
+H scripts/train_flights.py
+H scripts/validate_monitoring_stack.py
+H test_api.py
+H tests/test_bts_acquisition.py
+H tests/test_build_context.py
+H tests/test_flight_api.py
+H tests/test_flight_experiments.py
+H tests/test_flight_features.py
+H tests/test_flight_fixture.py
+H tests/test_flight_identity.py
+H tests/test_flight_identity_api.py
+H tests/test_flight_label_matching.py
+H tests/test_monitoring_config.py
+H tests/test_monitoring_integration.py
+H tests/test_monitoring_report.py
+H tests/test_monitoring_store.py
+H tests/test_monitoring_transport.py
+H tests/test_producer_runtime.py
+H tests/test_release.py
+H tests/test_rollout.py
+H tests/test_rollout_docker.py
+H tests/test_runtime_workspace.py
+H tests/test_workflow_policies.py
+H train.py

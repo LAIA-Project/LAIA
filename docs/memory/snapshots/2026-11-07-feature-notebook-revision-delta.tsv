@@ -1,0 +1,15 @@
+change	path; compared with mlflow-cv snapshot; authorship not inferred
+added	docs/feature-engineering/BASELINE_FEATURE_STUDY.md
+modified	docs/memory/CONSOLIDATED_CONTEXT.md
+modified	docs/memory/HANDOFF_HISTORY.md
+modified	docs/memory/INVENTORY.md
+modified	docs/memory/OPEN_FINDINGS.md
+modified	docs/memory/PROJECT_STATE.md
+modified	docs/memory/REPOSITORY_STATE.md
+modified	docs/memory/interactions/2026-11-07.md
+modified	docs/memory/interactions/INDEX.md
+modified	laia_flights/experiments.py
+added	laia_flights/feature_study.py
+modified	laia_flights/features.py
+modified	notebooks/01_flight_features_baseline.ipynb
+added	tests/test_feature_study.py

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "models": [{"name": "logistic", "parameters": {}}],
+  "features": {
+    "date_encodings": ["numeric", "categorical", "cyclic", "cyclic_trend"],
+    "clock_encodings": ["numeric", "categorical", "cyclic"],
+    "numeric_scalers": ["standard", "robust", "maxabs"],
+    "drop_sources": ["CRS_ARR_TIME"]
+  },
+  "representations": [{"kind": "none", "scope": "numeric"}],
+  "validation": {
+    "period": "2022_only",
+    "folds": 5,
+    "seeds": [42, 43, 44, 45, 46],
+    "max_per_split": 10000
+  },
+  "resources": {"max_dense_bytes": 268435456, "max_runs": 180},
+  "export_models": false
+}

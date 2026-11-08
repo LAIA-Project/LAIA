@@ -35,7 +35,7 @@ services:
     command:
       - python
       - -m
-      - scripts.monitoring
+      - scripts.monitoring.monitoring
       - serve
       - --db
       - /state/events.sqlite3
@@ -65,7 +65,7 @@ services:
     command:
       - python
       - -m
-      - scripts.monitoring
+      - scripts.monitoring.monitoring
       - sink
       - --output
       - /state/notifications.jsonl

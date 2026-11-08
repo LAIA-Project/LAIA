@@ -1,5 +1,143 @@
 # Repository and documentation inventory
 
+## Expanded all-records commit scope — 2026-11-08 — jnmonsanto
+
+Replacement includes original318changed paths:298implementation/docs/current
+memory plus20older October/November sync/proposal/SSH/undo/census checkpoint
+records. No new source files since tested commit. All history/attribution/
+provenance gaps preserved; credential-note coverage metadata-only. Current
+backfill/state/index updates are inside existing reviewed paths.
+
+## Q4 finalist comparison — 2026-11-08 — jnmonsanto
+
+New [training/q4.py](../../laia_flights/training/q4.py) streams a shared full/
+optional-capped eligible Q4 population and fixed-model metrics.
+New [test_q4_selection.py](../../tests/training/test_q4_selection.py) covers
+family champion ordering, no Q4 fits, exact winning bytes, cap/full handling,
+metric parity, missing-family/quarter/failure/threshold gates and tracking.
+Engine/Delivery/schema/baseline/bounded config/workflow/MLflow/smoke updated;
+README and usage/training/Delivery guides document Q4 selection role. Original
+study records remain historical. Temporary population JSONL not uploaded.
+
+## Expanded baseline recipe — 2026-11-08 — jnmonsanto
+
+Existing baseline_delivery.json now includes allscalers,scheduledarrival and
+logistic C grid; explicit budget60010fits,not older1501. Matching exact admission
+regression/README/config/baseline guides updated; no new runtime workflow or
+external setting changes.
+
+## Baseline release comparison — 2026-11-08 — jnmonsanto
+
+- [configs/training/baseline_delivery.json](../../configs/training/baseline_delivery.json):
+  separate fixed-logistic all-date/clock/numeric-full PCA/LDA comparison,5seeds/
+  explicit macro-F1/no floors/export/1501fit upper bound.
+- [docs/usage/6_BASELINE_DELIVERY.md](../usage/6_BASELINE_DELIVERY.md): exact choices,
+  warning precision rationale, PR-merge trigger/GitHub selection/MLflow pinning/
+  resource boundaries.
+- Existing Delivery test extended to verify exact config shape/admission/budget;
+  README/start/config/layout navigation updated,not remote selection.
+
+## Notebook rename — 2026-11-08 — jnmonsanto
+
+`notebooks/01_flight_features_baseline.ipynb` moved to
+[notebooks/01_flight_feature_analysis.ipynb](../../notebooks/01_flight_feature_analysis.ipynb).
+Current references and source-hash checks updated; no change to analytical scope.
+Earlier inventory/log/snapshot entries preserve old names and original hashes.
+
+## Stage7 inventory update — 2026-11-08 — jnmonsanto
+
+- `docs/cicd/UNIFIED_TRAINING_COMMISSIONING.md`: current synthetic/software/image/
+  MLflow evidence boundary, verified config fit counts, resource pilot ladder,
+  automatic-main/default-branch-bootstrap hazard and independent approval gates.
+- `docs/planning/UNIFIED_TRAINING_COMMIT_PROPOSAL.md`: exact Conventional Commit/
+  breaking change/coauthor, task branch/destination, inclusion/exclusion, intentional
+  dirty remainder and logging-cutoff execution sequence; proposal not authorization.
+- `docs/planning/UNIFIED_TRAINING_COMMIT_SCOPE.tsv`: every currently changed/new
+  named path classified for proposed inclusion or preserved exclusion.
+- `docs/memory/snapshots/2026-11-08-stage7-commissioning.tsv`: scoped source/config/
+  plan/proposal comparison to Stage6; no credentials or model deserialization,
+  environments/cache/mutable log hashing or continuous watcher.
+- Current plan/state/findings/handoff/Git snapshot/index/daily record refreshed.
+  No application/source/workflow edit or executable tool file added in Stage7.
+
+## Stage6 inventory update — 2026-11-08 — jnmonsanto
+
+- New scripts/training/delivery.py, configs/training/delivery.json,
+  deploy/training/Dockerfile and [integration guide](../cicd/CONFIGURABLE_DELIVERY.md).
+- New tests/training/test_delivery.py, tests/deployment/test_model_runtime.py,
+  tests/deployment/test_training_runtime.py. Updated release/tracking/actual
+  MLflow/workflow tests and all3 active CI/Delivery/Staging workflows.
+- Runtime Dockerfile includes native libgomp1; exact fitted feature-config file
+  checksum now part of new candidate/registry/Staging identity. Legacy fields/
+  artifacts retain compatibility. Root model/generated paths unchanged.
+- Active README/feature/model/cicd/layout/planning docs updated. Historical frozen
+  trainer retained/labeled regression-only. No notebook/runtime JSON change.
+- [Scoped checkpoint](snapshots/2026-11-08-stage6-delivery.tsv) compares available
+  Stage5 hashes; credentials/model/environment/caches/mutable memory excluded.
+
+## Stage 5 inventory update — 2026-11-08 — jnmonsanto
+
+- Rewritten13-cell output-free feature notebook; new
+  [guide](../feature-engineering/FEATURE_ONLY_NOTEBOOK.md) and
+  `tests/features/test_feature_notebook.py` (synthetic execution, sampling/review guards).
+- `features/study.py` now train-only descriptive/encoding helpers; batched
+  extraction in features; training representations retain fitted transformer/
+  exact frozen fit only. Removed duplicate tournaments/univariate AUC/model plots.
+- Removed four temporary exports (`laia_flights/eda_plots.py`,
+  `laia_flights/feature_study.py`, `laia_flights/evaluation.py`,
+  `scripts/download_bts.py`); narrowed four durable fitted-class exports.
+- Default runtime feature JSON untouched; feature schema path/ordinal enum updated.
+  Related tests/docs updated, historical evidence preserved.
+- [Stage5 checkpoint](snapshots/2026-11-08-stage5-features.tsv) compares available
+  Stage4 paths/hashes; credentials/models/caches/mutable memory excluded.
+
+## Stage 4 inventory update — 2026-11-08 — jnmonsanto
+
+- Contextual library: `data`, `features`, `models`, `training`, `serving`,
+  `monitoring`; scripts/tests grouped by data/features/models/training/serving/
+  tracking/deployment/monitoring/fixtures as applicable.
+- Four configuration JSONs relocated to `configs/training/`. New migration
+  compatibility tests and [layout guide](../planning/CONTEXTUAL_REPOSITORY_LAYOUT.md).
+- Retired exactly root `app.py`, `train.py`, separately approved `test_api.py`,
+  `scripts/train_fixture_model.py`, historical `model_data/model.pkl`.
+- Notebook unchanged; durable serialized-class and temporary notebook imports
+  retained deliberately. No directory/credential/unrelated work removal.
+- [Scoped checkpoint](snapshots/2026-11-08-stage4-contextual.tsv) covers current
+  source/config/packaging files and compares available Stage 3 hashes; excludes
+  credentials, caches, environments and circular mutable memory hashes.
+
+Older inventory entries below retain historical paths as provenance.
+
+## Stage 3 inventory update — 2026-11-08 — jnmonsanto
+
+- New `laia_flights/training.py`: shared bounded fixed/nested chronological
+  procedure evaluation, complete-seed selection and single winner artifact.
+- New `tests/test_chronological_training.py`: all-family meaningful grids/fixed
+  modes, actual date containment, thresholds, failures and MLflow lifecycle.
+- New `docs/model-development/CONFIGURABLE_TRAINING.md`: exact algorithm/config/
+  budgets/selection/export/tracking guide and validation evidence.
+- Updated shared evaluation/research/schema, thin research CLI, existing tracker
+  adapter, related examples/tests/guide. No path moves/deletions or notebook edits.
+- [Stage 3 checkpoint](snapshots/2026-11-08-stage3-training.tsv) scopes hashes,
+  sizes, prior comparisons and preserved live Git state; no continuous monitoring.
+  No secret values/hashes or historical model deserialization.
+
+## Stage 2 inventory update — 2026-11-07 — jnmonsanto
+
+- `laia_flights/research_models.py`: 14 CPU classifier families, separate
+  Gaussian/Fisher definitions and label-preserving boosting adapters.
+- `laia_flights/research.py`, `configs/experiments/schema.json`: normalized
+  seed/count settings, fixed estimator/final seed and declarative model grids.
+- `scripts/run_experiments.py`: explicit search refusal pending Stage 3,
+  planned inner-fit reporting and separately seeded optional research refits.
+- New `configs/experiments/unified_training.json`: search-enabled preview only;
+  new `tests/test_training_configuration.py`: Stage 2 semantic/resource tests.
+- Updated all-model example, research tests, shared pinned dependency manifests
+  and experiment guide. No paths removed/moved; notebook unchanged.
+- [Scoped checkpoint](snapshots/2026-11-07-stage2-model-config.tsv) records
+  implementation hashes/deltas and notebook identity; it is not continuous
+  monitoring or a whole-filesystem inventory. Credentials/model contents excluded.
+
 > Consolidated refresh at 2026-10-25T12:57:34.252764+00:00, requested by jnmonsanto: read the [current context](CONSOLIDATED_CONTEXT.md), [interaction catalogue](INTERACTION_CATALOG.md) and [coverage record](REFRESH_COVERAGE_2026-10-25.md). Historical sections below retain their original scope. Active branch `model-feature-engineering`, HEAD `6e2c3cf`; nine staged memory files preserved.
 
 Initial audit: 2026-10-20 for José Nuno Monsanto. Paths below are relative to the repository root. Every original non-`.git` file was enumerated; text source/workflow/documents were read, PDFs text-extracted, the credential note handled without exposing its value, and the serialized model inspected as bytes only. See inspection boundaries below. Read current files before acting on this snapshot. This inventory describes purpose and behavior, not verified execution.
@@ -322,3 +460,70 @@ Updated21-cell notebook and L03_FEATURE_EXPERIMENTS.md protocol. Ignored artifac
 
 ## Commit review records — 2026-10-25T20:50:02.637613+00:00 — jnmonsanto
 `COMMIT_PROPOSAL_2026-10-25.md` contains exact message/branch/destination and53safe paths pending approval. `snapshots/2026-10-25-feature-commit-files.tsv` records timestamped append-only source/document checkpoint batches; runtime/protected/Git/rawdata/artifact/snapshot subtrees excluded and credential metadata-only.
+
+<!-- Local additions preserved 2026-11-07T17:18:38.626603+00:00; prior checkout model-feature-engineering; jnmonsanto; incoming content retained above. -->
+## One-time feature holdout evaluation — 2026-11-07T17:04:14+00:00 — jnmonsanto
+- `docs/feature-engineering/L03_HOLDOUT_TEST_RESULTS_2026-11-07.md`: one-time Oct–Dec2023 held-out sample results for validation leader `textual/all/logistic`, including features, class metrics, sampling, archive checksums and limitations. Test evaluation used2000 sampled rows, not the full eligible population.
+
+## Full Q4 holdout evaluation — 2026-11-07T17:29:09+00:00 — jnmonsanto
+- Updated `docs/feature-engineering/L03_HOLDOUT_TEST_RESULTS_2026-11-07.md` with the full eligible Oct–Dec 2023 test population (1,725,357 flights), class metrics, confusion matrix, source archive hashes and limitations. The earlier 2,000-row test sample is preliminary only; the fixed validation leader and sampled training reservoir were unchanged.
+- Work-boundary checkpoint: `docs/memory/snapshots/2026-11-07-holdout-census-files.tsv`, `docs/memory/snapshots/2026-11-07-holdout-census-git.txt` and `docs/memory/snapshots/2026-11-07-holdout-census-delta.tsv`. Coverage excludes Git internals, dependencies/caches, raw BTS data, ignored artifacts, the snapshot subtree, the append-only daily log and credential contents.
+
+## Feature/MLflow metric clarification — 2026-11-07T17:44:04+00:00 — jnmonsanto
+- Read-only explanation recorded in `docs/memory/interactions/2026-11-07.md` (FEAT-METRICS-20261107-06): separates training-only feature screening, validation macro-F1 ranking in the 72-candidate experiment, and the newer MLflow quality gates. Checkpoint: `docs/memory/snapshots/2026-11-07-feature-metrics-files.tsv`, `docs/memory/snapshots/2026-11-07-feature-metrics-git.txt` and `docs/memory/snapshots/2026-11-07-feature-metrics-delta.tsv`; coverage excludes the append-only daily log and secret contents.
+
+## Epoch-time feature engineering question — 2026-11-07T17:53:18.619+00:00 — jnmonsanto
+- Read-only recommendation recorded in `docs/memory/interactions/2026-11-07.md` (FEAT-EPOCH-20261107-07): test ordinal date as an additional ablation, retain local-clock/cyclic representations, and do not fabricate UTC epochs without timezone/DST/rollover data. The already-opened Q4 holdout must not be used for new feature selection.
+- Work-boundary checkpoint: `docs/memory/snapshots/2026-11-07-epoch-features-files.tsv`, `docs/memory/snapshots/2026-11-07-epoch-features-git.txt` and `docs/memory/snapshots/2026-11-07-epoch-features-delta.tsv`; coverage excludes the append-only daily log and credential contents.
+
+## Date versus clock scale clarification — 2026-11-07T18:13:11.134+00:00 — jnmonsanto
+- Read-only explanation recorded in `docs/memory/interactions/2026-11-07.md` (FEAT-DATE-SCALE-20261107-08): scheduled departure/arrival clocks can share the same 24-hour cyclic encoding, while FL_DATE should retain calendar-appropriate encoding; scale numeric columns through train-fitted preprocessing as needed. No code/experiment change.
+- Work-boundary checkpoint: `docs/memory/snapshots/2026-11-07-date-scale-files.tsv`, `docs/memory/snapshots/2026-11-07-date-scale-git.txt` and `docs/memory/snapshots/2026-11-07-date-scale-delta.tsv`; coverage excludes the append-only daily log and credential contents.
+
+
+## Fetch inventory — 2026-11-04T11:20:27.143610+00:00 — jnmonsanto
+
+Working-tree code remains on model-feature-engineering; fetched source changes listed in [change inventory](snapshots/2026-11-04-incoming-paths.tsv). New remote schema configs/flight_features.schema.json validates config structure; mypy.ini and ruff.toml configure CI checks; scripts/train_flight_fixture.py generates synthetic CI models; tests/test_flight_fixture.py checks fixture predictions. New local memory: original November1/3 logs, November4 interaction, remote interaction/path/hash checkpoints. Dependencies, ignored data/artifacts, Git internals excluded; vm-pws.txt metadata only.
+
+- 2026-11-07T15:37:56.659833+00:00 — jnmonsanto: fetch-only checkpoint adds November6 incoming original, same-day November7 reconciliation, remote-log blob inventory and file/Git/delta snapshots; fetched monitoring source remains outside checked-out branch.
+
+- 2026-11-07T16:34:17.742036+00:00 — jnmonsanto — task-worktree additions: scripts/train_candidates.py (bounded selection), scripts/mlflow_tracking.py (lineage/registry approval), scripts/configure_mlflow.py (hostsecrets/TLS), configs/model_selection.json (provisional policy), requirements-tracking.txt (optional client), deploy/mlflow/ (Compose/server/proxy), docs/mlflow/ (setup and validation), tests/test_mlflow_*.py (logic/real integration/host checks). Delivery/Staging, context builder, release validation and .gitignore extended; source only in approved task worktree.
+
+- 2026-11-07T16:38:47.581253+00:00 — jnmonsanto — Local MLflow task source/tests/deploy/docs and setupbundle listed previously have been deleted at requester direction. Retained memorylogs/snapshots are historical evidence only; no MLflow implementation added to currentcheckout.
+
+### MLflow Actions local checkpoint — 2026-11-07T17:37:55.957981+00:00 — requester jnmonsanto
+Local uncommitted implementation on codex/mlflow-actions (origin/develop 0eff0c4): Delivery tracks/selects/registers exact candidate; Staging approves matching registry version after rollout/checks and cleanup. Macro-F1 ranking plus required delay-precision gate; selection mode and all numeric thresholds remain unapproved/unset. See docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md. Final affected tests65 passed including real local MLflow roundtrip; earlier full suite517 passed4 skipped. Ruff/mypy/actionlint/ShellCheck pass. No VM/GitHub/commit/push action. Preserve concurrent holdout census evidence and all pre-existing memory.
+
+- 2026-11-07T18:26:20.917711+00:00 — jnmonsanto: five-fold logistic-only selection/no thresholds implemented locally; 66 affected tests passed; Ruff/mypy/actionlint/ShellCheck passed. See integration guide and daily CV final verification.
+
+### Offline feature-study revision — 2026-11-07T18:39:07.785507+00:00 — jnmonsanto
+Revised notebooks/01_flight_features_baseline.ipynb:36 independent date/clock/scaler logistic configurations and10conditional ablations, five whole-date folds inside2022, manual reviewedproposal before2023report, no Q4. Added feature_study.py, numeric_scaling options(defaultstandardunchanged), ordinal_day extractor; no activeprofilechange. 528tests passed4skipped; notebook synthetic smoke allcells passed. Historical94embeddedoutputs preserved at ignored artifacts/feature-notebook-before-revision-20261107.ipynb; source output-free. New realflightwinner NOT established; earlier textual/all/logistic0.3774 provisional. Pipeline stillfourprofile comparison pending realstudy/reviewedrecipe adoption. GitHub variables/secrets user-reported configured; no newexternal action/commit/push. See docs/feature-engineering/BASELINE_FEATURE_STUDY.md.
+
+## Real-data baseline feature study — 2026-11-07T19:06:01+00:00 — jnmonsanto
+- Executed all 21 cells of the revised notebook via nbclient on `.laia-venv` Python 3.10.22; source notebook remains output-free. Complete manifest verified: 24 monthly ZIPs, 643 MiB; notebook opened the 21 pre-Q4 archives only. Sample cap 2,000 per split; five expanding date folds used 2022 only.
+- Main-grid result: all 36 candidates evaluated. `numeric/cyclic/maxabs` led at mean macro-F1 0.34856 (SD 0.05510), but the next configuration scored 0.34844 (SD 0.05407). Conditional `with_arrival` had mean 0.35996 (SD 0.07679) versus reference 0.34856; paired gains were concentrated in fold 4. No-scaling ablation failed convergence; remaining nine completed.
+- Decision remains exploratory; no feature recipe frozen. Manual 2023 report gate stayed closed; Q4 excluded (`test_evaluated=false`). The notebook did not modify active config or Delivery trainer. Report added to `docs/feature-engineering/BASELINE_FEATURE_STUDY.md`.
+- Ignored evidence directory: `artifacts/feature-experiments-20261107-184619-536208/`; complete JSON SHA-256 `b110cf3ef743fe3c14b1664c9fffab14cf46a629b9a54bd0b03ca2917fdd53d5`. Key outputs: encoding/scaling CV CSV, paired fold CSV/plot and group-ablation CSV. Snapshot/checkpoint for this work boundary: `docs/memory/snapshots/2026-11-07-real-feature-study-{files,git,delta}.*`.
+
+## Five-seed baseline feature study — 2026-11-07T20:42:50+00:00 — jnmonsanto
+- Five complete real-data notebook executions, sample limit 10,000 per split, seeds 42–46; 36 candidates and ten ablations per seed, five expanding 2022 folds. Only 21 pre-Q4 archives used; Q4 not opened and 2023 not used for feature selection.
+- Highest aggregate mean macro-F1: `categorical/categorical/robust` 0.318135, between-seed SD 0.006351, two seed wins; next candidate 0.318056 (gap 0.000079). Four configurations won at least one seed. Mean severe-delay recall of the aggregate leader: 1.16%.
+- Adding scheduled arrival beat each seed's matched reference in all five samples, +0.004011 average; 20/25 paired folds positive. No-scaling ablation failed convergence for all five; remaining nine completed. No final recipe frozen.
+- Full report: `docs/feature-engineering/BASELINE_FEATURE_STUDY.md`. Ignored evidence: `artifacts/feature-experiments-20261107-n10000-s{42..46}/feature-study-evidence.json`, `artifacts/feature-experiments-20261107-n10000-seeds42-46/` aggregate JSON/CSV. Current-work boundary snapshot files are `docs/memory/snapshots/2026-11-07-feature-study-5seed-{files,git,delta}.*`.
+- Detailed standalone results report: `docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md`; includes full 36-candidate table with each seed's macro-F1, aggregate dispersion/wins/severe recall, all successful ablation summaries, paired arrival fold deltas, protocol, data boundaries, checksums and interpretation. Generated from the retained ignored evidence; no new experiment run.
+
+### Frozen baseline implementation — 2026-11-07T22:33:27+00:00 — jnmonsanto
+
+- New specification: `docs/feature-engineering/FROZEN_BASELINE_CONFIGURATION.md`; requester decision, exact seven raw predictors/ten logical features, preprocessing/classifier settings, local versus pooled-development Delivery protocol, MLflow/Staging/production identity chain, validation and limitations.
+- Default profile `categorical_robust` in `configs/flight_features.json`; frozen routing in `laia_flights/model.py`, shared identifier in `features.py`, matching local exports in `scripts/train_flights.py`, fixed candidate policy in `scripts/train_candidates.py`/`mlflow_tracking.py`, pre-packaging report guard in Delivery. Existing Staging/production use the admitted artifact, without retraining.
+- Related README, baseline/detailed study and MLflow guide linked/updated. Historical study scores preserved. Tests verify exact recipe, fold/refit robust scaling, config/hash/API parity and policy/convergence failures.
+
+### Multi-model research configuration — 2026-11-07T22:59:30+00:00 — jnmonsanto
+
+- `configs/experiments/schema.json`, `all_models.json`, `logistic_feature_grid.json`: strict experiment schema and runnable research matrices, separate from production feature config.
+- `laia_flights/research.py`, `research_models.py`: fold-fitted numeric/full projections, all requested classifier families, continuous Gaussian diagnostics, memory guards and explicit probability capability.
+- `scripts/run_experiments.py`: research CLI, dry-run, chronological multi-seed results/failures/exports; no tracking or deployment.
+- `requirements-experiments.txt`: optional CPU XGBoost/jsonschema; dev tests include it, runtime unchanged.
+- `tests/test_research_experiments.py`: 58 tests including 60-candidate synthetic runner matrix and undefined-normality handling. Documentation: `docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md`.
+
+- `docs/planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md`: Stage 1 approved read-only inventory and proposal, 2026-11-07, jnmonsanto; contextual migration map, exact Iris deletion candidates, unified configurable search/seed/MLflow design, notebook boundary and seven approval gates. Not implemented.

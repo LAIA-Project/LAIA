@@ -1,0 +1,25 @@
+# Stage 2 scoped checkpoint: recorded 2026-11-07T23:53:33+00:00; requester jnmonsanto.
+# Hash/size observations at 23:50:45–23:53:33 UTC. Not a continuous watcher.
+# Prior comparisons: research-config-files.tsv and reorganization-plan.tsv on same date.
+# No credential data/hash or serialized-model inspection. No removals/moves in Stage 2.
+path	bytes	sha256	comparison
+laia_flights/research.py	12618	2fff8f2f27fe0ba474e6d26187304519f4e852acb41654b28a0edd593329e500	changed-from-research
+laia_flights/research_models.py	9905	d73b8d49d20b42f3f5ef761ae35b90d1fdd6a6affc8bb9c99561568c9f91c8ec	changed-from-research
+scripts/run_experiments.py	9983	ea06ac5b6a9840b43ed9defd134fa368788f20d657b0f4f4ffdde67e1abc704f	changed-from-research
+configs/experiments/schema.json	3984	1c5043f5d2aca23b4f79b7dfce77f961a10b4a680c544af672e12ede0b0a86d8	changed-from-research
+configs/experiments/all_models.json	1426	407033d704410e2eb7c22f13e5f79655fb09ebff68f6c4478664e3816a56e1ea	changed-from-research
+configs/experiments/logistic_feature_grid.json	622	e662e9b01b03f74ddef094aea408b69dbfb6d479b57156879713810f01d192cc	unchanged-from-research
+configs/experiments/unified_training.json	1221	acb788008f92046c4db74a6f3483699503401e6b16df9655862fdd2f121571fa	added-stage2
+requirements.txt	534	cdbfed5c176ecb9f9f6c0453f6773fd026b391b820e7e875f87302f336a51322	changed-stage2
+requirements-experiments.txt	121	fa6fd260ce5faa482f80e539c95e74ace04156409f8c9d78f623274b45d29046	changed-from-research
+tests/test_research_experiments.py	13622	a45fd5beea297157c13fdef8eea9ca93953771aa3a4e073e856423a3a8a1b34d	changed-from-research
+tests/test_training_configuration.py	6086	14eb012f2c1a50e05a2ec0b7ef3732f2f1eb5c1a269f766158eaf8aa0ca2e2e7	added-stage2
+notebooks/01_flight_features_baseline.ipynb	28144	327dddc9e64a082fa37704c38f5611782ade82f5f75307dfe787da37a7b3b321	unchanged-from-stage1
+# Source before final Stage 2 memory writes: tracked_dirty=27 untracked=78 staged=0; no non-H flags.
+# Branch codex/mlflow-actions; HEAD 0eff0c4a3a2c77a43557dd4942befc82ea1a7b85; no new commits.
+# Recent local commits (read-only verification, not new contributions):
+# 0eff0c4a3a2c77a43557dd4942befc82ea1a7b85 Merge pull request #24 from LAIA-Project/codex/monitoring-local-loop
+# 878e04e2ac88ecd608e51a41a4c22b2c86706049 test(rollout): compare container mounts independent of order
+# 11853e7eb8d297eb376f1ad4358d5ca419a4b058 feat(monitoring): add delayed-label prediction monitoring
+# 6d67a061cac2c11e43451d551ec9fef4cebe13f4 Merge pull request #22 from LAIA-Project/ci/remove-diag-workflows
+# a141209bb88ce53dc9e5ca360b6f326a4ecc2741 ci: remove temporary runner diagnostic workflows

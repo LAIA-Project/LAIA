@@ -1,0 +1,7 @@
+change	path; compared with feature-notebook-revision snapshot; prior daily log and credential metadata excluded
+added	.dockerignore
+modified	docs/feature-engineering/BASELINE_FEATURE_STUDY.md
+modified	docs/memory/INVENTORY.md
+modified	docs/memory/PROJECT_STATE.md
+modified	docs/memory/REPOSITORY_STATE.md
+modified	docs/memory/interactions/INDEX.md
