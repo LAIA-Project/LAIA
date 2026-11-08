@@ -1,5 +1,29 @@
 # Chronological interaction index
 
+- 2026-11-08T04:10:50.116+00:00 — jnmonsanto — f65471d6-publish-041050:
+  [November8](2026-11-08.md); all three pending memory files approved for
+  commit/push with existing develop merge; outcome pending at cutoff.
+
+- 2026-11-08T04:08:05.632+00:00 — jnmonsanto — f65471d6-merge-040805:
+  [November8](2026-11-08.md); approved ancestry-only local develop merge feca040,
+  no push, uncommitted memory preserved.
+- 2026-11-08T04:05:57.409+00:00 — jnmonsanto — f65471d6-divergence-040557:
+  [November8](2026-11-08.md); explained 1-ahead/4-behind divergence,
+  deferred e600df3 commit/push outcome and reply backfilled.
+
+- 2026-11-08T03:59:28.104+00:00 — jnmonsanto — f65471d6-followup-commit:
+  [November8](2026-11-08.md); preceding memory-only draft approved for commit
+  and same-name push; outcome pending at cutoff.
+- 2026-11-08T03:58:10.855+00:00 — jnmonsanto — f65471d6-message-035810:
+  [November8](2026-11-08.md); Conventional Commit message drafted, no execution.
+- 2026-11-08T03:53:39.342+00:00 — jnmonsanto — f65471d6-switch-035339:
+  [November8](2026-11-08.md); switched pending memory edits to task branch,
+  preserving all three files without commit/push/discard.
+
+- 2026-11-08T03:52:09.999+00:00 — jnmonsanto — f65471d6-sync-check:
+  [November8](2026-11-08.md); live branch SHA comparison, main/develop equal;
+  mlflow branch fully contained in develop. Prior successful push backfilled.
+
 - 2026-11-08T03:46:11.609+00:00 — jnmonsanto — f65471d6-push-proposal:
   [November8](2026-11-08.md); requested commit and push current branch to
   same-name remote branch; memory-only follow-up proposal awaiting approval.
@@ -369,3 +393,5 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-11-07T22:24:38.928+00:00 — jnmonsanto — [f65471d6-freeze-all-222438](2026-11-07.md#freezing-the-full-training-and-deployment-recipe--2026-11-07t2224389280000--jnmonsanto): explicitly froze categorical/categorical/robust across training and deployment wiring; local implementation/docs and full validation completed, no commit/push or live deployment.
 
 - 2026-11-07T22:42:48.157+00:00 — jnmonsanto — [research model configuration](2026-11-07.md#configurable-multi-model-research-request--2026-11-07t2242481570000--jnmonsanto): explained freeze call chain; user authorized all model families, both PCA/LDA scopes and Gaussian NB/QDA. Research config runner/docs added, final 589 tests passed/5 skipped plus real local MLflow baseline roundtrip, no real-flight study or deployment.
+
+- 2026-11-08T11:09Z (original per-message times mostly unavailable) — Miguel Santos (name supplied; GitHub username unconfirmed) — [miguel-santos-20261108-ci](2026-11-08.md): Delivery failed on unset repo variable LAIA_TRAINING_CONFIG (user told to set `configs/training/delivery.json`; gh install blocked by 504, so not set by Claude); Staging failed only in cleanup (`staging-registry` missing from container allowlist). Local uncommitted fixes: runtime_workspace.py regex + tests, delivery timeout 90->480 min. Commit/push/PR pending approval; no PR possible without gh.
