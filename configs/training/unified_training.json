@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "logistic",
+      "parameters": {"max_iter": 1500},
+      "search": {"enabled": true, "param_grid": {"C": [0.1, 1.0, 10.0]}}
+    },
+    {
+      "name": "lda",
+      "parameters": {"solver": "lsqr"},
+      "search": {"enabled": true, "param_grid": {"shrinkage": [null, "auto"]}}
+    },
+    {
+      "name": "fisher_lda",
+      "parameters": {},
+      "search": {"enabled": true, "param_grid": {"n_components": [1, 2]}}
+    },
+    {
+      "name": "lightgbm",
+      "parameters": {"n_jobs": 1},
+      "search": {"enabled": true, "param_grid": {"num_leaves": [15, 31], "learning_rate": [0.05, 0.1]}}
+    }
+  ],
+  "features": {
+    "date_encodings": ["categorical"],
+    "clock_encodings": ["categorical"],
+    "numeric_scalers": ["robust"],
+    "drop_sources": ["CRS_ARR_TIME"]
+  },
+  "representations": [{"kind": "none", "scope": "numeric"}],
+  "validation": {
+    "period": "pooled_development",
+    "folds": 5,
+    "inner_folds": 3,
+    "seed_count": 5,
+    "base_seed": 42,
+    "classifier_seed": 42,
+    "final_refit_seed": 42,
+    "max_per_split": 10000
+  },
+  "selection": {"metric": "macro_f1", "minimum": {}},
+  "resources": {"max_dense_bytes": 268435456, "max_runs": 100, "max_fits": 1000},
+  "export_models": false
+}

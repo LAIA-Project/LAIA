@@ -1,0 +1,240 @@
+"""Research-only transformations, validated experiment grids and diagnostics."""
+from copy import deepcopy
+from itertools import product
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy import sparse
+from scipy.stats import normaltest
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.decomposition import PCA
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.pipeline import make_pipeline
+
+from laia_flights.training.representations import FeatureRepresentation
+from laia_flights.features import extract_rows
+from laia_flights.features.study import adjusted_p_values, study_config
+from laia_flights.models.predictor import FlightPredictor
+from laia_flights.models.registry import (COVARIANCE_MODELS, DENSE_MODELS, DenseInput,
+                              dense_matrix, make_classifier)
+
+SCHEMA = Path(__file__).resolve().parents[2] / 'configs/training/schema.json'
+
+
+def load_experiment_config(path):
+    return validate_experiment_config(json.loads(Path(path).read_text()))
+
+
+def validate_experiment_config(config):
+    from sklearn.model_selection import ParameterGrid
+    from jsonschema import Draft202012Validator
+    Draft202012Validator(json.loads(SCHEMA.read_text())).validate(config)
+    names = [model['name'] for model in config['models']]
+    if len(names) != len(set(names)):
+        raise ValueError('Model names must be unique; use separate files for parameter variants')
+    config = deepcopy(config)
+    validation = config['validation']
+    if 'seed_count' in validation:
+        if validation['seed_count'] > config['resources']['max_runs']:
+            raise ValueError('Sampling seed_count exceeds max_runs before sequence expansion')
+        end = validation['base_seed'] + validation['seed_count']
+        if end > 2**32:
+            raise ValueError('Sampling seed sequence exceeds the supported random-state range')
+        validation['seeds'] = list(range(validation['base_seed'], end))
+        del validation['seed_count']
+        del validation['base_seed']
+    validation.setdefault('classifier_seed', 42)
+    validation.setdefault('final_refit_seed', 42)
+    validation.setdefault('inner_folds', 3)
+    config.setdefault('selection', dict(metric='macro_f1', minimum={}))
+    if 'q4_comparison' in config['selection'] and (
+            not config['export_models'] or validation['period'] != 'pooled_development'):
+        raise ValueError('Q4 comparison requires export_models=true and pooled_development')
+    for model in config['models']:
+        model.setdefault('search', dict(enabled=False, param_grid={}))
+        search = model['search']
+        if not search['enabled'] and search['param_grid']:
+            raise ValueError('Disabled search must have an empty param_grid')
+        if 'random_state' in search['param_grid']:
+            raise ValueError('Classifier seed is a stability setting, not a search hyperparameter')
+        if 'random_state' in model['parameters'] and model['parameters']['random_state'] != validation['classifier_seed']:
+            raise ValueError('Model random_state conflicts with the fixed classifier_seed')
+        if search['enabled']:
+            if 'max_fits' not in config['resources']:
+                raise ValueError('Enabled search requires an explicit resources.max_fits')
+            # Validate grid keys with the same factory as fixed model parameters.
+            first = next(iter(ParameterGrid(search['param_grid'])))
+            make_classifier(model['name'], dict(model['parameters'], **first),
+                            classifier_seed=validation['classifier_seed'])
+    for representation in config['representations']:
+        kind = representation['kind']
+        if kind == 'none':
+            if representation['scope'] != 'numeric' or 'components' in representation:
+                raise ValueError('No projection uses numeric scope and has no components')
+        elif kind == 'lda':
+            if type(representation.get('components', 2)) is not int:
+                raise ValueError('LDA components must be an integer')
+            if representation.get('components', 2) > 2:
+                raise ValueError('Three-class LDA has at most two components')
+    return config
+
+
+def model_parameter_grid(model):
+    """Return fixed settings or a lazy Cartesian grid; never run selection here."""
+    from sklearn.model_selection import ParameterGrid
+    search = model.get('search', dict(enabled=False, param_grid={}))
+    grid = search['param_grid'] if search['enabled'] else {}
+    return ParameterGrid({**{key: [value] for key, value in model['parameters'].items()}, **grid})
+
+
+def configurations(config, feature_config):
+    grid = config['features']
+    for model, date, clock, scale, representation in product(
+            config['models'], grid['date_encodings'], grid['clock_encodings'],
+            grid['numeric_scalers'], config['representations']):
+        settings = dict(model=deepcopy(model), date_encoding=date, clock_encoding=clock,
+                        numeric_scaling=scale,
+                        representation=deepcopy(representation),
+                        max_dense_bytes=config['resources']['max_dense_bytes'])
+        settings['classifier_seed'] = config['validation'].get('classifier_seed', 42)
+        settings['final_refit_seed'] = config['validation'].get('final_refit_seed', 42)
+        settings['name'] = (f"{model['name']}/{date}/{clock}/{scale}/"
+                            f"{representation['kind']}-{representation['scope']}-"
+                            f"{representation.get('components', 'default')}")
+        settings['configuration'] = study_config(feature_config, date, clock,
+                                                 drop_sources=grid['drop_sources'])
+        yield settings
+
+
+class ResearchRepresentation(TransformerMixin, BaseEstimator):
+    """Project numeric coordinates or the complete encoded matrix within a fold."""
+    def __init__(self, kind='none', scope='numeric', components=None,
+                 numeric_scaling='standard', max_dense_bytes=268435456):
+        self.kind = kind
+        self.scope = scope
+        self.components = components
+        self.numeric_scaling = numeric_scaling
+        self.max_dense_bytes = max_dense_bytes
+
+    def fit(self, X, y=None):
+        self.base_ = FeatureRepresentation(numeric_scaling=self.numeric_scaling).fit(X, y)
+        self.projection_ = None
+        if self.kind == 'none':
+            return self
+        if self.scope == 'numeric':
+            self.base_.numeric_ = [name for name in self.base_.numeric_
+                                   if np.ptp([row[name] for row in X]) > 0]
+            # Refit scaling after dropping constants; otherwise matrix dimensions
+            # would no longer match the fitted scaler.
+            self.base_ = FeatureRepresentation(selected=[*self.base_.numeric_, *self.base_.categorical_],
+                                                numeric_scaling=self.numeric_scaling).fit(X, y)
+        matrix = self._projection_input(X)
+        if not matrix.shape[1]:
+            raise ValueError('Projection has no nonconstant numeric inputs')
+        if self.kind == 'pca':
+            count = self.components if self.components is not None else .95
+            self.projection_ = PCA(n_components=count, svd_solver='full').fit(matrix)
+        elif self.kind == 'lda':
+            count = self.components if self.components is not None else 2
+            count = min(count, matrix.shape[1], len(np.unique(y)) - 1)
+            self.projection_ = LinearDiscriminantAnalysis(n_components=count, solver='svd').fit(matrix, y)
+        else:
+            raise ValueError('Unknown research projection')
+        return self
+
+    def _projection_input(self, X):
+        matrix = (self.base_.numeric_transform(X) if self.scope == 'numeric'
+                  else self.base_.transform(X))
+        return dense_matrix(matrix, self.max_dense_bytes, covariance=True)
+
+    def transform(self, X):
+        if self.projection_ is None:
+            return self.base_.transform(X)
+        projected = self.projection_.transform(self._projection_input(X))
+        if self.scope == 'all' or self.base_.encoder_ is None:
+            return projected
+        categories = self.base_.encoder_.transform(self.base_._categories(X))
+        return sparse.hstack([projected, categories], format='csr')
+
+
+def fit_research(records, labels, settings):
+    config = deepcopy(settings['configuration'])
+    if not records or len(records) != len(labels) or set(labels) != set(config['classes']):
+        raise ValueError('Research fit requires aligned records and all three classes')
+    model = settings['model']
+    classifier = make_classifier(model['name'], model['parameters'],
+                                 classifier_seed=settings.get('classifier_seed'))
+    representation = settings['representation']
+    steps = [ResearchRepresentation(kind=representation['kind'], scope=representation['scope'],
+                                    components=representation.get('components'),
+                                    numeric_scaling=settings['numeric_scaling'],
+                                    max_dense_bytes=settings['max_dense_bytes'])]
+    if model['name'] in DENSE_MODELS:
+        steps.append(DenseInput(settings['max_dense_bytes'],
+                                covariance=model['name'] in COVARIANCE_MODELS))
+    steps.append(classifier)
+    config['experiment'] = {key: deepcopy(value) for key, value in settings.items()
+                            if key != 'configuration'}
+    estimator = make_pipeline(*steps)
+    estimator.fit(extract_rows(records, config), labels)
+    return FlightPredictor(config, estimator)
+
+
+def gaussian_diagnostics(records, labels, config, max_rows=5000, predictor=None):
+    """Marginal normality and within-class correlation; neither proves Gaussianity."""
+    features = extract_rows(records, config)
+    numeric = [name for name, value in features[0].items() if not isinstance(value, str)]
+    categorical = [name for name in features[0] if name not in numeric]
+    matrix = np.asarray([[row[name] for name in numeric] for row in features])
+    result = _continuous_diagnostics(matrix, numeric, labels, config['classes'], max_rows)
+    result.update(scope='training_only_within_class_raw_numeric_features',
+                  categorical_not_gaussian=categorical)
+    if predictor is not None:
+        transform = predictor.estimator.steps[0][1]
+        encoded = transform.transform(features)
+        category_count = (len(transform.base_.encoder_.feature_names_)
+                          if transform.base_.encoder_ is not None
+                          and not (transform.kind != 'none' and transform.scope == 'all') else 0)
+        continuous_count = encoded.shape[1] - category_count
+        continuous = dense_matrix(encoded[:, :continuous_count], transform.max_dense_bytes, covariance=True)
+        names = (transform.base_.numeric_ if transform.kind == 'none'
+                 else [f'{transform.kind}_component_{i + 1}' for i in range(continuous_count)])
+        result['estimator_input'] = _continuous_diagnostics(continuous, names, labels, config['classes'], max_rows)
+        result['estimator_input']['excluded_one_hot_columns'] = category_count
+    return result
+
+
+def _continuous_diagnostics(values, names, labels, classes, max_rows):
+    result = {'normality': [], 'correlations': []}
+    y = np.asarray(labels)
+    for label in classes:
+        indices = np.flatnonzero(y == label)[:max_rows]
+        matrix = values[indices]
+        variable = []
+        for column, name in enumerate(names):
+            row = dict(label=label, feature=name, n=len(indices), statistic=None, p_value=None,
+                       q_value=None, status='insufficient_support')
+            if len(indices) >= 20:
+                column_values = matrix[:, column]
+                if np.ptp(column_values) == 0:
+                    row['status'] = 'constant'
+                else:
+                    statistic, p = normaltest(column_values)
+                    if np.isfinite(statistic) and np.isfinite(p):
+                        row.update(status='tested', statistic=float(statistic), p_value=float(p))
+                        variable.append(column)
+                    else:
+                        row['status'] = 'undefined_numerical_normality'
+            result['normality'].append(row)
+        if len(variable) > 1:
+            correlation = np.corrcoef(matrix[:, variable], rowvar=False)
+            for left in range(len(variable)):
+                for right in range(left + 1, len(variable)):
+                    result['correlations'].append(dict(label=label, left=names[variable[left]],
+                        right=names[variable[right]], pearson_r=float(correlation[left, right]),
+                        n=len(indices)))
+    tested = [row for row in result['normality'] if row['p_value'] is not None]
+    for row, q in zip(tested, adjusted_p_values([row['p_value'] for row in tested])):
+        row['q_value'] = q
+    return result

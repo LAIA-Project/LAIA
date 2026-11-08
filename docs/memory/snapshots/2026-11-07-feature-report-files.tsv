@@ -1,0 +1,10 @@
+# Scope-limited content snapshot; excludes append-only interaction log and this snapshot directory.
+# captured_at=2026-11-07T21:02:59+00:00
+path	sha256
+docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md	fd5e4a43b91208d48c6d217e0e2d3ef0288c891f4ec6043e07518db882a7deb5
+docs/feature-engineering/BASELINE_FEATURE_STUDY.md	37d71273036fd416ec3fac831991abd4451d59bdbd16b485bd7a2ed830375ab6
+docs/memory/INVENTORY.md	628704c4db278b4a76c2166be435dc7d36f726085802cc4bdb13353041d7dfab
+docs/memory/PROJECT_STATE.md	aeaecb0e242d78bc55c13135ca20f404b7f07712e4fe685d2733c7bd117ee0a1
+docs/memory/HANDOFF_HISTORY.md	ae2c8eec6ab79fb579c79eb3f9dc24f75a721e235ce78ad277dc2dc36cc82dae
+docs/memory/REPOSITORY_STATE.md	d090bc9209eb555a31425c7b7e671f9175b2ee566e1baba533618b1d960610f1
+docs/memory/interactions/INDEX.md	e9f5bd96ef4f14838ea9329a3a414571a3afe5a8c3e54943d1f6d21b250c3999

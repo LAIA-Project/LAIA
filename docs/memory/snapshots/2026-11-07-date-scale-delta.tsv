@@ -1,0 +1,4 @@
+# Compared with snapshots/2026-11-07-epoch-features-files.tsv at 2026-11-07T18:16:02+00:00; rows include changed, added, or removed paths.
+path	old_size	old_sha256	new_size	new_sha256
+docs/memory/interactions/INDEX.md	31353	0660a974d7b66841c32863931c8dd3aacb0342859d15e08118fbcb6d4b149f5f	31666	b699775ba80c09e562b539e538266c2766d15035251f60154eaf7f35cde95f67
+docs/memory/INVENTORY.md	48078	6120e1474cac0d89b6c607c5077af98c7a010de4fea36c01a25d8af0dc93dee9	48779	1d067f05c2547713a85d77cb1850e2360ef4ce38c1c37deec68f05526bf9ccbf

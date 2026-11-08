@@ -1,0 +1,16 @@
+# Comparison against 2026-11-07-feature-report-files.tsv; recorded_at=2026-11-07T22:34:27+00:00.
+# newly-covered means absent from that limited snapshot, not a newly created repository file.
+path	status
+docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md	changed
+docs/feature-engineering/FROZEN_BASELINE_CONFIGURATION.md	added-by-this-task
+configs/flight_features.json	newly-covered
+laia_flights/features.py	newly-covered
+laia_flights/model.py	newly-covered
+scripts/train_flights.py	newly-covered
+scripts/train_candidates.py	newly-covered
+scripts/mlflow_tracking.py	newly-covered
+.github/workflows/2_delivery.yml	newly-covered
+tests/test_feature_study.py	newly-covered
+tests/test_mlflow_pipeline.py	newly-covered
+docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md	newly-covered
+README.md	newly-covered

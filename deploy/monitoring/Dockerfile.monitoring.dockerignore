@@ -3,10 +3,13 @@
 !requirements.txt
 !requirements-monitoring.txt
 !laia_flights/
-!laia_flights/*.py
+!laia_flights/**/
+!laia_flights/**/*.py
 !scripts/
 !scripts/__init__.py
-!scripts/monitoring.py
+!scripts/monitoring/
+!scripts/monitoring/__init__.py
+!scripts/monitoring/monitoring.py
 !configs/
 !configs/flight_features.json
 !deploy/

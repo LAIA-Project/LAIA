@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LAIA configurable chronological training matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "models", "features", "representations", "validation", "resources", "export_models"],
+  "properties": {
+    "version": {"const": 1},
+    "export_models": {"type": "boolean"},
+    "selection": {
+      "type": "object", "additionalProperties": false, "required": ["metric", "minimum"],
+      "properties": {
+        "metric": {"const": "macro_f1"},
+        "q4_comparison": {
+          "type": "object", "additionalProperties": false, "required": ["seed"],
+          "properties": {
+            "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            "max_rows": {"type": "integer", "minimum": 1}
+          }
+        },
+        "minimum": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "delay_precision": {"type": "number", "minimum": 0, "maximum": 1},
+            "delay_recall": {"type": "number", "minimum": 0, "maximum": 1},
+            "severe_precision": {"type": "number", "minimum": 0, "maximum": 1},
+            "severe_recall": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "parameters"],
+        "properties": {
+          "name": {"enum": ["logistic", "mdc", "mahalanobis", "lda", "fisher_lda", "gaussian_nb", "qda", "knn", "svm", "tree", "forest", "adaboost", "xgboost", "lightgbm"]},
+          "parameters": {"type": "object"},
+          "search": {
+            "type": "object", "additionalProperties": false,
+            "required": ["enabled", "param_grid"],
+            "properties": {
+              "enabled": {"type": "boolean"},
+              "param_grid": {
+                "type": "object",
+                "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true}
+              }
+            }
+          }
+        }
+      }
+    },
+    "features": {
+      "type": "object", "additionalProperties": false,
+      "required": ["date_encodings", "clock_encodings", "numeric_scalers", "drop_sources"],
+      "properties": {
+        "date_encodings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["numeric", "categorical", "cyclic", "cyclic_trend"]}},
+        "clock_encodings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["numeric", "categorical", "cyclic"]}},
+        "numeric_scalers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["standard", "robust", "maxabs", "none"]}},
+        "drop_sources": {"type": "array", "uniqueItems": true, "items": {"enum": ["OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_ELAPSED_TIME", "DISTANCE", "FL_DATE", "CRS_DEP_TIME", "CRS_ARR_TIME"]}}
+      }
+    },
+    "representations": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kind", "scope"],
+        "properties": {
+          "kind": {"enum": ["none", "pca", "lda"]},
+          "scope": {"enum": ["numeric", "all"]},
+          "components": {"oneOf": [{"type": "integer", "minimum": 1}, {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}]}
+        }
+      }
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false, "required": ["period", "folds", "max_per_split"],
+      "oneOf": [
+        {"required": ["seeds"], "not": {"anyOf": [{"required": ["seed_count"]}, {"required": ["base_seed"]}]}},
+        {"required": ["seed_count", "base_seed"], "not": {"required": ["seeds"]}}
+      ],
+      "properties": {
+        "period": {"enum": ["2022_only", "pooled_development"]},
+        "folds": {"const": 5},
+        "seeds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}},
+        "seed_count": {"type": "integer", "minimum": 1},
+        "base_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "classifier_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "final_refit_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "inner_folds": {"type": "integer", "minimum": 2},
+        "max_per_split": {"type": "integer", "minimum": 1}
+      }
+    },
+    "resources": {
+      "type": "object", "additionalProperties": false, "required": ["max_dense_bytes", "max_runs"],
+      "properties": {
+        "max_dense_bytes": {"type": "integer", "minimum": 1},
+        "max_runs": {"type": "integer", "minimum": 1},
+        "max_fits": {"type": "integer", "minimum": 1},
+        "max_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "estimated_seconds_per_fit": {"type": "number", "exclusiveMinimum": 0}
+      }
+    }
+  }
+}

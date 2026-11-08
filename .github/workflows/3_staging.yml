@@ -21,6 +21,7 @@ jobs:
     env:
       CONTAINER: staging-${{ github.run_id }}-${{ github.run_attempt }}
       MODEL_CONTAINER: staging-model-${{ github.run_id }}-${{ github.run_attempt }}
+      REGISTRY_CONTAINER: staging-registry-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout trusted release helpers
         uses: actions/checkout@v4
@@ -29,8 +30,8 @@ jobs:
       - name: Set isolated release workspace
         run: |
           set -euo pipefail
-          python3 scripts/runner_preflight.py
-          RELEASE_DIR=$(python3 scripts/runtime_workspace.py create --root "$RUNNER_TEMP" --kind staging)
+          python3 -m scripts.deployment.runner_preflight
+          RELEASE_DIR=$(python3 -m scripts.deployment.runtime_workspace create --root "$RUNNER_TEMP" --kind staging)
           echo "RELEASE_DIR=$RELEASE_DIR" >> "$GITHUB_ENV"
       # Fetch the manifest from the exact upstream run, never "the latest artifact".
       - name: Download candidate manifest
@@ -47,7 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 scripts/release.py candidate --candidate "$RELEASE_DIR/candidate.json" \
+          python3 -m scripts.deployment.release candidate --candidate "$RELEASE_DIR/candidate.json" \
             --delivery-run "$DELIVERY_RUN_ID" --attempt "$DELIVERY_ATTEMPT" \
             --check-provenance --github-env "$GITHUB_ENV"
       - name: Checkout candidate source for shared smoke checks
@@ -74,21 +75,28 @@ jobs:
             --cap-drop ALL --security-opt no-new-privileges \
             --entrypoint sha256sum "$IMAGE" model_data/model.pkl | cut -d' ' -f1)
           test "$ACTUAL_MODEL" = "$MODEL_SHA256"
+          if [ -n "${FEATURE_CONFIG_SHA256:-}" ]; then
+            ACTUAL_CONFIG=$(docker run --rm --name "$MODEL_CONTAINER" \
+              --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --read-only --network none \
+              --cap-drop ALL --security-opt no-new-privileges \
+              --entrypoint sha256sum "$IMAGE" configs/flight_features.json | cut -d' ' -f1)
+            test "$ACTUAL_CONFIG" = "$FEATURE_CONFIG_SHA256"
+          fi
           REVISION=$(docker inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")
           test "$REVISION" = "$SOURCE_SHA"
           docker run -d --name "$CONTAINER" --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --cpus 1 --memory 1g --pids-limit 256 \
             --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1::8000 "$IMAGE"
           PORT=$(docker port "$CONTAINER" 8000/tcp | head -1 | sed 's/.*://')
-          python3 scripts/smoke_api.py --url "http://127.0.0.1:${PORT}"
+          python3 -m scripts.deployment.smoke_api --url "http://127.0.0.1:${PORT}"
       - name: Remove staging containers
         id: cleanup
         if: always()
         run: |
           set -uo pipefail
           status=0
-          python3 scripts/runtime_workspace.py cleanup-container --name "$MODEL_CONTAINER" --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || status=1
-          python3 scripts/runtime_workspace.py cleanup-container --name "$CONTAINER" --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || status=1
+          python3 -m scripts.deployment.runtime_workspace cleanup-container --name "$MODEL_CONTAINER" --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || status=1
+          python3 -m scripts.deployment.runtime_workspace cleanup-container --name "$CONTAINER" --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || status=1
           exit "$status"
       # Keeps one long-lived staging service (behind host Nginx on VM1) on the newest validated image.
       # It only runs after the throwaway checks and cleanup passed, so a rejected image never replaces
@@ -122,7 +130,7 @@ jobs:
             docker rm -f "$SERVICE"
           fi
           if start_service "$IMAGE" "$RELEASE_ID" \
-              && python3 scripts/smoke_api.py --url "http://127.0.0.1:${SERVICE_PORT}"; then
+              && python3 -m scripts.deployment.smoke_api --url "http://127.0.0.1:${SERVICE_PORT}"; then
             echo "Staging service now runs $IMAGE (release $RELEASE_ID)"
             exit 0
           fi
@@ -142,12 +150,41 @@ jobs:
           RESULT: ${{ steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.deploy.outcome == 'success' && 'pass' || 'fail' }}
         run: |
           set -euo pipefail
-          python3 scripts/release.py record --candidate "$RELEASE_DIR/candidate.json" \
+          python3 -m scripts.deployment.release record --candidate "$RELEASE_DIR/candidate.json" \
             --directory "$RELEASE_DIR" --result "$RESULT" --run-id "$GITHUB_RUN_ID" \
             --attempt "$GITHUB_RUN_ATTEMPT" --persist-root /srv/releases
+      - name: Approve deployed model version in MLflow
+        id: registry
+        if: success() && steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.deploy.outcome == 'success' && steps.record.outcome == 'success'
+        env:
+          MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+          MLFLOW_HTTP_REQUEST_TIMEOUT: "30"
+          MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
+        run: |
+          set -euo pipefail
+          docker run --rm --name "$REGISTRY_CONTAINER" --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --cpus 0.5 --memory 512m --pids-limit 256 \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/src \
+            -e MLFLOW_TRACKING_URI -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
+            -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \
+            -e GITHUB_REPOSITORY \
+            -v "$PWD/scripts:/src/scripts:ro" -v "$PWD/requirements-tracking.txt:/requirements-tracking.txt:ro" \
+            -v "$RELEASE_DIR:/release:ro" \
+            python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d \
+            sh -c 'pip install --no-cache-dir --user -r /requirements-tracking.txt \
+              && python -m scripts.tracking.mlflow_tracking approve-staging --candidate /release/candidate.json \
+                --staging /release/staging.json --repository "$GITHUB_REPOSITORY"'
+      - name: Remove MLflow registry client container
+        id: registry_cleanup
+        if: always()
+        run: |
+          python3 -m scripts.deployment.runtime_workspace cleanup-container --name "$REGISTRY_CONTAINER" \
+            --job "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       # Named by tree hash so deployment can look a release up from the content that landed on main.
       - name: Upload validated release
-        if: success() && steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.deploy.outcome == 'success' && steps.record.outcome == 'success'
+        if: steps.registry.outcome == 'success' && steps.registry_cleanup.outcome == 'success' && success() && steps.checks.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.deploy.outcome == 'success' && steps.record.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: staged-${{ env.TREE }}
@@ -158,8 +195,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
       - name: Fail if staging checks failed
-        if: always() && (steps.checks.outcome != 'success' || steps.cleanup.outcome != 'success' || steps.deploy.outcome != 'success' || steps.record.outcome != 'success')
+        if: always() && (steps.checks.outcome != 'success' || steps.cleanup.outcome != 'success' || steps.deploy.outcome != 'success' || steps.record.outcome != 'success' || steps.registry.outcome != 'success' || steps.registry_cleanup.outcome != 'success')
         run: exit 1
       - name: Remove isolated release workspace
         if: always() && env.RELEASE_DIR != ''
-        run: python3 scripts/runtime_workspace.py cleanup --root "$RUNNER_TEMP" --kind staging --path "$RELEASE_DIR"
+        run: python3 -m scripts.deployment.runtime_workspace cleanup --root "$RUNNER_TEMP" --kind staging --path "$RELEASE_DIR"

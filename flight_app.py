@@ -6,7 +6,7 @@ execute code. The default starts without loading any historical model.
 import argparse
 import hashlib
 from pathlib import Path
-from laia_flights.api import create_app
+from laia_flights.serving.api import create_app
 from laia_flights.features import load_config
 
 
@@ -34,7 +34,7 @@ def main():
     if args.monitor_db:
         if not args.model:
             parser.error("--monitor-db requires --model to identify the monitored artifact")
-        from laia_flights.monitoring_store import MonitoringStore
+        from laia_flights.monitoring.store import MonitoringStore
         with Path(args.model).open("rb") as stream:
             digest = hashlib.sha256()
             for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -42,7 +42,7 @@ def main():
         version = digest.hexdigest()
         monitor = MonitoringStore(args.monitor_db)
         if args.monitor_read_token_file:
-            from laia_flights.monitoring_transport import read_secret
+            from laia_flights.monitoring.transport import read_secret
             read_token = read_secret(args.monitor_read_token_file, env_name="MONITORING_READ_TOKEN")
     create_app(predictor, config, monitor=monitor, model_version=version,
                monitor_read_token=read_token).run(

@@ -27,8 +27,8 @@ services:
         from pathlib import Path
         import sqlite3
         import ssl
-        from laia_flights.monitoring_store import MonitoringStore
-        from laia_flights.monitoring_transport import read_secret
+        from laia_flights.monitoring.store import MonitoringStore
+        from laia_flights.monitoring.transport import read_secret
         path = Path('/spool/events.sqlite3')
         if path.exists():
             with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as connection:
@@ -55,7 +55,7 @@ services:
     command:
       - python
       - -m
-      - scripts.monitoring
+      - scripts.monitoring.monitoring
       - ship
       - --db
       - /spool/events.sqlite3

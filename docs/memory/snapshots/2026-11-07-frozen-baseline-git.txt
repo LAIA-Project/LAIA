@@ -1,0 +1,21 @@
+captured_at=2026-11-07T22:34:27+00:00
+requester=jnmonsanto
+branch=codex/mlflow-actions
+HEAD=0eff0c4a3a2c77a43557dd4942befc82ea1a7b85
+before_implementation_tracked_dirty=16
+before_implementation_untracked=58
+tracked_dirty=23
+untracked=59
+staged=0
+non_H_index_flags=none
+counts_observed_before_creating_this_checkpoint_bundle=true
+recent_commits:
+0eff0c4 Merge pull request #24 from LAIA-Project/codex/monitoring-local-loop
+878e04e test(rollout): compare container mounts independent of order
+11853e7 feat(monitoring): add delayed-label prediction monitoring
+recent_commit_subjects_verified_again_at=2026-11-07T22:35:11+00:00
+operations=local_edits_and_validation_only
+remote_mutations=none
+BTS_training=none
+VM_deployment=none
+pre_existing_dirty_work=preserved

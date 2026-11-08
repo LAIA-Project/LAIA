@@ -1,0 +1,2 @@
+# Optional Delivery/Staging client; excluded from the serving runtime.
+mlflow-skinny==3.16.0

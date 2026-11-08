@@ -6,7 +6,8 @@
 !flight_app.py
 !laia_flights/
 laia_flights/**
-!laia_flights/*.py
+!laia_flights/**/
+!laia_flights/**/*.py
 !configs/
 configs/**
 !configs/flight_features.json

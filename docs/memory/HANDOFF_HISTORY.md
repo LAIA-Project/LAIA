@@ -1,5 +1,108 @@
 # Handoff and visible-chat history
 
+## Prior commit verified; replacement approved — 2026-11-08 — jnmonsanto
+
+3c48d7ea5dec318555935a224616ecfe2b0433b7 committed298paths with approved
+message/no coauthor,20paths dirty,no push. Outcome now backfilled. User requests
+undo local commit, stage/commit everything with identical message; revised
+318path scope explicitly approved. Soft reset preserves all changes, ignored
+data/environments/credentials not force-added. Replacement pending at cutoff.
+
+## Commit requested; exact proposal pending — 2026-11-08 — jnmonsanto
+
+Conventional Commit body prepared to explain features/models, two-stage
+development/Q4 finalist selection, exact MLflow Delivery/Staging identity,
+contextual migration/Iris retirement and chronological docs/usage/AI memory.
+Scope reviewed against318actual dirty paths:298include20older independent
+records/checkpoints preserved excluded. Earlier Q4 report included as separately
+labelled historical evidence to keep study links intact. No commit/push or
+staging before explicit exact proposal approval; request is local commit only.
+
+## Best-of-family Delivery update — 2026-11-08 — jnmonsanto
+
+Implemented requested two-stage selection/fullQ4 with optional cap. Each family's
+best complete chronological-development recipe is searched/refitted before Q4,
+then frozen predictors compete without retuning. Export copies exact Q4 winner.
+See [baseline guide](../usage/6_BASELINE_DELIVERY.md) and daily interaction record
+f65471d6-delivery-selection-clarification for question/answers, limitations,
+failed validations and subsequent118passed checks. No actual flight workload,
+shared MLflow/VM operation or Git publication performed. Existing superseded
+commit proposal needs fresh full-scope review; no commit/push permission exists.
+
+## Current notebook navigation — 2026-11-08 — jnmonsanto
+
+Notebook renamed to [01_flight_feature_analysis.ipynb](../../notebooks/01_flight_feature_analysis.ipynb).
+Use this path for current descriptive analysis and synthetic notebook tests.
+Historical transcripts/hash snapshots preserve original names/provenance.
+
+## Stage7 completed locally — 2026-11-08 — jnmonsanto
+
+Prompt `ok move on to stage 7` explicitly approved final documentation/proposal,
+not Git/VM/remote operations. Four dry-run budgets26/925/900/1751 verified.
+See current commissioning guide and exact commit proposal/scope. Existing task
+branch matches local origin/develop snapshot,no Stage7 fetch. Index empty; old
+sync/operational records excluded and retained,so proposed commit intentionally
+cannot clean the whole checkout. Main's push trigger is automatic, not the old
+Iris/manual guide assumption. Workflow bootstrap requires separate reviewed
+authorization,as do specific settings/real BTS/VM/commit/push/PR actions.
+No real new utility/capacity evidence, no source changes, no commit/push occurred.
+Continue only after user chooses the next expressly authorized operation.
+
+## Stage6 configurable Delivery complete — 2026-11-08 — jnmonsanto
+
+Approved local all-model Delivery/runtime integration complete. Required reviewed
+training JSON, explicit empty minima allowed by requester, aggregate winner/
+exact artifacts and config/model/registry/Staging checks implemented.
+Software688 passed/21 opt-in skipped, actual CPU serving14 families passed,
+actual training image1 passed, actual localhost MLflow2 passed; lint/types/
+schemas/workflow validation passed. Images cleaned, no real BTS/new winner
+quality claim/VM/remote/Git writes. See [guide](../cicd/CONFIGURABLE_DELIVERY.md).
+Next gated Stage7 commissioning/evidence/safe proposal; no commit/push implied.
+
+## Stage 5 feature-only notebook complete — 2026-11-08 — jnmonsanto
+
+`continue` approved Stage5 only. Feature-only notebook/provenance/manual raw
+shortlist implemented; duplicate tournaments and four temporary exports removed,
+durable fitted class paths and exact frozen Delivery preserved. Full suite663/6
+skipped, real synthetic notebook/no-fit/future-label tests and actual temporary
+MLflow2 passed; static/schema checks passed. No real BTS winner assertion or
+VM/build/remote/Git writes. See [guide](../feature-engineering/FEATURE_ONLY_NOTEBOOK.md).
+Next separate approval: Stage6 selectable Delivery/Staging/runtime admission.
+
+## Stage 4 contextual migration complete — 2026-11-08 — jnmonsanto
+
+Approved contextual migration/compatibility and five exact Iris retirements are
+complete locally; root `test_api.py` removal received additional explicit approval.
+Final full pytest640 passed/6 skipped, relocated localhost MLflow2 passed,
+lint/type/schema/workflow/editor checks passed. All14-family legacy fitted paths
+load in fresh recursive runtime contexts using trusted synthetic artifacts.
+See [layout](../planning/CONTEXTUAL_REPOSITORY_LAYOUT.md). Notebook unchanged;
+temporary exports and consumed feature tournaments remain until approved Stage 5.
+Frozen Delivery remains until approved Stage 6. No BTS study/VM/build/remote/Git
+write performed. Preserve dirty unstaged work; no index flags changed.
+
+## 2026-11-08 Stage 3 — jnmonsanto
+
+User `continue` approved Stage 3 after Stage 2 completion. Local shared nested
+chronological engine, all-seed ranking, configured thresholds/budgets, single
+final-seed winner refit and explicit MLflow adapter completed. Research duplicate
+engine removed; frozen Delivery policy unchanged. Full suite631 passed/6 skipped,
+focused120 passed; real temporary MLflow exact-winner/config-hash and frozen-alias
+tests passed. [Daily record](interactions/2026-11-08.md) retains failure/correction
+and exact-reply evidence. No commits/pushes/VM changes/moves/deletions/notebook
+rewrite. Stop for explicit Stage 4 approval; preserve all dirty work.
+
+## 2026-11-07 Stage 2 — jnmonsanto
+
+Seed/runtime decisions approved; model/configuration implementation completed
+locally. See [stage evidence](../planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md#stage-2-completed-locally--7-november-2026).
+Registry includes Gaussian LDA, separate Fisher centroid rule and CPU LightGBM;
+sampling count expansion, fixed classifier/refit seeds and grid declarations
+validated. Grid execution explicitly blocked pending Stage 3. Full regression
+606 passed/5 opt-in skipped; final thread-budget patch 75 affected tests passed.
+No commits/pushes/VM changes, notebook rewrite or path removal. Continue only on
+new Stage 3 approval; preserve pre-existing dirty work and unchanged frozen Delivery.
+
 > Consolidated refresh at 2026-10-25T12:57:34.252764+00:00, requested by jnmonsanto: read the [current context](CONSOLIDATED_CONTEXT.md), [interaction catalogue](INTERACTION_CATALOG.md) and [coverage record](REFRESH_COVERAGE_2026-10-25.md). Historical sections below retain their original scope. Active branch `model-feature-engineering`, HEAD `6e2c3cf`; nine staged memory files preserved.
 
 Recorded 2026-10-20 for **José Nuno Monsanto** (identity confirmed during setup). Original pre-setup message timestamps are unavailable. Sequence below is known from visible chat; recording dates do not establish original action times. [Historical chat](interactions/HISTORICAL_CHAT.md) preserves visible prompt/reply wording; [daily record](interactions/2026-10-20.md) covers this setup. This file is a summary/action register, not a verbatim transcript.
@@ -107,3 +210,69 @@ Explicitly authorized recreation completed: `.laia-venv` usesPython3.10.22 with7
 Prepared exact53-file proposal `feat(features): add leakage-safe flight feature experiments` on model-feature-engineering to origin/model-feature-engineering, including pending session memory. Live ls-remote confirms develop6e2c3cff25f8c2f6c8bf2a77bbf73782436979d0 and no destination branch; no fetch/merge. Approval pending under standing rules; index/flags untouched, no commit/push. See COMMIT_PROPOSAL_2026-10-25.md. Latest148-pass/3skip environment check reused after source-hash equality; data/environment/models/artifacts/credentials excluded.
 
 - 2026-10-25T20:52:54.160905+00:00 — jnmonsanto — L03-COMMIT-EXEC-20261025-23: exact proposal approved ("approved. push"); 53-file scope/base/flags and tested non-memory hashes verified. Commit/push pending at logging cutoff; results deferred to next interaction on success.
+
+<!-- Local additions preserved 2026-11-07T17:18:38.626603+00:00; prior checkout model-feature-engineering; jnmonsanto; incoming content retained above. -->
+
+## Fetched project reconciliation — 2026-11-04T11:20:27.143610+00:00 — jnmonsanto
+
+Scope: fetch and memory synchronization only. Local branch `model-feature-engineering` remains at `2cd0e8bd75b7ffc460310e81e4bd48105a1592f3`; no pull, merge, branch switch, source edit, commit or push. `origin/develop` is `3a604f3f5e4393fe661de4777ed0f5fdacdbcb11`; `origin/main` is `2ceea3ebbb392dfea03f2c363b7faf2e738eb646`. Fetched source differs from this checkout.
+
+- Incoming Git history: flight features merged in #12/#14; persistent staging #16; flight serving/Delivery #18; promotions to main #13/#15/#17/#19 (merge subjects observed locally, live GitHub reviews/checks not verified). Miguel Santos authored 6fb86e6, d0bc188, 7b8876c and 98749b1 per Git metadata; his incoming records confirm his work scope. Git author identity is separate from requester identity.
+- Fetched Docker/context/CI now package flight_app.py, laia_flights and feature config, use a synthetic flight fixture, check /health and /classify labels/order/invalid input, and retain legacy Iris files. CI adds Ruff, permissive mypy and structural JSON Schema validation, with check-jsonschema pinned to 0.38.2. CI runs for develop PRs and develop pushes (not main PRs).
+- Delivery downloads/caches 21 official BTS months (2022-01 through 2023-09), selects months before protected test start, trains logistic baseline with 50,000 rows per development split, 2GiB/90-minute limits, passes source SHA into container and uploads training report/config. Model quality gate, actual runner resource adequacy and complete end-to-end success remain unverified. Test period remains protected.
+- Staging maintains labeled loopback service laia-staging on port8001 after checks/cleanup; attempts previous-image restoration on failed replacement; publication now requires deployment success. Nginx installation appears only in a Git commit message, not assistant-verified host evidence.
+- Production workflow now automatically deploys on pushes to main; manual dispatch removed. Source-tree release matching remains. Current main differs from develop by `.github/workflows/diag_staging_runner.yml` and `diag_training_runner.yml`, so exact tree matching can block deployment. No live Actions or deployment inspected.
+- Incoming Miguel Santos records report149 tests passed/5skipped, Ruff/mypy/schema passing; actionlint/container build/real BTS runner chain not validated there. These are historical reported checks, not checks rerun today. User-pasted production VM output in his record shows runner service connected/listening and Docker access; labels, ACL write test, reboot persistence, variables and real deployment remain unverified.
+- README still incorrectly says production is manual-only and CI targets main PRs; local AGENTS/project-state historical Iris claims are stale relative to fetched source. Preserve original historical entries; this reconciliation supersedes their current-state implications. MLflow, DVC, delayed-label monitoring, final-model acceptance, final-test evaluation and subgroup analysis remain outstanding.
+- Original November1/3 logs imported byte-for-byte; all earlier original logs and October28 local suffix preserved. Remote interaction blob inventory: [snapshot](snapshots/2026-11-04-remote-interactions.tsv). Incoming reply summaries and unknown times remain summaries/unknown; no transcript reconstruction. Prior cutoff exact chat/push-verification evidence unavailable; fetched ancestry establishes commits reached remote history, not original operation times or replies.
+
+## Fetch reconciliation — 2026-11-07T15:37:56.659833+00:00 — jnmonsanto
+
+Fetched origin/main `2ceea3e` → `db21945f4bcd2a2d6c832ab675ac57d9c05cd737` and origin/develop `3a604f3` → `0eff0c4a3a2c77a43557dd4942befc82ea1a7b85`. Local HEAD remains `2cd0e8bd75b7ffc460310e81e4bd48105a1592f3` on model-feature-engineering. No pull/merge/branch switch/source changes/commit/push. Remote-tracking observations only; live GitHub checks/reviews and current VM deployment not inspected.
+
+Incoming history adds Miguel Santos's Delivery limits (4 CPUs/6g), removes temporary diagnostic workflows, and merges Bruno Su Du's delayed-label monitoring plus mount-order test correction (11853e7/878e04e, merge subjects #24/#25). Main and develop have identical Git trees; prior diagnostic-workflow tree mismatch is resolved in fetched source. Monitoring includes durable spool/central ledger, authenticated transport, flight-identity label matching, airline/origin metrics and drift, Prometheus/Grafana/Alertmanager, monitored rollout/CI. Historical reports say497 tests passed/6 skipped after fixes; no tests rerun in this fetch. Incoming November6/7 records and docs describe earlier VM commissioning, but pre-fix VM code/latest deployment remain unverified here. MLflow, final-model acceptance, real-label acceptance, release gates, retention/load/reboot/restore, notification destinations and drift calibration remain pending or require verification.
+
+Preserved original remote November6 daily record and appended original November7 record with provenance to existing local intake; existing daily logs/local suffixes retained. Incoming project-state/findings/index additions retained with attribution. Historical open-PR/uncommitted statements are superseded only as to fetched Git ancestry; they do not prove deployment or required review. See interactions/2026-11-07.md and snapshots/2026-11-07-remote-interactions.tsv.
+
+## MLflow local implementation — 2026-11-07T16:34:17.742036+00:00 — jnmonsanto
+
+Approved task branch `codex/mlflow-staging` at fetched base `0eff0c4a3a2c77a43557dd4942befc82ea1a7b85`, worktree `/tmp/laia-mlflow-worktree`. Original checkout remains model-feature-engineering with its existing memory changes; staging empty and Hflags preserved. No commit/push/PR/VM/GitHub changes. Local changes implement12candidate validation-only search plus dummy, configurable provisional gates, MLflow run/model lineage, exact selected config/model/image linkage, staging alias after successful rollout/checks. HTTPS /mlflow sharedadmin setup uses Nginx BasicAuth, persistentPostgreSQL/artifacts, root-owned hostsecret preparation and trustedTLS/VPNallowlist. Main deployment/monitoring unchanged.
+
+Validation: full512passed5skipped before last added host/TLS cases; final affected40passed; realMLflowHTTP1passed and HTTPS/authentication1passed; Ruff/mypy35/actionlint+ShellCheck/Compose/diff checks passed. No realBTS final-test evaluation. ServerPython3.12/PostgreSQL runtime, actual VM/runner deployment, TLS/VPN, capacity, reboot and restore remain unverified. Provisional .30macroF1/.05severeRecall/.01dummyImprovement need team calibration; base/service tags and dependency closure not fully immutable. User asked how to inspectHTTPS; commands supplied, output pending.
+
+Evidence: task checkout `docs/mlflow/SETUP_AND_PIPELINE.md`, `docs/mlflow/LOCAL_VALIDATION.md`, daily event MLFLOW-IMPLEMENT-20261107-11. Nonsecret setup bundle `/tmp/laia-mlflow-vm-setup-20261107.tar.gz`. Temporary worktree/bundle must be retained until an authorized commit/publication or deliberate transfer; no automatic persistence guarantee beyond local files.
+
+## Local MLflow work undone — 2026-11-07T16:38:47.581253+00:00 — jnmonsanto
+
+User expressly requested undo of local work before VM installation. Removed codex/mlflow-staging branch (unchanged0eff0c4tip) and /tmp/laia-mlflow-worktree via authorized Git cleanup; removed isolated /tmp/laia-mlflow-staging source copy, three temporary dependency targets, mypy cache, setupbundle/manifest and three response files. Removed verified own pytest runs5/6/7/currentlink. Removed downloaded actionlintimage by exactdigest withoutforce; pre-existing Nginx image and all unrelatedDockerworkloads preserved. No disposableMLflowproxycontainer remains. Shared package-download cache was not swept because ownership of individual pre-existing entries cannot be established; original projectvenv was never changed.
+
+Verified originalcheckout model-feature-engineering2cd0e8bd75b7ffc460310e81e4bd48105a1592f3 unchanged, emptyindex, allHflags, onlydocs/memory modifications; no taskbranch/worktree or /tmp/laia-mlflow* remains. Earlier implementation/runbook/bundle links are now historical and unavailable, not active deliverables. Candidate set and provisional gates from discarded local code are not binding VMrequirements. Keep original priorwork and append-only records/snapshots as evidence. No VM/GitHub modification, commit, push or newtestexecution. Next: guided installation onVM110.17.0.202, persistentMLflow/PostgreSQL and HTTPS/mlflow sharedadmin; VMHTTPS/currentinstallation/certificate/VPNsource details still pending.
+
+### MLflow Actions local checkpoint — 2026-11-07T17:37:55.957981+00:00 — requester jnmonsanto
+Local uncommitted implementation on codex/mlflow-actions (origin/develop 0eff0c4): Delivery tracks/selects/registers exact candidate; Staging approves matching registry version after rollout/checks and cleanup. Macro-F1 ranking plus required delay-precision gate; selection mode and all numeric thresholds remain unapproved/unset. See docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md. Final affected tests65 passed including real local MLflow roundtrip; earlier full suite517 passed4 skipped. Ruff/mypy/actionlint/ShellCheck pass. No VM/GitHub/commit/push action. Preserve concurrent holdout census evidence and all pre-existing memory.
+
+### Superseding selection decision — jnmonsanto — 2026-11-07
+User chose five chronological folds, logistic regression only, no minimum performance thresholds. Current code compares four encodings by mean macro-F1 over expanding whole-date development folds; Q4 holdout remains outside selection; dummy diagnostic only. MODEL_MIN_* and MODEL_SELECTION_MODE are no longer required. See docs/cicd/MLFLOW_DEVELOP_INTEGRATION.md. Local uncommitted edits; live verification pending.
+
+### Offline feature-study revision — 2026-11-07T18:39:07.785507+00:00 — jnmonsanto
+Revised notebooks/01_flight_features_baseline.ipynb:36 independent date/clock/scaler logistic configurations and10conditional ablations, five whole-date folds inside2022, manual reviewedproposal before2023report, no Q4. Added feature_study.py, numeric_scaling options(defaultstandardunchanged), ordinal_day extractor; no activeprofilechange. 528tests passed4skipped; notebook synthetic smoke allcells passed. Historical94embeddedoutputs preserved at ignored artifacts/feature-notebook-before-revision-20261107.ipynb; source output-free. New realflightwinner NOT established; earlier textual/all/logistic0.3774 provisional. Pipeline stillfourprofile comparison pending realstudy/reviewedrecipe adoption. GitHub variables/secrets user-reported configured; no newexternal action/commit/push. See docs/feature-engineering/BASELINE_FEATURE_STUDY.md.
+
+## Five-seed feature-study continuation — 2026-11-07T20:42:50+00:00 — jnmonsanto
+
+Responding to the request to repeat at larger sample size and five seeds, ran the live notebook through temporary copies using `.laia-venv` Python 3.10.22 / nbclient. Prespecified cap 10,000 per split; seeds 42–46. All five runs completed with all 36 encoding/scaler candidates. Each ran the same five chronological 2022 folds and ten conditional ablations. The notebook used the 21 development archives only; Q4 was never opened, and outer-period reporting remained gated off.
+
+Aggregate `categorical/categorical/robust` led at macro-F1 0.318135 (seed SD 0.006351, 2/5 wins), only 0.000079 above second place. Four candidate settings led individual seeds; severe recall of the mean leader was 1.16%. Adding scheduled arrival yielded +0.004011 paired macro-F1 on average, positive in all seeds and 20/25 folds; not conclusive enough to freeze. No-scaling failed convergence in all seeds. Report/evidence under `docs/feature-engineering/BASELINE_FEATURE_STUDY.md` and ignored `artifacts/feature-experiments-20261107-n10000-*`. No source notebook, feature config, Delivery workflow or code changed; no tests rerun, commit, push or external write.
+
+The temporary execution directory was automatically removed; per-seed evidence and the aggregate JSON/rankings remain. One malformed quoted read-only Git-status command returned a shell parse error and made no changes; a corrected command captured final state. A scoped documentation diff check passed. The broad historical interaction-log whitespace check still flags existing raw transcript lines; they were preserved without normalization. See `snapshots/2026-11-07-feature-study-5seed-{files,git,delta}.*`.
+
+## Detailed five-seed feature report — 2026-11-07T20:55+00:00 — jnmonsanto
+
+Added `docs/feature-engineering/FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md`, a standalone detailed account sourced from the five retained per-seed JSON files and aggregate CSV/JSON. It includes the complete 36-candidate per-seed macro-F1 table, winner metrics/fold scores, all nine successful ablations, paired arrival fold deltas, eligibility and temporal protocol, metric definitions, limits, and hashes. The report distinguishes this 2022-fold development evidence from the previously opened Q4 evaluation. No model selection, source/config change, experiment rerun, test run, commit, push or external write.
+
+## Frozen baseline across training and release wiring — 2026-11-07T22:33:27+00:00 — jnmonsanto
+
+Implemented explicitly requested categorical/categorical/robust freeze, named `categorical_robust`, for default local baseline and sole automated logistic candidate. Existing research profiles retained; full config/model exports stay paired. Delivery checks profile/scaler before packaging; existing release identity/MLflow alias flow serves that same artifact. Full suite 531 passed/5 skipped, plus real temporary MLflow roundtrip passed; lint/type/schema/workflow validation passed. Documentation: `docs/feature-engineering/FROZEN_BASELINE_CONFIGURATION.md`. No commit/push/BTS training/VM writes. Next publication requires safe scope review, approved task-branch commit/push, reviewed PR/merge to develop and coordinated default-branch workflow availability; not authorized/executed by this request.
+
+## Configuration-driven research matrix — 2026-11-07T22:59:30+00:00 — jnmonsanto
+
+User selected all listed classifier families, both numeric/full projection scopes and both Gaussian NB/QDA. Added separate research JSON matrices, runner, model adapters, probability capability and Gaussian/correlation diagnostics. Frozen deployment remains separate. Final full suite 589 passed/5 skipped, 58 research tests, actual local MLflow baseline roundtrip passed; lint/type/schema/workflow checks passed. Guide: `docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md`. No real BTS experiment, commit, push or live deployment; example all-model file requests 1,500 fold fits plus 300 optional refits and requires deliberate workload authorization.

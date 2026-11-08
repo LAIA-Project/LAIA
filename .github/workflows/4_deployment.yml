@@ -25,8 +25,8 @@ jobs:
       - name: Check deployment prerequisites and isolate workspace
         run: |
           set -euo pipefail
-          python3 scripts/runner_preflight.py
-          RELEASE_DIR=$(python3 scripts/runtime_workspace.py create --root "$RUNNER_TEMP" --kind deployment)
+          python3 -m scripts.deployment.runner_preflight
+          RELEASE_DIR=$(python3 -m scripts.deployment.runtime_workspace create --root "$RUNNER_TEMP" --kind deployment)
           echo "RELEASE_DIR=$RELEASE_DIR" >> "$GITHUB_ENV"
       - name: Find staged release with identical content
         id: find
@@ -35,7 +35,7 @@ jobs:
           REQUESTED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          python3 scripts/release.py select --source-sha "$REQUESTED_SHA" \
+          python3 -m scripts.deployment.release select --source-sha "$REQUESTED_SHA" \
             --destination "$RELEASE_DIR" --github-output "$GITHUB_OUTPUT"
       - name: Download staged release
         if: steps.find.outputs.artifact_id != ''
@@ -53,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 scripts/release.py chain --candidate "$RELEASE_DIR/candidate.json" \
+          python3 -m scripts.deployment.release chain --candidate "$RELEASE_DIR/candidate.json" \
             --staging "$RELEASE_DIR/staging.json" --tree "$TREE" --staging-run "$STAGING_RUN" \
             --check-provenance --github-env "$GITHUB_ENV"
       - name: Log in to GitHub Container Registry
@@ -66,14 +66,14 @@ jobs:
         id: monitoring_prepare
         run: |
           set -euo pipefail
-          python3 -m scripts.producer_runtime prepare \
+          python3 -m scripts.deployment.producer_runtime prepare \
             --env-file /etc/laia/config/producer.env \
             --compose-file deploy/monitoring/compose.shipper.yaml --github-env "$GITHUB_ENV"
       - name: Roll out exact image digest
         id: rollout
         continue-on-error: true
         run: |
-          python3 scripts/rollout.py --image "$IMAGE" --source-sha "$SOURCE_SHA" --model-sha "$MODEL_SHA256" \
+          python3 -m scripts.deployment.rollout --image "$IMAGE" --source-sha "$SOURCE_SHA" --model-sha "$MODEL_SHA256" \
             --name "$CONTAINER" --monitor-volume "$PRODUCER_MONITOR_VOLUME" \
             --monitor-read-token-file "$PRODUCER_MONITOR_READ_TOKEN_FILE" \
             --output "$RELEASE_DIR/rollout.json" --github-output "$GITHUB_OUTPUT"
@@ -82,7 +82,7 @@ jobs:
         if: steps.rollout.outcome == 'success'
         run: |
           set -euo pipefail
-          python3 -m scripts.producer_runtime verify \
+          python3 -m scripts.deployment.producer_runtime verify \
             --env-file /etc/laia/config/producer.env \
             --compose-file deploy/monitoring/compose.shipper.yaml
       - name: Write deployment record
@@ -122,4 +122,4 @@ jobs:
         run: exit 1
       - name: Remove isolated deployment workspace
         if: always() && env.RELEASE_DIR != ''
-        run: python3 scripts/runtime_workspace.py cleanup --root "$RUNNER_TEMP" --kind deployment --path "$RELEASE_DIR"
+        run: python3 -m scripts.deployment.runtime_workspace cleanup --root "$RUNNER_TEMP" --kind deployment --path "$RELEASE_DIR"

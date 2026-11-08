@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "models": [{"name": "logistic", "parameters": {"max_iter": 1500}, "search": {"enabled": false, "param_grid": {}}}],
+  "features": {
+    "date_encodings": ["categorical"], "clock_encodings": ["categorical"],
+    "numeric_scalers": ["robust"], "drop_sources": ["CRS_ARR_TIME"]
+  },
+  "representations": [{"kind": "none", "scope": "numeric"}],
+  "validation": {
+    "period": "pooled_development", "folds": 5, "inner_folds": 3,
+    "seed_count": 5, "base_seed": 42, "classifier_seed": 42, "final_refit_seed": 42,
+    "max_per_split": 10000
+  },
+  "selection": {"metric": "macro_f1", "minimum": {}, "q4_comparison": {"seed": 42}},
+  "resources": {"max_dense_bytes": 268435456, "max_runs": 100, "max_fits": 1000},
+  "export_models": true
+}

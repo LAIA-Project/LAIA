@@ -1,0 +1,4 @@
+# Compared with snapshots/2026-11-07-feature-metrics-files.tsv at 2026-11-07T17:57:18+00:00; rows include changed, added, or removed paths.
+path	old_size	old_sha256	new_size	new_sha256
+docs/memory/interactions/INDEX.md	31053	9210e512329a7c24626e8aa20c2b5480a2b93d631e088d5b83e63d5778e60370	31353	0660a974d7b66841c32863931c8dd3aacb0342859d15e08118fbcb6d4b149f5f
+docs/memory/INVENTORY.md	47368	929786d107ae6c54273abc5fb07d3c6c3ab463ad1b595a5900d408e47a300f7f	48078	6120e1474cac0d89b6c607c5077af98c7a010de4fea36c01a25d8af0dc93dee9

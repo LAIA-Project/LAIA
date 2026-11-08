@@ -1,5 +1,90 @@
 # Chronological interaction index
 
+- 2026-11-08T03:30:55.125+00:00 — jnmonsanto — f65471d6-replace-commit-all:
+  [November8](2026-11-08.md); prior commit3c48d7e outcomes/exact final backfilled,
+  user approved non-destructive replacement with all318changed/nonignored paths
+  and identical message/no coauthor. Local only, replacement result pending.
+
+- 2026-11-08T03:03:40.452+00:00 — jnmonsanto — f65471d6-comprehensive-commit-proposal:
+  [November8](2026-11-08.md); thorough Conventional Commit requested; safe actual
+  scope/message reviewed and approved after removing Copilot coauthor;
+ 298paths/20excluded, local commit outcome pending at logging cutoff, no push.
+
+- 2026-11-08T03:00:55.903+00:00 — jnmonsanto — f65471d6-memory-coverage-question:
+  [November8](2026-11-08.md); recent records verified, exhaustive history not
+  certified; unknown times/context compaction limitations disclosed.
+
+- 2026-11-08T02:56:50.114+00:00 and02:58:13.198+00:00 — jnmonsanto —
+  f65471d6-readme-contents-order/f65471d6-readme-predictor-wording:
+  [November8](2026-11-08.md); README Contents moved before baseline, current
+  full-feature/shared-population/local-clock wording clarified.
+
+- 2026-11-08T02:31:43.870+00:00 onward — jnmonsanto —
+  f65471d6-delivery-selection-clarification:
+  [November8](2026-11-08.md); explicitly authorized best development recipe per
+  family then frozen-Q4 finalist selection/full eligible data with optional cap.
+ 118affected tests/types/schema/lint/workflow syntax passed; no real workload.
+
+- 2026-11-08T02:29:59.902+00:00 — jnmonsanto — f65471d6-q4-staging-question:
+  [November8](2026-11-08.md); distinguished API smoke from statistical validation,
+  found missing-arrival smoke inputs (fixed in subsequent authorized turn).
+
+- 2026-11-08T02:27:09.329+00:00 — jnmonsanto — f65471d6-readme-baseline-ai:
+  [November8](2026-11-08.md); baseline introduction and explanatory shared
+  AI-context section replace duplicated detailed agent rules.
+
+- 2026-11-08T02:19:44.381+00:00 — jnmonsanto — f65471d6-unify-arrival-selection:
+  [November8](2026-11-08.md); arrival treated like every predictor via
+  drop_sources, schema/builder/planner/docs migrated;146targeted tests passed.
+
+- 2026-11-08T02:17:45.205+00:00 — jnmonsanto — f65471d6-feature-configurability:
+  [November8](2026-11-08.md); source-group inclusion/encoding/sampling limits
+  explained; earlier scheduled-arrival reply also retained in daily log.
+
+- Later baseline/full-scaler/grid and documentation organization interactions
+  before02:17 are retained in [November8](2026-11-08.md); this index reconciliation
+  is navigation, not a reconstructed or exhaustively certified transcript.
+
+- 2026-11-08T02:00:50.573+00:00 — jnmonsanto — f65471d6-notebook-rename:
+  [November8](2026-11-08.md); notebook renamed to01_flight_feature_analysis.ipynb,
+  current references/self-hash/tests updated;13synthetic notebook/import checks
+  passed, original transcripts/hash snapshots retained.
+
+- 2026-11-08T01:22:03.857+00:00 onward (Lisbon UTC) — jnmonsanto —
+  f65471d6-stage7-intake/review/completion:
+  [November8](2026-11-08.md); Stage7 approved,commissioning/resource plan and exact
+  commit proposal/path scope, four no-data dry-runs26/925/900/1751; no source/
+  Git/VM/remote operation. Existing Stage6 evidence retained,older originals
+  excluded from proposal not removed; final exact reply recorded before sending.
+
+- 2026-11-08T00:59:13.139+00:00 onward — jnmonsanto —
+  [Stage6 record](2026-11-08.md#stage-6-approval-and-intake--2026-11-08t0059131390000--jnmonsanto):
+  explicit proceed, empty-minima/below80% policy, configurable Delivery/exact
+  Staging identity, actual owned runtime/training images and temporary MLflow.
+  Initial image failures/corrections retained; no incoming logs/Git synchronization.
+
+- 2026-11-08T00:41:09.863+00:00 through00:56:17+00:00 — jnmonsanto —
+  [Stage5 daily record](2026-11-08.md#stage-5-approval-and-intake--2026-11-08t0041098630000--jnmonsanto):
+  approved feature-only notebook, retired duplicate engines/temporary exports,
+  preserved fitted classes/frozen Delivery, synthetic smoke and663-test acceptance.
+  No incoming records or Git synchronization; all current action attribution retained.
+
+- 2026-11-08 Stage 4 — jnmonsanto —
+  [daily record](2026-11-08.md): `next` approval, contextual moves, compatibility,
+  initial failures/corrections, separately approved root Iris test removal and
+  final640-test validation. Original individual times unavailable where marked;
+  no incoming records/fetch/merge or conflicting attribution detected.
+
+| Stage continuation | Record | Attribution / coverage |
+| --- | --- | --- |
+| 2026-11-07 23:57:03 approval → 2026-11-08 Stage 3 work | [8 November](2026-11-08.md) and [intake](2026-11-07.md#stage-3-approvalintake--2026-11-07t2357033110000--jnmonsanto) | jnmonsanto; shared nested chronological training, seed aggregation, exact winner/MLflow, tests/docs/checkpoint; no later stage or remote operation |
+
+Stage 2 addition, 2026-11-07, continuing requester **jnmonsanto**:
+[runtime/seed approval, implementation and validation](2026-11-07.md#stage-2-runtime-approval-and-implementation-batch--recorded-2026-11-07t2347270000--jnmonsanto).
+Some original times were unavailable after compaction; action summary limitations,
+delayed logging, failed patch/test attempts and subsequent corrections are explicit.
+No conflicting incoming records or Git synchronization occurred.
+
 Bootstrap date: 2026-10-20, Europe/Lisbon. Confirmed current user: **José Nuno Monsanto**. GitHub username unverified. Future sessions must identify their user independently.
 
 | Known order / date | Record | User / coverage |
@@ -196,3 +281,84 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-11-06 23:40 UTC — Bruno Su Du (brunodu) — [COMMIT-CUTOFF-20261106-05](2026-11-06.md): logging cutoff before the approved monitoring commit and push (outcome pending).
 - 2026-11-06 23:48 UTC — Bruno Su Du (brunodu) — [COMMIT-OUTCOME-20261106-06](2026-11-06.md): monitoring commit `11853e7` pushed; PR #24 opened against develop.
 - 2026-11-07 00:44 UTC — Bruno Su Du (brunodu) — [CI-FIX-20261107-03](2026-11-07.md): PR #24 CI failure fixed (order-independent mount comparison in a Docker test).
+
+<!-- Local additions preserved 2026-11-07T17:18:38.626603+00:00; prior checkout model-feature-engineering; jnmonsanto; incoming content retained above. -->
+
+- 2026-10-28T16:42:26.678064+00:00 — José Nuno Monsanto — [PUSH-20261028-07](2026-10-28.md): prior commit2cd0e8b/clean result and exact reply backfilled; existing-commit push authorized; two new local memory edits retained; push outcome pending.
+
+- 2026-11-01 — Miguel Santos — [original incoming records](2026-11-01.md): mypy/schema and flight serving/Delivery implementation; identity correction preserved; reported149pass/5skip; cutoff outcomes incompletely recorded. Reconciled November4.
+- 2026-11-03 — Miguel Santos — [original incoming records](2026-11-03.md): CI/deployment trigger changes, production runner guidance and merge readiness; original times unknown; reply summaries preserved. Correction to incoming index: CI retains develop push trigger, only main PR trigger removed.
+- 2026-11-04 — jnmonsanto — [SYNC-20261104-01](2026-11-04.md): fetched all origin refs, reviewed code/docs/incoming memory, preserved local branch and records; [reconciled state](../PROJECT_STATE.md). Identity confirmed for this exchange.
+
+<!-- Incoming append from origin/develop, reconciled 2026-11-07T15:37:56.659833+00:00 by jnmonsanto exchange FETCH-20261107-01 -->
+- 2026-11-06 21:35 UTC — Bruno Su Du (brunodu) — [MONITORING-REVIEW-20261106-01](2026-11-06.md): review of the monitoring branch; tests passed, two defects found.
+- 2026-11-06 (backfilled 21:50 UTC) — Bruno Su Du (brunodu) — [CODEX-MONITORING-20261106-02](2026-11-06.md): monitoring implementation and VM deployment with Codex.
+- 2026-11-06 22:54 UTC — Bruno Su Du (brunodu) — [GITHUB-VM-RELATION-20261106-03](2026-11-06.md): how the GitHub workflows deploy to the VMs.
+- 2026-11-06 23:37 UTC — Bruno Su Du (brunodu) — [MONITORING-FIXES-20261106-04](2026-11-06.md): three monitoring fixes and removal of redundant files.
+- 2026-11-06 23:40 UTC — Bruno Su Du (brunodu) — [COMMIT-CUTOFF-20261106-05](2026-11-06.md): logging cutoff before the approved monitoring commit and push (outcome pending).
+- 2026-11-06 23:48 UTC — Bruno Su Du (brunodu) — [COMMIT-OUTCOME-20261106-06](2026-11-06.md): monitoring commit `11853e7` pushed; PR #24 opened against develop.
+- 2026-11-07 00:44 UTC — Bruno Su Du (brunodu) — [CI-FIX-20261107-03](2026-11-07.md): PR #24 CI failure fixed (order-independent mount comparison in a Docker test).
+
+- 2026-11-07T15:37:56.659833+00:00 — jnmonsanto — [FETCH-20261107-01](2026-11-07.md): main/develop fetched; incoming Bruno records preserved; identical remote trees; local work preserved. Incoming dated events retain original times, including unknown backfill times.
+- 2026-11-07 — jnmonsanto — [FEAT-20261107-02](2026-11-07.md): reviewed the saved 72-run flight-feature experiment; textual/all/logistic provisionally leads validation; final test remains unevaluated.
+
+- 2026-11-07T15:48:43.221240+00:00 — jnmonsanto — MLFLOW-SSH-20261107-03: [VM1 MLflow SSH guidance](2026-11-07.md); commands provided, no deployment performed.
+
+- 2026-11-07T15:50:42.959834+00:00 — jnmonsanto — MLFLOW-SSH-20261107-04: [user-reported VM1 SSH/sudo success and actual hostname](2026-11-07.md).
+
+- 2026-11-07T15:52:05.144311+00:00 — jnmonsanto — MLFLOW-INSTALL-20261107-05: guided MLflow installation started; awaiting VM1 inspection output.
+
+- 2026-11-07T15:53:44.149086+00:00 — jnmonsanto — MLFLOW-INSTALL-20261107-06: VM1 diagnostics received; Compose installation/authenticated SSH-tunnel instructions supplied, execution pending.
+
+- 2026-11-07T16:06:01.863008+00:00 — jnmonsanto — MLFLOW-INSTALL-20261107-07: requirements revised to VPN HTTPS /mlflow, Linux passwords/PAM, persistent startup; host configuration/certificate/VPN details pending.
+
+- 2026-11-07T16:07:15.385429+00:00 — jnmonsanto — MLFLOW-INSTALL-20261107-08: shared web-only MLflow credentials proposed, superseding PAM plan; HTTPS/VPN/persistence retained.
+
+- 2026-11-07T16:10:03.684067+00:00 — jnmonsanto — MLFLOW-WORKFLOWS-20261107-09: proposed Delivery experiment tracking, successful Deployment promotion reporting, separate continuous production monitoring; advice only.
+
+- 2026-11-07T16:13:21.272433+00:00 — jnmonsanto — MLFLOW-SCOPE-20261107-10: develop candidate training/selection/registry/staging scope agreed; main immutable release with production monitoring later.
+
+- 2026-11-07T16:34:17.742036+00:00 — jnmonsanto — MLFLOW-IMPLEMENT-20261107-11: approved local branch/worktree, tracked candidate-selection/staging implementation, shared admin HTTPS setup; local validation passed, VM/GitHub commissioning pending.
+
+- 2026-11-07T16:35:36.510910+00:00 — jnmonsanto — MLFLOW-VM-CORRECTION-20261107-12: requester corrects scope to VM-guided installation; local implementation stopped and preserved.
+
+- 2026-11-07T16:38:47.581253+00:00 — jnmonsanto — MLFLOW-UNDO-20261107-13: verified removal of all taskworktree/branch/tempimplementation artifacts; originalwork preserved; VM-guided work pending.
+
+- 2026-11-07T16:39:39.518909+00:00 — jnmonsanto — MLFLOW-CLEANLINESS-20261107-14: exact temporarypaths and branch absence reverified; originalcheckout memory-only dirty, stagingempty.
+
+- 2026-11-07T16:44:01.211006+00:00 — jnmonsanto — MLFLOW-VM-GUIDE-20261107-15: complete user-executed VM1 guide, sharedadmin HTTPS/mlflow, persistentPostgreSQL/artifacts, certificate/VPN prerequisites and verification; execution pending.
+
+- 2026-11-07T16:46:25.426156+00:00 — jnmonsanto — MLFLOW-VM-HTTP-20261107-15: VM-only HTTP /mlflow sharedadmin step-by-step installation instructions; no localimplementation or remoteexecution.
+
+- 2026-11-07T16:49:15.940268+00:00 — jnmonsanto — MLFLOW-EXISTING-VM-20261107-16: user confirms existing VMMLflow/DB/artifactvolumes; adapt existingstack, freshinstall stopped.
+
+- 2026-11-07T16:52:03.673163+00:00 — jnmonsanto — MLFLOW-ADAPT-VM-20261107-17: operatorsteps for existingVMstack prefix/admin/defaultNginxroute, preservingDB/env/volumes; executionpending.
+
+- 2026-11-07T17:03:13.016745+00:00 — jnmonsanto — MLFLOW-ACTIONS-REVIEW-20261107-18: userreportsVMworking; memory/fetchedworkflowreview identifiesconnectionsettings/APIcheck first, instrumentation/selection/registration/stagingchanges pending.
+- 2026-11-07T17:04:14+00:00 — jnmonsanto — [HOLDOUT-20261107-04](2026-11-07.md): initial 2,000-row Q4 2023 sample for frozen `textual/all/logistic`; macro-F1 0.3362, severe recall 4/72. 68 focused flight tests passed. Superseded as the primary result by the full-population evaluation below.
+
+- 2026-11-07T17:15:48.682288+00:00 — jnmonsanto — MLFLOW-WORKFLOW-STEPS-20261107-19: express stepwiseworkflowimplementationrequest; oldIrischeckout detected, taskbranchquestionpending beforeedits, concurrentholdoutwork preserved.
+
+- 2026-11-07T17:29:09+00:00 — jnmonsanto — [HOLDOUT-CENSUS-20261107-05](2026-11-07.md): scored the full 1,725,357 eligible Q4 2023 holdout flights with frozen `textual/all/logistic`; macro-F1 0.3489, severe recall 3,471/71,145. Updated the detailed report and project memory; no candidate retuning.
+
+- 2026-11-07T17:37:55.957981+00:00: jnmonsanto, MLFLOW-ACTIONS-FINAL-20261107; precision recommendation, local workflow changes and final verification; intermediate times unavailable, preserved relative order.
+
+- 2026-11-07T17:44:04+00:00 — jnmonsanto — [FEAT-METRICS-20261107-06](2026-11-07.md): clarified training-only statistical feature screens versus macro-F1 validation ranking; contrasted historical experiment metrics with the new MLflow precision/recall gates. No code change or test run.
+
+- 2026-11-07T17:53:18.619+00:00 — jnmonsanto — [FEAT-EPOCH-20261107-07](2026-11-07.md): recommended adding ordinal date as an ablation, not substituting a purported UTC epoch for airport-local schedule times; keep decision on chronological development validation. No code or experiment changes.
+
+- 2026-11-07T18:13:11.134+00:00 — jnmonsanto — [FEAT-DATE-SCALE-20261107-08](2026-11-07.md): clarified date need not share clock encoding/scale; use matching 24-hour cycles for local dep/arr clocks, calendar-specific date encodings, and train-only numeric scaling when needed. No code or experiment changes.
+
+- 2026-11-07T18:26:20.917711+00:00 — jnmonsanto: five-fold logistic-only selection/no thresholds implemented locally; 66 affected tests passed; Ruff/mypy/actionlint/ShellCheck passed. See integration guide and daily CV final verification.
+
+- 2026-11-07T18:39:07.785507+00:00: jnmonsanto — offline feature notebook revision, accepted scope/implementation/tests and finalreply; see daily log.
+
+- Original time unavailable; backfilled 2026-11-07T18:41:13+00:00 — jnmonsanto — paused feature/preprocessing assessment; user chose to wait for concurrent work completion, then resumed after the notebook revision completed. See daily log.
+- 2026-11-07T18:41:13+00:00 — jnmonsanto — [NOTEBOOK-REVIEW-20261107-10](2026-11-07.md): ran the revised notebook on the 21 pre-Q4 development archives. `numeric/cyclic/maxabs` led narrowly (macro-F1 0.34856); evidence is exploratory and no feature recipe was frozen. Full result and limitations are in `BASELINE_FEATURE_STUDY.md`.
+- 2026-11-07T19:18:30+00:00 — jnmonsanto — [FEATURE-STUDY-REPEAT-20261107-11](2026-11-07.md): five prespecified 10,000-row-per-split runs (seeds 42–46) completed. Aggregate leader `categorical/categorical/robust` macro-F1 0.318135, only 2/5 seed wins and 0.000079 over runner-up; severe recall 1.16%. Arrival ablation positive in 5/5 seeds, 20/25 folds. No recipe frozen; Q4 excluded.
+- 2026-11-07T20:49:52+00:00 — jnmonsanto — [FEATURE-STUDY-REPORT-20261107-12](2026-11-07.md): requested and created a comprehensive standalone report with the complete 36-candidate per-seed scores, aggregate metrics, seed-winner/fold results, ablations, protocol, limitations and verified artifact hashes. No code change or rerun; recipe remains provisional.
+
+- 2026-11-07T22:15:24.484+00:00 through 22:23:13.411+00:00 — jnmonsanto — GPU, logistic-regression role, full feature set and adoption explanation; verified CPU study, seven raw inputs, conditional arrival and required training/scaler wiring. See daily log.
+- 2026-11-07T22:24:38.928+00:00 — jnmonsanto — [f65471d6-freeze-all-222438](2026-11-07.md#freezing-the-full-training-and-deployment-recipe--2026-11-07t2224389280000--jnmonsanto): explicitly froze categorical/categorical/robust across training and deployment wiring; local implementation/docs and full validation completed, no commit/push or live deployment.
+
+- 2026-11-07T22:42:48.157+00:00 — jnmonsanto — [research model configuration](2026-11-07.md#configurable-multi-model-research-request--2026-11-07t2242481570000--jnmonsanto): explained freeze call chain; user authorized all model families, both PCA/LDA scopes and Gaussian NB/QDA. Research config runner/docs added, final 589 tests passed/5 skipped plus real local MLflow baseline roundtrip, no real-flight study or deployment.

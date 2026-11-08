@@ -1,0 +1,21 @@
+Feature-study report work-boundary Git snapshot
+Observed: 2026-11-07T21:02:59+00:00
+Repository: LAIA-Project/LAIA
+Branch: codex/mlflow-actions
+Upstream: origin/develop
+HEAD: 0eff0c4a3a2c77a43557dd4942befc82ea1a7b85
+Staged paths: 0
+Tracked dirty paths: 16
+Untracked paths: 55
+Index flags other than H: 0
+
+The new report and related documentation are uncommitted. Existing implementation, workflow, notebook, configuration, and concurrent memory changes were preserved. No commit, push, or remote write.
+
+Recent commits observed:
+0eff0c4 Merge pull request #24 from LAIA-Project/codex/monitoring-local-loop
+878e04e test(rollout): compare container mounts independent of order
+11853e7 feat(monitoring): add delayed-label prediction monitoring
+6d67a06 Merge pull request #22 from LAIA-Project/ci/remove-diag-workflows
+a141209 ci: remove temporary runner diagnostic workflows
+
+The counts/status above were captured before adding these three snapshot files. See the daily interaction log for the full contemporaneous `git status --short`.
