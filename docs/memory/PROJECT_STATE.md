@@ -1,5 +1,22 @@
 # Current project state
 
+## Merged branch publication approved — 2026-11-08 — jnmonsanto
+
+User approved staging all three pending memory files, commit
+`docs(memory): record develop merge and branch reconciliation`, then normal
+push of codex/mlflow-actions to same-name origin branch. Includes existing
+merge feca040; no source changes, PR, force-push or protected-branch mutation.
+Commit/push pending at cutoff; successful verification deferred for backfill.
+
+## Develop merged into task branch locally — 2026-11-08 — jnmonsanto
+
+Approved local merge `feca040b057ea7fcf6eb32f585307957ec90b1e6` on
+`codex/mlflow-actions`, parents `e600df3` and `2acf668`. Exact message:
+`chore(sync): merge develop into codex/mlflow-actions`, no coauthor.
+Committed tree unchanged; develop ancestry fully included (2 ahead/0 behind).
+No push. Pending interaction log preserved byte-for-byte during merge;
+ordinary post-merge memory records remain uncommitted. No source changes.
+
 ## Memory follow-up commit/push approved — 2026-11-08 — jnmonsanto
 
 Current checkout `codex/mlflow-actions`, after expressly requested switch with
