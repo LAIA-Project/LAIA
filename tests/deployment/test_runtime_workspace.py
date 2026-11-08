@@ -79,3 +79,16 @@ def test_cleanup_refuses_foreign_container_before_removal(monkeypatch):
     with pytest.raises(ValueError, match="another job"):
         runtime_workspace.cleanup_container("training-123-1", "123-1")
     assert not any("rm" in args for args in calls)
+
+
+@pytest.mark.parametrize("name", ["training-123-1", "staging-123-1", "staging-model-123-1", "staging-registry-123-1"])
+def test_cleanup_accepts_workflow_container_names(monkeypatch, name):
+    class Result:
+        stdout = ""
+    monkeypatch.setattr(runtime_workspace.subprocess, "run", lambda args, **kwargs: Result())
+    runtime_workspace.cleanup_container(name, "123-1")
+
+
+def test_cleanup_rejects_unknown_container_name():
+    with pytest.raises(ValueError, match="Unknown temporary container"):
+        runtime_workspace.cleanup_container("staging-other-123-1", "123-1")
