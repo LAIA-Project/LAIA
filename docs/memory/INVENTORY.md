@@ -527,3 +527,25 @@ Revised notebooks/01_flight_features_baseline.ipynb:36 independent date/clock/sc
 - `tests/test_research_experiments.py`: 58 tests including 60-candidate synthetic runner matrix and undefined-normality handling. Documentation: `docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md`.
 
 - `docs/planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md`: Stage 1 approved read-only inventory and proposal, 2026-11-07, jnmonsanto; contextual migration map, exact Iris deletion candidates, unified configurable search/seed/MLflow design, notebook boundary and seven approval gates. Not implemented.
+
+
+## VM2 monitoring incident evidence — 2026-11-08T15:38:32+00:00 — BrunoSuDu
+
+- [8 November interaction log](interactions/2026-11-08.md) records the checkpoint, source/GitHub evidence, direct SSH reads and operator-supplied Docker results.
+- [Intake](snapshots/2026-11-08-vm2-monitoring-a-intake-files.tsv) and [checkpoint A](snapshots/2026-11-08-vm2-monitoring-a-final-files.tsv) manifests cover local Git-visible files and empty documentation directories. Secret-named paths and active records are metadata only.
+- [M11](OPEN_FINDINGS.md) tracks the incompatibility of the installed VM2 monitoring image with current production Compose.
+
+
+### Monitoring image build evidence — 2026-11-08T15:52:33+00:00 — BrunoSuDu
+
+The B source export and Docker image tar are in the thread's external artifact directory. Exact Windows paths, source/tree, image ID, sizes, hashes and checks are recorded in the [interaction](interactions/2026-11-08.md#monitoring-vm2-20261108-b--bruno-su-du-brunosudu). [Checkpoint B](snapshots/2026-11-08-vm2-monitoring-b-final-files.tsv) is the checkout manifest and does not include the external build artifacts.
+
+
+### VM2 deployment inputs — 2026-11-08T16:12:36+00:00 — BrunoSuDu
+
+The exact candidate image tar and e8e0189 shipper Compose are in the VM2 temporary staging directory recorded in the [interaction](interactions/2026-11-08.md#monitoring-vm2-20261108-c--bruno-su-du-brunosudu). Backup path, file metadata, single-assignment comparison and quiet validation evidence are in the same record. No VM contents are stored in this inventory.
+
+
+### VM2 repair reconciliation — 2026-11-08T16:36:29+00:00 — BrunoSuDu
+
+The [8 November interaction record](interactions/2026-11-08.md) retains the develop prefix, imported A/B/C records, Bruno's manual terminal evidence, live Actions step results and two fetch checkpoints. The external original nine-file backup is recorded in the interaction. [Backfill checkpoint](snapshots/2026-11-08-vm2-monitoring-backfill-files.tsv) compares the appended memory against fetched develop. Archive and producer configuration stay outside the repository; recorded configuration evidence is limited to the approved image pin, backup path and metadata.

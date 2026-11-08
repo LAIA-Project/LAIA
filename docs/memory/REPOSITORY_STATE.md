@@ -766,3 +766,31 @@ Live branch/HEAD remain `codex/mlflow-actions` / `0eff0c4a3a2c77a43557dd4942befc
 ## Research runner update — 2026-11-07T22:59:30+00:00 — jnmonsanto
 
 Same branch/HEAD, no staged paths or non-H index flags; 26 dirty tracked and 69 untracked paths before new checkpoint bundle. New research modules/config/docs/requirements/tests; shared evaluator handles models without probability APIs; CI dev dependencies/cache updated. Earlier frozen-production settings preserved; original dirty work retained. Final full suite 589 passed/5 skipped, optional real local MLflow test passed. Scope snapshot follows in `snapshots/2026-11-07-research-config-*`. No commit/push/fetch/remote/VM operations.
+
+
+## VM2 monitoring checkpoint A — 2026-11-08T15:39:23+00:00 — BrunoSuDu
+
+Local branch `codex/monitoring-local-loop` at `878e04e2ac88ecd608e51a41a4c22b2c86706049`. Recent local commits `878e04e` (mount comparison), `11853e7` (monitoring), `6d67a06` (PR #22). Local remote-tracking main `e8e0189db89c8f2b58c122836461b59b6b183edc` matched live main in the GitHub read, and local origin/develop `093480d165e605e1b5867e4ecd9047d678f76113` shares that tree. No fetch or ref updates. Live deployment evidence is separate in the checkpoint record.
+
+The [checkpoint A manifest](snapshots/2026-11-08-vm2-monitoring-a-final-files.tsv) was compared with [intake](snapshots/2026-11-08-vm2-monitoring-a-intake-files.tsv). Both cover 160 entries. The daily journal, interaction index, inventory, open findings and project state changed. No additions or removals within that coverage. This overview and the final journal append postdate the capture, and the snapshot directory is excluded. This is checkpoint monitoring. [Evidence](interactions/2026-11-08.md)
+
+
+## VM2 monitoring checkpoint B — 2026-11-08T15:53:02+00:00 — BrunoSuDu
+
+Local branch `codex/monitoring-local-loop` at `878e04e2ac88ecd608e51a41a4c22b2c86706049`. Current build used the archived Git objects for local `origin/main@e8e0189`, tree `07136fe2da3315435e4898de12c8e0dc74e57ea4`. No fetch or ref/index changes.
+
+[Checkpoint B](snapshots/2026-11-08-vm2-monitoring-b-final-files.tsv) has 160 covered entries and compares to [checkpoint A](snapshots/2026-11-08-vm2-monitoring-a-final-files.tsv). The interaction log/index, inventory, findings, project state and overview changed, with no covered additions or removals. The B external export/image archive, generated snapshots and final log/overview writes are outside that capture boundary. [Build and validation evidence](interactions/2026-11-08.md#monitoring-vm2-20261108-b--bruno-su-du-brunosudu)
+
+
+## VM2 repair and develop reconciliation — 2026-11-08T16:38:18+00:00 — BrunoSuDu
+
+Observed current remote `develop` and `main` at `e8e0189db89c8f2b58c122836461b59b6b183edc`. Earlier fetched develop `093480d165e605e1b5867e4ecd9047d678f76113` is an ancestor, with identical tree `07136fe2da3315435e4898de12c8e0dc74e57ea4`. The manual ref move was reported by Bruno. The assistant fetched and verified it. The original branch `codex/monitoring-local-loop` remains `878e04e2ac88ecd608e51a41a4c22b2c86706049` and the first prepared branch pointer remains at `093480d`. Verified external backup of the nine original changed files.
+
+The new branch `docs/vm2-monitoring-image-backfill-e8e0189` at fetched develop carries only the prepared append-only memory. No inherited contributor lines were replaced. The separate sparse worktree materializes instructions and memory, with the credential path absent. The proposed push destination was absent at the last read. No staging, commit, push or PR in this preparation.
+
+The [backfill file checkpoint](snapshots/2026-11-08-vm2-monitoring-backfill-files.tsv) has 230 rows: 25 materialized tracked files and 205 paths represented by Git objects. Two secret-named paths are metadata only. Relative to the earlier B snapshot of the old branch, 148 paths are added, 78 removed from coverage and 53 differ in size or recorded hash. Those cross-branch/scope differences are inherited and carry no authorship inference. The new worktree's change set is six appended records and four new snapshots. Snapshot excludes its subtree and final daily/overview append hashes. [Interaction evidence](interactions/2026-11-08.md)
+
+
+### Approved publication precheck — 2026-11-08T16:44:21+00:00 — BrunoSuDu
+
+Task worktree HEAD `e8e0189`, ten approved memory paths only, 127 H and 205 S flags, zero staged paths. The original worktree has the same nine outstanding paths and is outside this publication. Live develop and main both at `e8e0189`; proposed remote branch and matching open PR absent at precheck. SHA-256 baseline from the existing backfill checkpoint is preserved. Final scope/hash validation will occur immediately before committing. [Interaction](interactions/2026-11-08.md)
