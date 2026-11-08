@@ -615,3 +615,37 @@ Final local evidence: 58 research tests, full suite 589 passed/5 skipped, separa
 ### Unified pipeline redesign requested — 2026-11-07T23:30:22+00:00 — jnmonsanto
 
 Requester now wants configurable all-model/subset Delivery, optional per-model grid search, configurable seed counts, LightGBM and clarified LDA/Fisher semantics, a feature-only notebook and contextual code/script/test folders with verified Iris removal. Approved **Stage 1 inventory/documented plan only**. Created [reorganization proposal](../planning/UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md); no source/notebook moves/edits/deletions or workflow changes. Prior frozen Delivery behavior remains current until later stage approval. Plan requires model/search/seed/runtime decisions before implementation, nested chronological selection proposal and exact Iris deletion candidates.
+
+
+## Production monitoring prepare incident — 2026-11-08T15:33:31+00:00 — BrunoSuDu
+
+Live GitHub read confirmed `main@e8e0189` and failed Deployment [42489530308](https://github.com/LAIA-Project/LAIA/actions/runs/42489530308). Prepare failed after staged release `r42479334113-1` passed chain verification. Rollout and forwarding verification were skipped. Staging [42485995804](https://github.com/LAIA-Project/LAIA/actions/runs/42485995804) artifact `13618514356` for tree `07136fe2da3315435e4898de12c8e0dc74e57ea4` was unexpired when checked. The latest successful Deployment was PR #25 (`db21945`, run 42386855854); the active VM2 containers still require independent verification.
+
+Monitoring image and Compose path drift is tracked as M11. VM2 accepts the existing SSH public key but the Windows agent is disabled and this client could not complete authentication. Checkpoint A remains pending the live image, import and container checks. Build and subsequent VM or GitHub operations await their respective confirmations. [M11](OPEN_FINDINGS.md) · [Interaction](interactions/2026-11-08.md)
+
+
+### Checkpoint A verified — 2026-11-08T15:38:32+00:00 — BrunoSuDu
+
+SSH confirmed the VM2 image pin, file metadata and the old host bundle. The requester performed the Docker checks with local sudo on VM2 and supplied terminal output. The pinned image fails the new monitoring import, the API digest matches PR #25 and the old shipper is healthy. This supersedes the earlier SSH-blocked observation. Await explicit confirmation to start the isolated build from `e8e0189`. [M11](OPEN_FINDINGS.md) · [Evidence](interactions/2026-11-08.md)
+
+
+### Checkpoint B candidate ready for review — 2026-11-08T15:52:33+00:00 — BrunoSuDu
+
+Built and saved Linux/amd64 monitoring image `sha256:f73023534e803d8badd41dd033dc495d78511ed64f53aae9d66f64d856c08bee` from the exact `e8e0189` tree. Image inspect, three isolated imports, default UID/GID 10001/10001 and layer/byte audit passed for the application scope. Base OS and installed libraries include cache, bytecode and bundled sample data. The archive remains local. No change to the VM2 image pin, no production rerun. Await approval to load the exact archive, back up and replace the single `LAIA_MONITORING_IMAGE` line and run Compose validation. [M11](OPEN_FINDINGS.md) · [Evidence](interactions/2026-11-08.md#monitoring-vm2-20261108-b--bruno-su-du-brunosudu)
+
+
+### Checkpoint C configuration verified, Docker evidence pending — 2026-11-08T16:12:36+00:00 — BrunoSuDu
+
+Accepted B candidate staged on VM2 with exact Compose in private `/tmp/laia-monitoring-e8e0189.jhdKUjg5`; both checksums verified. VM2 current producer.env contains the approved pin. Its date-only backup `producer.env.bak-20261108` matches byte-for-byte except for the pin. Both are 0644 root:root, Compose exit 0. The root-side Docker load/inspect outcome still requires the authenticated operator's output. No rerun authorization or mutation. [M11](OPEN_FINDINGS.md) · [Evidence](interactions/2026-11-08.md#monitoring-vm2-20261108-c--bruno-su-du-brunosudu)
+
+
+### New model release in production — 2026-11-08T16:36:29+00:00 — BrunoSuDu
+
+Release `r42479334113-1` is in production from source `093480d165e605e1b5867e4ecd9047d678f76113`, tree `07136fe2da3315435e4898de12c8e0dc74e57ea4`. Deployment on main `e8e0189` succeeded on Bruno's attempt 2, verified through Actions at `2026-11-08T16:09:00Z`. API digest `sha256:870e585ed9b66795b18b4cca1d26d76cb8fd05508c59c64ea58cff1d66fca5b9`. VM2 shipper uses `sha256:f73023534e803d8badd41dd033dc495d78511ed64f53aae9d66f64d856c08bee`; Bruno's post-deploy terminal evidence shows it healthy. Workflow forwarding counts were 0/0/0 (checkpoint/last_sequence/pending). Old image and dated config backup retained for observation and rollback. VM3 and VM2's older host bundle remain follow-ups, alongside the registry delivery gap. [Deployment attempt 2](https://github.com/LAIA-Project/LAIA/actions/runs/42489530308/attempts/2) · [M11](OPEN_FINDINGS.md)
+
+Bruno reported fast-forwarding develop to main on José's request using `git push origin origin/main:develop` at an unknown time. A subsequent fetch and live refs confirmed both at `e8e0189`, with identical trees before and after the fast-forward. The separate documentation branch `docs/vm2-monitoring-image-backfill-e8e0189` starts at that verified tip. [Reconciliation](interactions/2026-11-08.md)
+
+
+### VM2 backfill publication approved — 2026-11-08T16:44:21+00:00 — BrunoSuDu
+
+Approved the exact one-commit, one-push and one-PR proposal on `docs/vm2-monitoring-image-backfill-e8e0189` based on `e8e0189`. Target the same remote task branch and a PR to develop. This is publication approval for the ten documentation paths only. Production state remains the verified earlier attempt 2. Publication outcomes pending cutoff verification. [Approval and scope](interactions/2026-11-08.md#monitoring-vm2-20261108-publish--bruno-su-du-brunosudu)

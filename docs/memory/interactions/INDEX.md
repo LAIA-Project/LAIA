@@ -395,3 +395,21 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 - 2026-11-07T22:42:48.157+00:00 — jnmonsanto — [research model configuration](2026-11-07.md#configurable-multi-model-research-request--2026-11-07t2242481570000--jnmonsanto): explained freeze call chain; user authorized all model families, both PCA/LDA scopes and Gaussian NB/QDA. Research config runner/docs added, final 589 tests passed/5 skipped plus real local MLflow baseline roundtrip, no real-flight study or deployment.
 
 - 2026-11-08T11:09Z (original per-message times mostly unavailable) — Miguel Santos (name supplied; GitHub username unconfirmed) — [miguel-santos-20261108-ci](2026-11-08.md): Delivery failed on unset repo variable LAIA_TRAINING_CONFIG (user told to set `configs/training/delivery.json`; gh install blocked by 504, so not set by Claude); Staging failed only in cleanup (`staging-registry` missing from container allowlist). Local uncommitted fixes: runtime_workspace.py regex + tests, delivery timeout 90->480 min. Commit/push/PR pending approval; no PR possible without gh.
+
+
+- 2026-11-08T15:33:31+00:00 — Bruno Su Du (BrunoSuDu) — [MONITORING-VM2-20261108-A](2026-11-08.md#monitoring-vm2-20261108-a--bruno-su-du-brunosudu). Authorized read-only checkpoint for monitoring prepare failure on Deployment 42489530308. GitHub and source verified. VM2 SSH signer unavailable at this observation.
+
+
+- 2026-11-08T15:38:32+00:00 — Bruno Su Du (BrunoSuDu) — [MONITORING-VM2-20261108-A follow-up](2026-11-08.md#monitoring-vm2-20261108-a--bruno-su-du-brunosudu). SSH image pin and old host bundle verified. Requester reproduced the import error on VM2 and confirmed the healthy old shipper and prior API digest. Checkpoint A complete, build confirmation pending.
+
+
+- 2026-11-08T15:52:33+00:00 — Bruno Su Du (BrunoSuDu) — [MONITORING-VM2-20261108-B](2026-11-08.md#monitoring-vm2-20261108-b--bruno-su-du-brunosudu). Approved isolated local image build and runtime/archive validation. Candidate and rollback plan recorded, system/dependency cache limitation disclosed, VM2 approval pending.
+
+
+- 2026-11-08T16:12:36+00:00 — Bruno Su Du (BrunoSuDu) — [MONITORING-VM2-20261108-C](2026-11-08.md#monitoring-vm2-20261108-c--bruno-su-du-brunosudu). Exact B image approved. Tar and Compose uploaded and hashed, backup/pin verified, quiet validation exit 0. VM2 Docker inspect evidence pending, rerun separately gated.
+
+
+- 2026-11-08T16:36:29+00:00 (late arrival, exact VM/push times unknown) — Bruno Su Du (BrunoSuDu) — [Manual VM2 repair, successful rerun and develop reconciliation](2026-11-08.md#monitoring-vm2-20261108-manual-outcome--bruno-su-du-brunosudu-事后补记). Actions attempt 2 finished 16:09:00Z. Operator VM steps and develop fast-forward backfilled from supplied evidence. A/B/C and existing develop history retained in their original order. Both remote branches verified at e8e0189. Proposal pending.
+
+
+- 2026-11-08T16:44:21+00:00 — Bruno Su Du (BrunoSuDu) — [VM2 backfill publication approval](2026-11-08.md#monitoring-vm2-20261108-publish--bruno-su-du-brunosudu). Exact ten-path Conventional Commit and task-branch push with a PR to develop approved. Results pending the recorded cutoff and next-interaction backfill.
