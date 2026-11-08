@@ -1,5 +1,14 @@
 # Handoff and visible-chat history
 
+## Local replacement verified; publication requested — 2026-11-08 — jnmonsanto
+
+Replacement `e26d696702385860189c4d8f4c11b61b34d142ff` is verified locally on
+`codex/mlflow-actions`, with all 318 approved paths and previous message.
+No push at that cutoff. Deferred outcome/reply backfilled at 03:39 interaction.
+At 03:46 requester asks to commit remaining memory changes and publish to
+same-name remote branch. Proposed Conventional Commit and five memory paths
+require approval; no PR, merge, force-push or application change included.
+
 ## Prior commit verified; replacement approved — 2026-11-08 — jnmonsanto
 
 3c48d7ea5dec318555935a224616ecfe2b0433b7 committed298paths with approved

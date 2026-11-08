@@ -1,5 +1,14 @@
 # Current project state
 
+## Replacement commit verified locally — 2026-11-08 — jnmonsanto
+
+HEAD verified as `e26d696702385860189c4d8f4c11b61b34d142ff` on
+`codex/mlflow-actions`. All 318 approved changed/nonignored paths were committed
+with the previous message, without a Copilot trailer. No push or PR performed.
+Checkout was clean before this interaction's mandatory memory backfill; this
+record and the daily log now introduce ordinary local documentation changes.
+The pending-cutoff sections below are historical intentions, not current status.
+
 ## Approved replacement commit pending — 2026-11-08 — jnmonsanto
 
 Prior local commit3c48d7ea5dec318555935a224616ecfe2b0433b7 succeeded and was not

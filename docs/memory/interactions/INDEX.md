@@ -1,5 +1,12 @@
 # Chronological interaction index
 
+- 2026-11-08T03:46:11.609+00:00 — jnmonsanto — f65471d6-push-proposal:
+  [November8](2026-11-08.md); requested commit and push current branch to
+  same-name remote branch; memory-only follow-up proposal awaiting approval.
+- 2026-11-08T03:39:12.518+00:00 — jnmonsanto — f65471d6-location-033912:
+  [November8](2026-11-08.md); replacement e26d696 verified locally, no push;
+  deferred outcome and exact reply backfilled, local memory changes resumed.
+
 - 2026-11-08T03:30:55.125+00:00 — jnmonsanto — f65471d6-replace-commit-all:
   [November8](2026-11-08.md); prior commit3c48d7e outcomes/exact final backfilled,
   user approved non-destructive replacement with all318changed/nonignored paths
