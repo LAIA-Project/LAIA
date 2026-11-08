@@ -41,7 +41,7 @@ def cleanup(root, path, kind):
 
 
 def cleanup_container(name, job):
-    if not re.fullmatch(r"(?:training|staging|staging-model)-[1-9][0-9]*-[1-9][0-9]*", name):
+    if not re.fullmatch(r"(?:training|staging|staging-model|staging-registry)-[1-9][0-9]*-[1-9][0-9]*", name):
         raise ValueError("Unknown temporary container name")
     if not re.fullmatch(r"[1-9][0-9]*-[1-9][0-9]*", job):
         raise ValueError("Invalid job identity")

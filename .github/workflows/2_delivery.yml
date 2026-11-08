@@ -21,7 +21,7 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [ self-hosted, flight-training ]
     # The first run on a runner downloads about two years of BTS archives; later runs reuse the cache.
-    timeout-minutes: 90
+    timeout-minutes: 480
     env:
       TRAIN_CONTAINER: training-${{ github.run_id }}-${{ github.run_attempt }}
       TRAIN_IMAGE: laia-training:${{ github.run_id }}-${{ github.run_attempt }}
