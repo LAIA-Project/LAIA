@@ -1,5 +1,16 @@
 # Repository and monitoring snapshot
 
+## Same-name branch publication proposal — 2026-11-08 — jnmonsanto
+
+Live HEAD `e26d696702385860189c4d8f4c11b61b34d142ff`, branch
+`codex/mlflow-actions`; origin fetch/push URL `git@github.com:LAIA-Project/LAIA.git`.
+Only PROJECT_STATE.md and the November 8 interaction log were dirty at intake;
+index empty, both tracked paths had normal `H` flags. Follow-up memory
+reconciliation also updates this overview, interaction index and handoff.
+No source/configuration changes or tests required for this documentation-only
+proposal. Remote current tip not yet queried; no fetch/merge/force-push planned.
+Proposed destination: `origin/codex/mlflow-actions`; commit/push pending approval.
+
 ## All-changes replacement checkpoint — 2026-11-08 — jnmonsanto
 
 Observed old local commit3c48d7ea5dec318555935a224616ecfe2b0433b7, parent
