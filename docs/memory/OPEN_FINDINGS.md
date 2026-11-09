@@ -1,5 +1,25 @@
 # Open findings and follow-up register
 
+## Credential-file read incident — 2026-11-09 — jnmonsanto
+
+A drift-check script hashed `docs/vm/vm-pws.txt` in process memory at about
+01:44 UTC (value not shown, stored or copied; file unchanged). Rule: do not read
+or hash that file. Mitigation: exclude the path before opening in future scripts.
+Status: disclosed, no further action needed unless the owner decides otherwise.
+
+## Feature-selection evidence boundary — 2026-11-08 — jnmonsanto
+
+The approved local scoring/training/Delivery/MLflow implementation and focused
+synthetic coverage are complete, but there is no real BTS model-utility result,
+real-data resource pilot, hosted workflow/MLflow verification, VM evidence, or
+frozen-Q4 run from this work. Do not describe the design as production- or
+generalization-validated. The focused notebook static test
+`test_notebook_has_no_model_tournament_or_mutation_calls` still fails because
+the notebook contains pre-existing saved stream outputs; outputs were retained
+to preserve prior work. Synthetic notebook execution and the other related
+regressions passed. The broad validation deselected this one known assertion;
+no full suite or real flight training was run.
+
 ## Q4 selection boundary update — 2026-11-08 — jnmonsanto
 
 User expressly authorized selecting the best development recipe per family,
@@ -238,3 +258,11 @@ The approved archive and exact e8e0189 shipper Compose were transferred to `/tmp
 **Architecture gap remains open.** The production monitoring image is manually built and loaded from a local tar, outside the project registry release path. This replacement image was built locally from `e8e0189` and loaded on VM2 without publication to GHCR or another registry in this release. CI builds a fresh isolated stack and Delivery publishes the serving image. Staging validates that serving image. The chain does not build, publish or advance VM2's separately pinned monitoring image along with the production Compose. That delivery gap let the pre-move image persist when the checked-out Compose switched to new import paths. The direct failure was the missing module in `spool-init`. A follow-up could build and publish a monitoring image in CI, bind the same-release Compose and image digest in provenance, and deploy the pair by immutable digest with an import preflight.
 
 **Other operational follow-ups.** The VM3 central stack still needs a paired image and `compose.yaml` upgrade according to the operator's account. The VM2 host bundle `/opt/laia/monitoring/releases/20261106-e160756ab0be` still uses the old module paths as verified at A. Those surfaces are separate from the runner-checkout Compose used in the successful rerun. No VM3 receipt evidence was obtained in this backfill. [Interaction](interactions/2026-11-08.md)
+
+### Arrival-default correction — 2026-11-08T17:36:36.779644+00:00 — jnmonsanto
+
+Local arrival-default mismatch corrected: eight legal sources retained unless explicitly dropped. Deployment boundary remains: production was last observed serving a seven-source artifact; source fixes need new training/registration/image/Staging and reviewed production release. No newer live production check performed during implementation. No live GitHub variable setting inferred from local filenames. See November8 arrival-default interaction and final checkpoint.
+
+## Memory synchronization — 2026-11-09T01:20:30.595236+00:00 — jnmonsanto
+
+Refresh9November: notebook retains outputs in8code cells; latest recorded738passed21skipped12notebook-tests-deselected is not a clean full-suite result. README validation subsection still starts with earlier731/21 and lags newer recorded selection work. Baseline676-fit and expanded Delivery498073-fit/1320256-association-test workloads require measured capacity; hosted config is user-reported delivery.json, policy variable not freshly verified. Pinned artifact remains untracked in current checkout although enabled workflow requires tracked policy. No fixes/remote actions authorized or performed in this memory refresh.

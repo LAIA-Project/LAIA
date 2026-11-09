@@ -21,7 +21,9 @@ It includes:
   status and sparse expected-cell diagnostics.
 - Numeric Spearman correlations, including undefined constant correlations.
 - Training monthly/carrier/origin observed class proportions with support.
-- Evidence JSON/CSV/PNG exports and an optional manually reviewed raw shortlist.
+- Evidence JSON/CSV/PNG exports, an automatic versioned feature-selection policy
+  artifact with exploratory rankings/provenance, and an optional manually
+  reviewed raw shortlist.
 
 It does **not** fit a classifier, scaler, PCA or LDA; compute univariate model AUC;
 run feature/scaler/model tournaments, hyperparameter grids or predictive
@@ -87,6 +89,10 @@ configuration/base hashes, source/input SHA-256, sample/seed/scope, population
 counts, training date/class support, association/subgroup results and limitations.
 Input identities in local artifacts can be machine-specific absolute paths;
 shared documentation remains repository-relative. No raw flight rows exported.
+The notebook also writes `feature-selection-policy.json` automatically. It
+contains the versioned η²H/Cramér's-V scoring policy, configuration/input/source
+provenance and exploratory rankings/subsets for all twelve date/clock recipes.
+It is a policy/provenance artifact, not an automatic feature choice.
 
 Default review state is **unreviewed**. To export
 `reviewed-feature-shortlist.json`, fill `REVIEWER` and `FEATURE_DECISIONS` in the
@@ -109,6 +115,12 @@ Use explicit files in [`configs/training/`](../../configs/training/) and the
 - `representations` for numeric/all PCA or LDA.
 - `models`, fixed parameters/optional grids and declared sampling/classifier/final
   seeds.
+- Optional `feature_selection.policy_path` to pin a reviewed compatible notebook
+  artifact; include all eight legal sources and budget
+  `resources.max_feature_selection_tests`. Each existing recipe is retained and
+  gains a top-1…top-8 selector counterpart. Scores are recomputed on inner and
+  outer training rows and again for the development refit; Q4 is never used for
+  this scoring. `drop_sources` is incompatible with selection.
 
 The engine uses complete chronological procedures, aggregate macro-F1 and
 explicit optional quality minima, then one exact winner/refit. Predictive

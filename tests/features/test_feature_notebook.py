@@ -193,6 +193,10 @@ data.severity = train_only_severity
     assert len(evidence['raw_sources']) == 8
     assert len(evidence['subgroups']['FL_DATE']) == 12
     assert evidence['source_sha256']['notebooks/01_flight_feature_analysis.ipynb'] == before
+    policy = json.loads((output / 'feature-selection-policy.json').read_text())
+    assert policy['artifact_version'] == 1
+    assert policy['exploratory_results']['training_only'] is True
+    assert len(policy['exploratory_results']['encoding_scores']) == 12
     assert (output / 'training-associations.csv').is_file()
     assert (output / 'training-spearman-correlation.csv').is_file()
     assert len(list(output.glob('*.png'))) == 15

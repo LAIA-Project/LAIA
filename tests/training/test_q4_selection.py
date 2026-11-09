@@ -8,12 +8,12 @@ import pytest
 
 from laia_flights import training
 from laia_flights.features import load_config, with_profile
-from laia_flights.training.configuration import load_experiment_config
 from laia_flights.training.evaluation import evaluate
 from laia_flights.training.q4 import evaluate_population, metrics_from_matrix, prepare_population
 from tests.training.test_chronological_training import (
     population as population_fixture, inject_population, FakeClient)
 from scripts.tracking.mlflow_tracking import ExperimentTracking
+from tests.fixed_config import load_bounded_experiment_config
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def write_q4(path, rows, labels):
 
 @pytest.fixture
 def q4_config():
-    config = load_experiment_config('configs/training/delivery.json')
+    config = load_bounded_experiment_config()
     config['models'] = [
         dict(name='logistic', parameters={'max_iter': 1500}, search={'enabled': False, 'param_grid': {}}),
         dict(name='tree', parameters={'max_depth': 3}, search={'enabled': False, 'param_grid': {}})]
@@ -134,7 +134,7 @@ def test_streamed_metrics_match_batch_and_do_not_average_batch_f1(tmp_path, popu
     from laia_flights.training.configuration import configurations, fit_research
 
     rows, labels = population
-    config = load_experiment_config('configs/training/delivery.json')
+    config = load_bounded_experiment_config()
     spec = next(configurations(config, load_config()))
     spec['configuration']['max_batch_size'] = 7
     predictor = fit_research(rows, labels, spec)

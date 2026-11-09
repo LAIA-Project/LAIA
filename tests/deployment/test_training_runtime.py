@@ -31,7 +31,7 @@ def test_isolated_delivery_runtime_imports_and_preflights_all_models(tmp_path):
             shutil.copyfile(ROOT / 'scripts' / context / name, scripts / context / name)
     (tmp_path / 'configs/training').mkdir(parents=True)
     shutil.copyfile(ROOT / 'configs/flight_features.json', tmp_path / 'configs/flight_features.json')
-    for name in ('schema.json', 'delivery.json'):
+    for name in ('schema.json', 'baseline_delivery.json'):
         shutil.copyfile(ROOT / 'configs/training' / name, tmp_path / 'configs/training' / name)
     image = 'laia-stage6-training:' + uuid.uuid4().hex
     try:
@@ -42,7 +42,7 @@ def test_isolated_delivery_runtime_imports_and_preflights_all_models(tmp_path):
                   '--pids-limit', '256', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
                   '-e', 'HOME=/tmp', '-e', 'PYTHONPATH=/work', '-v', f'{tmp_path}:/work:ro', image]
         result = subprocess.run([*prefix, 'python', '-m', 'scripts.training.delivery',
-            '--training-config', 'configs/training/delivery.json', '--dry-run'],
+            '--training-config', 'configs/training/baseline_delivery.json', '--dry-run'],
             check=True, capture_output=True, text=True, timeout=60)
         plan = json.loads(result.stdout)
         assert plan['total_fits_upper_bound'] == 26 and plan['refits'] == 1
@@ -50,7 +50,7 @@ def test_isolated_delivery_runtime_imports_and_preflights_all_models(tmp_path):
 from laia_flights.models.registry import MODEL_NAMES, make_classifier
 from scripts.training.delivery import delivery_config
 from laia_flights.features import load_config
-config = delivery_config('configs/training/delivery.json', load_config())
+config = delivery_config('configs/training/baseline_delivery.json', load_config())
 assert len(MODEL_NAMES) == 14
 for name in MODEL_NAMES:
     make_classifier(name, {}, 42)

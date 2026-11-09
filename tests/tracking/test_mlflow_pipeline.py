@@ -130,7 +130,6 @@ def test_selection_publishes_exact_bundle_with_matching_runtime_config(tmp_path,
     predictor = joblib.load(output / 'predictor.joblib')  # only our own freshly trained fixture
     assert predictor.config == json.loads((output / 'feature_config.json').read_text())
     raw = {k: v for k, v in base.items() if k not in ('ARR_DELAY', 'CANCELLED', 'DIVERTED')}
-    del raw['CRS_ARR_TIME']
     response = create_app(predictor).test_client().post('/classify', json={'instances': [raw, raw]})
     assert response.status_code == 200
     assert response.json['classifications'] == list(predictor.predict([raw, raw]))

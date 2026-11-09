@@ -56,7 +56,7 @@ These validate configuration without reading BTS data, fitting or accessing MLfl
 
 ```bash
 python -m scripts.training.delivery \
-  --training-config configs/training/delivery.json --dry-run
+  --training-config configs/training/baseline_delivery.json --dry-run
 python -m scripts.training.run_experiments \
   --experiment configs/training/unified_training.json --dry-run
 ```

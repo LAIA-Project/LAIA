@@ -8,15 +8,16 @@ import pytest
 from laia_flights.serving.api import create_app
 from laia_flights.training.evaluation import chronological_folds
 from laia_flights.features import load_config
-from laia_flights.training.configuration import configurations, load_experiment_config
+from laia_flights.training.configuration import configurations
 from laia_flights.models.registry import MODEL_NAMES
 from laia_flights import training
 from scripts.tracking.mlflow_tracking import ExperimentTracking
+from tests.fixed_config import load_fixed_experiment_config
 
 
 @pytest.fixture
 def config():
-    value = load_experiment_config('configs/training/all_models.json')
+    value = load_fixed_experiment_config('configs/training/all_models.json')
     value['models'] = [dict(name='logistic', parameters={}, search=dict(enabled=True, param_grid={'C': [.1, 1]}))]
     value['representations'] = [dict(kind='none', scope='numeric')]
     value['features']['drop_sources'] = ['OP_UNIQUE_CARRIER', 'ORIGIN', 'DEST', 'FL_DATE', 'CRS_DEP_TIME', 'CRS_ARR_TIME']

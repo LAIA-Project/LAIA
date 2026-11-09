@@ -10,9 +10,10 @@ import pytest
 
 from laia_flights.features import load_config
 from laia_flights.models.registry import MODEL_NAMES
-from laia_flights.training.configuration import configurations, fit_research, load_experiment_config
+from laia_flights.training.configuration import configurations, fit_research
 from scripts.deployment.prepare_build_context import prepare_context
 from tests.models.test_research_experiments import data
+from tests.fixed_config import load_fixed_experiment_config
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -45,7 +46,7 @@ def runtime_image(tmp_path_factory):
 @pytest.mark.parametrize('name', sorted(MODEL_NAMES))
 def test_all_model_families_load_and_classify_in_actual_image(runtime_image, tmp_path, name):
     rows, labels = data.__wrapped__()
-    config = load_experiment_config(ROOT / 'configs/training/all_models.json')
+    config = load_fixed_experiment_config('configs/training/all_models.json')
     config['models'] = [dict(name=name, parameters={}, search=dict(enabled=False, param_grid={}))]
     config['features']['drop_sources'] = ['OP_UNIQUE_CARRIER', 'ORIGIN', 'DEST', 'FL_DATE', 'CRS_DEP_TIME']
     config['representations'] = [dict(kind='pca', scope='numeric', components=2)]

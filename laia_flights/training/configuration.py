@@ -13,7 +13,8 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.pipeline import make_pipeline
 
 from laia_flights.training.representations import FeatureRepresentation
-from laia_flights.features import extract_rows
+from laia_flights.features import extract_rows, fingerprint
+from laia_flights.features.selection import load_policy_artifact
 from laia_flights.features.study import adjusted_p_values, study_config
 from laia_flights.models.predictor import FlightPredictor
 from laia_flights.models.registry import (COVARIANCE_MODELS, DENSE_MODELS, DenseInput,
@@ -34,6 +35,15 @@ def validate_experiment_config(config):
     if len(names) != len(set(names)):
         raise ValueError('Model names must be unique; use separate files for parameter variants')
     config = deepcopy(config)
+    if config['feature_selection']['enabled']:
+        excluded = config['features']['drop_sources']
+        if excluded:
+            raise ValueError(
+                'Feature selection requires all eight raw source groups; '
+                f'drop_sources excludes {", ".join(excluded)} and excluded sources are never restored')
+        load_policy_artifact(
+            config['feature_selection']['policy_path'],
+            expected_classes=['on_time', 'moderate_delay', 'severe_delay'])
     validation = config['validation']
     if 'seed_count' in validation:
         if validation['seed_count'] > config['resources']['max_runs']:
@@ -90,6 +100,19 @@ def model_parameter_grid(model):
 
 def configurations(config, feature_config):
     grid = config['features']
+    selection = None
+    if config['feature_selection']['enabled']:
+        artifact, digest = load_policy_artifact(
+            config['feature_selection']['policy_path'],
+            expected_sources=sorted(
+                {feature['source'] for feature in feature_config['profiles'][
+                    feature_config['active_profile']]}),
+            expected_classes=feature_config['classes'],
+            expected_contract_sha256=fingerprint(feature_config))
+        selection = dict(
+            policy_path=config['feature_selection']['policy_path'],
+            policy_sha256=digest, policy=artifact['policy'],
+            provenance=artifact['provenance'])
     for model, date, clock, scale, representation in product(
             config['models'], grid['date_encodings'], grid['clock_encodings'],
             grid['numeric_scalers'], config['representations']):
@@ -105,6 +128,12 @@ def configurations(config, feature_config):
         settings['configuration'] = study_config(feature_config, date, clock,
                                                  drop_sources=grid['drop_sources'])
         yield settings
+        if selection is not None:
+            selected = deepcopy(settings)
+            selected['name'] += '/source-selection'
+            selected['feature_selection'] = deepcopy(selection)
+            selected['feature_selection']['enabled'] = True
+            yield selected
 
 
 class ResearchRepresentation(TransformerMixin, BaseEstimator):

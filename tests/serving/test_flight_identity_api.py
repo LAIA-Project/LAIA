@@ -12,7 +12,7 @@ from laia_flights.monitoring.store import MonitoringStore
 PREDICTION_TIME = datetime(2023, 3, 2, 10, tzinfo=timezone.utc)
 AS_OF = "2023-03-03T00:00:00Z"
 ROW = {"FL_DATE": "2023-03-02", "OP_UNIQUE_CARRIER": "AA", "ORIGIN": "JFK",
-       "DEST": "LAX", "CRS_DEP_TIME": 800, "CRS_ELAPSED_TIME": 350, "DISTANCE": 2475}
+       "DEST": "LAX", "CRS_DEP_TIME": 800, "CRS_ARR_TIME": 1050, "CRS_ELAPSED_TIME": 350, "DISTANCE": 2475}
 IDENTITY = {key: ROW[key] for key in ("FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME")}
 IDENTITY["OP_CARRIER_FL_NUM"] = "123"
 
@@ -57,7 +57,7 @@ def test_original_bts_aliases_retain_the_same_canonical_identity(tmp_path):
     predictor = CapturingPredictor()
     row = {"FlightDate": ROW["FL_DATE"], "Reporting_Airline": "AA",
            "Flight_Number_Reporting_Airline": "00123", "Origin": "JFK", "Dest": "LAX",
-           "CRSDepTime": 800, "CRSElapsedTime": 350, "Distance": 2475}
+           "CRSDepTime": 800, "CRSArrTime": 1050, "CRSElapsedTime": 350, "Distance": 2475}
     response = client_for(store, predictor).post("/classify", json={"instances": [row]})
     assert response.status_code == 200
     assert predictor.calls == [[ROW]]

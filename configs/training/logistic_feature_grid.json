@@ -5,7 +5,7 @@
     "date_encodings": ["numeric", "categorical", "cyclic", "cyclic_trend"],
     "clock_encodings": ["numeric", "categorical", "cyclic"],
     "numeric_scalers": ["standard", "robust", "maxabs"],
-    "drop_sources": ["CRS_ARR_TIME"]
+    "drop_sources": []
   },
   "representations": [{"kind": "none", "scope": "numeric"}],
   "validation": {
@@ -14,6 +14,15 @@
     "seeds": [42, 43, 44, 45, 46],
     "max_per_split": 10000
   },
-  "resources": {"max_dense_bytes": 268435456, "max_runs": 180},
+  "resources": {
+    "max_dense_bytes": 268435456,
+    "max_runs": 360,
+    "max_fits": 23400,
+    "max_feature_selection_tests": 198000
+  },
+  "feature_selection": {
+    "enabled": true,
+    "policy_path": "configs/training/policies/feature-selection-policy.json"
+  },
   "export_models": false
 }

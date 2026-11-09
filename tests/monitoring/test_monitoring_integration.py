@@ -32,7 +32,7 @@ class Predictor:
 
 def flight(hour=800, **changes):
     return dict(FL_DATE="2023-03-02", OP_UNIQUE_CARRIER="AA", ORIGIN="JFK", DEST="LAX",
-                CRS_DEP_TIME=hour, CRS_ELAPSED_TIME=350, DISTANCE=2475, **changes)
+                CRS_DEP_TIME=hour, CRS_ARR_TIME=1050, CRS_ELAPSED_TIME=350, DISTANCE=2475, **changes)
 
 
 def monitored(store, predictor=None):

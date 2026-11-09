@@ -49,6 +49,36 @@ groups (including arrival) use the same `drop_sources` exclusion mechanism.
 Different hyperparameters may win for the same procedure in different outer folds.
 That is nested validation, not a global grid tuned on future outer labels.
 
+## Fold-local source selection (explicit per-configuration switch)
+
+The notebook exports a versioned `feature-selection-policy.json` with exploratory
+rankings/provenance. Training does not consume an artifact just because it is
+present: every configuration must declare `feature_selection.enabled`; with `true`
+add `policy_path` and set `resources.max_feature_selection_tests`. The path must point to a valid artifact
+compatible with all eight raw sources and the required classes. Missing/invalid/
+incompatible artifacts fail closed. Selection cannot be combined with
+`drop_sources`; it never restores an excluded field. `enabled: false` leaves
+candidate generation fixed-only.
+
+The scorer uses numeric η²H and bias-corrected Cramér’s V, averages cyclic
+coordinate pairs before logical source components, ranks midpoints separately
+within statistic families, and treats valid zeros as zero points. Four
+configurable whole-date blocks use a common deterministic balanced subsample
+size, the minimum class count across all blocks, with no minimum-support gate,
+pooling, or extra BH vote. Sparse-cell diagnostics are warnings; mathematical
+undefinedness is a hard scoring failure. The block mean, sample SD and
+`max(0, mean - λ·SD)` stability contribute equally to total source score.
+
+For each configured recipe an unchanged baseline and selector counterpart are
+evaluated. Each inner training split recomputes source scores without seeing its
+validation dates, then jointly searches top-1…top-8 sources and all model
+parameters. Complete candidates rank by macro-F1, delay precision, severe
+recall, fewer sources, then deterministic candidate ID. Outer and final
+development selection independently recompute rankings; Q4 is inference-only.
+Reports/MLflow include source score traces, feature-count curves/frequencies,
+artifact checksum and provenance. Dry-run budgets include added candidates,
+fits and association tests; limits are never increased automatically.
+
 ## Exact chronology and seeds
 
 1. For each sampling seed, stream the same common eligible-input population for

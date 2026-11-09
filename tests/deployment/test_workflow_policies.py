@@ -48,8 +48,14 @@ def test_delivery_requires_tested_same_repository_push():
 def test_delivery_uses_explicit_configurable_engine_and_exact_selected_artifacts():
     delivery = workflow("2_delivery.yml")["jobs"]["deliver"]
     assert delivery["env"]["LAIA_TRAINING_CONFIG"] == "${{ vars.LAIA_TRAINING_CONFIG }}"
+    assert delivery["env"]["LAIA_FEATURE_SELECTION_POLICY"] == (
+        "${{ vars.LAIA_FEATURE_SELECTION_POLICY }}")
     text = (ROOT / ".github/workflows/2_delivery.yml").read_text()
     assert "scripts.training.delivery --training-config" in text
+    assert '--feature-selection-policy "$LAIA_FEATURE_SELECTION_POLICY"' in text
+    assert 'git ls-files --error-unmatch "$POLICY_PATH"' in text
+    assert 'cp "$POLICY_PATH" "$TRAIN_DIR/$POLICY_PATH"' in text
+    assert "configs/feature_selection_artifact.schema.json" in text
     assert "--dry-run" in text
     assert "train_candidates" not in text and "categorical_robust" not in text
     assert "configs/training/schema.json" in text

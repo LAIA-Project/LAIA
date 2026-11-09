@@ -9,13 +9,13 @@ from laia_flights.features import load_config
 from scripts.training.train_flights import train
 
 FIELDS = ("FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME",
-          "CRS_ELAPSED_TIME", "DISTANCE", "ARR_DELAY", "CANCELLED", "DIVERTED")
+          "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE", "ARR_DELAY", "CANCELLED", "DIVERTED")
 
 
 def fixture_rows():
     """Deterministic rows covering all three classes in train and validation periods."""
     routes = (("AA", "JFK", "LAX", 350, 2475), ("DL", "ATL", "ORD", 125, 606))
-    return [dict(zip(FIELDS, (day, *route[:3], 600 + 100 * i, *route[3:], delay, 0, 0)))
+    return [dict(zip(FIELDS, (day, *route[:3], 600 + 100 * i, 1000 + 100 * i, *route[3:], delay, 0, 0)))
             for day in ("2022-02-01", "2022-06-15", "2023-02-01")
             for route in routes for i, delay in enumerate((-5, 30, 90))]
 

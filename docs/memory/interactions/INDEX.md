@@ -1,5 +1,30 @@
 # Chronological interaction index
 
+- 2026-11-08T22:50:01+00:00 — jnmonsanto — f65471d6-feature-selection-log-225001:
+  [November8](2026-11-08.md); recorded the failed context-match patch attempt
+  (no change), subsequent tail/index reads, and successful final log reconciliation.
+
+- 2026-11-08T22:49:19+00:00 (reconciled; correction's original time unavailable) — jnmonsanto — f65471d6-feature-selection-time-224919:
+  [November8](2026-11-08.md); recorded the final wording correction's timestamp.
+
+- 2026-11-08T22:49:19+00:00 (recorded; correction's original time unavailable) — jnmonsanto — f65471d6-feature-selection-wording-2249:
+  [November8](2026-11-08.md); corrected final-test wording to distinguish the
+  included known notebook-output failure from the broad pass's deselection.
+
+- 2026-11-08T22:48:41+00:00 — jnmonsanto — f65471d6-feature-selection-check-224841:
+  [November8](2026-11-08.md); append-only post-log verification confirms
+  41 tracked modifications, 14 untracked paths, empty index, no special flags,
+  clean whitespace check, snapshot present, and pytest scratch directories gone.
+
+- 2026-11-08T22:47:46+00:00 (recorded; restatement's original time unavailable) — jnmonsanto — f65471d6-feature-selection-final-224746:
+  [November8](2026-11-08.md); completed fold-local feature selection with
+  244 related regressions passing, one known notebook-output assertion excluded,
+  lint/types/whitespace passing, and dirty local work preserved.
+
+- 2026-11-08T17:06:18.294+00:00 — jnmonsanto — f65471d6-report-branch:
+  [November8](2026-11-08.md); local docs/intermediate-delivery-report created
+  from live origin/develop 760b4a3; earlier c2105c7 publication backfilled.
+
 - 2026-11-08T04:10:50.116+00:00 — jnmonsanto — f65471d6-publish-041050:
   [November8](2026-11-08.md); all three pending memory files approved for
   commit/push with existing develop merge; outcome pending at cutoff.
@@ -413,3 +438,49 @@ No fetch/pull/commit/PR/merge was performed during memory setup. Therefore this 
 
 
 - 2026-11-08T16:44:21+00:00 — Bruno Su Du (BrunoSuDu) — [VM2 backfill publication approval](2026-11-08.md#monitoring-vm2-20261108-publish--bruno-su-du-brunosudu). Exact ten-path Conventional Commit and task-branch push with a PR to develop approved. Results pending the recorded cutoff and next-interaction backfill.
+
+- 2026-11-08T17:15:50.624896+00:00 — jnmonsanto — `readme-audit-20261108`: README/access/architecture audit, verified production health and GitHub deployment; documentation-only changes and checkpoint. [Daily record](2026-11-08.md). Intake initially identity pending; confirmed jnmonsanto in same exchange.
+
+### Feature-analysis export documentation — 2026-11-08T17:18:23.195939+00:00 — jnmonsanto
+
+README export explanation follow-up — `readme-feature-exports-20261108`; see daily record. Exact notebook export names and setup documented; no execution/deployment.
+
+- 2026-11-08T17:22:47.549958+00:00 — jnmonsanto — Group-first README layout; student numbers pending requester answer; daily record.
+
+### Arrival-default correction — 2026-11-08T17:36:36.779644+00:00 — jnmonsanto
+
+Arrival-default implementation audit: explicit jnmonsanto correction supersedes historical no-arrival policy; source defaults and regression coverage corrected,731passed21skipped. See daily `Arrival-default implementation audit` and checkpoint records.
+
+### README arrival/API reconciliation — 2026-11-08T17:42:20.440056+00:00 — jnmonsanto
+
+README arrival/API reconciliation; see today's daily entry and readme-arrival-api checkpoint.
+
+## Reconciliation index — 9 November 2026 — jnmonsanto
+
+Chronological navigation for recent records not previously indexed here. Source
+entries remain append-only in [November8](2026-11-08.md), including their explicit
+November9 timestamps. This index does not relocate them or fabricate transcripts.
+
+| Original time (Europe/Lisbon) | Source entry / change |
+| --- | --- |
+| Nov8 23:21:49 | Export-to-training linkage check: feature-contract compatibility binding; affected46passed after fixture correction |
+| Nov8 23:31:17 | Mandatory enabled switch; explicit false allowed;738passed21skipped12deselected recorded |
+| Nov8 23:59:44 | Configuration names swapped: delivery full sweep, baseline bounded at that stage |
+| Nov9 00:23:26 | Baseline finalized:45procedures/676fits,3seeds,robust,no grid,no selector; delivery remains full sweep |
+| Nov9 00:53:29 | README expanded with algorithm/formulas/config variables/data-split rationale and future roadmap |
+| Nov9 01:04:52 | Student-number column removed temporarily |
+| Nov9 01:13:23 | Roster number/class fields restored for three supplied members |
+| Nov9 01:16:57 | Miguel's number/class supplied; roster complete |
+
+Incoming entries after23:21 contain summary-only final replies; exact wording is
+not available in this chat and has not been reconstructed. November8 wording/
+timestamp-correction entries remain in their original append order, which is not
+strict chronological order. Original source times govern this reconciliation.
+
+- 2026-11-09T01:20:30.595236+00:00 — jnmonsanto — [memory-sync-20261109](2026-11-09.md): source/config/notebook/README
+  and recent contributions reconciled; [refresh](../REFRESH_2026-11-09.md), checkpoint,
+  current-state override and evidence limitations saved. No fetch/source/test/remote writes.
+
+- 2026-11-09T01:36:36.319330+00:00 — jnmonsanto — [LNCS report creation](2026-11-09.md):26-page report/TeX/OverleafZIP completed and layout-verified; browser editor inaccessible, no external edits.
+
+- 2026-11-09T01:46:00+00:00 — jnmonsanto — [memory sync and commit preparation](2026-11-09.md): drift check, commit-prep snapshot, disclosed in-process hash of the credential file (not printed or stored), placement corrections for Nov9 entries stored in the Nov8 file. Commit pending approval.

@@ -14,10 +14,11 @@ from laia_flights.features import load_config
 from laia_flights.models.predictor import FlightPredictor
 from laia_flights.models.registry import (DenseInput, FisherLDA, LightGBMClassifier,
     MahalanobisCentroid, MinimumDistanceCentroid, MODEL_NAMES, XGBoostClassifier)
-from laia_flights.training.configuration import ResearchRepresentation, configurations, fit_research, load_experiment_config
+from laia_flights.training.configuration import ResearchRepresentation, configurations, fit_research
 from laia_flights.training.representations import FeatureRepresentation
 from scripts.deployment.prepare_build_context import prepare_context
 from tests.models import test_research_experiments
+from tests.fixed_config import load_fixed_experiment_config
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.mark.parametrize('name', sorted(MODEL_NAMES))
 def test_legacy_flight_artifact_paths_load_in_recursive_runtime_context(name, tmp_path, monkeypatch):
     rows, labels = test_research_experiments.data.__wrapped__()
-    config = load_experiment_config(ROOT / 'configs/training/all_models.json')
+    config = load_fixed_experiment_config('configs/training/all_models.json')
     config['models'] = [{'name': name, 'parameters': {}}]
     config['features']['drop_sources'] = ['OP_UNIQUE_CARRIER', 'ORIGIN', 'DEST', 'FL_DATE', 'CRS_DEP_TIME']
     config['representations'] = [dict(kind='pca', scope='numeric', components=2)]

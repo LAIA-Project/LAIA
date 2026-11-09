@@ -24,8 +24,8 @@ config and rejects mismatches.
 
 | File | Intended use | Current maximum fits |
 | --- | --- | ---: |
-| [delivery.json](../../configs/training/delivery.json) | One fixed categorical/categorical/robust logistic procedure, five seeds, exact winner export | 26 |
-| [baseline_delivery.json](../../configs/training/baseline_delivery.json) | Logistic C grid, all date/clock/scaler options, scheduled arrival, no projection/numeric-full PCA/LDA, five seeds, winner export | 60,010 |
+| [baseline_delivery.json](../../configs/training/baseline_delivery.json) | Fixed logistic; 3 date × 3 clock encodings × 5 projections (45), robust scaler, no grid search, three seeds, no notebook export, winner export | 676 |
+| [delivery.json](../../configs/training/delivery.json) | Logistic C grid, all date/clock/scaler options and projections, fixed plus selector recipes with the notebook export, five seeds, winner export | 498,073 |
 | [unified_training.json](../../configs/training/unified_training.json) | Four models with nested grids, pooled development; no export | 925 |
 | [logistic_feature_grid.json](../../configs/training/logistic_feature_grid.json) | 36 date/clock/scaler procedures, no projection/export | 900 |
 | [all_models.json](../../configs/training/all_models.json) | 14 models x 5 representation choices, fixed parameters, export | 1,751 |
@@ -37,7 +37,7 @@ model name: list the 14 names explicitly. Research examples are not automaticall
 Delivery-ready: explicit export/selection/max_fits admission is still required.
 
 The requested [baseline release guide](6_BASELINE_DELIVERY.md) explains how to
-select `baseline_delivery.json` through the existing trusted develop-push chain
+select `delivery.json` through the existing trusted develop-push chain
 and exact MLflow/Staging identity checks. It reports delayed-warning precision
 but imposes no floor; macro-F1 ranks complete procedures.
 
@@ -50,8 +50,9 @@ but imposes no floor; macro-F1 ranks complete procedures.
 | `features` | Lists of date/clock/scaler alternatives and one whole-source drop set |
 | `representations` | Nonempty `none`/`pca`/`lda` alternatives, projection scope/components |
 | `validation` | Period, five chronological outer folds, sampling seeds, classifier/final seeds, sample cap and inner folds |
+| `feature_selection` | Required. `enabled` (boolean) declares whether the run must use the notebook export; `policy_path` (required when enabled, forbidden when disabled) pins the exact versioned artifact |
 | `selection` | Macro-F1 ranking, explicit optional quality minima and optional Q4 finalist comparison (required for Delivery) |
-| `resources` | Dense-array, procedure/fit, and optional between-fit time budgets |
+| `resources` | Dense-array, procedure/fit, optional association-test, and optional between-fit time budgets |
 | `export_models` | Whether to final-search/refit/export one aggregate winner |
 
 Unknown structural keys are rejected. JSON schema is followed by semantic and
@@ -76,8 +77,8 @@ set `"drop_sources": ["CRS_ARR_TIME"]`; to retain all sources, use `[]`.
 The former `include_arrival` key is no longer accepted; migrate `[false]` by
 adding `CRS_ARR_TIME` to the drop list, and `[true]` by leaving it out.
 For former `[false, true]` comparisons, use separate files with those two drop
-sets. Other shipped examples retain their prior no-arrival recipe via explicit
-exclusion; `baseline_delivery.json` retains all sources.
+sets. All shipped training configurations now retain every legal source by default.
+For a deliberate ablation, list only the sources you intend to exclude.
 
 Carrier/airports stay nominal one-hot categories. Raw HHMM is parsed, not used as
 an artificial continuous distance. Departure is origin-local and arrival
@@ -86,11 +87,12 @@ destination-local; subtracting them does not give duration. Use published
 conversion. Configurable recipes omit year; `cyclic_trend` supplies a distinct,
 explicit ordinal trend. Day-of-month cycles use the actual month's length.
 
-The frozen recipe has 10 logical features: carrier, origin, destination, duration,
-distance, month, day-of-month, day-of-week, departure-hour, departure-minute. Eight
-are categorical; only duration/distance receive robust scaling. Encoded column
-counts depend on training-fold vocabulary. Scheduled arrival adds another source,
-not an actual outcome. Tail number/actual timings/delay causes are not cleared.
+The default categorical/robust recipe has 12 logical features: carrier, origin,
+destination, duration, distance, month, day-of-month, day-of-week, departure-hour,
+departure-minute, arrival-hour and arrival-minute. Ten are categorical; only
+duration/distance receive robust scaling. Encoded column counts depend on the
+training-fold vocabulary. Scheduled arrival is known before departure; actual
+arrival, tail assignment and delay causes are not cleared predictors.
 
 The common sampling population currently requires valid scheduled arrival even
 for procedures that omit it. This is a documented population constraint, not
@@ -229,20 +231,59 @@ equality passes.
 Delivery rejects missing explicit `selection`/`minimum`; research normalizes an
 omitted selection to macro-F1/no floors. Neither is a production-quality claim.
 
-`max_runs` bounds seed/procedure pairs; `max_fits` bounds outer/inner/final-search/
-refit attempts and is mandatory for search and Delivery. `max_dense_bytes`
+`max_runs` bounds seed/procedure pairs, including each selector counterpart.
+`max_fits` bounds outer/inner/final-search/refit attempts and is mandatory for
+search and Delivery. When `feature_selection` is enabled,
+`resources.max_feature_selection_tests` is required and bounds raw-coordinate
+association tests, including their block repetitions and nested/refit searches.
+Dry-run reports both expanded fit and association-test upper bounds; neither cap
+is automatically increased. `max_dense_bytes`
 guards specific dense arrays/workspaces, **not total RSS**. Optional
 `estimated_seconds_per_fit` supplies a planning estimate; `max_seconds` checks
 between fits and Q4 scan/inference batches and cannot interrupt native code. CPU GPU-device overrides are
 rejected for supported boosting runtime.
 
+Every training configuration must declare `feature_selection.enabled`; omitting the
+block fails validation. All shipped configurations set `enabled: true` and pin the
+notebook export. Set `enabled: false` (without `policy_path`) to run fixed recipes
+only. The notebook exports `feature-selection-policy.json`
+with its descriptive evidence; copy the reviewed artifact under
+`configs/training/policies/` and pin its exact path. The project baseline already
+does this for the notebook export from 2026-11-08 at 23:04; it does not require
+creating another experiment configuration. For other opt-in experiments:
+
+```json
+"feature_selection": {
+  "enabled": true,
+  "policy_path": "configs/training/policies/feature-selection-policy.json"
+},
+"resources": {
+  "max_fits": 2000,
+  "max_feature_selection_tests": 100000
+}
+```
+
+This is an excerpt to merge into a complete training configuration. Admission
+accepts policy filenames directly under `configs/training/` or its `policies/`
+subdirectory; the subdirectory keeps policy artifacts separate from experiment
+JSON files during CI schema validation.
+It fails for a missing/invalid artifact, class/source incompatibility, an artifact
+exported for a different feature contract (`configs/flight_features.json` changed
+since the notebook ran; rerun the notebook and re-pin), or any
+`drop_sources` exclusion; the selector never resurrects an excluded source.
+With `enabled: false` the fixed procedures and fit behavior are unchanged.
+For Delivery, explicitly pass the same path with
+`--feature-selection-policy` and configure repository variable
+`LAIA_FEATURE_SELECTION_POLICY` to match it exactly. See
+[feature and training usage](2_FEATURES_AND_TRAINING.md#optional-fold-local-source-selection).
+
 Dry-run every changed file:
 
 ```bash
 python -m check_jsonschema --schemafile configs/training/schema.json \
-  configs/training/delivery.json
+  configs/training/baseline_delivery.json
 python -m scripts.training.delivery \
-  --training-config configs/training/delivery.json --dry-run
+  --training-config configs/training/baseline_delivery.json --dry-run
 ```
 
 See [training](2_FEATURES_AND_TRAINING.md) for fitting/ranking/export and

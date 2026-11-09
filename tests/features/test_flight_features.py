@@ -21,7 +21,7 @@ def config():
 @pytest.fixture
 def flight():
     return dict(FL_DATE="2022-01-31", OP_UNIQUE_CARRIER="AA", ORIGIN="JFK",
-                DEST="LAX", CRS_DEP_TIME=2355, CRS_ELAPSED_TIME=350, DISTANCE=2400)
+                DEST="LAX", CRS_DEP_TIME=2355, CRS_ARR_TIME=1050, CRS_ELAPSED_TIME=350, DISTANCE=2400)
 
 
 @pytest.mark.parametrize("field,value", [
