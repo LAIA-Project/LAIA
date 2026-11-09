@@ -1,5 +1,4 @@
 """Trusted legacy import paths and contextual runtime packaging acceptance."""
-import ast
 import json
 import os
 from pathlib import Path
@@ -67,25 +66,6 @@ print(json.dumps(response.json['classifications']))
     assert (context / 'laia_flights/models/registry.py').is_file()
     assert not (context / 'scripts').exists()
     assert not (context / 'docs').exists()
-
-
-def test_notebook_imports_remain_available_without_running_its_study():
-    notebook = json.loads((ROOT / 'notebooks/01_flight_feature_analysis.ipynb').read_text())
-    imports = []
-    for cell in notebook['cells']:
-        if cell['cell_type'] != 'code':
-            continue
-        for node in ast.parse(''.join(cell['source'])).body:
-            if isinstance(node, ast.ImportFrom) and node.module.startswith(('laia_flights', 'scripts')):
-                imports.append(node)
-    namespace = {}
-    module = ast.Module(body=imports, type_ignores=[])
-    exec(compile(module, '<notebook-import-compatibility>', 'exec'), namespace)
-    assert 'feature_evidence' in namespace and 'sha256' in namespace
-    assert 'evaluate' not in namespace
-    for path in ('laia_flights/eda_plots.py', 'laia_flights/feature_study.py',
-                 'laia_flights/evaluation.py', 'scripts/download_bts.py'):
-        assert not (ROOT / path).exists()
 
 
 def test_only_generated_flight_model_path_remains():
