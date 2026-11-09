@@ -484,3 +484,5 @@ strict chronological order. Original source times govern this reconciliation.
 - 2026-11-09T01:36:36.319330+00:00 — jnmonsanto — [LNCS report creation](2026-11-09.md):26-page report/TeX/OverleafZIP completed and layout-verified; browser editor inaccessible, no external edits.
 
 - 2026-11-09T01:46:00+00:00 — jnmonsanto — [memory sync and commit preparation](2026-11-09.md): drift check, commit-prep snapshot, disclosed in-process hash of the credential file (not printed or stored), placement corrections for Nov9 entries stored in the Nov8 file. Commit pending approval.
+
+- 2026-11-09T11:16Z — Miguel Santos (name supplied; GitHub username unconfirmed) — [miguel-santos-20261109-backfill](2026-11-09.md): backfilled the commit b71be3d (`test(notebook): remove notebook tests from the CI suite`, pushed to docs/intermediate-delivery-report) and logged the user's statement that LAIA_TRAINING_CONFIG exists (unverified by Claude). Note: this requester's exchanges 16-24 (CI failure, Python 3.10 .venv rebuild, notebook restore, notebook-test removal) occurred on 2026-11-09 but are in [2026-11-08.md](2026-11-08.md); not moved, append-only.
