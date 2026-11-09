@@ -186,6 +186,18 @@
         "source": "CRS_DEP_TIME",
         "extract": "minute",
         "encoding": "categorical"
+      },
+      {
+        "name": "arrival_hour",
+        "source": "CRS_ARR_TIME",
+        "extract": "hour",
+        "encoding": "categorical"
+      },
+      {
+        "name": "arrival_minute",
+        "source": "CRS_ARR_TIME",
+        "extract": "minute",
+        "encoding": "categorical"
       }
     ],
     "numeric": [

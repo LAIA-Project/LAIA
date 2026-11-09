@@ -3,10 +3,25 @@
   "title": "LAIA configurable chronological training matrix",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "models", "features", "representations", "validation", "resources", "export_models"],
+  "required": ["version", "models", "features", "representations", "validation", "resources", "export_models", "feature_selection"],
   "properties": {
     "version": {"const": 1},
     "export_models": {"type": "boolean"},
+    "feature_selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "policy_path": {
+          "type": "string",
+          "pattern": "^configs/training/(policies/)?[A-Za-z0-9_.-]+\\.json$"
+        }
+      },
+      "if": {"properties": {"enabled": {"const": true}}},
+      "then": {"required": ["policy_path"]},
+      "else": {"not": {"required": ["policy_path"]}}
+    },
     "selection": {
       "type": "object", "additionalProperties": false, "required": ["metric", "minimum"],
       "properties": {
@@ -95,9 +110,20 @@
         "max_dense_bytes": {"type": "integer", "minimum": 1},
         "max_runs": {"type": "integer", "minimum": 1},
         "max_fits": {"type": "integer", "minimum": 1},
+        "max_feature_selection_tests": {"type": "integer", "minimum": 1},
         "max_seconds": {"type": "number", "exclusiveMinimum": 0},
         "estimated_seconds_per_fit": {"type": "number", "exclusiveMinimum": 0}
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"feature_selection": {"properties": {"enabled": {"const": true}}}}},
+      "then": {
+        "properties": {
+          "resources": {"required": ["max_feature_selection_tests"]}
+        }
+      }
+    }
+  ]
 }

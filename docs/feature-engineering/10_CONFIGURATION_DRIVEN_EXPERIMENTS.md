@@ -8,17 +8,17 @@ with an explicitly selected export-enabled file.
 
 ## What was frozen, and where it is called
 
-The numbered Delivery chain below describes the historical freeze. Stage6
-supersedes its automated fixed-policy steps: `scripts.training.delivery` now
-selects an aggregate winner using the chosen training JSON. The local frozen
-baseline/existing artifact semantics remain unchanged.
+The source default was revised on 8 November to include all eight legal source
+groups, including scheduled arrival. Existing fitted models keep their embedded
+configurations. `scripts.training.delivery` selects an aggregate winner using the
+chosen training JSON; the old fixed-policy trainer remains a legacy reference.
 
 The [frozen baseline](9_FROZEN_BASELINE_CONFIGURATION.md) is a default and an
 explicit training policy, not a filesystem lock or cryptographically immutable
 recipe:
 
 1. [`flight_features.json`](../../configs/flight_features.json) selects
-   `active_profile: categorical_robust` and defines the ten logical features.
+   `active_profile: categorical_robust` and defines twelve logical features, including scheduled arrival hour/minute.
 2. [`features.py`](../../laia_flights/features/__init__.py) exposes `FROZEN_PROFILE` and
    extracts/validates raw inputs from the selected profile.
 3. [`model.fit_baseline`](../../laia_flights/models/predictor.py) recognizes that profile
@@ -31,9 +31,11 @@ recipe:
 5. [`train_candidates.py`](../../scripts/training/train_candidates.py) admits only
    `frozen-logistic-cv` and the frozen active profile. It calls the same fit helper
    inside each chronological fold and for the final refit. Its dummy is diagnostic.
-6. [Delivery](../../.github/workflows/2_delivery.yml) invokes that trainer and
-   verifies frozen profile/model/scaler before packaging the exported bundle.
-   Existing Staging and production promotion serve the exact admitted artifact.
+6. [Delivery](../../.github/workflows/2_delivery.yml) invokes
+   `scripts.training.delivery` and the shared configurable training engine, not
+   the legacy trainer. It includes every source unless the selected JSON lists
+   it in `drop_sources`, and packages the exact winning predictor/configuration.
+   Staging and production promotion serve that admitted artifact.
 
 Changing the production JSON, helper constants or training policy is a reviewed
 recipe revision, not a research experiment. The runtime configuration fingerprint
@@ -308,7 +310,14 @@ uv pip install --python .laia-venv/bin/python -r requirements-experiments.txt
   lineage and registers just the selected winner; it does not approve a Staging
   alias, mutate the main feature JSON or deploy. All families are locally
   trainable and serializable; they are
-  **not automatically admitted by the current frozen Delivery policy**.
+  not selected automatically by a shipped config.
+
+Fold-local raw-source selection is an explicit per-configuration switch,
+`feature_selection.enabled` (mandatory), plus `policy_path` when enabled. See the [training guide](../model-development/0_CONFIGURABLE_TRAINING.md)
+for the versioned notebook artifact, family-specific scores, inner-fold
+top-1…top-8 search, strict all-source compatibility and expanded fit/association
+budgets. The original unselected procedure remains alongside each selector
+counterpart, and Q4 remains excluded from source ranking and tuning.
 
 This implementation is locally validated with synthetic fixtures. No new
 real-flight model-quality study is established by adding this runner.

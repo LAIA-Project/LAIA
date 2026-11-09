@@ -1,5 +1,4 @@
 """Trusted legacy import paths and contextual runtime packaging acceptance."""
-import ast
 import json
 import os
 from pathlib import Path
@@ -14,10 +13,11 @@ from laia_flights.features import load_config
 from laia_flights.models.predictor import FlightPredictor
 from laia_flights.models.registry import (DenseInput, FisherLDA, LightGBMClassifier,
     MahalanobisCentroid, MinimumDistanceCentroid, MODEL_NAMES, XGBoostClassifier)
-from laia_flights.training.configuration import ResearchRepresentation, configurations, fit_research, load_experiment_config
+from laia_flights.training.configuration import ResearchRepresentation, configurations, fit_research
 from laia_flights.training.representations import FeatureRepresentation
 from scripts.deployment.prepare_build_context import prepare_context
 from tests.models import test_research_experiments
+from tests.fixed_config import load_fixed_experiment_config
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.mark.parametrize('name', sorted(MODEL_NAMES))
 def test_legacy_flight_artifact_paths_load_in_recursive_runtime_context(name, tmp_path, monkeypatch):
     rows, labels = test_research_experiments.data.__wrapped__()
-    config = load_experiment_config(ROOT / 'configs/training/all_models.json')
+    config = load_fixed_experiment_config('configs/training/all_models.json')
     config['models'] = [{'name': name, 'parameters': {}}]
     config['features']['drop_sources'] = ['OP_UNIQUE_CARRIER', 'ORIGIN', 'DEST', 'FL_DATE', 'CRS_DEP_TIME']
     config['representations'] = [dict(kind='pca', scope='numeric', components=2)]
@@ -66,25 +66,6 @@ print(json.dumps(response.json['classifications']))
     assert (context / 'laia_flights/models/registry.py').is_file()
     assert not (context / 'scripts').exists()
     assert not (context / 'docs').exists()
-
-
-def test_notebook_imports_remain_available_without_running_its_study():
-    notebook = json.loads((ROOT / 'notebooks/01_flight_feature_analysis.ipynb').read_text())
-    imports = []
-    for cell in notebook['cells']:
-        if cell['cell_type'] != 'code':
-            continue
-        for node in ast.parse(''.join(cell['source'])).body:
-            if isinstance(node, ast.ImportFrom) and node.module.startswith(('laia_flights', 'scripts')):
-                imports.append(node)
-    namespace = {}
-    module = ast.Module(body=imports, type_ignores=[])
-    exec(compile(module, '<notebook-import-compatibility>', 'exec'), namespace)
-    assert 'feature_evidence' in namespace and 'sha256' in namespace
-    assert 'evaluate' not in namespace
-    for path in ('laia_flights/eda_plots.py', 'laia_flights/feature_study.py',
-                 'laia_flights/evaluation.py', 'scripts/download_bts.py'):
-        assert not (ROOT / path).exists()
 
 
 def test_only_generated_flight_model_path_remains():

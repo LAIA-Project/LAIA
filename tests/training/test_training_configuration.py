@@ -6,15 +6,16 @@ import pytest
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 from laia_flights.features import load_config
-from laia_flights.training.configuration import (load_experiment_config, model_parameter_grid,
+from laia_flights.training.configuration import (model_parameter_grid,
                                   validate_experiment_config)
 from laia_flights.models.registry import FisherLDA, make_classifier
 from scripts.training.run_experiments import experiment_plan
+from tests.fixed_config import load_fixed_experiment_config
 
 
 @pytest.fixture
 def config():
-    return load_experiment_config('configs/training/logistic_feature_grid.json')
+    return load_fixed_experiment_config('configs/training/logistic_feature_grid.json')
 
 
 @pytest.mark.parametrize('count', [5, 10, 20])
@@ -121,7 +122,7 @@ def test_lightgbm_adapter_preserves_native_probabilities_and_label_order(monkeyp
 
 
 def test_search_settings_plan_nested_workload():
-    config = load_experiment_config('configs/training/unified_training.json')
+    config = load_fixed_experiment_config('configs/training/unified_training.json')
     assert config['validation']['seeds'] == [42, 43, 44, 45, 46]
     _, plan = experiment_plan(config, load_config())
     assert plan['seed_candidate_runs'] == 20

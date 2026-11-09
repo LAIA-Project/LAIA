@@ -96,7 +96,7 @@ class FeatureRepresentation(BaseEstimator, TransformerMixin):
 
 
 def fit_frozen_baseline(records, labels, config):
-    """Retain the exact frozen logistic fit until selectable Delivery is approved."""
+    """Fit the explicit categorical/robust reference config, including its chosen sources."""
     if set(labels) != set(config['classes']):
         raise ValueError('All three training classes are required')
     run_config = deepcopy(config)

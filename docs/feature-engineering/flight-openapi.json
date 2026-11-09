@@ -31,6 +31,20 @@
                           "oneOf": [
                             {
                               "required": [
+                                "CRS_ARR_TIME"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "CRSArrTime"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "oneOf": [
+                            {
+                              "required": [
                                 "CRS_DEP_TIME"
                               ]
                             },
@@ -127,6 +141,18 @@
                         }
                       ],
                       "properties": {
+                        "CRS_ARR_TIME": {
+                          "type": "integer",
+                          "description": "Scheduled destination-local clock; not an actual arrival outcome. Integral HHMM; minute part <60; 2400 rejected.",
+                          "minimum": 0,
+                          "maximum": 2359
+                        },
+                        "CRSArrTime": {
+                          "type": "integer",
+                          "description": "Alias for CRS_ARR_TIME. Scheduled destination-local clock; not an actual arrival outcome. Integral HHMM; minute part <60; 2400 rejected.",
+                          "minimum": 0,
+                          "maximum": 2359
+                        },
                         "CRS_DEP_TIME": {
                           "type": "integer",
                           "description": "Scheduled local departure clock, not actual departure. Integral HHMM; minute part <60; 2400 rejected.",

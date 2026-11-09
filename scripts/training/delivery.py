@@ -6,14 +6,14 @@ import os
 from pathlib import Path
 import shutil
 
-from laia_flights.features import fingerprint, load_config
+from laia_flights.features import fingerprint, input_fields, load_config
 from laia_flights.training import experiment_plan, sha256, write_json
 from laia_flights.training.configuration import validate_experiment_config
 from laia_flights.training.q4 import ROLE as Q4_ROLE
 from scripts.training.run_experiments import run_experiments
 
 
-def delivery_config(path, feature_config):
+def delivery_config(path, feature_config, *, feature_selection_policy=None):
     raw = json.loads(Path(path).read_text())
     if not raw.get('export_models'):
         raise ValueError('Delivery requires export_models=true')
@@ -23,6 +23,15 @@ def delivery_config(path, feature_config):
         raise ValueError('Delivery requires explicit selection.q4_comparison')
     if 'max_fits' not in raw['resources']:
         raise ValueError('Delivery requires explicit resources.max_fits')
+    configured_policy = raw.get('feature_selection', {}).get('policy_path')
+    if raw.get('feature_selection', {}).get('enabled') is True:
+        if feature_selection_policy is None:
+            raise ValueError('Delivery requires an explicit --feature-selection-policy artifact path')
+        if str(feature_selection_policy) != configured_policy:
+            raise ValueError(
+                'Delivery policy artifact path must match feature_selection.policy_path exactly')
+    elif feature_selection_policy is not None:
+        raise ValueError('A policy artifact path was supplied but the training config disables feature selection')
     config = validate_experiment_config(raw)
     experiment_plan(config, feature_config)
     return config
@@ -40,6 +49,18 @@ def export_winner(output, summary):
     report = json.loads((selected / 'report.json').read_text())
     config = load_config(selected / 'feature_config.json')
     digest = sha256(selected / 'predictor.joblib')
+    feature_selection = report.get('feature_selection')
+    if feature_selection:
+        selected_feature_config = deepcopy(config)
+        selected_feature_config.pop('experiment', None)
+        policy_summary = summary.get('feature_selection', {}).get('policy', {})
+        if (feature_selection.get('policy_sha256') != policy_summary.get('policy_sha256')
+                or feature_selection.get('selected_config_sha256')
+                != fingerprint(selected_feature_config)
+                or set(feature_selection.get('selected_sources', [])) != set(input_fields(config))
+                or report.get('settings', {}).get('feature_selection', {}).get('policy_sha256')
+                != feature_selection.get('policy_sha256')):
+            raise ValueError('Selected feature-selection policy/configuration identity mismatch')
     if (report['status'] != 'refitted' or report['name'] != summary['selected']['name']
             or report['configuration'] != config or report['config_sha256'] != fingerprint(config)
             or report['predictor_sha256'] != digest or summary['refit']['predictor_sha256'] != digest
@@ -71,13 +92,16 @@ def train_delivery(paths, output, config, features, tracker, model_name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--training-config', type=Path, required=True)
+    parser.add_argument('--feature-selection-policy', type=Path)
     parser.add_argument('--features', type=Path, default=Path('configs/flight_features.json'))
     parser.add_argument('--data', type=Path, nargs='+')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     features = load_config(args.features)
-    config = delivery_config(args.training_config, features)
+    config = delivery_config(
+        args.training_config, features,
+        feature_selection_policy=args.feature_selection_policy)
     if args.dry_run:
         print(json.dumps(experiment_plan(config, features)[1], indent=2))
         return

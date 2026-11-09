@@ -1,5 +1,25 @@
 # Open findings and follow-up register
 
+## Credential-file read incident — 2026-11-09 — jnmonsanto
+
+A drift-check script hashed `docs/vm/vm-pws.txt` in process memory at about
+01:44 UTC (value not shown, stored or copied; file unchanged). Rule: do not read
+or hash that file. Mitigation: exclude the path before opening in future scripts.
+Status: disclosed, no further action needed unless the owner decides otherwise.
+
+## Feature-selection evidence boundary — 2026-11-08 — jnmonsanto
+
+The approved local scoring/training/Delivery/MLflow implementation and focused
+synthetic coverage are complete, but there is no real BTS model-utility result,
+real-data resource pilot, hosted workflow/MLflow verification, VM evidence, or
+frozen-Q4 run from this work. Do not describe the design as production- or
+generalization-validated. The focused notebook static test
+`test_notebook_has_no_model_tournament_or_mutation_calls` still fails because
+the notebook contains pre-existing saved stream outputs; outputs were retained
+to preserve prior work. Synthetic notebook execution and the other related
+regressions passed. The broad validation deselected this one known assertion;
+no full suite or real flight training was run.
+
 ## Q4 selection boundary update — 2026-11-08 — jnmonsanto
 
 User expressly authorized selecting the best development recipe per family,
@@ -205,3 +225,44 @@ User chose five chronological folds, logistic regression only, no minimum perfor
 
 ### Offline feature-study revision — 2026-11-07T18:39:07.785507+00:00 — jnmonsanto
 Revised notebooks/01_flight_features_baseline.ipynb:36 independent date/clock/scaler logistic configurations and10conditional ablations, five whole-date folds inside2022, manual reviewedproposal before2023report, no Q4. Added feature_study.py, numeric_scaling options(defaultstandardunchanged), ordinal_day extractor; no activeprofilechange. 528tests passed4skipped; notebook synthetic smoke allcells passed. Historical94embeddedoutputs preserved at ignored artifacts/feature-notebook-before-revision-20261107.ipynb; source output-free. New realflightwinner NOT established; earlier textual/all/logistic0.3774 provisional. Pipeline stillfourprofile comparison pending realstudy/reviewedrecipe adoption. GitHub variables/secrets user-reported configured; no newexternal action/commit/push. See docs/feature-engineering/BASELINE_FEATURE_STUDY.md.
+
+
+### M11 — VM2 monitoring image and Compose module paths can diverge — 2026-11-08T15:32:55+00:00 — BrunoSuDu
+
+**Open.** [Deployment attempt 1](https://github.com/LAIA-Project/LAIA/actions/runs/42489530308) of `main@e8e0189` found and verified `r42479334113-1` for source tree `07136fe2da3315435e4898de12c8e0dc74e57ea4`. The production monitoring prepare step failed with a generic subprocess error and the API rollout was skipped. The previous successful Deployment was PR #25 on `main@db21945`. [Previous Deployment](https://github.com/LAIA-Project/LAIA/actions/runs/42386855854)
+
+Commit `e26d696` moved monitoring code into packages. The checked-out `compose.shipper.yaml` imports `laia_flights.monitoring.store` and `laia_flights.monitoring.transport` in `spool-init` and invokes `scripts.monitoring.monitoring` for the shipper. It uses the separately installed immutable image in `/etc/laia/config/producer.env`. The layout handoff recorded that no new image was built or rolled out at the time. The mismatch is consistent with the observed failure if the 6 November image is still pinned. The exact image on VM2 and the import failure need the checkpoint A probe. The store source diff changes two imports and retains SQLite schema version 3. [Layout change](https://github.com/LAIA-Project/LAIA/commit/e26d696702385860189c4d8f4c11b61b34d142ff)
+
+CI builds an isolated monitoring image from the checkout. Staging validates the candidate serving image. Both can pass while production points to an incompatible, separately provisioned monitoring image. A proposed production preflight would verify the installed image and import the Compose-referenced modules with no network or mounts before initialization. Pairing the image ID with the Compose revision in release evidence would make the runtime dependency reviewable. [Checkpoint record](interactions/2026-11-08.md#monitoring-vm2-20261108-a--bruno-su-du-brunosudu)
+
+
+#### Checkpoint A confirmed — 2026-11-08T15:38:32+00:00 — BrunoSuDu
+
+Direct SSH confirmed `/etc/laia/config/producer.env` mode `0644`, owner `root:root`, and pin `sha256:5ed9e3b22c03f524408ffe351918561e4b081e9dc0fc338df54830bc60db275a`. Bruno's on-VM Docker probe verified that installed ID and got `ModuleNotFoundError: No module named 'laia_flights.monitoring'` (exit 1). The target Compose uses this same import at the start of `spool-init`. The running API digest matches the last successful PR #25 deployment and the shipper remains healthy on the old image. The VM2 host bundle `20261106-e160756ab0be` still uses the old module names. The image/Compose mismatch is confirmed and remediation is open pending checkpoint B approval. [Evidence](interactions/2026-11-08.md#monitoring-vm2-20261108-a--bruno-su-du-brunosudu)
+
+
+#### Checkpoint B candidate — 2026-11-08T15:52:33+00:00 — BrunoSuDu
+
+The original monitoring Dockerfile at `e8e0189db89c8f2b58c122836461b59b6b183edc` (tree `07136fe2da3315435e4898de12c8e0dc74e57ea4`) built Linux/amd64 image `sha256:f73023534e803d8badd41dd033dc495d78511ed64f53aae9d66f64d856c08bee` from a byte-verified isolated export. All three new module imports passed with effective UID/GID 10001/10001. A `docker save` archive with SHA-256 `5445c6517a366f9236014b201cb2a0d14a2d97da3f1e7ce53d2281ea63c4a087` is staged locally. Verified all ten layer digests and the exact 33 application files. No project credentials, dataset, models, runtime state or downloaded package cache were found by the audit. The original base and package install retain 2,386 Python library bytecode/cache paths, 133 dependency data-format paths and seven OS cache paths in the layers. A literal whole-image zero data/cache criterion remains unmet by the unchanged Dockerfile. No VM operation was performed. C awaits review of the exact candidate and pin. [Evidence](interactions/2026-11-08.md#monitoring-vm2-20261108-b--bruno-su-du-brunosudu)
+
+
+#### Checkpoint C configuration readback — 2026-11-08T16:12:36+00:00 — BrunoSuDu
+
+The approved archive and exact e8e0189 shipper Compose were transferred to `/tmp/laia-monitoring-e8e0189.jhdKUjg5` on VM2, and both SHA-256 checks passed. Direct SSH verified that `/etc/laia/config/producer.env` now differs from `/etc/laia/config/producer.env.bak-20261108` only in its image pin `sha256:f73023534e803d8badd41dd033dc495d78511ed64f53aae9d66f64d856c08bee`. Both files are 0644 root:root. Quiet Compose validation with the exact staged file exited 0. The exact privileged commands and installed Docker image ID remain pending operator evidence because noninteractive sudo is unavailable. Deployment rerun remains gated. [Evidence](interactions/2026-11-08.md#monitoring-vm2-20261108-c--bruno-su-du-brunosudu)
+
+
+#### VM2 production repair verified — 2026-11-08T16:36:29+00:00 — BrunoSuDu
+
+**VM2 resolved.** Bruno manually loaded `sha256:f73023534e803d8badd41dd033dc495d78511ed64f53aae9d66f64d856c08bee` from the local `e8e0189` build and updated the single image pin. The backup and edited producer configuration retained `0644 root:root` and quiet Compose validation passed. Bruno then reran the failed job. Production monitoring prepare, exact API rollout and forwarding verification passed on attempt 2. The new shipper was healthy in the operator snapshot. Keep old image `sha256:5ed9e3b22c03f524408ffe351918561e4b081e9dc0fc338df54830bc60db275a` and `producer.env.bak-20261108` for rollback through the one-to-two-day observation window. [Deployment attempt 2](https://github.com/LAIA-Project/LAIA/actions/runs/42489530308/attempts/2) · [Operator evidence](interactions/2026-11-08.md#monitoring-vm2-20261108-manual-outcome--bruno-su-du-brunosudu-事后补记)
+
+**Architecture gap remains open.** The production monitoring image is manually built and loaded from a local tar, outside the project registry release path. This replacement image was built locally from `e8e0189` and loaded on VM2 without publication to GHCR or another registry in this release. CI builds a fresh isolated stack and Delivery publishes the serving image. Staging validates that serving image. The chain does not build, publish or advance VM2's separately pinned monitoring image along with the production Compose. That delivery gap let the pre-move image persist when the checked-out Compose switched to new import paths. The direct failure was the missing module in `spool-init`. A follow-up could build and publish a monitoring image in CI, bind the same-release Compose and image digest in provenance, and deploy the pair by immutable digest with an import preflight.
+
+**Other operational follow-ups.** The VM3 central stack still needs a paired image and `compose.yaml` upgrade according to the operator's account. The VM2 host bundle `/opt/laia/monitoring/releases/20261106-e160756ab0be` still uses the old module paths as verified at A. Those surfaces are separate from the runner-checkout Compose used in the successful rerun. No VM3 receipt evidence was obtained in this backfill. [Interaction](interactions/2026-11-08.md)
+
+### Arrival-default correction — 2026-11-08T17:36:36.779644+00:00 — jnmonsanto
+
+Local arrival-default mismatch corrected: eight legal sources retained unless explicitly dropped. Deployment boundary remains: production was last observed serving a seven-source artifact; source fixes need new training/registration/image/Staging and reviewed production release. No newer live production check performed during implementation. No live GitHub variable setting inferred from local filenames. See November8 arrival-default interaction and final checkpoint.
+
+## Memory synchronization — 2026-11-09T01:20:30.595236+00:00 — jnmonsanto
+
+Refresh9November: notebook retains outputs in8code cells; latest recorded738passed21skipped12notebook-tests-deselected is not a clean full-suite result. README validation subsection still starts with earlier731/21 and lags newer recorded selection work. Baseline676-fit and expanded Delivery498073-fit/1320256-association-test workloads require measured capacity; hosted config is user-reported delivery.json, policy variable not freshly verified. Pinned artifact remains untracked in current checkout although enabled workflow requires tracked policy. No fixes/remote actions authorized or performed in this memory refresh.

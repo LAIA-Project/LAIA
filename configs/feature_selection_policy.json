@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "n_blocks": 4,
+  "subsample_seed": 42,
+  "stability_lambda": 1.0
+}

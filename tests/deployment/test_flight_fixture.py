@@ -19,7 +19,7 @@ def test_full_feature_predictor_accepts_scheduled_arrival_smoke_inputs():
     from tests.models.test_research_experiments import data
 
     rows, labels = data.__wrapped__()
-    config = load_experiment_config('configs/training/baseline_delivery.json')
+    config = load_experiment_config('configs/training/delivery.json')
     spec = next(configurations(config, load_config()))
     predictor = fit_research(rows[:216], labels[:216], spec)
     response = create_app(predictor).test_client().post('/classify', json={'instances': list(SAMPLES)})

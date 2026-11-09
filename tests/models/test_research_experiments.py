@@ -15,11 +15,12 @@ from laia_flights.training.configuration import (configurations, fit_research, g
                                   load_experiment_config)
 from laia_flights.models.registry import MODEL_NAMES, dense_matrix, make_classifier
 from scripts.training.run_experiments import experiment_plan, run_experiments
+from tests.fixed_config import load_fixed_experiment_config
 
 
 @pytest.fixture
 def research_config():
-    config = load_experiment_config('configs/training/all_models.json')
+    config = load_fixed_experiment_config('configs/training/all_models.json')
     config['models'] = [{'name': 'logistic', 'parameters': {}}]
     config['representations'] = [{'kind': 'none', 'scope': 'numeric'}]
     config['validation'].update(seeds=[42], max_per_split=1000)
@@ -140,12 +141,13 @@ def test_json_validation_and_run_limit(research_config, tmp_path):
 
 def test_normality_and_correlation_are_within_class_training_diagnostics(data):
     rows, labels = data
-    settings = spec(load_experiment_config('configs/training/logistic_feature_grid.json'))
+    settings = spec(load_fixed_experiment_config('configs/training/logistic_feature_grid.json'))
     result = gaussian_diagnostics(rows, labels, settings['configuration'])
     assert result['scope'].startswith('training_only')
     assert 'carrier' in result['categorical_not_gaussian']
     assert all(row['n'] == 288 for row in result['normality'])
-    assert all(row['status'] == 'tested' for row in result['normality'])
+    assert all(row['status'] == ('constant' if row['feature'] == 'arrival_hour' else 'tested')
+               for row in result['normality'])
     assert result['correlations']
     assert all(-1 <= row['pearson_r'] <= 1 for row in result['correlations'])
 
@@ -155,8 +157,10 @@ def test_undefined_normality_is_not_reported_as_gaussian_or_nan(data, monkeypatc
     monkeypatch.setattr(research, 'normaltest', lambda *args: (np.nan, np.nan))
     rows, labels = data
     result = gaussian_diagnostics(rows, labels, spec(
-        load_experiment_config('configs/training/logistic_feature_grid.json'))['configuration'])
-    assert all(row['status'] == 'undefined_numerical_normality' for row in result['normality'])
+        load_fixed_experiment_config('configs/training/logistic_feature_grid.json'))['configuration'])
+    assert all(row['status'] == ('constant' if row['feature'] == 'arrival_hour'
+                                  else 'undefined_numerical_normality')
+               for row in result['normality'])
     assert all(row['p_value'] is None and row['q_value'] is None for row in result['normality'])
     json.dumps(result, allow_nan=False)
 
@@ -182,7 +186,7 @@ def test_svm_probability_option_and_classifier_parameters_are_applied(research_c
 
 def test_all_model_matrix_executes_with_both_projection_scopes(data, tmp_path, monkeypatch):
     import laia_flights.training as runner
-    config = load_experiment_config('configs/training/all_models.json')
+    config = load_fixed_experiment_config('configs/training/all_models.json')
     config['validation']['seeds'] = [42]
     config['export_models'] = False
     # Isolate projection/model wiring from invalid Gaussian one-hot assumptions.
@@ -254,12 +258,12 @@ def test_runner_reports_failure_without_ranking_partial_success(research_config,
 
 
 def test_shipped_plans_are_prespecified_without_reading_data():
-    config = load_experiment_config('configs/training/all_models.json')
+    config = load_fixed_experiment_config('configs/training/all_models.json')
     _, plan = experiment_plan(config, load_config())
     assert set(model['name'] for model in config['models']) == MODEL_NAMES
     assert plan['seed_candidate_runs'] == 350
     assert plan['fold_fits'] == 1750
-    grid = load_experiment_config('configs/training/logistic_feature_grid.json')
+    grid = load_fixed_experiment_config('configs/training/logistic_feature_grid.json')
     _, plan = experiment_plan(grid, load_config())
     assert plan['candidates'] == 36
     assert plan['fold_fits'] == 900

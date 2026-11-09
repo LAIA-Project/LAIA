@@ -3,11 +3,20 @@
 End-to-end MLOps project for **flight arrival-delay severity**, Advanced
 Artificial Intelligence Laboratory 2026-2027.
 
-Team: José Nuno Monsanto, André Silva, Bruno Su Du and Miguel Santos.
+| Student | Student number | Class |
+| --- | --- | --- |
+| José Nuno Monsanto | 2006124316 | PL3 |
+| André Silva | 2020228054 | PL2 |
+| Bruno Su Du | 2022227171 | PL2 |
+| Miguel Santos | 2024129272 | PL2 |
 
 ## Contents
 
+- [Production access for evaluation](#production-access-for-evaluation)
 - [Project baseline](#project-baseline)
+- [Infrastructure and deployment](#infrastructure-and-deployment)
+- [Python execution flow](#python-execution-flow)
+- [Docker images and deployed artifacts](#docker-images-and-deployed-artifacts)
 - [Current state and evidence](#current-state-and-evidence)
 - [Architecture and file ownership](#architecture-and-file-ownership)
 - [Local setup](#local-setup)
@@ -15,6 +24,7 @@ Team: José Nuno Monsanto, André Silva, Bruno Su Du and Miguel Santos.
 - [Feature-only notebook](#feature-only-notebook)
 - [Configurations: models, features, projections, grids and seeds](#configurations-models-features-projections-grids-and-seeds)
 - [Training, ranking and one final model](#training-ranking-and-one-final-model)
+- [Pipeline, configurations, variables and data splits](#pipeline-configurations-variables-and-data-splits)
 - [Serving and the batch API](#serving-and-the-batch-api)
 - [MLflow and release workflows](#mlflow-and-release-workflows)
 - [Monitoring](#monitoring)
@@ -22,30 +32,72 @@ Team: José Nuno Monsanto, André Silva, Bruno Su Du and Miguel Santos.
 - [Documentation organization](#documentation-organization)
 - [AI-assisted development and shared context](#ai-assisted-development-and-shared-context)
 
+## Production access for evaluation
+
+**Production VM: `10.17.0.230` (VM2, `laia-prod`).** Connect from the
+university network or its VPN; this private IP is not publicly Internet-routable.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | [http://10.17.0.230/health](http://10.17.0.230/health) | Model and enabled monitoring-storage readiness |
+| GET | [http://10.17.0.230/openapi.json](http://10.17.0.230/openapi.json) | Machine-readable contract for the loaded model |
+| POST | [http://10.17.0.230/classify](http://10.17.0.230/classify) | Ordered batch classification; send JSON as below |
+
+`/classify` requires a POST client; opening its link in a browser sends GET.
+The application has no homepage or Swagger UI route. Example request:
+
+```bash
+curl --fail-with-body http://10.17.0.230/classify \
+  -H 'Content-Type: application/json' \
+  -d '{"instances":[{"FL_DATE":"2023-03-15","OP_UNIQUE_CARRIER":"AA","ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ARR_TIME":1050,"CRS_ELAPSED_TIME":350,"DISTANCE":2475}]}'
+```
+
+Response shape: `{"classifications":["on_time"]}`; the label here is illustrative.
+Use the linked OpenAPI document for required fields of the currently loaded recipe.
+Real requests enter the production prediction ledger when monitoring is enabled.
+The separate HTTPS `/metrics` route is restricted to monitoring hosts and requires
+a read token; it is not an evaluator endpoint.
+
+**Deployment boundary:** the local default now includes scheduled arrival. The
+previously checked production model still exposed seven inputs; it must be
+retrained, registered, packaged and promoted before that API changes. Its loaded
+OpenAPI contract remains the authority for requests.
+
+Verification on **8 November 2026**: a direct `GET /health` returned HTTP 200,
+`ready: true` and `monitoring_ready: true`. The OpenAPI and classification routes
+are defined in the serving source; this documentation review did not send a
+production prediction. The latest successful deployment inspected was
+[Deployment attempt 2](https://github.com/LAIA-Project/LAIA/actions/runs/42489530308/attempts/2),
+completed at 16:09 UTC. Later training runs are not evidence of a newer deployment.
+
 ## Project baseline
 
-Our project's baseline is the **logistic-regression comparison configuration**
-in [baseline_delivery.json](configs/training/baseline_delivery.json). It defines
-the starting experiment for model development and Delivery, rather than assuming
-that one encoding or projection is already the best.
+The project baseline is **set up with
+[baseline_delivery.json](configs/training/baseline_delivery.json)**: a deliberately
+bounded, fixed-model first stage that compares how the flight date and scheduled
+clock are encoded and whether a projection helps, before we spend effort on more
+models or on feature selection. It does not assume that any encoding or projection
+is already best, and it is **not** the final comparison: the next stage of
+development explores more models and more feature options (see below).
 
-| Setting | Current baseline |
+| Setting | Baseline (`baseline_delivery.json`) |
 | --- | --- |
 | Classifier | Logistic regression only; `max_iter: 1500` |
-| Hyperparameter search | Nested grid over `C: [0.1, 1.0, 10.0]` |
+| Hyperparameter search | None: `search.enabled: false`, one fixed parameter set |
 | Selected predictors | Airline, origin, destination, scheduled duration, distance, flight date, scheduled departure and scheduled arrival; `drop_sources: []` retains all eight groups |
-| Date encodings | Numerical, categorical, cyclical, and cyclical plus ordinal-day trend |
-| Clock encodings | Numerical, categorical and cyclical; the same choice applies to departure and arrival |
-| Numeric scaling | Standard, robust, max-absolute and none |
-| Feature representations | No projection; PCA retaining 95% variance on numeric-only or all encoded inputs; LDA with up to two components on numeric-only or all encoded inputs |
+| Date encodings | Numerical, categorical and cyclical (3) |
+| Clock encodings | Numerical, categorical and cyclical (3); the same choice applies to departure and arrival |
+| Numeric scaling | Robust only |
+| Feature representations | No projection; PCA retaining 95% variance on numeric-only or all encoded inputs; LDA with up to two components on numeric-only or all encoded inputs (5) |
+| Notebook feature-selection export | **Not used** in this stage: `feature_selection.enabled: false` |
 | Development period | January 2022–September 2023; up to 10,000 retained flights per configured historical split |
-| Validation | Five chronological outer folds and three inner folds for grid search |
-| Sampling seeds | Five seeds: 42–46; classifier and final-refit seeds fixed at 42 |
+| Validation | Five chronological expanding outer folds; `inner_folds: 3` is declared but unused because nothing is searched |
+| Sampling seeds | Three seeds: 42–44; classifier and final-refit seeds fixed at 42 |
 | Ranking | Development macro-F1 selects one recipe per model family; Q4 macro-F1 selects the best finalist, with delay precision then severe recall as tie-breakers |
 | Quality minima | `selection.minimum: {}` explicitly imposes no minimum precision or recall |
 | Q4 comparison | Full eligible October–December 2023 dataset; `selection.q4_comparison: {"seed": 42}` omits `max_rows`, so no cap applies |
-| Final export | Enabled: search/refit each family champion using development only, compare frozen finalists on Q4, then export/register the exact winning predictor/configuration without another fit |
-| Workload limits | 240 procedures, 1,200 seed/procedure runs and at most 60,010 fits; 256 MiB dense-array guard |
+| Final export | Enabled: refit the family champion on development only, compare frozen finalists on Q4, then export/register the exact winner without another fit |
+| Workload limits | 3 × 3 × 1 × 5 = 45 procedures, 135 seed/procedure runs (`max_runs: 135`), 675 outer fits plus one refit (`max_fits: 676`) and no inner fits; 256 MiB dense-array guard |
 
 **Macro-F1** gives each delay-severity class equal importance.
 **Delayed-flight warning precision** measures how often a moderate/severe warning
@@ -53,26 +105,211 @@ corresponds to an actual delay of at least 15 minutes; it does not establish
 correct severity. Recall, class-specific metrics and confusion matrices remain
 visible alongside it.
 
-This baseline compares encodings, scalings and projections with a fixed full
-feature set. It is not a claim of a trained winning recipe, achieved flight-data
-scores or a deployed release. The expanded workload still requires measured
-runtime/RAM evidence for the existing 90-minute Delivery environment.
-Only logistic is selected now, so one finalist is evaluated on Q4. Adding model
-families enables the best-of-each-model tournament. Q4 is **selection/validation
-data**, not an independent final test, because it determines the deployment winner.
+### What comes next
 
-To select this configuration for Delivery, set
-`LAIA_TRAINING_CONFIG=configs/training/baseline_delivery.json`. The release flow
+The baseline is the first of several stages. The next stage of development will:
+
+- **Add more models.** Only logistic regression runs now, so a single finalist
+  reaches Q4. Adding families to the `models` list (the 14 available families are
+  listed in [all_models.json](configs/training/all_models.json)) turns Q4 into a
+  best-of-each-family tournament.
+- **Explore more features.** Additional date encodings (cyclical plus ordinal-day
+  trend), scalers (standard, max-absolute, none), per-model grid search and the
+  **notebook-driven, fold-local source selection** described in
+  [the algorithm section](#source-selection-algorithm-step-by-step).
+  [delivery.json](configs/training/delivery.json) is the first such expansion: it
+  is export-enabled (`feature_selection.enabled: true`, pinned to
+  `configs/training/policies/feature-selection-policy.json`), searches
+  `C: [0.1, 1.0, 10.0]`, varies four date × three clock encodings, four scalers and
+  five projections, runs five seeds and adds a selector counterpart for every
+  recipe. That is 480 procedures, 2,400 runs, at most 498,073 fits and 1,320,256
+  association tests. Its runtime and memory are **unmeasured** against the
+  480-minute Delivery workflow limit, so it is not a commissioned release
+  configuration.
+
+Neither configuration is a claim of a trained winning recipe, achieved flight-data
+scores or a deployed release. Q4 is **selection/validation data**, not an
+independent final test, because it determines the deployment winner.
+
+Which file runs in hosted Delivery is decided only by the repository variable
+`LAIA_TRAINING_CONFIG`; neither filename alone proves the live setting or the
+configuration inside a running image. To select the baseline for Delivery, set
+`LAIA_TRAINING_CONFIG=configs/training/baseline_delivery.json`; an export-disabled
+file takes **no** `LAIA_FEATURE_SELECTION_POLICY`. To select `delivery.json`, set
+`LAIA_TRAINING_CONFIG=configs/training/delivery.json` **and**
+`LAIA_FEATURE_SELECTION_POLICY=configs/training/policies/feature-selection-policy.json`.
+These remote settings have not been changed by this documentation. The release flow
 starts after a reviewed PR is merged into `develop`; it registers the selected
 winner in MLflow and pins that exact model/version for Staging. See
-[baseline usage and preflight](docs/usage/6_BASELINE_DELIVERY.md).
+[baseline usage and preflight](docs/usage/6_BASELINE_DELIVERY.md) and
+[the pipeline description](#pipeline-configurations-variables-and-data-splits).
 
 **New user? Start with [the usage guide](docs/usage/0_START_HERE.md).**
+
+## Infrastructure and deployment
+
+The recorded three-VM allocation is shown below. Addresses/roles come from the
+[VM inventory](docs/vm/1_VM-configs.md); resource sizes are the documented allocation,
+not a new live hardware or database audit. The direct live check in this review
+was VM2 API readiness; other service details rely on the linked operational records.
+
+| Host | Address | Allocation | Documented services and role |
+| --- | --- | --- | --- |
+| VM1 `laia-dev` | `10.17.0.202` | 6 vCPU, 8 GiB RAM, 50 GB disk | MLflow/model registry and PostgreSQL backing store; separate `flight-training` and `flight-staging` Actions runners; persistent staging API on host loopback port 8001 behind Nginx |
+| VM2 `laia-prod` | `10.17.0.230` | 2 vCPU, 4 GiB RAM, 25 GB disk | `flight-production` runner; Nginx port 80 to API on loopback 8000; persistent prediction spool and independent forwarding shipper |
+| VM3 `laia-monitor` | `10.17.0.166` | 2 vCPU, 4 GiB RAM, 25 GB disk | Central monitoring service, Prometheus, Grafana, Alertmanager and supporting exporters/probes; HTTPS ingress configuration |
+
+```mermaid
+flowchart LR
+    PR[Reviewed PR to develop] --> CI[Hosted GitHub Actions CI]
+    CI -->|successful develop push CI| Train[VM1: Delivery runner]
+    BTS[Official BTS archives] --> Train
+    Train --> MLflow[VM1: MLflow registry]
+    Train --> Registry[GHCR: immutable serving image]
+    Registry --> Stage[VM1: Staging runner and API]
+    Stage --> Record[Validated staged release artifact]
+    Record -->|reviewed promotion to main; identical source tree| Prod[VM2: Deployment runner]
+    Registry --> Prod
+    Prod --> API[VM2: Nginx and flight API]
+    API --> Spool[VM2: persistent SQLite spool]
+    Spool --> Shipper[Independent shipper]
+    Shipper -->|authenticated HTTPS| Monitor[VM3: monitoring and dashboards]
+```
+
+1. A reviewed merge to `develop` runs hosted CI. Successful **push CI on develop**
+   admits Delivery on VM1; PR/manual CI alone does not start the release chain.
+2. Delivery checks out the tested SHA, admits the configured workload, builds a
+   temporary CPU training environment, obtains BTS archives, trains and registers
+   one exact selected predictor in MLflow, then publishes a serving image to GHCR.
+   A candidate manifest binds the source SHA/tree, model/config hashes, image
+   digest, registry version and release identity.
+3. Staging pulls that digest on VM1, checks provenance and predictions, replaces
+   the persistent staging service with rollback on failed smoke checks, approves
+   the matching MLflow version and uploads a `staged-<tree>` artifact.
+4. A separately reviewed push/merge to `main` triggers Deployment on VM2. It must
+   find a successful staged artifact with an identical Git source tree. It prepares
+   monitoring, deploys the exact image digest and verifies forwarding. It never
+   retrains or selects a new registry model. Rollout attempts to restore the
+   previous API container if the candidate fails; persistent monitoring storage
+   survives replacement.
+
+GitHub orchestrates these jobs; the self-hosted runners execute Docker locally
+on their respective VMs. Nginx is host ingress, outside the serving image.
+The release workflows do not provision the VMs or automatically redeploy the
+whole VM3 observability stack. Monitoring images, host secrets, TLS and persistent
+storage have their own operator lifecycle.
+
+Recorded production release on 8 November: `r42479334113-1`, source
+`093480d165e605e1b5867e4ecd9047d678f76113`, image
+`sha256:870e585ed9b66795b18b4cca1d26d76cb8fd05508c59c64ea58cff1d66fca5b9`.
+Deployment ran from `main@e8e0189`; different commit SHAs are accepted only with
+matching source trees. Bruno's recorded VM2 image repair and successful rerun
+are in [the project state](docs/memory/PROJECT_STATE.md).
+VM3 package-layout refresh, VM2's older host bundle and monitoring-image registry
+delivery remain follow-ups in [M11](docs/memory/OPEN_FINDINGS.md).
+The production health response verifies readiness, not predictive quality or
+complete monitoring acceptance.
+
+## Python execution flow
+
+The project's own library is **`laia_flights`**. The `scripts` package provides
+command-line orchestration around it; these modules are not separate third-party
+libraries. The shared execution path is:
+
+```text
+scripts.training.delivery.main
+  -> features.load_config + delivery_config + experiment_plan
+  -> train_delivery -> scripts.training.run_experiments.run_experiments
+  -> training.run_training
+       -> data.development_sample (eligible, valid pre-Q4 records)
+       -> configuration.configurations (declared recipes)
+       -> evaluate_procedure -> tune_parameters (when search is enabled)
+       -> configuration.fit_research
+            -> features.extract_rows
+            -> fitted representation -> registry.make_classifier
+            -> models.predictor.FlightPredictor
+       -> rank_procedures -> refit_procedure (development only)
+       -> compare_finalists -> q4.prepare_population/evaluate_population
+       -> exact winner + tracking registration
+  -> export_winner (verify/copy matching model and configuration; no refit)
+```
+
+`fit_research` constructs the estimator pipeline with the configured numeric/
+categorical representation, optional projection and classifier. Numeric scaling,
+category vocabulary, PCA/LDA and classifier state are learned within training
+partitions. `FlightPredictor` stores the fitted estimator **and** a frozen copy
+of the extraction configuration. Training writes the exact selected bundle;
+Delivery copies its predictor to the historical image path `model_data/model.pkl`.
+That filename holds the flight predictor, not the retired Iris model.
+
+At inference:
+
+```text
+Docker CMD -> flight_app.main -> joblib.load(trusted full predictor)
+  -> serving.api.create_app(predictor, optional matching config)
+  -> POST /classify -> features.validate_batch
+  -> FlightPredictor.predict -> features.feature_rows
+  -> fitted estimator.predict -> ordered {"classifications": [...]}
+  -> optional after_request -> MonitoringStore.record_request
+```
+
+The predictor's embedded configuration is authoritative unless an explicitly
+supplied config has the same fingerprint. Serving transforms inputs with the
+already fitted vocabulary/scaler/projection; it neither fits nor queries MLflow.
+`/openapi.json` is generated by `serving.contract.openapi_document` from that
+loaded config. `/health` checks model presence and, when enabled, spool writability.
+Monitoring persistence failure makes the request fail with 503 rather than
+acknowledging an event that was not durably recorded.
+
+| Project component | Main external dependencies | Role |
+| --- | --- | --- |
+| `data`, `features` | Python CSV/ZIP/JSON/date utilities; Requests in acquisition; NumPy/SciPy in studies | Archive admission, sampling, deterministic raw-feature extraction and descriptive evidence |
+| `training`, `models` | scikit-learn, NumPy, SciPy, joblib; XGBoost/LightGBM for selected families | Chronological evaluation, preprocessing, custom centroid/Fisher rules, classifier adapters and complete predictor serialization |
+| `features.study`, `features.plots`, notebook | SciPy, pandas, Matplotlib and Jupyter tooling | Descriptive feature analysis and figures |
+| `serving` | Flask/Werkzeug and the predictor runtime | Batch validation, readiness, contract and inference |
+| `scripts.tracking.mlflow_tracking` | Optional `mlflow-skinny` | Experiment evidence, exact-model registration and Staging approval |
+| `monitoring` | SQLite/JSON/date utilities, Requests, Flask; Waitress for central services | Durable events, authenticated transport, labels, reports and metrics |
+
+Configuration enters at explicit boundaries:
+
+| Configuration | Loaded by | Purpose |
+| --- | --- | --- |
+| `configs/flight_features.json` | `features.load_config`, training/feature CLI and model-free serving | Raw schema, aliases, labels, time splits, request limits and deterministic extraction profiles |
+| `configs/training/<name>.json` and `schema.json` | Delivery/experiment CLI and `training.configuration` | Model subset/parameters, feature grids, projections, folds/seeds, ranking, export and resource admission |
+| Selected `feature_config.json` plus embedded predictor config | Delivery export/build context and serving factory | Bind the winning fitted recipe to runtime validation and extraction |
+| Actions variables/secrets | Workflow environment and MLflow adapter | Select reviewed training JSON and tracking endpoint/identities/authentication; secrets remain outside images |
+| `deploy/monitoring/` JSON/YAML and host `producer.env` | Monitoring CLI, Compose and `producer_runtime` | Thresholds, scrape/probe targets, service wiring, immutable monitoring image and credential-file paths |
+
+See [configuration guide](docs/usage/1_CONFIGURATION.md) for individual keys.
+
+## Docker images and deployed artifacts
+
+Docker packages and runs processes; GitHub Actions performs deployment by pulling
+and starting the verified images. The repository defines distinct image roles:
+
+| Definition | Contents and runtime behavior |
+| --- | --- |
+| [Training Dockerfile](deploy/training/Dockerfile) | Pinned Python 3.10 CPU dependencies, experiment schema and MLflow client. Delivery mounts an isolated source/work directory and read-only BTS cache; it runs training, then cleans up the job container/image. This is not the API image. |
+| [Root Dockerfile](Dockerfile) | Pinned Python runtime plus `libgomp1`, runtime dependencies, `flight_app.py`, Python package, selected feature JSON and exact predictor at `model_data/model.pkl`. Runs as UID/GID 10001:10001, listens on container port 8000 and loads the predictor once at startup. |
+| [Monitoring Dockerfile](deploy/monitoring/Dockerfile.monitoring) | Package/monitoring CLI plus Waitress dependencies; default central service on 8002. Compose also uses this image for the independent shipper and initialization commands. Persistent SQLite state is mounted outside the image. |
+| [Serving overlay](deploy/monitoring/Dockerfile.serving-overlay) | Commissioning tool that overlays monitoring/serving code onto a verified base image while retaining its model/config. Ordinary releases use the root Dockerfile. |
+
+`prepare_build_context.prepare_context` creates an allowlisted runtime context;
+[.dockerignore](.dockerignore) also defaults to deny. Raw BTS data, notebooks,
+training reports, Git metadata, VM notes/credentials and the MLflow client are
+excluded. The selected predictor contains the learned preprocessing, so no
+precomputed feature CSV, training run or notebook executes when Docker starts it.
+VM1 staging maps loopback `8001` to container `8000`; VM2 production maps loopback
+`8000` to container `8000`, with the professor-facing port-80 Nginx proxy in front.
+The inference entry point currently uses Flask's server; the monitoring central
+service uses Waitress. TLS terminates at host ingress where configured.
 
 ## Current state and evidence
 
 The current system includes:
 
+- All eight legal predictor groups by default, including scheduled arrival;
+  explicit `drop_sources` controls exclusions consistently through training/export/serving.
 - Leakage-aware BTS acquisition/sampling and configurable raw-feature extraction.
 - A training-only descriptive feature notebook, separate from predictive evaluation.
 - One shared chronological engine for 14 CPU model families, date/clock/scaler/
@@ -235,23 +472,309 @@ performs **descriptive feature analysis**.
 It reports availability/leakage, missingness, distributions, associations/effect
 sizes/BH corrections, Spearman redundancy and monthly/carrier/origin support.
 It does not fit classifiers/scalers/PCA/LDA, select encodings or register models.
+It additionally exports a **feature-selection policy** (`feature-selection-policy.json`)
+that a training configuration can pin; the algorithm, its formulas and how
+configurations consume it are described in
+[Source-selection algorithm, step by step](#source-selection-algorithm-step-by-step).
 
-Select the project kernel, declare sample/seed/input before examining results,
-run all cells and retain source outputs empty. Controls:
+### Configure and run the analysis
+
+Install [the development dependencies](requirements-flight-dev.txt), select the
+project's Python 3.10 kernel, and open the notebook from the repository root or
+`notebooks/`. Declare the input population, sample size and seed **before**
+examining results, then run all cells in order.
 
 | Environment variable | Meaning |
 | --- | --- |
-| `LAIA_NOTEBOOK_INPUTS` | Optional explicit JSON array of input paths |
-| `LAIA_NOTEBOOK_SAMPLE_LIMIT` | Positive training reservoir cap, default 2,000 |
-| `LAIA_NOTEBOOK_SEED` | Prespecified sample/display seed, default 42 |
-| `LAIA_NOTEBOOK_OUTPUT_DIR` | Fresh output directory; otherwise ignored timestamped artifacts |
+| `LAIA_NOTEBOOK_INPUTS` | Optional JSON array of existing input archive paths; marks the run as an explicit subset |
+| `LAIA_NOTEBOOK_SAMPLE_LIMIT` | Maximum retained training-sample rows, default 2,000; this caps the sample, not the archive scan |
+| `LAIA_NOTEBOOK_SEED` | Reservoir-sampling and plot-display seed, default 42 |
+| `LAIA_NOTEBOOK_OUTPUT_DIR` | New output directory; defaults to `artifacts/feature-evidence-<UTC timestamp>` |
 
-Default manifest must cover 24 months but only 2022 training files are opened.
-Explicit subsets are labeled as such. Future labels are withheld before eligibility.
-The last cell accepts reviewer plus `consider`/`exclude` and rationale for every
-raw source; shortlist adoption is **manual**, not automatic training configuration.
-Translate hypotheses into controlled experiments, not p-value-based claims.
-See [notebook instructions](docs/usage/2_FEATURES_AND_TRAINING.md#2-feature-only-notebook).
+Without an input override, `data/raw/bts/manifest.json` must describe all 24 months
+of 2022–2023, but the notebook opens only the configured **2022 training archives**.
+An explicit subset can be used for a smaller study; it is recorded as a subset,
+not full-population evidence. Future-period labels are withheld before eligibility
+and label construction.
+
+The notebook loads `configs/flight_features.json` for raw-field availability,
+validation, labels and temporal splits. It uses `development_sample` with the
+`cyclical_with_arrival` profile to admit a common population with valid values
+for all eight candidate source groups, including scheduled arrival. Cancelled,
+diverted, invalid-label and invalid-required-input flights are excluded with counts.
+Missing/invalid field counters overlap, so do not add them as exclusive exclusions.
+The reservoir sample is not class-balanced and may omit rare airports or airlines.
+
+### What the notebook does
+
+1. **Audit availability and data quality.** Display which fields are known before
+   departure, why outcome/audit fields cannot be predictors, population exclusions
+   and sampled class support.
+2. **Describe the candidate features.** Derive numeric calendar and local scheduled
+   hour/minute components for diagnostics; keep carrier and airports nominal.
+   Produce summary statistics and class-conditioned distributions. These diagnostic
+   coordinates do not choose the eventual predictive encoding or scaling.
+3. **Inspect associations and redundancy.** Compare numeric features across classes
+   with Kruskal–Wallis tests and nominal features with chi-square tests. Report
+   effect sizes and Benjamini–Hochberg adjusted q-values. Calculate numeric-only
+   Spearman correlations to inspect redundancy, such as distance versus duration.
+   Section 3a also compares all twelve date/clock encoding recipes on the same
+   sample: raw-to-derived examples, categorical cardinalities, extracted and
+   estimated one-hot dimensions, and descriptive association diagnostics.
+   Synthetic probes verify midnight continuity, leap days, actual month lengths
+   and complete sin/cos pairs. Different effect measures are not comparable
+   ranking scores; predictive encoding selection remains in training.
+4. **Inspect support over time and groups.** Tabulate observed class proportions
+   by training month, airline and origin, always alongside sample counts. These
+   are label frequencies, not model precision/recall or production drift measures.
+5. **Save evidence and optionally record human review.** Persist reproducibility
+   metadata and analysis results. A reviewer may mark each raw source `consider`
+   or `exclude`, with a rationale; statistical significance never selects it
+   automatically.
+6. **Export the feature-selection policy.** Score all eight raw sources for each of
+   the twelve date × clock encodings on the training sample (four whole-date blocks,
+   class-balanced sampling, effect sizes, within-family points and stability) and
+   write the versioned `feature-selection-policy.json`. Its rankings are exploratory;
+   training reuses only the policy settings and compatibility contract and
+   recomputes scores inside each training partition.
+
+### Exported analysis artifacts
+
+Every completed run writes the following files into its new output directory.
+CSV files can be inspected in a spreadsheet; PNGs are ready for visual review;
+JSON preserves structured evidence for reproducibility and subsequent decisions.
+The notebook source itself should retain empty cell outputs.
+
+| Export | Contents and analytical use |
+| --- | --- |
+| `feature-evidence.json` | Consolidated training-only evidence: sample/date/class support, field availability, exclusions and field-audit counts, associations, subgroup counts/proportions and limitations. Includes the diagnostic configuration, sample cap/seed, input scope and input/source/config hashes so the study can be traced and reproduced. |
+| `encoding-diagnostics.json` | Twelve date/clock recipes evaluated descriptively on the same training sample, with extracted examples, categorical cardinalities, dimension estimates, association diagnostics and synthetic boundary checks. No fitted encoding or predictive winner; coordinate-wise sin/cos tests are not a joint circular test. |
+| `training-feature-summary.csv` | Per-feature descriptive statistics from pandas, including numeric ranges/quantiles and categorical cardinality/frequencies where applicable; inspect distributions, constants and unusual values in the retained sample. |
+| `training-distribution-<feature>.png` | One plot per derived feature: numeric distributions by severity or categorical class proportions with support. Numeric plots display at most 600 seeded points per class; association calculations still use the complete retained sample. Rare categories are grouped only for display. |
+| `training-associations.csv` | Feature kind, sample size/cardinality, test method/statistic, p-value, adjusted q-value, effect size and status; assess exploratory association strength rather than automatic keep/drop decisions. |
+| `training-spearman-correlation.csv` | Numeric-feature correlation matrix; inspect potentially redundant inputs. Undefined correlations for constant columns remain unavailable rather than being treated as zero. |
+| `training-correlation-spearman.png` | Annotated heatmap of that matrix, with undefined entries marked `n/a`; useful for visual redundancy review. |
+| `training-subgroups-FL_DATE.csv` | Monthly sample counts and class proportions; inspect training-period coverage and variation. |
+| `training-subgroups-OP_UNIQUE_CARRIER.csv` | Airline sample counts and class proportions; identify sparse groups and differences in observed severity frequencies. |
+| `training-subgroups-ORIGIN.csv` | Origin-airport sample counts and class proportions, with the same support caveat. |
+| `training-support-monthly-labels.png` | Monthly class-proportion curves; visualize the training sample's temporal variation. |
+| `feature-selection-policy.json` | Versioned policy artifact: scoring settings, source/class/feature-contract compatibility, provenance hashes and exploratory per-encoding rankings. Copy a reviewed file to `configs/training/policies/` to let a configuration use it. |
+| `reviewed-feature-shortlist.json` **(optional)** | Reviewer, `consider`/`exclude` decisions and rationale for every raw source, plus evidence/config hashes. Written only when `REVIEWER` and all eight entries in `FEATURE_DECISIONS` are supplied in the review cell. |
+
+No fitted model, scaler, category vocabulary, PCA/LDA projection or production
+feature matrix is exported by this notebook. The policy artifact is a scoring
+specification plus exploratory evidence, not a selected feature set. Small p-values, correlations and
+sampled subgroup differences do not establish causality or predictive utility;
+shared days/routes and sparse categories limit statistical interpretation.
+
+The reviewed shortlist is a **handoff document**, not executable configuration.
+Translate its hypotheses into explicit `configs/training/` alternatives, including
+`drop_sources` for source exclusions. The training engine then compares complete
+recipes with fold-fitted preprocessing and chronological evaluation, and exports
+the selected predictor/configuration separately. Neither running the notebook nor
+exporting the shortlist changes the active profile, registers a model or deploys
+anything. See [notebook instructions](docs/usage/2_FEATURES_AND_TRAINING.md#2-feature-only-notebook).
+
+### How feature engineering was carried out
+
+The historical [five-seed feature study](docs/feature-engineering/8_FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md)
+compared 36 logistic recipes (four date encodings, three departure-clock encodings,
+three scalers), followed by conditional feature-group ablations. It used 10,000
+retained flights per historical split for each seed 42–46 and five expanding
+2022 folds. The 21 pre-Q4 archive inputs were eligible for sampling; Q4 was not
+opened and the outer 2023 sample did not select the recipe.
+Categorical date/clock with robust scaling had mean macro-F1 **0.318135**, only
+**2/5** seed wins and **1.16%** mean severe-delay recall. Its lead over MaxAbs was
+just 0.000079, so the study does not establish a reliable universal winner.
+The later explicit frozen-recipe decision and the broader comparison configuration
+are separate subsequent choices, not results of a new experiment.
+
+The current notebook was subsequently made feature-only: it generates descriptive
+artifacts and a manually reviewed shortlist. The shared Python training engine
+performs predictive encoding/scaler/model comparisons. Extraction creates date
+and local scheduled-clock components, categorical carrier/airports, duration
+and distance; fold-fitted representations turn them into numeric/sparse inputs.
+Evidence and fitted bundles are written under ignored `artifacts/`; raw ZIPs and
+manifest remain under ignored data storage. They are not baked into serving images.
+
+### Source-selection algorithm, step by step
+
+**Why this exists.** The model consumes eight raw sources (airline, origin,
+destination, scheduled duration, distance, flight date, scheduled departure and
+scheduled arrival). Whether every source helps, and how many are worth keeping, is
+an empirical question. Picking sources by hand, or by a significance threshold on
+the whole data set, is fragile and can leak validation labels into the choice. The
+algorithm therefore (1) summarises how strongly each source separates the three
+severity classes using **training-only** data, (2) **recomputes** that ranking inside
+every training partition at training time, and (3) lets the **validation score**, not
+the ranking itself, decide how many sources to keep. Rankings are evidence; only a
+fold-local validation result selects features.
+
+```text
+Notebook (2022 training data only)   ->  feature-selection-policy.json   (policy + exploratory rankings)
+Training, each outer training set    ->  rank sources inside each inner-training split
+                                         search top-k (k = 1..8) x hyperparameters on inner validation
+                                         rescore the outer training set, fit top-k*, score the outer fold
+Development refit                   ->  rescore all development rows, refit with the chosen k
+Q4 (October-December 2023)           ->  frozen inference only; never ranks sources or tunes anything
+```
+
+#### A. Scoring one training split
+
+Inputs are a training split's flights and labels, one date/clock encoding recipe
+and the policy values `B = n_blocks` (4), seed (42) and `λ = stability_lambda` (1).
+Let `K = 3` be the number of classes.
+
+1. **Cut the dates into `B` blocks.** Sort the distinct flight dates and split
+   them into `B` consecutive blocks of **whole dates** so each block holds about
+   `N/B` flights. A date is never split, and boundaries use only dates and counts,
+   never labels.
+2. **Balance the evidence.** Let `n(b,c)` be the number of flights of class `c`
+   in block `b`, and set the shared sample size
+   `m = min over all blocks b and classes c of n(b,c)`.
+   Draw `m` flights of every class from every block without replacement, with a
+   seeded generator, so each block contributes `K·m` flights with equal class
+   shares. The same sampled rows are used for every source and encoding. There is
+   **no minimum-support threshold**; a block missing a class makes the score
+   mathematically undefined and fails explicitly.
+3. **Extract the encoded coordinates.** Each raw source becomes one or more
+   logical features (for example, month/day/weekday for the date). A cyclic
+   feature contributes two coordinates, `sin` and `cos`.
+4. **Measure each coordinate's association with the class.** Numeric and cyclic
+   coordinates use the Kruskal–Wallis statistic `H` over the `K` classes (`n`
+   sampled flights) and a clipped effect size; categorical coordinates use the
+   chi-square statistic `χ²` of the category × class table (no continuity
+   correction) and a bias-corrected Cramér's V:
+
+   ```text
+   η²_H = max(0, (H - K + 1) / (n - K))
+
+   φ²   = χ² / n                       (table with r rows, c = K columns)
+   φ̃²  = max(0, φ² - (r-1)(c-1)/(n-1))
+   r̃   = r - (r-1)²/(n-1)             c̃ = c - (c-1)²/(n-1)
+   Ṽ    = sqrt( φ̃² / min(r̃-1, c̃-1) )
+   ```
+
+   A constant coordinate has effect 0. The raw (uncorrected) V and the fraction
+   of expected cell counts below 5 are saved; sparse cells only **warn**. There is
+   no category pooling, no p-value gate and no Benjamini–Hochberg vote. An
+   undefined statistic stops with an explicit error instead of becoming 0.
+5. **Combine coordinates into one effect per source `s`.** Average the `sin` and
+   `cos` effects of a cyclic feature first, then take the equal mean over the
+   source's logical features: `E(s)`.
+6. **Convert effects to within-family points.** η²_H and Ṽ are not comparable,
+   so numeric-type sources and categorical-type sources are ranked separately
+   (airline, origin and destination are always categorical; duration and distance
+   always numeric; date and clock follow the recipe). For a family `F`:
+
+   ```text
+   P(s) = 0                                               if E(s) = 0
+   P(s) = 100 * ( #{t in F : E(t) < E(s)} + 0.5 * #{t in F : E(t) = E(s)} ) / |F|
+   ```
+
+   The equal count includes `s` itself, so an unrivalled positive source gets 50.
+   Points describe **relative standing**, not the percentage of information
+   explained.
+7. **Repeat on every block and add stability.** With block points `P_b(s)`:
+
+   ```text
+   A(s) = mean over b of P_b(s)            SD(s) = sample SD (ddof = 1) of P_b(s)
+   S(s) = max(0, A(s) - λ · SD(s))         T(s)  = 0.5 · A(s) + 0.5 · S(s)
+   ```
+
+   `A` rewards strong association, `S` penalises sources whose standing swings
+   between periods. Sources are ranked by `T` (higher first); exact ties break
+   by source name. The result is the ranked list `r1, r2, …, r8`.
+
+#### B. Notebook stage: write the policy
+
+The notebook applies step A to the training sample for all twelve date × clock
+encodings and writes `feature-selection-policy.json` next to its descriptive
+evidence. The artifact (schema `configs/feature_selection_artifact.schema.json`)
+contains:
+
+| Field | Content |
+| --- | --- |
+| `artifact_version`, `policy` | Version and the exact scoring settings (blocks, seed, λ, equal 0.5/0.5 weights, method names) taken from [feature_selection_policy.json](configs/feature_selection_policy.json) |
+| `compatibility` | The eight sources, the three classes and `feature_contract_sha256`, the fingerprint of `configs/flight_features.json` used |
+| `provenance` | Input scope, sample size/seed, date range, evidence/input/source hashes |
+| `exploratory_results` | Per-encoding scores and suggested top-k lists, for human inspection only |
+
+The notebook's rankings are **never copied into training**; training consumes the
+policy settings and compatibility contract, and recomputes the scores itself. The
+artifact is written under `artifacts/`; to use it, review it and copy it to
+`configs/training/policies/` (the shipped copy is
+`configs/training/policies/feature-selection-policy.json`). Training never picks
+"the newest export" automatically.
+
+#### C. Training stage: fold-local feature-count search
+
+When a configuration enables selection, every recipe keeps its original fixed-source
+version and gains a **selector counterpart** (named `…/source-selection`). The
+counterpart's processing order is: source selection → extraction/encoding →
+scaling/projection (PCA/LDA still fitted on training rows only) → classifier.
+
+For each seed and each chronological outer fold (outer training set `T`):
+
+1. Split `T` into chronological expanding inner folds (`inner_folds`, three by
+   default) and, **on each inner training split only**, run step A to get a ranking.
+2. For every `k` in 1…8 and every hyperparameter setting `θ` (a single fixed
+   setting when there is no grid), fit on the top-`k` sources of each inner
+   training split and score macro-F1 on the inner validation block:
+
+   ```text
+   score(k, θ) = mean over inner folds f of macroF1_f( top-k sources, θ )
+   (k*, θ*)    = the (k, θ) with the highest score
+   ```
+
+   Ties break by delay-warning precision, then severe recall, then fewer sources,
+   then a deterministic candidate ID. A candidate that fails on any inner fold
+   cannot win.
+3. Rerun step A on all of `T`, keep its top-`k*` sources, fit with `θ*` and score the
+   **untouched** outer validation fold. These outer scores, averaged over folds and
+   seeds, rank recipes exactly like fixed ones.
+4. For the family champion, repeat the search on all development rows and refit
+   the final predictor. Q4 then compares the frozen finalists without any fitting,
+   ranking or search.
+
+The exported predictor stores the chosen sources inside its feature configuration,
+and the report records the policy checksum, selected `k*`, sources, scores and
+inner-fold curve (also logged to MLflow when tracking is enabled).
+
+#### D. How configurations drive it
+
+Every training JSON **must** declare `feature_selection`; a file that omits it is
+rejected.
+
+```json
+{
+  "feature_selection": {
+    "enabled": true,
+    "policy_path": "configs/training/policies/feature-selection-policy.json"
+  },
+  "resources": {
+    "max_runs": 2400,
+    "max_fits": 498073,
+    "max_feature_selection_tests": 1320256
+  }
+}
+```
+
+| Setting | Effect |
+| --- | --- |
+| `enabled: false` | Fixed recipes only; no `policy_path` allowed; no policy argument in Delivery |
+| `enabled: true` | Adds a selector counterpart for every recipe; `policy_path` is mandatory and must point to a valid, tracked artifact under `configs/training/` or `configs/training/policies/` |
+| `drop_sources` | Must be empty: selection requires all eight sources and never restores an excluded one |
+| Artifact checks | Eight sources, three classes, schema version and `feature_contract_sha256` must match the current `configs/flight_features.json`; a stale export after a feature-config change is rejected, so rerun the notebook |
+| `max_runs` | Counts seed/procedure runs, including each selector counterpart |
+| `max_fits` | Counts outer, inner, final-search and refit fits; the selector multiplies inner fits by 8 values of `k` times each grid setting |
+| `max_feature_selection_tests` | Required when enabled: counts coordinate association tests, each scoring call costing `coordinates × B` tests |
+
+A dry-run (`--dry-run`) prints the expanded procedure, fit and association-test
+counts before any data is read; limits are never raised automatically. Rationale
+for each rule: a configuration that always declares its choice cannot silently
+fall back to hand-picked features, and a stale or mismatched export cannot be used
+by accident.
 
 ## Configurations: models, features, projections, grids and seeds
 
@@ -259,8 +782,38 @@ See [notebook instructions](docs/usage/2_FEATURES_AND_TRAINING.md#2-feature-only
 
 [configs/flight_features.json](configs/flight_features.json) defines raw types/
 aliases/availability, labels, request validation/limits and profile extraction.
-Its source default is frozen `categorical_robust`, with robust duration/distance
-and unscaled categorical carrier/airports/date/hour/minute.
+Its source default is `categorical_robust`, with robust duration/distance
+and unscaled categorical carrier/airports/date/departure/arrival hour/minute.
+All eight legal source groups are included unless the selected training JSON
+explicitly lists exclusions in `drop_sources`.
+
+The default categorical/robust recipe expands those inputs as follows:
+
+| Raw input | Logical features | Preprocessing |
+| --- | --- | --- |
+| `OP_UNIQUE_CARRIER`, `ORIGIN`, `DEST` | Carrier, origin, destination | One-hot encoding |
+| `FL_DATE` | Month, day of month, day of week | One-hot encoding; year omitted |
+| `CRS_DEP_TIME` | Departure hour and minute | One-hot encoding |
+| `CRS_ARR_TIME` | Arrival hour and minute | One-hot encoding |
+| `CRS_ELAPSED_TIME`, `DISTANCE` | Scheduled duration and distance | Robust scaling |
+
+This is **eight raw inputs and twelve logical features** before the fitted
+category vocabulary expands them into model columns. Arrival is the scheduled
+clock in destination-local time, not an actual arrival or observed delay.
+
+All shipped training JSONs (`delivery`, `baseline_delivery`, `unified_training`,
+`all_models` and `logistic_feature_grid`) now retain all sources with
+`drop_sources: []`. To omit a source, explicitly name it in the selected JSON,
+for example `"drop_sources": ["CRS_ARR_TIME"]`. This removes every feature derived
+from it. The shared engine does not impose an additional arrival exclusion.
+Date/clock/scaler/projection alternatives still follow that JSON; the table above
+describes the default fixed recipe, not every candidate in the broader grid.
+
+A new fit/export is required after changing feature selection. The selected
+predictor and matching exported configuration pass unchanged through MLflow,
+the runtime build context and serving; editing source JSON cannot update an
+existing fitted model. Historical seven-input freeze documentation is retained
+as evidence and is superseded for the current source default.
 
 [configs/training/](configs/training/) JSON files choose evaluation procedures.
 The engine creates each recipe and exports the winner's actual fitted config.
@@ -376,7 +929,7 @@ compare alternative settings through that model's grid or separate configuration
 The feature lists form a Cartesian product, not paired alternatives by position:
 
 - **Use only the reference recipe:** set dates to `["categorical"]`, clocks to
-  `["categorical"]`, scaler to `["robust"]`, and `drop_sources` to `["CRS_ARR_TIME"]`.
+  `["categorical"]`, scaler to `["robust"]`, and `drop_sources` to `[]`.
 - **Compare date encodings:** add `"numeric"`, `"cyclic"` or `"cyclic_trend"` to
   `date_encodings`; each runs with every declared clock/scaler/model combination.
 - **Compare clock encodings:** use any subset of `"numeric"`, `"categorical"`,
@@ -529,20 +1082,29 @@ the release chain, follow the sections below.
 
 | Config | Purpose | Current fit upper bound |
 | --- | --- | ---: |
-| [delivery.json](configs/training/delivery.json) | Bounded fixed logistic, five seeds, export, explicit empty minima | **26** |
-| [baseline_delivery.json](configs/training/baseline_delivery.json) | Logistic C grid; all date/clock encodings/scalers, scheduled arrival, no projection/numeric-full PCA/LDA, five seeds, winner export | **60,010** |
-| [unified_training.json](configs/training/unified_training.json) | Four families with nested grids, no export | **925** |
-| [logistic_feature_grid.json](configs/training/logistic_feature_grid.json) |36 date/clock/scaler procedures, no projection/export | **900** |
-| [all_models.json](configs/training/all_models.json) |14 families x 5 projection choices, fixed settings, export | **1,751** |
+| [baseline_delivery.json](configs/training/baseline_delivery.json) | 3 date × 3 clock encodings × 5 projections, robust scaler, no grid search, three seeds, no notebook export, winner export | **676** |
+| [delivery.json](configs/training/delivery.json) | Logistic C grid; four date × three clock encodings, four scalers, five projections, fixed and fold-local selected inputs (notebook export), five seeds, winner export | **498,073** |
+| [unified_training.json](configs/training/unified_training.json) | Four families with nested grids (fixed plus selector counterparts), no export | **7,625** |
+| [logistic_feature_grid.json](configs/training/logistic_feature_grid.json) |36 date/clock/scaler procedures plus selector counterparts, no projection/export | **23,400** |
+| [all_models.json](configs/training/all_models.json) |14 families x 5 projection choices plus selector counterparts, fixed settings, export | **45,525** |
 
+Every training JSON must declare `feature_selection.enabled`. Four shipped files
+(`delivery`, `unified_training`, `logistic_feature_grid`, `all_models`) set it to
+`true` with the pinned notebook export
+`configs/training/policies/feature-selection-policy.json`, so every recipe also runs a
+fold-local selector counterpart. `baseline_delivery.json` sets it to `false` for the
+first stage (the export is used in the next phase). A file that omits the block is
+rejected; `false` (with no `policy_path`) explicitly turns the export off.
 Copy/edit a reviewed named file; do not treat a research example as Delivery-ready.
 Validate/count before data reads:
 
 ```bash
 python -m check_jsonschema --schemafile configs/training/schema.json \
-  configs/training/delivery.json
+  configs/training/baseline_delivery.json
 python -m scripts.training.delivery \
-  --training-config configs/training/delivery.json --dry-run
+  --training-config configs/training/baseline_delivery.json --dry-run
+# Export-enabled files such as delivery.json also need the pinned policy:
+#   --feature-selection-policy configs/training/policies/feature-selection-policy.json
 python -m scripts.training.run_experiments \
   --experiment configs/training/unified_training.json --dry-run
 ```
@@ -551,21 +1113,21 @@ python -m scripts.training.run_experiments \
 search/refit for each finalist and is mandatory for search/Delivery. Q4 inference
 adds time but not fits. Dense bounds do not cap total RSS; `max_seconds` checks
 between fits and Q4 batches, not during native execution.
-Start real commissioning with 26 fits and measured capacity, not the entire matrix.
+Start real commissioning with the bounded 676-fit file and measured capacity, not the entire matrix.
 See [complete configuration instructions](docs/usage/1_CONFIGURATION.md).
 
-The requested logistic comparison baseline is
-[baseline_delivery.json](configs/training/baseline_delivery.json).
-It ranks development macro-F1 within each family, compares frozen champions on
-full eligible Q4, reports delayed-flight warning precision (also the first
-tie-break), keeps explicit no-minima policy and exports one final winner.
+The project baseline is [baseline_delivery.json](configs/training/baseline_delivery.json);
+[delivery.json](configs/training/delivery.json) is the larger, export-enabled comparison
+planned for the next stage. Both rank development macro-F1 within each family, compare frozen champions on
+full eligible Q4, report delayed-flight warning precision (also the first
+tie-break), keep the explicit no-minima policy and export one final winner.
 See [baseline release instructions](docs/usage/6_BASELINE_DELIVERY.md) for exact
-choices, workload and MLflow/Staging pinning. To select it for shared Delivery,
+choices, workload and MLflow/Staging pinning. To select either for shared Delivery,
 the separately authorized repository variable must point to that exact filename.
 PR CI validates; **merge to develop and successful push CI** admit deployment,
-not an unmerged PR. The baseline now includes scheduled arrival, all four scalers
-and nested logistic `C:[0.1,1.0,10.0]` search. Real VM capacity and completion
-within the current 90-minute workflow limit for 60,010 fits remain unmeasured.
+not an unmerged PR. Both include scheduled arrival. `delivery.json` additionally uses
+all four scalers and nested logistic `C:[0.1,1.0,10.0]` search; real VM capacity and completion
+within the current 480-minute workflow limit for its 498,073 fits plus scoring remain unmeasured.
 
 ## Training, ranking and one final model
 
@@ -622,6 +1184,86 @@ The separate `scripts.training.train_flights` command is a frozen logistic/dummy
 train-only reference with disjoint validation; `train_candidates` is legacy
 fixed-policy regression, not current Delivery.
 
+## Pipeline, configurations, variables and data splits
+
+### From a merged PR to a registered model
+
+| Step | What happens | Controlled by |
+| --- | --- | --- |
+| 1. CI | A PR to `develop` (and each push to it) runs tests, lint, types, schema validation of every `configs/training/*.json` file and image builds. Nothing is published. | [1_ci.yml](.github/workflows/1_ci.yml) |
+| 2. Delivery preflight | After a successful push CI on `develop`, Delivery requires the variables below, checks that `LAIA_TRAINING_CONFIG` is a regular, non-symlink `configs/training/<name>.json`, that its `feature_selection.enabled` is a boolean and, **when enabled**, that `LAIA_FEATURE_SELECTION_POLICY` equals the file's `policy_path` exactly and that policy file is tracked in Git. When disabled the policy variable must be empty. | [2_delivery.yml](.github/workflows/2_delivery.yml) |
+| 3. Isolated training context | Copies the code, `flight_features.json`, schemas, the selected JSON (as `configs/training/selected.json`) and, if enabled, only the pinned policy artifact into a temporary directory, then builds the pinned CPU image. | Workflow |
+| 4. Dry-run | `scripts.training.delivery --dry-run` validates the file against the schema, the selection artifact and the budgets (`max_runs`, `max_fits`, `max_feature_selection_tests`) **before any data is read**. | `delivery_config`, `experiment_plan` |
+| 5. Training | Acquires BTS archives, runs the nested evaluation below, selects one winner and writes the exact predictor, feature configuration and reports. | `run_experiments`, `train_delivery` |
+| 6. Tracking | Logs the runs, policy checksum and selection evidence to MLflow and registers exactly the selected bundle. | `scripts.tracking.mlflow_tracking` |
+| 7. Staging and Deployment | Staging verifies the image, configuration and model identity and approves that exact version; a push to `main` promotes the staged tree without retraining. | [3_staging.yml](.github/workflows/3_staging.yml), [4_deployment.yml](.github/workflows/4_deployment.yml) |
+
+### Variables and settings
+
+| Name | Kind | Meaning |
+| --- | --- | --- |
+| `LAIA_TRAINING_CONFIG` | Actions variable | The one training JSON Delivery runs, e.g. `configs/training/baseline_delivery.json`. There is no default; an unset value stops the run. |
+| `LAIA_FEATURE_SELECTION_POLICY` | Actions variable | Must equal the selected file's `feature_selection.policy_path` when selection is enabled, and be empty when it is disabled. |
+| `MLFLOW_TRACKING_URI`, `MLFLOW_EXPERIMENT_NAME`, `MLFLOW_MODEL_NAME` | Actions variables | Tracking endpoint, experiment and registered-model names. |
+| `MLFLOW_TRACKING_USERNAME`, `MLFLOW_TRACKING_PASSWORD` | Actions secrets | Tracking authentication; never baked into images. |
+| `LAIA_SOURCE_SHA`, `LAIA_RELEASE_ID` | Supplied by the workflow | Exact tested source commit and the run-specific release identity bound to the registered version. |
+| `TRAIN_CPUS`, `TRAIN_MEMORY`, workflow `timeout-minutes` | Workflow constants | 4 CPUs, 4 GiB and 480 minutes: ceilings, not evidence of headroom. |
+| `LAIA_NOTEBOOK_INPUTS`, `LAIA_NOTEBOOK_SAMPLE_LIMIT`, `LAIA_NOTEBOOK_SEED`, `LAIA_NOTEBOOK_OUTPUT_DIR` | Local environment | Notebook input subset, sample cap (default 2,000), sampling seed (42) and output directory. |
+
+Within a training JSON, `models`, `features`, `representations`, `validation`,
+`selection`, `resources`, `export_models` and `feature_selection` define the
+experiment (see [Configurations](#configurations-models-features-projections-grids-and-seeds)).
+Changing the model list, seeds or encodings in a file does not change whether the
+notebook export is used; only `feature_selection.enabled` does.
+
+### What is training, validation and selection data
+
+| Data | Period | Used for |
+| --- | --- | --- |
+| Notebook sample | 2022 training archives; reservoir sample of up to 2,000 eligible flights | Descriptive evidence and the policy artifact's exploratory rankings only |
+| Development | January 2022 – September 2023 (up to 10,000 retained flights per configured split and seed) | Outer training and validation folds, inner tuning folds, final search/refit |
+| Q4 | October – December 2023, all eligible flights | Comparing frozen finalists to choose the winner. It is **selection/validation data, not an independent test**, because it determines what is deployed. |
+
+Splits are always chronological and use whole dates; there is no random split.
+
+```text
+Development dates sorted and cut into n+1 = 6 blocks:  [B1][B2][B3][B4][B5][B6]
+Outer fold k (k = 1..5):   train = B1..Bk            validation = B(k+1)
+Inner folds (inside each outer training set, same rule with inner_folds = 3):
+                           the outer training dates are cut into 4 blocks;
+                           train = blocks 1..j, validation = block j+1  (j = 1..3)
+```
+
+1. **Evaluation.** For each seed and recipe, fit on each outer training set and
+   score the untouched outer validation block. A recipe qualifies only if every
+   seed and fold completed. Recipes are ranked by mean **macro-F1**; ties break by
+   delayed-flight warning precision, then severe-delay recall, then name:
+
+   ```text
+   macro-F1 = (F1_on_time + F1_moderate + F1_severe) / 3
+   delay precision = (moderate or severe predicted AND actually delayed)
+                     / (all predicted moderate or severe)
+   ```
+
+2. **Tuning (only when enabled).** A grid search or the selector's top-k search
+   runs on the **inner** folds of an outer training set, never on its outer
+   validation block. Everything fitted (category vocabularies, scalers, PCA/LDA,
+   source scores, classifier) sees training rows only.
+3. **Champion and refit.** The best qualifying recipe of each model family is
+   re-searched and refit on development rows only, with the declared final seed.
+4. **Q4 selection.** Every family's frozen champion predicts the full Q4 population;
+   the highest Q4 macro-F1 wins (delay precision, severe recall and name as ties).
+   Q4 is never used to fit, tune, rank sources or pick `k`.
+5. **Export.** The winner's predictor, feature configuration and report are
+   packaged unchanged and registered as one version; Staging and Deployment reuse
+   those exact bytes.
+
+With the baseline (`baseline_delivery.json`) the whole path runs for one family and
+45 fixed recipes; with `delivery.json` the same path additionally runs the selector
+counterparts and, per model, the `C` search. Adding models or features in the next
+stage reuses this pipeline unchanged; only the configuration file and its budgets
+change.
+
 ## Serving and the batch API
 
 Only load a full predictor from your **own trusted training**; joblib/pickle
@@ -643,6 +1285,41 @@ Date is ISO, HHMM 800 means 08:00, duration minutes, distance miles. Arrival-ena
 profiles also require scheduled `CRS_ARR_TIME`; loaded `/openapi.json` is authority.
 Root accepts only `instances`; default extra row fields are ignored, not predictors.
 Current source limits 1,000 rows/2,000,000 request bytes.
+
+### Extra fields, required fields and batch errors
+
+Required fields come from the **loaded predictor's configuration**, not every
+column present in a BTS record. Current defaults set `extra_fields: "ignore"`:
+
+| Flight object inside `instances` | Result |
+| --- | --- |
+| Contains all required inputs plus additional fields | Extra fields are accepted and discarded before prediction; only configured features enter the estimator. |
+| Omits a source explicitly excluded by the fitted recipe | Accepted; that source is not required. Supplying it also does not make it a predictor. |
+| Omits a required source | HTTP 400 with the row index, field and `required field missing`. |
+| Supplies an invalid required value or multiple aliases for one required source | HTTP 400 with validation details. |
+| Contains one invalid row among valid rows | Entire batch rejected with HTTP 400; no partial predictions. |
+
+For example, when arrival is required, a flight missing `CRS_ARR_TIME` returns
+an error shaped like this (zero-based row index):
+
+```json
+{
+  "error": "invalid_input",
+  "details": [
+    {"row": 0, "field": "CRS_ARR_TIME", "message": "required field missing"}
+  ]
+}
+```
+
+Adding unrelated columns never compensates for a missing required input. Accepted
+outcome fields such as `ARR_DELAY` are discarded, not learned or used at inference.
+Optional scheduled-flight identity metadata may separately support monitoring
+label matching; it does not enter the model's predictor features.
+
+The outer request envelope is stricter: it must be `{"instances": [...]}` with
+no additional top-level keys. The extra-field allowance applies to each flight
+object inside that array. Consult the live `/openapi.json` because an older
+production artifact can require fewer inputs than the current source defaults.
 
 `/health`200 means ready;503 means model absent or monitoring storage unready.
 Invalid input/JSON 400, wrong media 415, oversized request 413; monitored persistence
@@ -696,7 +1373,7 @@ Old `MODEL_MIN_*`/`MODEL_SELECTION_MODE` settings do not control current trainin
 Delivery requires exports, pooled development, explicit Q4 comparison,
 selection/minimum (empty allowed), explicit
 max_fits; isolated CPU image/schema admission happens before BTS acquisition.
-Current training limits 4 CPU/4GiB/256pids/90 workflow minutes are ceilings, not
+Current training limits 4 CPU/4GiB/256pids/480 workflow minutes are ceilings, not
 proof of VM headroom. Model and feature-config **file-byte** checksums bind root
 exports, image, candidate and registered version; Staging approves only that version
 after checks. No mutable alias chooses packaged bytes.
@@ -729,13 +1406,30 @@ Fresh output only. Full local Compose/secret initialization is documented in the
 [operator guide](docs/monitoring/1_LOCAL_MONITORING.md); configured ports are
 loopback 8000 API,8002 monitor,3000 Grafana,9090 Prometheus,9093 Alertmanager.
 Secrets must remain private with correct Linux bind permissions; never log values.
-Deployment topology is documented VM1 training/staging, VM2 production, VM3 monitoring,
-**not verified current hosts**. Drift windows/reference, delayed-label format,
-host alerts/external notification and VM provisioning still need acceptance.
+VM2 production readiness and the successful release rerun are verified as
+specified above. The recorded shipper image was updated separately after a
+package-layout mismatch; this does not prove VM3 runs the latest source.
+Drift windows/reference, delayed-label ingestion, host alerts, notification and
+restore acceptance must be assessed against the recorded operational evidence.
 See [monitoring architecture](docs/monitoring/0_ARCHITECTURE.md) and
 [open findings](docs/memory/OPEN_FINDINGS.md).
 
 ## Validation and troubleshooting
+
+Latest retained local acceptance on **8 November 2026**, after the arrival-default
+correction: **731 tests passed, 21 opt-in tests skipped**. Whole-repository Ruff,
+mypy (51 source files), feature JSON schema validation and the bounded Delivery
+dry-run passed (at that time `baseline_delivery.json` planned 26 fixed-only fits; it now plans 676 for a different encoding/projection lane without the selector). These checks used synthetic
+fixtures and local services, not a new real BTS training run or production release.
+
+Regression coverage follows no exclusion and each of the eight individual source
+exclusions through training, exact-model export, runtime-context packaging and
+API prediction. It checks that required arrival is rejected when absent, and
+explicitly dropped arrival is ignored even if supplied. A subsequent focused
+check of extra/missing fields and the excluded-arrival path passed **all four
+tests**. The local fixture generator and static OpenAPI snapshot now include
+scheduled arrival. This README-only reconciliation did not rerun the suite.
+
 
 ```bash
 python -m pytest -q

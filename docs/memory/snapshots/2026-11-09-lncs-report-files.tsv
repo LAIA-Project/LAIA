@@ -1,0 +1,7 @@
+# 2026-11-09T01:36:36.319330+00:00; jnmonsanto; authored report artifacts only; no secrets/active memory/source overwrites.
+path	bytes	sha256
+docs/report/README.md	2387	6461fe84179313789ef76dcfaef6ec21a89b14aec4089b5f54130326819423d0
+docs/report/intermediate-report.pdf	494588	820d787b2c7aa5b6e21eb57ec52c8ea424fea45ef96f6054fa9fbab99602c15c
+docs/report/intermediate-report.tex	69126	f87d01715cd59a6cef7b5e1b42f485b04c4e095e7e3ad4b0f541d5d11f03e03e
+docs/report/overleaf-report.zip	38136	2b0c228b532c514d24900c6106b938815e804755f4a9966c267f8c131a87e503
+docs/report/source-manifest.tsv	1172	5411a6924df4c7794447a7f458ebd2b126bbb5c59ba653971c19a9c342c5f62b

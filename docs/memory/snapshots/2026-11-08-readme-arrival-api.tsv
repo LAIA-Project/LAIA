@@ -1,0 +1,8 @@
+# 2026-11-08T17:42:20.440056+00:00; jnmonsanto; scoped comparison to arrival-default-final; no secrets/active records or recursive snapshot hashes.
+path	bytes	sha256	comparison
+README.md	71571	f28efc1b1721c86e0cb953a9b54c4e1999cc3d06fea4d9c3263b0b37ed4fe8a8	changed
+configs/flight_features.json	12421	b2245841b9d59612f91b633b196b6ae8163adf59fcfffcfc4b0a6fda35232dc4	same
+configs/training/delivery.json	741	06b9cccd1fc015a9dcfbda5ff66f97fef44412319876252ef483dc8a1468eb20	same
+laia_flights/features/__init__.py	13228	c80dab99c5bf7af6462e64fecd38e16e8353c7ac127a257803add3974a8f10a5	same
+laia_flights/serving/api.py	8419	9a538812838c9cad48882bcb61b54af2b174d5d020c2102cc7e485efa69f0494	same
+tests/training/test_delivery.py	12758	b37136c4a6488fd7052a95d82b355b21b359d58544183be0e02e1cec61fa69eb	same

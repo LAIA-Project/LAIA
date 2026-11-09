@@ -85,7 +85,7 @@ and MLflow. Main promotion remains separate and does not retrain the model.
 | Variable | MLFLOW_TRACKING_URI | `http://10.17.0.202/mlflow` |
 | Variable | MLFLOW_EXPERIMENT_NAME | `flight-delay-development` |
 | Variable | MLFLOW_MODEL_NAME | `flight-delay-model` |
-| Variable | LAIA_TRAINING_CONFIG | Reviewed training basename, e.g. `configs/training/delivery.json`; required by Stage6 |
+| Variable | LAIA_TRAINING_CONFIG | Reviewed training basename, e.g. `configs/training/baseline_delivery.json`; required by Stage6 |
 | Secret | MLFLOW_TRACKING_USERNAME | `admin` |
 | Secret | MLFLOW_TRACKING_PASSWORD | Enter privately in GitHub Secrets |
 

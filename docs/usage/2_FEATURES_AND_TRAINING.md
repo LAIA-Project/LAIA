@@ -51,11 +51,29 @@ associations with effect sizes/BH corrections, Spearman redundancy and JSON/CSV/
 figures. The sample is training-only; future labels are withheld before eligibility.
 Calendar/local-clock coordinates are descriptive, not a chosen predictive encoding.
 
+Section 3a compares all four date and three clock encodings on the same training
+sample. It shows raw-to-derived examples, categorical cardinalities, extracted
+dimensions and sample-based one-hot dimension estimates. Synthetic boundary
+probes check midnight continuity, leap days, actual month lengths and complete
+sin/cos pairs. `encoding-diagnostics.json` stores the twelve descriptive recipes,
+association diagnostics and boundary evidence separately from the original
+numeric-profile report. Different effect measures are not ranking scores;
+coordinate-wise sin/cos tests are not a joint circular test. Actual fold-fitted
+dimensions and predictive performance remain the training engine's responsibility.
+
 The last cell may export a manually reviewed shortlist: fill `REVIEWER` and a
 `consider`/`exclude` decision plus rationale for **each of the eight raw sources**.
 No automatic cutoff adopts features. A shortlist is not a model config;
 translate reviewed hypotheses into separate controlled `drop_sources`
 experiment files and evaluate their combined effects.
+
+The notebook also automatically exports `feature-selection-policy.json` beside
+the descriptive evidence. It records versioned scoring settings, data/source/
+feature-contract provenance, exploratory source rankings for all twelve
+date/clock encodings and suggested top-1…top-8 subsets. Those exploratory
+suggestions do not become training choices. To opt in, review/copy the artifact
+into `configs/training/`, set `feature_selection.policy_path` to that exact
+path, and explicitly budget `resources.max_feature_selection_tests`.
 
 The notebook does **not** fit classifiers/scalers/PCA/LDA, rank models, grid-search,
 register MLflow or score held-out validation/test outcomes.
@@ -105,6 +123,44 @@ The shared engine:
 9. Only after freezing, reads shared eligible Q4 flights and evaluates all
    finalists without fitting. Q4 macro-F1 (same tie-breakers/minima) selects
    the final model; exact winning bytes are copied, not retrained.
+
+### Optional fold-local source selection
+
+Every configuration declares `feature_selection.enabled`; with `true` and a pinned
+`policy_path` each recipe gains a selector counterpart, with `false` candidate
+generation and training behavior stay fixed-only. A missing block is rejected. Each configured recipe gains a selector
+counterpart while the original is retained. The artifact must describe all eight
+legal sources and the required classes; a missing/invalid/incompatible artifact
+fails admission. Any `drop_sources` exclusion rejects selection, never restores
+excluded sources.
+
+Scores use η²H for numeric coordinates and bias-corrected Cramér’s V for
+categorical coordinates. Each cyclic sin/cos pair is averaged before equally
+averaging that source's logical components. Within each statistic family, a
+source receives `100 * (count_below + 0.5 * count_equal) / family_size`;
+exact-zero effects receive zero and undefined effects fail. Four configurable
+consecutive whole-date blocks are approximately count-balanced using dates only.
+Every block uses the same deterministic, without-replacement balanced sample
+size, equal to the smallest count for any class in any block; all sources and
+encodings therefore see identical selected row indices for that split. No
+minimum-support threshold or category pooling is applied. Sparse expected
+cells are warnings only; there are no additional BH votes.
+
+For each outer-training population, rankings are recomputed independently inside
+each inner-training fold. The engine searches top-1 through top-8 raw sources
+jointly with the complete parameter grid, even when estimator parameters are
+fixed. Complete trials rank by macro-F1, delay precision, severe recall, fewer
+sources and deterministic candidate ID. Outer evaluation recomputes scores on
+outer training only; final development search/refit does so again. Q4 remains
+frozen inference-only for this purpose. Traces record policy checksum,
+per-source effects/points/stability, inner curves, outer selection frequencies,
+and provenance; MLflow logs the same selection evidence.
+
+Count expanded work before execution with `--dry-run`. Selector counterparts
+increase procedure/run and fit counts. `max_fits` and the required
+`max_feature_selection_tests` cap expanded estimator fits and raw-coordinate
+association tests across blocks, nested folds and refit. Under-budget settings
+fail clearly rather than silently increasing limits.
 
 Do not select a lucky seed/fold or reinterpret the winner's outer score as an
 unbiased final test: choosing among many procedures creates selection optimism.
@@ -158,7 +214,7 @@ tracking requirements and privately configuring authenticated MLflow:
 
 ```bash
 python -m scripts.training.run_experiments \
-  --experiment configs/training/delivery.json \
+  --experiment configs/training/baseline_delivery.json \
   --data data/raw/bts/your-development-archive.zip \
   --output artifacts/my-tracked-experiment \
   --track --experiment-name flight-delay-development \
@@ -183,7 +239,7 @@ fixed-policy regression reference, **not current Delivery**.
 
 ## Resource planning
 
-Procedures are model xdate xclock xscaler xarrival xrepresentation combinations.
+Procedures are model × date × clock × scaler × representation combinations.
 `drop_sources` is one shared set, not another product. For S seeds, C procedures,
 O outer folds, I inner folds and grids Gc: outer=S*O*C, inner=S*O*I*sum(Gc) for
 enabled search. Export adds at most I*max(Gc) final-search fits plus one refit.

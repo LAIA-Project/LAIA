@@ -57,6 +57,59 @@ def selection_policy():
     return {'mode': 'frozen-logistic-cv', 'folds': 5}
 
 
+def log_source_selection_metrics(client, run_id, selection, prefix='feature_selection'):
+    """Log exact association/effect, stability and selection metadata."""
+    if not selection:
+        return
+    for key in ('policy_sha256', 'policy_path'):
+        if selection.get(key):
+            client.log_param(run_id, f'{prefix}.{key}', str(selection[key]))
+    if selection.get('selected_k') is not None:
+        client.log_metric(run_id, f'{prefix}.selected_k', selection['selected_k'])
+    selected_sources = selection.get('selected_sources')
+    if selected_sources is not None:
+        client.log_param(run_id, f'{prefix}.selected_sources', json.dumps(selected_sources))
+    scores = selection.get('source_scores')
+    if not scores:
+        return
+    for source in scores.get('sources', []):
+        name = source['source']
+        for key in ('mean_points', 'sample_sd_points', 'stability_points', 'total_score'):
+            client.log_metric(run_id, f'{prefix}.source.{name}.{key}', source[key])
+        client.log_metric(run_id, f'{prefix}.source.{name}.mean_effect',
+                          float(sum(source['block_effects']) / len(source['block_effects'])))
+    for block in scores.get('blocks', []):
+        for source, value in block.get('sources', {}).items():
+            client.log_metric(
+                run_id, f'{prefix}.block_{block["block"]}.source.{source}.points', value['points'])
+            if value['statistic_family'] == 'categorical':
+                components = [
+                    coordinate
+                    for logical in value['logical_components']
+                    for coordinate in logical['coordinates']
+                ]
+                client.log_metric(
+                    run_id, f'{prefix}.block_{block["block"]}.source.{source}.cramers_v',
+                    float(sum(item['cramers_v'] for item in components) / len(components)))
+                client.log_metric(
+                    run_id, f'{prefix}.block_{block["block"]}.source.{source}.corrected_cramers_v',
+                    value['effect_size'])
+                client.log_metric(
+                    run_id, f'{prefix}.block_{block["block"]}.source.{source}.sparse_warning',
+                    float(value['sparse_warning']))
+            else:
+                client.log_metric(
+                    run_id, f'{prefix}.block_{block["block"]}.source.{source}.eta_squared_h',
+                    value['effect_size'])
+
+
+def log_feature_count_curve(client, run_id, search, prefix):
+    for size, result in search.get('feature_count_curve', {}).items():
+        if result.get('best_macro_f1') is not None:
+            client.log_metric(
+                run_id, f'{prefix}.top_{size}.best_macro_f1', result['best_macro_f1'])
+
+
 
 class Tracking:
     """Log candidates, then register only the exact selected artifact bundle."""
@@ -92,6 +145,13 @@ class Tracking:
         for fold in report.get('folds', []):
             for key, value in fold['scores'].items():
                 self.client.log_metric(run_id, f"fold_{fold['fold']}.{key}", value)
+        if report.get('feature_selection'):
+            log_source_selection_metrics(
+                self.client, run_id, report['feature_selection'])
+            log_feature_count_curve(
+                self.client, run_id,
+                report['feature_selection'].get('inner_search', {}),
+                'feature_selection.final_search')
         self.client.log_artifact(run_id, str(report_path), 'reports')
         self.client.set_terminated(run_id, status='FINISHED')
 
@@ -123,9 +183,19 @@ class ExperimentTracking(Tracking):
     """Adapter for the shared engine; only the aggregate winner is registered."""
     def candidate(self, report_path, lineage):
         report = json.loads(Path(report_path).read_text())
+        selection = report.get('settings', {}).get('feature_selection')
+        parameters = {
+            'sampling_seed': report['seed'],
+            'experiment_sha256': lineage['experiment_sha256'],
+            'settings': json.dumps(report['settings'], sort_keys=True),
+        }
+        if selection:
+            parameters.update(
+                feature_selection_policy_sha256=selection['policy_sha256'],
+                feature_selection_policy_path=selection['policy_path'],
+            )
         run_id = self.start(f"{report['name']}/seed-{report['seed']}", {
-            'sampling_seed': report['seed'], 'experiment_sha256': lineage['experiment_sha256'],
-            'settings': json.dumps(report['settings'], sort_keys=True)})
+            **parameters})
         try:
             for key, value in report.get('scores', {}).items():
                 self.client.log_metric(run_id, 'validation.' + key, value)
@@ -133,11 +203,27 @@ class ExperimentTracking(Tracking):
                 for key, value in fold.get('scores', {}).items():
                     self.client.log_metric(run_id, f"outer_{fold['fold']}.{key}", value)
                 for trial in fold.get('search', {}).get('candidates', []):
+                    selected_k = trial.get('selected_k')
+                    curve_prefix = (f"outer_{fold['fold']}.top_{selected_k}"
+                                    if selected_k is not None else
+                                    f"outer_{fold['fold']}.grid_{trial['index']}")
+                    if trial.get('scores'):
+                        self.client.log_metric(
+                            run_id, curve_prefix + '.macro_f1', trial['scores']['macro_f1'])
                     for inner in trial['folds']:
                         self.client.log_metric(run_id,
-                            f"outer_{fold['fold']}.grid_{trial['index']}.inner_{inner['fold']}.macro_f1",
+                            f"{curve_prefix}.inner_{inner['fold']}.macro_f1",
                             inner['scores']['macro_f1'])
+                if fold.get('feature_selection'):
+                    log_source_selection_metrics(
+                        self.client, run_id, fold['feature_selection'],
+                        prefix=f"outer_{fold['fold']}.feature_selection")
+                    log_feature_count_curve(
+                        self.client, run_id, fold.get('search', {}),
+                        f"outer_{fold['fold']}.feature_count_curve")
             self.client.log_artifact(run_id, str(report_path), 'reports')
+            if selection:
+                self.client.log_artifact(run_id, selection['policy_path'], 'selection/policy')
             self.client.set_terminated(run_id, status='FINISHED' if report['status'] == 'evaluated' else 'FAILED')
         except Exception:
             self.failed(run_id)
@@ -155,6 +241,21 @@ class ExperimentTracking(Tracking):
                 self.client.log_metric(run_id, 'sampling_seed_std.macro_f1', report['aggregate_seed_std'])
             for name in ('experiment.json', 'ranking.csv'):
                 self.client.log_artifact(run_id, str(Path(directory).parent / name), 'selection')
+            selection_summary = Path(directory).parent / 'feature-selection-summary.json'
+            if selection_summary.is_file():
+                self.client.log_artifact(run_id, str(selection_summary), 'selection')
+                details = json.loads(selection_summary.read_text())
+                for procedure, values in details.get('procedures', {}).items():
+                    for source, frequency in values.get('selected_source_frequency', {}).items():
+                        self.client.log_metric(
+                            run_id, f'selection_frequency.{procedure}.{source}', frequency)
+                    for count, curve in values.get('feature_count_curve', {}).items():
+                        self.client.log_metric(
+                            run_id, f'selection_curve.{procedure}.top_{count}.macro_f1',
+                            curve['mean_macro_f1'])
+            if report.get('feature_selection'):
+                policy_path = report['feature_selection']['policy_path']
+                self.client.log_artifact(run_id, policy_path, 'selection/policy')
             if 'q4_selection' in report:
                 self.client.set_tag(run_id, 'laia.q4_selection_evaluated', 'true')
                 self.client.set_tag(run_id, 'laia.q4_role', report['q4_selection']['role'])

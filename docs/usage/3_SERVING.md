@@ -38,9 +38,11 @@ One classification per input, original order, including repeated rows.
 Allowed labels are `on_time` (<15 arrival-delay minutes), `moderate_delay`
 (15 to <60), `severe_delay` (>=60). The actual outcome is not supplied to classify.
 
-Runtime default requires seven raw sources: flight date, carrier, origin, destination,
-scheduled departure, duration, distance. Arrival-enabled recipes additionally need
-`CRS_ARR_TIME`. Check the **loaded** `/openapi.json` for the actual profile,
+Runtime default requires eight raw sources: flight date, carrier, origin, destination,
+scheduled departure, scheduled arrival (`CRS_ARR_TIME`), duration and distance.
+Only explicitly excluded sources may be omitted from a newly trained recipe.
+Older fitted artifacts retain their original input contract. Check the **loaded**
+`/openapi.json` for the actual profile,
 aliases and validation; static documentation is not a substitute for the fitted
 bundle's contract.
 

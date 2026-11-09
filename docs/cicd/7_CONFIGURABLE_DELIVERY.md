@@ -33,16 +33,16 @@ eligible champion blocks selection rather than silently disappearing.
 ## Select the configuration
 
 Set repository variable **`LAIA_TRAINING_CONFIG`** to a checked-out, regular,
-non-symlink JSON basename such as `configs/training/delivery.json`. The path must
+non-symlink JSON basename such as `configs/training/baseline_delivery.json`. The path must
 match `configs/training/[A-Za-z0-9_.-]+.json`; no traversal, remote config URL or
 silent default. This documentation does not authorize setting the variable.
 
-[`delivery.json`](../../configs/training/delivery.json) is a bounded starting
-example, not a claim of a newly best model:
+[`baseline_delivery.json`](../../configs/training/baseline_delivery.json) is a bounded starting
+example (no notebook export), not a claim of a newly best model:
 
-- Fixed logistic `max_iter1500`, categorical date/clock, robust scaling, no arrival
-  or projection.
-- Five sampling seeds42–46, fixed classifier42, explicit final-refit42.
+- Fixed logistic `max_iter1500`, numeric/categorical/cyclic date × clock, robust scaling, scheduled arrival
+  included and five projections (45 procedures, at most 676 fits).
+- Three sampling seeds42–44, fixed classifier42, explicit final-refit42.
 - Pooled pre-Q4 development, five outer folds,10,000 retained rows per split.
 - Search disabled; explicit empty quality minima; exports enabled.
 - `selection.q4_comparison: {"seed":42}`: full eligible Q4, no cap.
@@ -64,9 +64,42 @@ sample instead. `seed` is required; null/zero/negative caps are invalid. Fit
 planning reserves each model family's final search/refit; Q4 inference/storage
 adds cost beyond these fits.
 
+### Optional fold-local source selection
+
+The notebook automatically exports a versioned `feature-selection-policy.json`
+with exploratory rankings and data/source/configuration provenance. To enable
+it, commit the reviewed compatible artifact under `configs/training/` and set
+`feature_selection.policy_path` to its exact repository path. Then set repository
+variable `LAIA_FEATURE_SELECTION_POLICY` to the same value. When a config opts
+in, the workflow rejects an unset/different path, symlinks, missing or
+untracked artifacts; it explicitly copies the validated artifact and schema
+into the isolated training directory and passes `--feature-selection-policy`
+to `scripts.training.delivery`. Supplying this argument when selection is
+disabled also fails.
+
+The absent config setting preserves the existing candidate list. With selection,
+each recipe also gets a selector counterpart, ranked/recomputed inside every
+inner training split; top-1…top-8 raw sources are searched with model parameters.
+All eight source groups must remain available, so `drop_sources` is rejected.
+Set the required `resources.max_feature_selection_tests` and budget the expanded
+`max_runs`/`max_fits`; dry-run reports complete upper bounds and fails rather
+than silently extending a cap. Q4 remains frozen from source scoring/tuning.
+Policy checksum, source score curves/frequencies and provenance are logged to
+MLflow with the exact selected config.
+
 ```bash
 python -m scripts.training.delivery \
-  --training-config configs/training/delivery.json --dry-run
+  --training-config configs/training/baseline_delivery.json --dry-run
+```
+
+Export-enabled configurations (all shipped files except `baseline_delivery.json`) need the explicit artifact
+argument (it is rejected when the configuration sets `enabled: false`):
+
+```bash
+python -m scripts.training.delivery \
+  --training-config configs/training/delivery.json \
+  --feature-selection-policy configs/training/policies/feature-selection-policy.json \
+  --dry-run
 ```
 
 No flight data read, tracker creation or registry mutation occurs in dry-run.

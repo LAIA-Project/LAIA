@@ -1,0 +1,8 @@
+# 2026-11-08T17:18:23.195939+00:00; jnmonsanto; scoped README/feature source comparison to readme-audit-files.tsv. No secrets, generated snapshot hashes or active logs.
+path	bytes	sha256	comparison
+README.md	66397	bac83faea56515e42dae7a96dca80483b0e322f3af0f0e17e995f1b79d41528d	changed
+notebooks/01_flight_feature_analysis.ipynb	17666	8fb28841c6bb8cc7edb84e81a9b591fdca994679a83a16aebe91deaf0297367a	same
+laia_flights/features/study.py	8581	054e0b8fbe446ce80e9be7d6e46f19d33b0f83d5621432ffda3a3a4a8d34647e	same
+laia_flights/features/plots.py	2598	64075010b270810f9b3edd1e83ca058707ef41b793d63ea445511ad229d7efe4	same
+laia_flights/data/__init__.py	6901	9b8b139e2144d138e5f9058e6a4307c179d33e913122af993e97b0c7e74d6b27	same
+configs/flight_features.json	12129	8945d48ea885a7dd96d2211ee5bd60db3754ebd1a1b5f73ffd5576a22bd09579	same
