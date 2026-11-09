@@ -28,6 +28,7 @@ jobs:
       TRAIN_CPUS: "4"
       TRAIN_MEMORY: 4g
       LAIA_TRAINING_CONFIG: ${{ vars.LAIA_TRAINING_CONFIG }}
+      LAIA_FEATURE_SELECTION_POLICY: ${{ vars.LAIA_FEATURE_SELECTION_POLICY }}
       MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
       MLFLOW_EXPERIMENT_NAME: ${{ vars.MLFLOW_EXPERIMENT_NAME }}
       MLFLOW_MODEL_NAME: ${{ vars.MLFLOW_MODEL_NAME }}
@@ -53,6 +54,17 @@ jobs:
           [[ "$LAIA_TRAINING_CONFIG" =~ ^configs/training/[A-Za-z0-9_.-]+\.json$ ]]
           test -f "$LAIA_TRAINING_CONFIG"
           test ! -L "$LAIA_TRAINING_CONFIG"
+          jq -e '.feature_selection.enabled | type == "boolean"' "$LAIA_TRAINING_CONFIG" > /dev/null
+          POLICY_PATH=$(jq -r '.feature_selection.policy_path // empty' "$LAIA_TRAINING_CONFIG")
+          if [[ -n "$POLICY_PATH" ]]; then
+            test "$LAIA_FEATURE_SELECTION_POLICY" = "$POLICY_PATH"
+            [[ "$POLICY_PATH" =~ ^configs/training/(policies/)?[A-Za-z0-9_.-]+\.json$ ]]
+            test -f "$POLICY_PATH"
+            test ! -L "$POLICY_PATH"
+            git ls-files --error-unmatch "$POLICY_PATH" > /dev/null
+          else
+            test -z "$LAIA_FEATURE_SELECTION_POLICY"
+          fi
           python3 -m scripts.tracking.mlflow_tracking check
       - name: Check release storage and create isolated training directory
         run: |
@@ -70,9 +82,15 @@ jobs:
           cp scripts/training/__init__.py scripts/training/train_flights.py scripts/training/run_experiments.py scripts/training/delivery.py "$TRAIN_DIR/scripts/training/"
           cp scripts/tracking/__init__.py scripts/tracking/mlflow_tracking.py "$TRAIN_DIR/scripts/tracking/"
           cp configs/flight_features.json "$TRAIN_DIR/configs/"
+          cp configs/feature_selection_artifact.schema.json "$TRAIN_DIR/configs/"
           install -d "$TRAIN_DIR/configs/training"
           cp configs/training/schema.json "$TRAIN_DIR/configs/training/"
           cp "$LAIA_TRAINING_CONFIG" "$TRAIN_DIR/configs/training/selected.json"
+          POLICY_PATH=$(jq -r '.feature_selection.policy_path // empty' "$LAIA_TRAINING_CONFIG")
+          if [[ -n "$POLICY_PATH" ]]; then
+            install -d "$TRAIN_DIR/$(dirname "$POLICY_PATH")"
+            cp "$POLICY_PATH" "$TRAIN_DIR/$POLICY_PATH"
+          fi
       - name: Build pinned CPU training environment and validate workload
         run: |
           set -euo pipefail
@@ -80,8 +98,14 @@ jobs:
           docker run --rm --name "$TRAIN_CONTAINER" --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --cpus "$TRAIN_CPUS" --memory "$TRAIN_MEMORY" --pids-limit 256 \
             --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/work \
+            -e LAIA_FEATURE_SELECTION_POLICY \
             -v "$TRAIN_DIR:/work" -w /work "$TRAIN_IMAGE" \
-            python -m scripts.training.delivery --training-config configs/training/selected.json --dry-run
+            sh -c 'if [ -n "$LAIA_FEATURE_SELECTION_POLICY" ]; then
+              python -m scripts.training.delivery --training-config configs/training/selected.json \
+                --feature-selection-policy "$LAIA_FEATURE_SELECTION_POLICY" --dry-run
+            else
+              python -m scripts.training.delivery --training-config configs/training/selected.json --dry-run
+            fi'
       # Development fitting excludes Q4. Q4 archives are used only after one
       # finalist per family is frozen, for explicit second-stage selection.
       - name: Fetch BTS development archives
@@ -115,14 +139,21 @@ jobs:
             --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -e OPENBLAS_NUM_THREADS=1 -e PYTHONPATH=/work \
             -e LAIA_SOURCE_SHA="$SOURCE_SHA" \
+            -e LAIA_FEATURE_SELECTION_POLICY \
             -e MLFLOW_TRACKING_URI -e MLFLOW_EXPERIMENT_NAME -e MLFLOW_MODEL_NAME \
             -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
             -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \
             -e LAIA_RELEASE_ID="r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             -v "$TRAIN_DIR:/work" -v "$BTS_DIR:/data:ro" -w /work \
             "$TRAIN_IMAGE" \
-            sh -c 'python -m scripts.training.delivery --training-config configs/training/selected.json \
-              --output /work/run --data $(sed "s#^#/data/#" data_files.txt)'
+            sh -c 'if [ -n "$LAIA_FEATURE_SELECTION_POLICY" ]; then
+              python -m scripts.training.delivery --training-config configs/training/selected.json \
+                --feature-selection-policy "$LAIA_FEATURE_SELECTION_POLICY" \
+                --output /work/run --data $(sed "s#^#/data/#" data_files.txt)
+            else
+              python -m scripts.training.delivery --training-config configs/training/selected.json \
+                --output /work/run --data $(sed "s#^#/data/#" data_files.txt)
+            fi'
           test -s "$TRAIN_DIR/run/predictor.joblib"
           jq -e '.status == "refitted" and .test_evaluated == false and
             .q4_selection_evaluated == true and .q4_selection.eligible == true and

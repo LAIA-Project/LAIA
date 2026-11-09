@@ -1,5 +1,27 @@
 # Handoff and visible-chat history
 
+## Commit preparation — 2026-11-09T01:46:00+00:00 — jnmonsanto
+
+Request: sync memory, then create one conventional commit describing everything
+done. Memory is synchronized; the commit awaits approval of the exact message,
+file scope, branch (`docs/intermediate-delivery-report`) and destination (local
+commit only, no push authorized). Remaining handoff items: hosted variables
+`LAIA_TRAINING_CONFIG`/`LAIA_FEATURE_SELECTION_POLICY` are unset or unverified by
+this chat; real BTS training, runtime capacity of the 498,073-fit sweep and the
+Overleaf upload are not done. See the daily log for corrections about file placement.
+
+## Fold-local feature selection completed — 2026-11-08 — jnmonsanto
+
+Implemented the expressly approved opt-in feature-source selection contract:
+shared η²H/Cramér’s V scoring, shared balanced date-block samples, rank/stability
+aggregation, strict policy artifacts, fold-local inner selection, outer and
+final development rescoring/refit, expanded budgets, exact Delivery pinning and
+MLflow evidence. README and related usage/model/feature/Delivery docs updated.
+Focused related regression: 244 passed; one known notebook saved-output check
+was intentionally deselected after reproducing its pre-existing-output failure.
+Ruff, mypy and whitespace checks passed; no BTS training/full suite/VM/hosted
+workflow/commit/push/GitHub write. Preserve the existing dirty checkout.
+
 ## Local replacement verified; publication requested — 2026-11-08 — jnmonsanto
 
 Replacement `e26d696702385860189c4d8f4c11b61b34d142ff` is verified locally on
@@ -285,3 +307,11 @@ Implemented explicitly requested categorical/categorical/robust freeze, named `c
 ## Configuration-driven research matrix — 2026-11-07T22:59:30+00:00 — jnmonsanto
 
 User selected all listed classifier families, both numeric/full projection scopes and both Gaussian NB/QDA. Added separate research JSON matrices, runner, model adapters, probability capability and Gaussian/correlation diagnostics. Frozen deployment remains separate. Final full suite 589 passed/5 skipped, 58 research tests, actual local MLflow baseline roundtrip passed; lint/type/schema/workflow checks passed. Guide: `docs/feature-engineering/CONFIGURATION_DRIVEN_EXPERIMENTS.md`. No real BTS experiment, commit, push or live deployment; example all-model file requests 1,500 fold fits plus 300 optional refits and requires deliberate workload authorization.
+
+## Memory synchronization — 2026-11-09T01:20:30.595236+00:00 — jnmonsanto
+
+Current handoff reconciled in REFRESH_2026-11-09.md and PROJECT_STATE top: baseline676fits selector-off versus delivery498073fits selector-on; newer notebook/source-selection and completed roster supersede earlier chat snapshots. Retained outputs and738/21/12deselected evidence remain caveats; no current remote/VM verification. No commit/push/new implementation performed.
+
+## LNCS intermediate report — 2026-11-09T01:36:36.319330+00:00 — jnmonsanto
+
+LNCS report is complete locally and verified at docs/report/intermediate-report.pdf, source beside it and upload-ready ZIP. User specifically requested open Brave Overleaf project; external editor remains unmodified because browser operations fail even after reconnect. Do not claim publication/successful upload. Report can be loaded into template when browser capability recovers; no unrequested source/Git/VM action.

@@ -1,5 +1,42 @@
 # Repository and monitoring snapshot
 
+## Commit-preparation checkpoint — 2026-11-09T01:46:00+00:00 — jnmonsanto
+
+Observed branch `docs/intermediate-delivery-report`; HEAD and the remote-tracking
+`origin/develop` ref are `760b4a3f603b388f560fcd5fc72070bf64a7f0ec`
+(`git fetch --dry-run` reported no incoming refs; no fetch executed). 55 modified
+tracked paths and 25 untracked paths, zero staged, no lowercase index flags. Drift
+against the 01:20 and 01:36 snapshots: 216 covered files and all 5 report files
+unchanged; only active memory files differ. New scope snapshot
+[commit-prep](snapshots/2026-11-09-commit-prep-files.tsv) lists 63 non-memory paths.
+Bounded checkpoint monitoring, not a continuous watcher. The credential file was
+not intentionally read; an in-process hash computation is disclosed in the daily log.
+
+## Baseline selector checkpoint — 2026-11-08T23:19:16+00:00 — jnmonsanto
+
+Observed branch `docs/intermediate-delivery-report`, dirty tracked and untracked
+work preserved, no staged entries in short status. Since the previous checkpoint,
+added nested preserved policy artifact; baseline/schema/workflow/test/docs
+modified in place. Exact source and copied policy hashes match:
+`ccece420f76860c0faff71397ad3776c4e00974d9068fce1c59f889c9b2ded59`.
+This is bounded checkpoint monitoring, not a continuous watcher or fresh
+all-file hash scan. No commit/push/fetch/VM operation. Scope and validation
+recorded in the daily interaction log.
+
+## Feature-selection implementation final local checkpoint — 2026-11-08T22:47:05+00:00 — jnmonsanto
+
+Observed branch `docs/intermediate-delivery-report`, HEAD
+`760b4a3f603b388f560fcd5fc72070bf64a7f0ec`; local `develop` and
+`origin/develop` refs were also at that commit in the current Git view. The
+worktree has 41 modified/deleted tracked paths and 14 untracked paths, zero
+staged paths, and no lowercase skip-worktree/assume-unchanged flags in the
+tracked-index scan. This includes the 30 tracked modifications and five
+untracked snapshots already present at 21:54 intake; preserve all unrelated
+existing dirty work. Task-owned `tests/.pytest-work` and
+`tests/.pytest-work-final` were removed after tests. The feature-selection
+snapshot is [here](snapshots/2026-11-08-feature-selection-final-files.tsv).
+No fetch, merge, commit, push, VM operation, or GitHub mutation was performed.
+
 ## Same-name branch publication proposal — 2026-11-08 — jnmonsanto
 
 Live HEAD `e26d696702385860189c4d8f4c11b61b34d142ff`, branch
@@ -794,3 +831,27 @@ The [backfill file checkpoint](snapshots/2026-11-08-vm2-monitoring-backfill-file
 ### Approved publication precheck — 2026-11-08T16:44:21+00:00 — BrunoSuDu
 
 Task worktree HEAD `e8e0189`, ten approved memory paths only, 127 H and 205 S flags, zero staged paths. The original worktree has the same nine outstanding paths and is outside this publication. Live develop and main both at `e8e0189`; proposed remote branch and matching open PR absent at precheck. SHA-256 baseline from the existing backfill checkpoint is preserved. Final scope/hash validation will occur immediately before committing. [Interaction](interactions/2026-11-08.md)
+
+## README audit checkpoint — 2026-11-08T17:15:50.624896+00:00 — jnmonsanto
+
+Branch docs/intermediate-delivery-report, HEAD 760b4a3 (recent verified history: 760b4a3, 2799feb, e8e0189, 093480d, bddb71a). No staged changes, source/index flags preserved. Existing PROJECT_STATE/daily/INDEX edits retained; this exchange modifies README and memory only. [File checkpoint](snapshots/2026-11-08-readme-audit-files.tsv) compares current materialized tracked paths with prior VM2 backfill snapshot. Cross-scope differences are coverage observations, not newly authored changes. Active records metadata-only to avoid circular/outdated hashes; snapshot subtree, Git internals, ignored data/artifacts/dependencies/caches and secrets content excluded. No continuous watcher.
+
+### Feature-analysis export documentation — 2026-11-08T17:18:23.195939+00:00 — jnmonsanto
+
+Feature-export follow-up: same docs/intermediate-delivery-report branch; existing changes preserved, staging untouched. Scoped checkpoint `snapshots/2026-11-08-readme-feature-exports.tsv` shows README-only content change among inspected paths; source notebook/library/config hashes unchanged.
+
+### Arrival-default correction — 2026-11-08T17:36:36.779644+00:00 — jnmonsanto
+
+Arrival-default boundary on docs/intermediate-delivery-report at760b4a3; source/config/test/doc edits and prior work remain uncommitted. Staging/index flags unchanged. Intake/final checkpoints compare206tracked non-memory/non-secret paths; 23 changed, no deleted covered files. Active records excluded from hashes. Full731passed21skipped plus targeted1passed; no remote state update.
+
+### README arrival/API reconciliation — 2026-11-08T17:42:20.440056+00:00 — jnmonsanto
+
+README-only follow-up on existing dirty docs/intermediate-delivery-report; existing implementation/docs preserved. Scoped readme-arrival-api checkpoint verifies only README changed among six inspected non-memory paths since arrival-default-final. No staging or remote operations.
+
+## Memory synchronization — 2026-11-09T01:20:30.595236+00:00 — jnmonsanto
+
+Memory synchronization observed branch docs/intermediate-delivery-report@760b4a3;55tracked changes at intake, index empty,no special flags. Local origin/develop760b4a3 and origin/main e8e0189 are cached refs only. Checkpoint242rows metadata-only for credentials/mutable memory;24selector-snapshot comparisons14changed,206arrival comparisons36changed,no previously covered path missing. Current source/config/README differ from earlier snapshots; no source/test modification or fetch in refresh. See REFRESH_2026-11-09.md.
+
+## LNCS intermediate report — 2026-11-09T01:36:36.319330+00:00 — jnmonsanto
+
+Report-only authoring boundary: all non-memory tracked/nonignored files covered by prior memory-refresh snapshot rehashed unchanged; added docs/report artifacts and mandatory memory/checkpoint only. Existing dirty implementation preserved; no staging/ref/source changes. Report source/PDF/ZIP hashes captured; compile auxiliaries and QA images outside repository.

@@ -1,0 +1,27 @@
+# Observed at 2026-11-08T22:45:42+00:00
+# jnmonsanto; scoped final feature-selection implementation checkpoint; metadata-only; no secrets, models, environments, caches or mutable memory hashed.
+path	bytes	sha256	comparison
+.github/workflows/2_delivery.yml	13355	b4bfe07ba8deefd2ff778b6f9c11ea405a43fe2d4e9ef3fb21e5dcc3ad9de24e	current contents; may include work dirty at task intake
+README.md	75447	7fc23684dd21a1ff3bc49a8c4bd14d68a73c3d191f807b89ec88a815b56c43ed	current contents; may include work dirty at task intake
+configs/training/schema.json	5557	fee3b996bd431759e309e648d14a75211b5381fa6f64dbc60283aa4829241550	current contents; may include work dirty at task intake
+configs/feature_selection_policy.json	87	78e35eb25fa05df291416badf2e0d91b45484285bd21ffead5b42fd6be173a62	new feature-selection task file
+configs/feature_selection_policy.schema.json	495	f6526f0a0928986ec5d3caa84bb8817c97dd660568b6539a97515dd9a4c13b94	new feature-selection task file
+configs/feature_selection_artifact.schema.json	4869	ca82fc4b4772d307c8a15a3bd7cc3dbd475bc7812627ce572bb91f0aa1f48db6	new feature-selection task file
+docs/cicd/7_CONFIGURABLE_DELIVERY.md	11412	38053f18d61c70dfe64c3acee3a2449eb757d0fc60692a2835eb95cb3efa4b8d	current contents; may include work dirty at task intake
+docs/feature-engineering/10_CONFIGURATION_DRIVEN_EXPERIMENTS.md	20309	e7736c3f6bdf9375143f871db6ae2e87b6ce3f9a2dd705f1da557506f6744d77	current contents; may include work dirty at task intake
+docs/feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md	10044	1d988804cadc25fbb2506d6ab3f26cc1080191cc35b3d72be871167373c1221f	current contents; may include work dirty at task intake
+docs/model-development/0_CONFIGURABLE_TRAINING.md	17120	cb5767f9e309ddf61fb4953ad4d2985a13c464203cec163be3260ce37b53d34c	current contents; may include work dirty at task intake
+docs/usage/1_CONFIGURATION.md	14424	1129276e7fc9d16d46f6393ac61639ff201b77de990a871715709116c845d7c4	current contents; may include work dirty at task intake
+docs/usage/2_FEATURES_AND_TRAINING.md	13260	ac7603c4067ac39bf67f02300001cae759ecf2569e19a7150d597de82a992341	current contents; may include work dirty at task intake
+laia_flights/features/selection.py	18591	5dbff6f0b6b50f4f1f8fb095a8cd85a9e14cf34fc5f1a03851ce0682ad370c8e	new feature-selection task file
+laia_flights/training/__init__.py	39364	d1db45f1e58790450fda3ef1249e83e92ec36290f1a18085853475dafcefd61d	current contents; may include work dirty at task intake
+laia_flights/training/configuration.py	14509	3f4eca7f32d5f6285c9c1f474588ecd7444de440d3b74a0e190af137a0555613	current contents; may include work dirty at task intake
+notebooks/01_flight_feature_analysis.ipynb	812913	73ba3e1de42cd9f7ebdcf67510cf4283c1f8180be444dd89cf7306900ac352b3	current contents; may include work dirty at task intake
+scripts/tracking/mlflow_tracking.py	16886	082bf0ea6a5436c0ff86caa4d27eb3e1885934c4ba02a030ed3ad7ac8dae46d0	current contents; may include work dirty at task intake
+scripts/training/delivery.py	6754	4953843ab8c7d2a42db8a3014f8160c2af0d59ddd3d18ed7e7a7cbd436a55fdc	current contents; may include work dirty at task intake
+tests/deployment/test_workflow_policies.py	7366	bd7c85c7807c8c984bcf24f11bd17ac9ee084b46f6f8da72e746a58bf1fef8e1	current contents; may include work dirty at task intake
+tests/features/test_feature_notebook.py	10080	09c4e989d82c5bdd3eb0641024b60190633591d0f8ca76aa37e80d8aca51cc40	current contents; may include work dirty at task intake
+tests/features/test_feature_selection.py	10080	e6c871a1f8602b16de27cbdd9e6b607b456b3e4ce43f7af2d330c2bd66c8c020	new feature-selection task file
+tests/tracking/test_feature_selection_tracking.py	6697	3c7f7a1ec77032a78f326a349a1264ad69d49a342e2f787d2919aa22988c98e3	new feature-selection task file
+tests/training/test_feature_selection_delivery.py	6224	14367f6a5cdb56cd28ba7b2fc5ee6bdd7fc3981aa4567435ea6264e10c2e64f2	new feature-selection task file
+tests/training/test_feature_selection_training.py	12856	dec94a6117a5e3e4bf6d535dd91d8d1dd53fe7d807bab959640816ec783de1fb	new feature-selection task file

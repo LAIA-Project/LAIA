@@ -25,7 +25,7 @@ tracking for real execution:
 
 ```bash
 python -m scripts.training.delivery \
-  --training-config configs/training/delivery.json --dry-run
+  --training-config configs/training/baseline_delivery.json --dry-run
 ```
 
 Only dry-run is read-only. Real invocation additionally needs `--data`, a new

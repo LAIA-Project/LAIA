@@ -26,7 +26,7 @@
     "date_encodings": ["categorical"],
     "clock_encodings": ["categorical"],
     "numeric_scalers": ["robust"],
-    "drop_sources": ["CRS_ARR_TIME"]
+    "drop_sources": []
   },
   "representations": [{"kind": "none", "scope": "numeric"}],
   "validation": {
@@ -40,6 +40,10 @@
     "max_per_split": 10000
   },
   "selection": {"metric": "macro_f1", "minimum": {}},
-  "resources": {"max_dense_bytes": 268435456, "max_runs": 100, "max_fits": 1000},
+  "resources": {"max_dense_bytes": 268435456, "max_runs": 100, "max_fits": 7625, "max_feature_selection_tests": 19200},
+  "feature_selection": {
+    "enabled": true,
+    "policy_path": "configs/training/policies/feature-selection-policy.json"
+  },
   "export_models": false
 }

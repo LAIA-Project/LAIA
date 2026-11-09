@@ -1,10 +1,9 @@
 """Shared, bounded chronological selection; no tracking or serving side effects."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from copy import deepcopy
 import csv
 import hashlib
 import json
-from math import prod
 from pathlib import Path
 import sys
 import shutil
@@ -16,7 +15,8 @@ import numpy as np
 
 from laia_flights.data import development_sample
 from laia_flights.training.evaluation import chronological_folds, evaluate, metric_scores, subgroup_reports
-from laia_flights.features import fingerprint, with_profile
+from laia_flights.features import fingerprint, validate_config, with_profile
+from laia_flights.features.selection import component_test_count, score_sources
 from laia_flights.training.configuration import configurations, fit_research, gaussian_diagnostics, model_parameter_grid, validate_experiment_config
 from laia_flights.models.registry import make_classifier
 from laia_flights.training.q4 import ROLE as Q4_ROLE, evaluate_population, prepare_population
@@ -36,27 +36,28 @@ def write_json(path, value):
 
 def experiment_plan(config, feature_config):
     config = validate_experiment_config(config)
-    factors = config['features']
-    count = prod(len(factors[key]) for key in
-                 ('date_encodings', 'clock_encodings', 'numeric_scalers'))
-    count *= len(config['models']) * len(config['representations'])
     seeds, outer, inner = (config['validation'][key] for key in ('seeds', 'folds', 'inner_folds'))
+    settings = list(configurations(config, feature_config))
+    count = len(settings)
     total = count * len(seeds)
     if total > config['resources']['max_runs']:
         raise ValueError(f'Experiment requests {total} seed/candidate runs, above max_runs')
-    settings = list(configurations(config, feature_config))
     if len({spec['name'] for spec in settings}) != len(settings):
         raise ValueError('Duplicate effective experiment names')
-    search_sizes = [len(model_parameter_grid(spec['model']))
-                    if spec['model']['search']['enabled'] else 0 for spec in settings]
-    inner_fits = sum(search_sizes) * outer * inner * len(seeds)
+    inner_trials = [
+        (len(model_parameter_grid(spec['model'])) *
+         (8 if spec.get('feature_selection') else 1))
+        if spec.get('feature_selection') or spec['model']['search']['enabled'] else 0
+        for spec in settings
+    ]
+    inner_fits = sum(inner_trials) * outer * inner * len(seeds)
     q4 = 'q4_comparison' in config['selection']
     if q4:
-        final_search = sum(max(size for spec, size in zip(settings, search_sizes)
+        final_search = sum(max(size for spec, size in zip(settings, inner_trials)
                                if spec['model']['name'] == model['name'])
                            for model in config['models']) * inner
     else:
-        final_search = max(search_sizes) * inner if config['export_models'] else 0
+        final_search = max(inner_trials, default=0) * inner if config['export_models'] else 0
     refits = len(config['models']) if q4 else int(config['export_models'])
     fits = total * outer + inner_fits + final_search + refits
     cap = config['resources'].get('max_fits', fits)
@@ -66,6 +67,29 @@ def experiment_plan(config, feature_config):
     seconds = fits * estimate if estimate is not None else None
     if seconds is not None and seconds > config['resources'].get('max_seconds', float('inf')):
         raise ValueError('Estimated workload exceeds configured max_seconds')
+    selection_specs = [spec for spec in settings if spec.get('feature_selection')]
+    selection_tests = sum(
+        component_test_count(spec['configuration']) * spec['feature_selection']['policy']['n_blocks']
+        * len(seeds) * outer * (inner + 1)
+        for spec in selection_specs
+    )
+    if config['export_models'] and selection_specs:
+        per_model = {}
+        for spec in selection_specs:
+            per_model[spec['model']['name']] = max(
+                per_model.get(spec['model']['name'], 0),
+                component_test_count(spec['configuration'])
+                * spec['feature_selection']['policy']['n_blocks'])
+        if q4:
+            selection_tests += sum(per_model.get(model['name'], 0)
+                                   for model in config['models']) * (inner + 1)
+        else:
+            selection_tests += max(per_model.values(), default=0) * (inner + 1)
+    max_selection_tests = config['resources'].get('max_feature_selection_tests', 0)
+    if selection_tests > max_selection_tests:
+        raise ValueError(
+            f'Experiment requests up to {selection_tests} feature-selection association tests, '
+            f'above max_feature_selection_tests={max_selection_tests}')
     # Key/dependency/CPU validation is bounded by grid dimensions, not its product.
     for model in config['models']:
         make_classifier(model['name'], model['parameters'], config['validation']['classifier_seed'])
@@ -76,6 +100,10 @@ def experiment_plan(config, feature_config):
     return settings, dict(candidates=count, seed_candidate_runs=total, fold_fits=total * outer,
                          inner_fold_fits=inner_fits, final_search_fits_upper_bound=final_search,
                          refits=refits, total_fits_upper_bound=fits, max_fits=cap,
+                         feature_selection_enabled=bool(selection_specs),
+                         feature_selection_candidates=len(selection_specs),
+                         feature_selection_association_tests=selection_tests,
+                         max_feature_selection_tests=max_selection_tests,
                          estimated_seconds=seconds, search_execution_available=True,
                          period=config['validation']['period'], test_evaluated=False,
                          q4_selection_enabled=q4, finalists_upper_bound=refits if q4 else 0)
@@ -88,6 +116,8 @@ class FitBudget:
         self.max_seconds = resources.get('max_seconds')
         self.started = time.monotonic()
         self.fits = 0
+        self.selection_limit = plan.get('max_feature_selection_tests', 0)
+        self.selection_tests = 0
 
     def check(self):
         if self.max_seconds is not None and time.monotonic() - self.started >= self.max_seconds:
@@ -104,6 +134,13 @@ class FitBudget:
         self.check()
         return predictor
 
+    def score_selection(self, amount):
+        self.check()
+        if self.selection_tests + amount > self.selection_limit:
+            raise TimeoutError('Training exhausted configured max_feature_selection_tests')
+        self.selection_tests += amount
+        self.check()
+
 
 FIT_ERRORS = (ValueError, np.linalg.LinAlgError, UserWarning)
 
@@ -116,8 +153,120 @@ def mean_scores(values):
     return {key: float(np.mean([value[key] for value in values])) for key in values[0]}
 
 
+def _feature_selection_candidate_key(trial):
+    scores = trial['scores']
+    return (-scores['macro_f1'], -scores['delay_precision'],
+            -scores['severe_recall'], trial['selected_k'], trial['candidate_id'])
+
+
+def _selected_source_spec(spec, selected_sources):
+    selected_sources = list(selected_sources)
+    selected = deepcopy(spec)
+    configuration = selected['configuration']
+    profile = configuration['profiles'][configuration['active_profile']]
+    configuration['profiles'][configuration['active_profile']] = [
+        feature for feature in profile if feature['source'] in set(selected_sources)]
+    if not configuration['profiles'][configuration['active_profile']]:
+        raise ValueError('Feature selection produced an empty feature profile')
+    validate_config(configuration)
+    selected['feature_selection'] = deepcopy(spec['feature_selection'])
+    selected['feature_selection'].update(
+        selected_sources=selected_sources, selected_k=len(selected_sources),
+        selected_config_sha256=fingerprint(configuration),
+        source_config_sha256=fingerprint(spec['configuration']))
+    return selected
+
+
+def _score_selection_sources(rows, labels, spec, budget):
+    policy = spec['feature_selection']['policy']
+    budget.score_selection(component_test_count(spec['configuration']) * policy['n_blocks'])
+    return score_sources(rows, labels, spec['configuration'], policy)
+
+
+def tune_feature_selection(rows, labels, spec, inner_folds, budget):
+    """Search top-1..8 sources jointly with all model settings on inner trains."""
+    folds = chronological_folds(rows, labels, spec['configuration']['classes'], inner_folds)
+    contexts, source_scores = [], []
+    for number, (train, valid) in enumerate(folds, 1):
+        train_rows, train_labels = subset(rows, labels, train)
+        valid_rows, valid_labels = subset(rows, labels, valid)
+        scores = _score_selection_sources(train_rows, train_labels, spec, budget)
+        context = dict(fold=number, train=train_rows, train_labels=train_labels,
+                       valid=valid_rows, valid_labels=valid_labels)
+        contexts.append(context)
+        source_scores.append(dict(
+            fold=number, train_n=len(train), validation_n=len(valid),
+            train_start=min(row['FL_DATE'] for row in train_rows),
+            train_end=max(row['FL_DATE'] for row in train_rows),
+            validation_start=min(row['FL_DATE'] for row in valid_rows),
+            validation_end=max(row['FL_DATE'] for row in valid_rows),
+            scores=scores,
+        ))
+
+    parameter_grid = list(model_parameter_grid(spec['model']))
+    candidates = []
+    for selected_k in range(1, 9):
+        for parameters in parameter_grid:
+            candidate_id = f'k={selected_k};parameters={json.dumps(parameters, sort_keys=True)}'
+            trial = dict(index=len(candidates), candidate_id=candidate_id, selected_k=selected_k,
+                         parameters=parameters, folds=[], status='evaluated')
+            try:
+                for context, source_report in zip(contexts, source_scores):
+                    selected_sources = source_report['scores']['ranked_sources'][:selected_k]
+                    candidate_spec = _selected_source_spec(spec, selected_sources)
+                    candidate_spec['model']['parameters'] = parameters
+                    predictor = budget.fit(
+                        context['train'], context['train_labels'], candidate_spec)
+                    metrics = evaluate(
+                        predictor, context['valid'], context['valid_labels'])
+                    scores = metric_scores(metrics)
+                    del predictor
+                    trial['folds'].append(dict(
+                        fold=context['fold'], train_n=len(context['train']),
+                        validation_n=len(context['valid']),
+                        selected_sources=selected_sources, scores=scores))
+                trial['scores'] = mean_scores([fold['scores'] for fold in trial['folds']])
+            except FIT_ERRORS as error:
+                trial.update(status='failed', reason=f'{type(error).__name__}: {error}')
+                print(
+                    f"FAILED feature-selection {spec['name']} {candidate_id}: {trial['reason']}",
+                    file=sys.stderr)
+            candidates.append(trial)
+
+    completed = [trial for trial in candidates if trial['status'] == 'evaluated'
+                 and len(trial['folds']) == len(folds)]
+    curve = {}
+    for selected_k in range(1, 9):
+        size_candidates = [trial for trial in completed if trial['selected_k'] == selected_k]
+        best_size = min(size_candidates, key=_feature_selection_candidate_key) \
+            if size_candidates else None
+        curve[str(selected_k)] = dict(
+            candidate_count=sum(trial['selected_k'] == selected_k for trial in candidates),
+            completed_count=len(size_candidates),
+            best_macro_f1=best_size['scores']['macro_f1'] if best_size else None,
+            best_candidate_id=best_size['candidate_id'] if best_size else None,
+        )
+    trace = dict(
+        enabled=True, metric='macro_f1', inner_folds=inner_folds,
+        feature_count_range=[1, 8], source_scores=source_scores,
+        feature_count_curve=curve, candidates=candidates)
+    if not completed:
+        return None, dict(trace, status='failed',
+                          reason='No complete inner feature-count/hyperparameter candidate')
+    best = min(completed, key=_feature_selection_candidate_key)
+    return deepcopy(best['parameters']), dict(
+        trace, status='selected', selected_index=best['index'],
+        selected_candidate_id=best['candidate_id'], selected_parameters=best['parameters'],
+        selected_k=best['selected_k'],
+        selected_sources_by_inner_fold=[
+            dict(fold=fold['fold'], sources=fold['selected_sources'])
+            for fold in best['folds']])
+
+
 def tune_parameters(rows, labels, spec, inner_folds, budget):
     """Tune on supplied training population only; retain every unsuccessful grid."""
+    if spec.get('feature_selection'):
+        return tune_feature_selection(rows, labels, spec, inner_folds, budget)
     if not spec['model']['search']['enabled']:
         return deepcopy(spec['model']['parameters']), dict(enabled=False, candidates=[])
     folds = chronological_folds(rows, labels, spec['configuration']['classes'], inner_folds)
@@ -169,6 +318,19 @@ def evaluate_procedure(rows, labels, spec, validation, budget):
         if parameters is None:
             return dict(status='failed', reason=search['reason'], folds=reports)
         candidate_spec = deepcopy(spec)
+        if spec.get('feature_selection'):
+            selected_k = search['selected_k']
+            source_scores = _score_selection_sources(train_rows, train_labels, spec, budget)
+            selected_sources = source_scores['ranked_sources'][:selected_k]
+            candidate_spec = _selected_source_spec(spec, selected_sources)
+            report['feature_selection'] = dict(
+                selected_k=selected_k, selected_sources=selected_sources,
+                source_scores=source_scores,
+                policy_path=spec['feature_selection']['policy_path'],
+                policy_sha256=spec['feature_selection']['policy_sha256'],
+                source_config_sha256=fingerprint(spec['configuration']),
+                selected_config_sha256=fingerprint(candidate_spec['configuration']),
+            )
         candidate_spec['model']['parameters'] = parameters
         try:
             predictor = budget.fit(train_rows, train_labels, candidate_spec)
@@ -176,8 +338,9 @@ def evaluate_procedure(rows, labels, spec, validation, budget):
             report.update(parameters=parameters, metrics=metrics, scores=metric_scores(metrics),
                 subgroups={field: subgroup_reports(predictor, valid_rows, valid_labels, field)
                            for field in ('OP_UNIQUE_CARRIER', 'ORIGIN')},
-                gaussian_diagnostics=gaussian_diagnostics(train_rows, train_labels,
-                                                         spec['configuration'], predictor=predictor))
+                gaussian_diagnostics=gaussian_diagnostics(
+                    train_rows, train_labels, candidate_spec['configuration'],
+                    predictor=predictor))
             del predictor
         except FIT_ERRORS as error:
             return dict(status='failed', reason=f'{type(error).__name__}: {error}', folds=reports)
@@ -230,6 +393,21 @@ def refit_procedure(spec, entry, directory, rows, labels, counts, config, lineag
         if parameters is None:
             raise ValueError(search['reason'])
         final_spec = deepcopy(spec)
+        if spec.get('feature_selection'):
+            selected_k = search['selected_k']
+            source_scores = _score_selection_sources(rows, labels, spec, budget)
+            selected_sources = source_scores['ranked_sources'][:selected_k]
+            final_spec = _selected_source_spec(spec, selected_sources)
+            report['feature_selection'] = dict(
+                selected_k=selected_k, selected_sources=selected_sources,
+                source_scores=source_scores, inner_search=search,
+                policy_path=spec['feature_selection']['policy_path'],
+                policy_sha256=spec['feature_selection']['policy_sha256'],
+                policy=spec['feature_selection']['policy'],
+                provenance=spec['feature_selection']['provenance'],
+                source_config_sha256=fingerprint(spec['configuration']),
+                selected_config_sha256=fingerprint(final_spec['configuration']),
+            )
         final_spec['model']['parameters'] = parameters
         final_spec['classifier_seed'] = final_seed
         predictor = budget.fit(rows, labels, final_spec)
@@ -289,6 +467,75 @@ def compare_finalists(paths, output, finalists, config, feature_config, budget):
     return result
 
 
+def feature_selection_summary(reports):
+    """Aggregate outer-fold source/frequency/feature-count evidence for tracking."""
+    procedures = defaultdict(lambda: dict(
+        outer_observations=0, selected_source_counts=Counter(),
+        selected_k_counts=Counter(), inner_winner_source_counts=Counter(),
+        inner_selected_k_counts=Counter(), source_scores=defaultdict(list),
+        feature_count_curves=defaultdict(list)))
+    policy = None
+    for report in reports:
+        settings = report.get('settings', {})
+        selection = settings.get('feature_selection')
+        if not selection:
+            continue
+        policy = dict(
+            policy_path=selection['policy_path'],
+            policy_sha256=selection['policy_sha256'],
+            policy=selection['policy'], provenance=selection['provenance'])
+        procedure = procedures[report['name']]
+        for fold in report.get('folds', []):
+            outer_selection = fold.get('feature_selection')
+            if outer_selection:
+                procedure['outer_observations'] += 1
+                procedure['selected_k_counts'][outer_selection['selected_k']] += 1
+                procedure['selected_source_counts'].update(outer_selection['selected_sources'])
+                for source in outer_selection['source_scores']['sources']:
+                    procedure['source_scores'][source['source']].append({
+                        key: source[key] for key in
+                        ('mean_points', 'sample_sd_points', 'stability_points', 'total_score')
+                    })
+            search = fold.get('search', {})
+            if search.get('enabled'):
+                for chosen in search.get('selected_sources_by_inner_fold', []):
+                    procedure['inner_winner_source_counts'].update(chosen['sources'])
+                if search.get('selected_k') is not None:
+                    procedure['inner_selected_k_counts'][search['selected_k']] += 1
+                for count, values in search.get('feature_count_curve', {}).items():
+                    if values.get('best_macro_f1') is not None:
+                        procedure['feature_count_curves'][count].append(values['best_macro_f1'])
+    if not procedures:
+        return None
+    output = {}
+    for name, result in sorted(procedures.items()):
+        observations = result['outer_observations']
+        output[name] = dict(
+            outer_observations=observations,
+            selected_k_counts=dict(sorted(result['selected_k_counts'].items())),
+            selected_source_counts=dict(sorted(result['selected_source_counts'].items())),
+            selected_source_frequency={
+                source: count / observations
+                for source, count in sorted(result['selected_source_counts'].items())
+            } if observations else {},
+            inner_selected_k_counts=dict(sorted(result['inner_selected_k_counts'].items())),
+            inner_winner_source_counts=dict(sorted(result['inner_winner_source_counts'].items())),
+            source_score_means={
+                source: {
+                    key: float(np.mean([item[key] for item in values]))
+                    for key in ('mean_points', 'sample_sd_points', 'stability_points', 'total_score')
+                }
+                for source, values in sorted(result['source_scores'].items())
+            },
+            feature_count_curve={
+                count: dict(mean_macro_f1=float(np.mean(values)), observations=len(values))
+                for count, values in sorted(result['feature_count_curves'].items(),
+                                            key=lambda item: int(item[0]))
+            },
+        )
+    return dict(version=1, policy=policy, procedures=output)
+
+
 def run_training(paths, output, config, feature_config, *, source=None, tracker=None, model_name=None):
     """Evaluate procedures; optionally compare family finalists before registering."""
     config = validate_experiment_config(config)
@@ -300,14 +547,25 @@ def run_training(paths, output, config, feature_config, *, source=None, tracker=
         raise ValueError('Tracking requires a model_name and export_models=true')
     paths = list(paths)
     root = Path(__file__).resolve().parents[2]
-    lineage = dict(source or {}, experiment_config=config, experiment_sha256=fingerprint(config),
+    selection_settings = next((spec['feature_selection'] for spec in settings
+                               if spec.get('feature_selection')), None)
+    experiment_sha = (fingerprint(config) if selection_settings is None else fingerprint(dict(
+        config=config, feature_selection_policy_sha256=selection_settings['policy_sha256'])))
+    input_hashes = {str(path): sha256(path) for path in paths}
+    if selection_settings:
+        input_hashes[selection_settings['policy_path']] = selection_settings['policy_sha256']
+    lineage = dict(source or {}, experiment_config=config, experiment_sha256=experiment_sha,
         base_config_sha256=fingerprint(feature_config), plan=plan, test_evaluated=False,
-        input_sha256={str(path): sha256(path) for path in paths},
+        input_sha256=input_hashes,
         dependency_sha256={name: sha256(root / name) for name in
                            ('requirements.txt', 'requirements-experiments.txt', 'requirements-tracking.txt')},
         experiment_schema_sha256=sha256(root / 'configs/training/schema.json'),
+        feature_selection_artifact_schema_sha256=sha256(root / 'configs/feature_selection_artifact.schema.json')
+        if selection_settings else None,
         source_file_sha256={str(path.relative_to(root)): sha256(path)
                             for path in sorted((root / 'laia_flights').rglob('*.py'))})
+    if selection_settings:
+        lineage['feature_selection_policy'] = selection_settings
     output.mkdir(parents=True)
     write_json(output / 'experiment.json', lineage)
     budget = FitBudget(plan, config['resources'])
@@ -325,8 +583,9 @@ def run_training(paths, output, config, feature_config, *, source=None, tracker=
                 write_json(directory / 'report.json', dict(name=spec['name'], seed=seed,
                     status='budget_exceeded', reason=reason, test_evaluated=False))
                 write_json(output / 'summary.json', dict(status='budget_exceeded', reason=reason,
-                    plan=plan, fits_executed=budget.fits, selected=None, models_published=False,
-                    test_evaluated=False))
+                    plan=plan, fits_executed=budget.fits,
+                    feature_selection_tests_executed=budget.selection_tests,
+                    selected=None, models_published=False, test_evaluated=False))
                 raise
             except FIT_ERRORS as error:
                 result = dict(status='failed', reason=f'{type(error).__name__}: {error}', folds=[])
@@ -343,6 +602,9 @@ def run_training(paths, output, config, feature_config, *, source=None, tracker=
             reports.append(report)
     ranking = rank_procedures(reports, config['validation']['seeds'], config['selection'])
     eligible = [entry for entry in ranking if entry['eligible']]
+    selection_evidence = feature_selection_summary(reports)
+    if selection_evidence is not None:
+        write_json(output / 'feature-selection-summary.json', selection_evidence)
     q4 = 'q4_comparison' in config['selection']
     champions = []
     missing = []
@@ -357,6 +619,7 @@ def run_training(paths, output, config, feature_config, *, source=None, tracker=
     failures = [dict(name=r['name'], seed=r['seed'], reason=r['reason']) for r in reports if r['status'] == 'failed']
     summary = dict(plan=plan, ranking=ranking, failures=failures, selection=config['selection'],
                    test_evaluated=False, models_published=False, selected=eligible[0] if eligible else None,
+                   feature_selection=selection_evidence,
                    status='completed_with_failures' if failures else 'completed')
     if q4:
         summary.update(selected=None, family_champions=[dict(entry, model=model) for model, entry in champions],
@@ -380,7 +643,10 @@ def run_training(paths, output, config, feature_config, *, source=None, tracker=
             rows, labels, counts = sampled_population(paths, feature_config, config, final_seed)
         except (*FIT_ERRORS, TimeoutError, OSError) as error:
             reason = f'{type(error).__name__}: {error}'
-            summary.update(status='refit_failed', selected=None, refit_error=reason, fits_executed=budget.fits)
+            summary.update(
+                status='refit_failed', selected=None, refit_error=reason,
+                fits_executed=budget.fits,
+                feature_selection_tests_executed=budget.selection_tests)
             write_json(output / 'summary.json', summary)
             print(f'FAILED final sampling: {reason}', file=sys.stderr)
             return summary
@@ -404,7 +670,9 @@ def run_training(paths, output, config, feature_config, *, source=None, tracker=
                     comparison = compare_finalists(paths, output, finalists, config, feature_config, budget)
                 except (*FIT_ERRORS, TimeoutError, OSError) as error:
                     summary.update(status='q4_comparison_failed', selected=None,
-                                   q4_error=f'{type(error).__name__}: {error}', fits_executed=budget.fits)
+                                   q4_error=f'{type(error).__name__}: {error}',
+                                   fits_executed=budget.fits,
+                                   feature_selection_tests_executed=budget.selection_tests)
                     write_json(output / 'summary.json', summary)
                     print(f"FAILED Q4 comparison: {summary['q4_error']}", file=sys.stderr)
                     raise
@@ -421,5 +689,6 @@ def run_training(paths, output, config, feature_config, *, source=None, tracker=
                 summary['models_published'] = True
                 summary['status'] = 'completed_with_failures' if failures else 'completed'
     summary['fits_executed'] = budget.fits
+    summary['feature_selection_tests_executed'] = budget.selection_tests
     write_json(output / 'summary.json', summary)
     return summary

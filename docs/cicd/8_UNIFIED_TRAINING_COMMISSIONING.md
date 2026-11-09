@@ -43,12 +43,12 @@ tracking creation:
 
 | Config | Procedures | Seeds | Outer fits | Inner fits | Final search upper bound | Refit | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `delivery.json` | 1 | 5 | 25 | 0 | 0 | 1 | **26** |
+| `baseline_delivery.json` | 45 | 3 | 675 | 0 | 0 | 1 | **676** |
 | `unified_training.json` | 4 | 5 | 100 | 825 | 0 | 0 | **925** |
 | `logistic_feature_grid.json` | 36 | 5 | 900 | 0 | 0 | 0 | **900** |
 | `all_models.json` | 70 | 5 | 1,750 | 0 | 0 | 1 | **1,751** |
 
-Only `delivery.json` is already admitted as a Delivery example. The others need
+Only `baseline_delivery.json` is already admitted as a Delivery example. The others need
 explicit selection/minima/export/max_fits changes as applicable before automated
 release: all-model example lacks explicit selection and max_fits, logistic
 feature grid does not export, unified sample does not export. No file was changed

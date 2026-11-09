@@ -1,5 +1,44 @@
 # Repository and documentation inventory
 
+## Commit-preparation inventory — 2026-11-09T01:46:00+00:00 — jnmonsanto
+
+Added [commit-prep snapshot](snapshots/2026-11-09-commit-prep-files.tsv) (63
+non-memory paths: 48 modified/new tracked-area source, config, test, doc and
+workflow files plus the new `docs/report/` set and selector sources). New active
+memory: `interactions/2026-11-09.md`, `REFRESH_2026-11-09.md` and earlier 11-09
+snapshots, all unstaged. Prior snapshots preserved.
+
+## Baseline selector integration — 2026-11-08T23:19:16+00:00 — jnmonsanto
+
+Added `configs/training/policies/feature-selection-policy.json`, byte-identical
+to the user's 23:04 notebook export. Changed baseline admission/budgets,
+schema/workflow safe path guard, directly affected Delivery tests and
+README/configuration/baseline usage. Nested policies directory is excluded
+from ordinary experiment JSON glob. No executable helper or new experiment
+configuration needed. Verified 71 affected tests across two runs and both
+dry-runs; full training/full-suite remain unperformed. See chronological log
+and updated project state for counts and artifact SHA256.
+
+## Fold-local source-selection implementation — 2026-11-08 — jnmonsanto
+
+- Added `laia_flights/features/selection.py`, a versioned policy and artifact
+  contract/schema, four-block shared balanced sampling, effect-size/rank/
+  stability calculations, and strict artifact admission.
+- Extended the training engine/configuration for selector counterparts,
+  fold-local top-1…8 plus parameter search, outer/refit rescoring, deterministic
+  eligibility/tie-breaks, selection traces, and fit/association-test budgets.
+- Added notebook policy export; exact policy-path/selected-config verification
+  to Delivery and its workflow; source effects, rank curves, frequencies and
+  policy provenance to MLflow logging.
+- Added scoring, balancing, validity, leakage, expanded-budget, final-refit,
+  Delivery, MLflow and workflow tests. Related regression: 244 passed,
+  one known saved-notebook-output check deselected; Ruff/mypy/whitespace passed.
+- Updated README, feature/training, model-development, usage and Delivery
+  guidance. [Scoped current-file snapshot](snapshots/2026-11-08-feature-selection-final-files.tsv)
+  records content hashes without replacing the pre-existing dirty-work baseline.
+  Notebook outputs were intentionally preserved. No real BTS run, full suite,
+  VM, hosted workflow, GitHub write, commit or push.
+
 ## Expanded all-records commit scope — 2026-11-08 — jnmonsanto
 
 Replacement includes original318changed paths:298implementation/docs/current
@@ -549,3 +588,27 @@ The exact candidate image tar and e8e0189 shipper Compose are in the VM2 tempora
 ### VM2 repair reconciliation — 2026-11-08T16:36:29+00:00 — BrunoSuDu
 
 The [8 November interaction record](interactions/2026-11-08.md) retains the develop prefix, imported A/B/C records, Bruno's manual terminal evidence, live Actions step results and two fetch checkpoints. The external original nine-file backup is recorded in the interaction. [Backfill checkpoint](snapshots/2026-11-08-vm2-monitoring-backfill-files.tsv) compares the appended memory against fetched develop. Archive and producer configuration stay outside the repository; recorded configuration evidence is limited to the approved image pin, backup path and metadata.
+
+## README architecture audit — 2026-11-08T17:15:50.624896+00:00 — jnmonsanto
+
+Expanded root README with professor access, three-VM/release diagram, Python execution/config/dependency flow, distinct Docker artifacts and feature-study provenance; corrected 480-minute Delivery cap. Added [README audit checkpoint](snapshots/2026-11-08-readme-audit-files.tsv), covering tracked materialized files plus this exchange's new records; secret paths/active memory records metadata-only, generated snapshot subtree excluded. No new application code.
+
+### Feature-analysis export documentation — 2026-11-08T17:18:23.195939+00:00 — jnmonsanto
+
+Added scoped snapshot `snapshots/2026-11-08-readme-feature-exports.tsv`; README changed since prior audit, five inspected feature/config/notebook source files unchanged.
+
+### Arrival-default correction — 2026-11-08T17:36:36.779644+00:00 — jnmonsanto
+
+Arrival-default revision: existing configs/profile/fixture/current docs/static OpenAPI/tests revised; added intake/final checkpoint TSVs. 23 non-memory tracked paths differ from intake. No added application files.
+
+### README arrival/API reconciliation — 2026-11-08T17:42:20.440056+00:00 — jnmonsanto
+
+README reconciliation updated; added scoped checkpoint snapshots/2026-11-08-readme-arrival-api.tsv (README changed; five source/config/test dependencies unchanged).
+
+## Memory synchronization — 2026-11-09T01:20:30.595236+00:00 — jnmonsanto
+
+Added REFRESH_2026-11-09.md, November9 daily journal and snapshots/2026-11-09-memory-refresh-files.tsv. Reconciled selector additions: configs/feature_selection_{policy.json,policy.schema.json,artifact.schema.json}, configs/training/policies/feature-selection-policy.json, laia_flights/features/selection.py, tests/fixed_config.py and selector feature/training/Delivery/tracking test modules. Notebook encoding diagnostics/policy export, altered configs/workflow and README current; actual files inspected, no ownership inferred from mtime.
+
+## LNCS intermediate report — 2026-11-09T01:36:36.319330+00:00 — jnmonsanto
+
+New report context docs/report/: intermediate-report.tex, intermediate-report.pdf(26pages), overleaf-report.zip(main.tex+unmodified installedllncs.cls+instructions), README.md and source-manifest.tsv. New scoped checkpoint snapshots/2026-11-09-lncs-report-files.tsv. No external figures required; diagrams vector TikZ, bibliography embedded.

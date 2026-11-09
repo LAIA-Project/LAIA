@@ -1,5 +1,119 @@
 # Current project state
 
+## Commit preparation synchronization — 2026-11-09T01:46:00+00:00 — jnmonsanto
+
+Memory re-synchronized after the LNCS report (`docs/report/`) and the earlier
+01:20 refresh; no source change since. Live observation: branch
+`docs/intermediate-delivery-report`, HEAD and `origin/develop`
+`760b4a3f603b388f560fcd5fc72070bf64a7f0ec`, 55 modified and 25 untracked paths,
+nothing staged. A single conventional commit of the reviewed work (63 non-memory
+paths plus memory records) is awaiting explicit approval of its message and scope;
+nothing is committed or pushed yet. Scope snapshot:
+[2026-11-09-commit-prep-files.tsv](snapshots/2026-11-09-commit-prep-files.tsv).
+Interaction log: [2026-11-09](interactions/2026-11-09.md). Latest validation remains
+738 passed, 21 skipped, 12 notebook tests deselected (known saved-output assertion);
+no tests were rerun in this sync.
+
+## Verified memory refresh — 9 November 2026 — jnmonsanto
+
+Current source and all latest available records reconciled; see
+[full refresh](REFRESH_2026-11-09.md). This section supersedes older configuration
+names/counts and pending roster status below; original histories are preserved.
+
+- `baseline_delivery.json`: **45 procedures,135 runs,676 fits**; logistic,3date ×
+  3clock × robust ×5representations,3seeds,no grid,**notebook selector disabled**.
+- `delivery.json`: expanded logistic grid,**selector enabled**,480procedures/
+  2400runs/**498073fits**,1320256association tests; workload not commissioned.
+- Notebook has training-only encoding diagnostics and policy export; shared
+  selector scores source effects/stability, and training recomputes top-k rankings
+  fold-locally. Pinned artifact contract matches current feature configuration.
+- Eight candidate source groups include scheduled arrival. Selector-enabled mode
+  requires all8 and empty drop_sources; disabled mode allows explicit exclusions.
+  Serving follows the exact fitted selected subset, ignores extras and400s missing
+  required fields. Old models are not reconfigured by source edits.
+- All five configs explicitly set feature_selection.enabled; four enable the
+  pinned export, baseline deliberately defers it. Hosted LAIA_TRAINING_CONFIG
+  remains **user-reported delivery.json**, not independently verified here.
+- README now covers formulas, config/pipeline variables and phases; all four
+  roster number/class values are confirmed in latest original records/README.
+- Latest recorded regression **738passed21skipped12notebook-tests-deselected**;
+  no new tests run. Notebook retains outputs in8code cells, so empty-output test
+  limitation persists. README validation text still leads with older731 result.
+- Local branch docs/intermediate-delivery-report at760b4a3,55tracked dirty paths
+  at intake plus selector additions; staging empty/flags preserved. No fetch,
+  remote verification, source changes, commit, push or deployment in refresh.
+- Nov9 events recorded inside Nov8 log now have chronology links; summary-only
+  incoming final replies remain explicit gaps, not reconstructed transcripts.
+
+
+## Baseline consumes exported selector policy — 2026-11-08T23:19:16+00:00 — jnmonsanto
+
+The user-approved baseline now pins the exact notebook export preserved at
+`configs/training/policies/feature-selection-policy.json`. Original export and
+preserved artifact share SHA256
+`ccece420f76860c0faff71397ad3776c4e00974d9068fce1c59f889c9b2ded59`.
+The full grid/seeds remain; 240 fixed and 240 selector procedures require
+2,400 seed/procedure runs, up to 498,073 fits and 1,320,256 association tests.
+These are admitted computational ceilings, not measured runtime certification.
+Both research and explicitly pinned Delivery dry-runs passed. Subsequent
+directly affected regression batches: 56 passed and 15 passed; Ruff and
+whitespace passed. No large training, commit, push, hosted setting or VM change.
+Repository remains dirty with prior work preserved.
+
+## Fold-local source-selection design implemented — 2026-11-08 — jnmonsanto
+
+The expressly approved three-stage source-selection design is implemented
+locally. Shared scoring uses η²H for numeric sources and bias-corrected
+Cramér’s V for categorical sources, pairs cyclic effects before logical-source
+averaging, assigns within-family midrank points, and applies block-level
+stability scoring. Four date-only chronological blocks share one balanced
+without-replacement row sample across all sources/encodings. There are no
+minimum-support gates beyond mathematical validity; sparse-cell warnings do
+not gate admission.
+
+Selection is opt-in. The notebook exports a versioned policy artifact; training
+requires explicit compatible admission, recomputes scores only within each
+inner training split, jointly searches top-1…8 and model parameters, uses
+macro-F1/delay precision/severe recall/source-count/canonical-ID tie breaks,
+then rescoring occurs on outer training and development-only final refit.
+Frozen Q4 is inference-only. Selector counterparts retain original candidates;
+budgets account for expanded fits and association tests. Delivery requires an
+explicit pinned policy path and verifies the selected feature identity.
+MLflow logs policy and selection evidence.
+
+Focused related regression completed: 244 passed, one notebook saved-output
+assertion intentionally deselected in the broad pass; the assertion also
+fails when run alone because the notebook retains pre-existing saved outputs.
+Ruff, mypy (28 source files), and `git diff --check` pass. No full repository
+suite, real BTS training, hosted workflow, VM operation, or Q4 tuning occurred.
+See [feature-selection guide](../model-development/0_CONFIGURABLE_TRAINING.md),
+[daily interaction evidence](interactions/2026-11-08.md), and
+[scoped final hash snapshot](snapshots/2026-11-08-feature-selection-final-files.tsv).
+No commit, push, or GitHub mutation.
+
+## Descriptive encoding diagnostics added — 2026-11-08 — jnmonsanto
+
+Notebook section 3a now compares four date/three clock encodings on shared
+training rows, with examples/cardinalities/dimension estimates/association
+diagnostics and separate encoding-diagnostics.json export. Boundary probes
+verify CSV conversion (API numeric strings remain rejected), midnight, leap
+days, actual month lengths, unit-circle pairs and ordinal-day origin.
+Validated exact cell on first 2000 eligible real 2022 records, explicitly not
+the default reservoir; twelve recipes passed, no model fitting or future labels.
+Notebook schema/all code syntax, editor diagnostics and scoped whitespace pass.
+Original notebook cells/outputs retained; rerun all cells for a consistent new
+full notebook evidence run. README/usage describe new section. Local only.
+
+## Intermediate-delivery documentation branch — 2026-11-08 — jnmonsanto
+
+Created and checked out local `docs/intermediate-delivery-report` from verified
+live/current `origin/develop` at `760b4a3f603b388f560fcd5fc72070bf64a7f0ec`.
+Requester intends README revision and intermediate-delivery report based on
+existing evidence; no README/report edits performed yet. No commit, push or PR.
+Prior c2105c7 publication verified in available chat evidence and backfilled;
+other contributors' records retained without claiming their pending outcomes.
+Checkout clean at branch creation; mandatory memory updates now uncommitted.
+
 ## Merged branch publication approved — 2026-11-08 — jnmonsanto
 
 User approved staging all three pending memory files, commit
@@ -649,3 +763,27 @@ Bruno reported fast-forwarding develop to main on José's request using `git pus
 ### VM2 backfill publication approved — 2026-11-08T16:44:21+00:00 — BrunoSuDu
 
 Approved the exact one-commit, one-push and one-PR proposal on `docs/vm2-monitoring-image-backfill-e8e0189` based on `e8e0189`. Target the same remote task branch and a PR to develop. This is publication approval for the ten documentation paths only. Production state remains the verified earlier attempt 2. Publication outcomes pending cutoff verification. [Approval and scope](interactions/2026-11-08.md#monitoring-vm2-20261108-publish--bruno-su-du-brunosudu)
+
+### README architecture and access review — 2026-11-08T17:15:50.624896+00:00 — jnmonsanto
+
+README now opens with production VM2 10.17.0.230, GET health/OpenAPI and POST classify access, network requirements and example. Added three-VM/release diagram, exact artifact lifecycle, Python call/config/dependency flow, Docker roles and historical feature-study explanation. Corrected stale Delivery timeout 90 to actual 480 minutes; distinguished baseline_delivery.json from frozen delivery.json and both from live setting/model identity. Read-only GitHub confirms Deployment 42489530308 attempt 2 success; direct approved GET /health returned 200 ready=true monitoring_ready=true. No classification POST or live hardware/VM3/database audit. Documentation checks only, no implementation/build/training/commit/push/PR/VM mutation. Existing three dirty records preserved. Evidence: [interaction](interactions/2026-11-08.md), [README](../../README.md).
+
+### Feature-analysis export documentation — 2026-11-08T17:18:23.195939+00:00 — jnmonsanto
+
+README feature-only notebook section expanded with exact setup, sampling/data boundary, five analysis steps, eleven artifact entries (including conditional shortlist), interpretation limits and explicit handoff to training. Source notebook read but not executed/changed; export names verified against cells.
+
+### Group-first README — 2026-11-08T17:22:47.549958+00:00 — jnmonsanto
+
+README now starts with project/group table, followed by Contents and production access. Contents follows actual section order. Assignment roster confirms names only; student numbers requested and pending, explicitly labeled rather than guessed. Documentation-only order/whitespace validation passed.
+
+### Arrival-default correction — 2026-11-08T17:36:36.779644+00:00 — jnmonsanto
+
+Corrected stale no-arrival defaults in delivery/unified/all_models/logistic_feature_grid (baseline already full), and categorical_robust source profile now includes arrival hour/minute: eight raw sources/twelve logical features. User's explicit arrival-unless-dropped policy supersedes prior historical freeze rationale; earlier assistant explanations did not correctly reflect current intended default. Shared builder already honored drop_sources; audit found no extra filter in selection/export/tracking/build context/API. Updated synthetic packaging and raw-input fixtures, static OpenAPI/current guides/README; historical freeze evidence retained with superseding note. Added end-to-end tests for no drop/every individual source drop, exact exported config/build-context/API and missing-arrival validation. Existing artifacts retain embedded config; no automatic production change. Full escalated Python3.10 suite:731passed21opt-in-skipped3warnings,139.57s; current config-enumeration test separately1passed after small assertion refinement. Whole-tree Ruff/mypy51/schema/Delivery26-fit dry-run/whitespace/README link checks pass. No actual BTS training, Docker build/publication, VM/GitHub mutation, commit or push.
+
+### README arrival/API reconciliation — 2026-11-08T17:42:20.440056+00:00 — jnmonsanto
+
+README reconciled with eight raw/twelve logical default features, all shipped configs including arrival unless explicitly dropped, exact export/deployment boundary, per-flight extra/missing/invalid behavior, whole-batch400 and strict outer instances envelope, missing-arrival error example and retained731passed21skipped/focused4passed evidence. No source changes or test rerun. Documentation checks passed.
+
+## LNCS intermediate report — 2026-11-09T01:36:36.319330+00:00 — jnmonsanto
+
+Created26-page A4LNCS intermediate report under docs/report/ from current README, qualified by newer memory evidence. Includes math/algorithm/rationale,676fit baseline versus selector sweep, temporal nesting/Q4, code/configuration, VM/Docker/Actions/MLflow/API/monitoring, historical scores and limitations. PDF compiled/rendered/visually reviewed; editable TeX, clean Overleaf ZIP and source manifest available. Overleaf browser tab enumerated but UI operations repeatedly failed before/after requester reconnection and runtime reset; no Overleaf edits or uploads occurred. Existing source unchanged, no new training/tests/deployment/commit/push.

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pinned notebook feature-selection policy artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artifact_version", "policy", "compatibility", "provenance", "exploratory_results"],
+  "properties": {
+    "artifact_version": {"const": 1},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version", "n_blocks", "subsample_seed", "stability_lambda",
+        "numeric_effect", "categorical_effect", "component_aggregation",
+        "family_points", "valid_zero_points", "block_method", "sample_method",
+        "sample_sd_ddof", "association_weight", "stability_weight",
+        "stability_floor", "sparse_cell_policy", "category_pooling",
+        "bh_p_value_votes", "minimum_support"
+      ],
+      "properties": {
+        "version": {"const": 1},
+        "n_blocks": {"type": "integer", "minimum": 2},
+        "subsample_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "stability_lambda": {"type": "number", "minimum": 0},
+        "numeric_effect": {"const": "eta_squared_h"},
+        "categorical_effect": {"const": "bias_corrected_cramers_v"},
+        "component_aggregation": {"const": "cyclic_pair_then_equal_logical_component_mean"},
+        "family_points": {"const": "within_family_midrank_percentile"},
+        "valid_zero_points": {"const": 0},
+        "block_method": {"const": "contiguous_count_balanced_whole_dates"},
+        "sample_method": {"const": "equal_class_without_replacement_per_block"},
+        "sample_sd_ddof": {"const": 1},
+        "association_weight": {"const": 0.5},
+        "stability_weight": {"const": 0.5},
+        "stability_floor": {"const": 0.0},
+        "sparse_cell_policy": {"const": "warning_only"},
+        "category_pooling": {"const": false},
+        "bh_p_value_votes": {"const": false},
+        "minimum_support": {"type": "null"}
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "classes", "feature_contract_sha256"],
+      "properties": {
+        "sources": {
+          "type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true,
+          "items": {"enum": [
+            "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_ELAPSED_TIME",
+            "DISTANCE", "FL_DATE", "CRS_DEP_TIME", "CRS_ARR_TIME"
+          ]}
+        },
+        "classes": {"const": ["on_time", "moderate_delay", "severe_delay"]},
+        "feature_contract_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generated_at", "input_scope", "sample_limit", "sampling_seed", "training_rows",
+        "date_start", "date_end", "feature_contract_sha256", "feature_evidence_sha256",
+        "policy_configuration_sha256", "input_sha256", "source_sha256"
+      ],
+      "properties": {
+        "generated_at": {"type": "string", "format": "date-time"},
+        "input_scope": {"type": "string", "minLength": 1},
+        "sample_limit": {"type": "integer", "minimum": 1},
+        "sampling_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "training_rows": {"type": "integer", "minimum": 1},
+        "date_start": {"type": "string", "format": "date"},
+        "date_end": {"type": "string", "format": "date"},
+        "feature_contract_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "feature_evidence_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "policy_configuration_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "input_sha256": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        },
+        "source_sha256": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "exploratory_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysis", "training_only", "encoding_scores", "suggested_subsets"],
+      "properties": {
+        "analysis": {"const": "training_only_descriptive_source_ranking"},
+        "training_only": {"const": true},
+        "encoding_scores": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {"type": "object"}
+        },
+        "suggested_subsets": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {
+            "type": "object", "minProperties": 1,
+            "additionalProperties": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

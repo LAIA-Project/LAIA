@@ -16,7 +16,7 @@ def fitted():
     """Build a deterministic three-class fixture without using project datasets."""
     config = load_config()
     rows = [dict(FL_DATE='2022-01-01', OP_UNIQUE_CARRIER='AA', ORIGIN='JFK',
-                 DEST='LAX', CRS_DEP_TIME=h, CRS_ELAPSED_TIME=350, DISTANCE=d)
+                 DEST='LAX', CRS_DEP_TIME=h, CRS_ARR_TIME=1050, CRS_ELAPSED_TIME=350, DISTANCE=d)
             for h, d in [(800,100),(1200,1000),(2200,2500)] * 4]
     labels = ['on_time','moderate_delay','severe_delay'] * 4
     return fit_baseline(rows, labels, config), rows
@@ -88,7 +88,7 @@ def test_validation_only_uses_configured_raw_inputs(fitted):
     predictor, rows = fitted
     config = with_profile(predictor.config, 'cyclical_with_arrival')
     client = create_app(config=config).test_client()
-    response = client.post('/classify',json={'instances':[rows[0]]})
+    response = client.post('/classify',json={'instances':[{k: v for k, v in rows[0].items() if k != 'CRS_ARR_TIME'}]})
     assert response.status_code == 400
     assert response.json['details'][0]['field'] == 'CRS_ARR_TIME'
 
@@ -121,7 +121,7 @@ def test_training_command_saves_complete_predictor_and_protects_test(tmp_path, m
     from scripts.training.train_flights import train
     path = tmp_path / 'fixture.csv'
     base = dict(FL_DATE='2022-01-01', OP_UNIQUE_CARRIER='AA', ORIGIN='JFK',
-                DEST='LAX', CRS_DEP_TIME=800, CRS_ELAPSED_TIME=350, DISTANCE=2400,
+                DEST='LAX', CRS_DEP_TIME=800, CRS_ARR_TIME=1050, CRS_ELAPSED_TIME=350, DISTANCE=2400,
                 ARR_DELAY=0, CANCELLED=0, DIVERTED=0)
     rows = [dict(base, FL_DATE=day, ARR_DELAY=delay)
             for day in ('2022-01-01','2023-01-01') for delay in (0,30,90)]

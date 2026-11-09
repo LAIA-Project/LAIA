@@ -1,5 +1,12 @@
 # Frozen flight-delay baseline configuration
 
+> **Arrival-default correction, 8 November 2026:** the current `categorical_robust`
+> source profile and shipped training configurations include scheduled arrival.
+> `drop_sources: []` retains all eight legal source groups; an explicit
+> `drop_sources: ["CRS_ARR_TIME"]` removes arrival. The seven-field recipe below
+> is historical evidence, not the current default. Existing fitted artifacts keep
+> their embedded configuration; changing source does not update production.
+>
 > **Stage6 update, 8 November2026:** the local frozen baseline remains available,
 > but [configurable Delivery](../cicd/7_CONFIGURABLE_DELIVERY.md) now uses an
 > explicitly selected training JSON and its aggregate winner. The original

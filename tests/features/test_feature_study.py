@@ -64,22 +64,23 @@ def test_every_source_uses_the_same_exclusion_mechanism(study_rows, source):
     assert feature_rows(rows[:1], reduced)
 
 
-def test_frozen_baseline_exactly_matches_the_chosen_study_recipe(study_rows):
+def test_default_baseline_includes_arrival_and_matches_full_categorical_recipe(study_rows):
     from sklearn.preprocessing import RobustScaler
     from laia_flights.models.predictor import fit_baseline
     config, rows, labels = study_rows
     assert config['active_profile'] == FROZEN_PROFILE
-    study = study_config(config, 'categorical', 'categorical', drop_sources=['CRS_ARR_TIME'])
+    study = study_config(config, 'categorical', 'categorical')
     assert config['profiles'][FROZEN_PROFILE] == study['profiles']['baseline_study']
     features = feature_rows(rows[:1], config)[0]
     assert set(features) == {'carrier', 'origin', 'destination', 'scheduled_duration', 'distance',
-                             'month', 'day_of_month', 'day_of_week', 'departure_hour', 'departure_minute'}
-    assert sum(isinstance(value, str) for value in features.values()) == 8
+                             'month', 'day_of_month', 'day_of_week', 'departure_hour', 'departure_minute',
+                             'arrival_hour', 'arrival_minute'}
+    assert sum(isinstance(value, str) for value in features.values()) == 10
     predictor = fit_baseline(rows[:72], labels[:72], config)
     representation = predictor.estimator.steps[0][1]
     assert isinstance(representation.scaler_, RobustScaler)
     assert set(representation.numeric_) == {'scheduled_duration', 'distance'}
-    assert len(representation.categorical_) == 8
+    assert len(representation.categorical_) == 10
     assert predictor.estimator.steps[-1][1].max_iter == 1500
     assert predictor.estimator.steps[-1][1].random_state == 42
     with pytest.raises(ValueError, match='seed 42'):

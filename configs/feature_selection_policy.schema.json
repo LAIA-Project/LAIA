@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Feature-selection scoring policy configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "n_blocks", "subsample_seed", "stability_lambda"],
+  "properties": {
+    "version": {"const": 1},
+    "n_blocks": {"type": "integer", "minimum": 2},
+    "subsample_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "stability_lambda": {"type": "number", "minimum": 0}
+  }
+}

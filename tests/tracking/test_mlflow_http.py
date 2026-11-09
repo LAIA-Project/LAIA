@@ -18,6 +18,7 @@ from scripts.tracking.mlflow_tracking import Tracking, approve_staging, check_co
 from scripts.training.train_candidates import train_candidates
 from laia_flights.features import load_config
 import tests.tracking.test_mlflow_pipeline as test_mlflow_pipeline
+from tests.fixed_config import load_fixed_experiment_config
 @pytest.fixture
 def training_input(tmp_path, monkeypatch):
     return test_mlflow_pipeline.training_input.__wrapped__(tmp_path, monkeypatch)
@@ -129,13 +130,12 @@ def test_actual_server_logging_artifact_roundtrip_registration_and_staging(mlflo
 def test_actual_server_shared_nested_engine_registers_only_exact_winner(
         mlflow_server, tmp_path, monkeypatch):
     from scripts.tracking.mlflow_tracking import ExperimentTracking
-    from laia_flights.training.configuration import load_experiment_config
     from scripts.training.delivery import train_delivery
     import tests.training.test_chronological_training
 
     population = tests.training.test_chronological_training.population.__wrapped__()
     tests.training.test_chronological_training.inject_population(monkeypatch, population)
-    config = load_experiment_config('configs/training/logistic_feature_grid.json')
+    config = load_fixed_experiment_config('configs/training/logistic_feature_grid.json')
     config['features'].update(date_encodings=['categorical'], clock_encodings=['categorical'],
                               numeric_scalers=['robust'])
     config['validation'].update(seeds=[42, 43], classifier_seed=7, final_refit_seed=19)
