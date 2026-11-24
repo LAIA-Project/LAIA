@@ -494,3 +494,4 @@ strict chronological order. Original source times govern this reconciliation.
 - 2026-11-24T17:32–20:33+00:00 — brunodu — [leaderboard contract, Codex sessions](2026-11-24.md): implementation on `feat/leaderboard-contract`, two review/fix rounds, Codex verbatim backfill section `brunodu-leaderboard-contract-a369-backfill`.
 
 - 2026-11-24T18:16–2026-11-24T20:40:09+00:00 — brunodu — [leaderboard contract, Claude Code session](2026-11-24.md): summary entries (not verbatim) for two reviews, fixes to /labels and /classify tolerance, Codex prompts, verification (762 passed, 23 skipped), commit-proposal preparation; commit pending approval.
+- 2026-11-24T20:52–2026-11-24T21:01:53+00:00 — brunodu — [post-commit backfill and follow-ups](2026-11-24.md): backfilled commit `e0b4706` and push of `feat/leaderboard-contract`; monitoring-image provenance (manual operator build/load, no workflow); next-step plan; log commit and PR to develop proposed, pending approval.
