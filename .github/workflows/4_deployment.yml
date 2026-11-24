@@ -69,6 +69,29 @@ jobs:
           python3 -m scripts.deployment.producer_runtime prepare \
             --env-file /etc/laia/config/producer.env \
             --compose-file deploy/monitoring/compose.shipper.yaml --github-env "$GITHUB_ENV"
+      # Warning only: a staged model that scored below the deployed one is still deployed.
+      - name: Warn if the staged model is worse than the deployed model
+        if: steps.find.outputs.artifact_id != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+          MLFLOW_HTTP_REQUEST_TIMEOUT: "30"
+          MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
+        run: |
+          set -euo pipefail
+          docker run --rm --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --cpus 0.5 --memory 512m --pids-limit 256 \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/src \
+            -e MLFLOW_TRACKING_URI -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
+            -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \
+            -v "$PWD/scripts:/src/scripts:ro" -v "$PWD/requirements-tracking.txt:/requirements-tracking.txt:ro" \
+            -v "$RELEASE_DIR:/release:ro" \
+            python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d \
+            sh -c 'pip install --no-cache-dir --user -r /requirements-tracking.txt \
+              && python -m scripts.tracking.mlflow_tracking warn-regression --candidate /release/candidate.json'
       - name: Roll out exact image digest
         id: rollout
         continue-on-error: true
@@ -85,6 +108,31 @@ jobs:
           python3 -m scripts.deployment.producer_runtime verify \
             --env-file /etc/laia/config/producer.env \
             --compose-file deploy/monitoring/compose.shipper.yaml
+      # Moves the `production` alias only after the rollout and its monitoring both succeeded.
+      - name: Record deployed model version in MLflow
+        if: steps.rollout.outcome == 'success' && steps.monitoring_verify.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+          MLFLOW_HTTP_REQUEST_TIMEOUT: "30"
+          MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
+        run: |
+          set -euo pipefail
+          docker run --rm --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --cpus 0.5 --memory 512m --pids-limit 256 \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/src \
+            -e MLFLOW_TRACKING_URI -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
+            -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \
+            -e GITHUB_REPOSITORY \
+            -v "$PWD/scripts:/src/scripts:ro" -v "$PWD/requirements-tracking.txt:/requirements-tracking.txt:ro" \
+            -v "$RELEASE_DIR:/release:ro" \
+            python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d \
+            sh -c 'pip install --no-cache-dir --user -r /requirements-tracking.txt \
+              && python -m scripts.tracking.mlflow_tracking approve-production --candidate /release/candidate.json \
+                --staging /release/staging.json --repository "$GITHUB_REPOSITORY"'
       - name: Write deployment record
         if: always() && env.RELEASE_ID != ''
         run: |
