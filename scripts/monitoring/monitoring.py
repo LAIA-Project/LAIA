@@ -2,7 +2,7 @@
 import argparse
 import csv
 from contextlib import nullcontext
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 from itertools import chain
 import json
@@ -12,9 +12,11 @@ import sqlite3
 import sys
 import time
 
-from laia_flights.monitoring.service import create_monitoring_app, report_for
-from laia_flights.monitoring.store import MonitoringStore
-from laia_flights.monitoring.transport import TransportError
+from laia_flights.monitoring.service import MODEL_WINDOW_SECONDS, REPORT_INTERVAL_SECONDS, SANDBOX_WINDOW_SECONDS
+from laia_flights.monitoring.service import SERVICE_WINDOW_SECONDS, create_monitoring_app, report_for
+from laia_flights.monitoring.store import LIVE_RETENTION_SECONDS, MODES, SANDBOX_RETENTION_SECONDS
+from laia_flights.monitoring.store import MonitoringStore, ReinitializationRequired, backup_database, retention_cutoffs
+from laia_flights.monitoring.transport import MAX_REQUEST_BYTES, TransportError
 
 
 def _flight_labels(path, *, available_at=None, input_format="auto"):
@@ -69,6 +71,8 @@ def _options(args):
     options["baseline_previous_window"] = args.baseline_previous_window
     options["thresholds"] = _json_file(args.thresholds) if args.thresholds else {}
     options["service_window_seconds"] = args.service_window_seconds
+    options["model_window_seconds"] = args.model_window_seconds
+    options["sandbox_window_seconds"] = args.sandbox_window_seconds
     return options
 
 
@@ -107,7 +111,7 @@ def initialize(output, with_fixture=False):
         from scripts.deployment.prepare_build_context import prepare_context
         model = train_fixture(output / "fixture-model.joblib")
         environment["FLIGHT_BUILD_CONTEXT"] = prepare_context(output / "flight-context", model)
-    (output / ".env").write_text("".join(
+    (output / ".env").write_text("LAIA_REPORT_INTERVAL_SECONDS=5\n" + "".join(
         f"{key}={json.dumps(path.as_posix(), ensure_ascii=False)}\n" for key, path in environment.items()),
         encoding="utf-8")
     return {"output": str(output), "environment_file": str(output / ".env"),
@@ -148,7 +152,7 @@ def demo(output):
                 row["DISTANCE"] += 5000  # known input-shift stimulus
         client = create_app(predictor, monitor=store, model_version=version,
                             clock=lambda stamp=timestamp: datetime.fromisoformat(stamp)).test_client()
-        response = client.post("/classify", json={"instances": batch})
+        response = client.post("/classify", json={"instances": batch, "mode": "live"})
         if response.status_code != 200:
             raise RuntimeError("Synthetic monitored request failed")
         for i, predicted in enumerate(response.json["classifications"]):
@@ -162,7 +166,7 @@ def demo(output):
             flight_labels[flight_key(identity)] = dict(identity, classification=truth,
                                                        available_at="2023-03-02T13:00:00Z")
         # Repeatable invalid input tests client-error collection without outcomes.
-        client.post("/classify", json={"instances": [{"DISTANCE": "bad"}]})
+        client.post("/classify", json={"mode": "live", "instances": "bad"})
     label_file = output / "labels.jsonl"
     label_file.write_text("".join(json.dumps(row) + "\n" for row in labels), encoding="utf-8")
     aliases = {"FL_DATE": "FlightDate", "OP_UNIQUE_CARRIER": "Reporting_Airline",
@@ -195,7 +199,12 @@ def _serve(app, host, port):
     # Waitress is installed by requirements-monitoring.txt, including in the
     # production image. Flask's development server is never the default here.
     from waitress import serve
-    serve(app, host=host, port=port, threads=4, max_request_body_size=8 * 1024 * 1024)
+    serve(app, host=host, port=port, threads=4, max_request_body_size=MAX_REQUEST_BYTES)
+
+
+def _retention_options(command):
+    command.add_argument("--live-retention-seconds", type=int, default=LIVE_RETENTION_SECONDS)
+    command.add_argument("--sandbox-retention-seconds", type=int, default=SANDBOX_RETENTION_SECONDS)
 
 
 def _parser():
@@ -213,14 +222,19 @@ def _parser():
             command.add_argument("--" + field)
         command.add_argument("--baseline-previous-window", action="store_true")
         command.add_argument("--thresholds", type=Path)
-        command.add_argument("--service-window-seconds", type=float, default=300)
+        command.add_argument("--service-window-seconds", type=float, default=SERVICE_WINDOW_SECONDS)
+        command.add_argument("--model-window-seconds", type=int, default=MODEL_WINDOW_SECONDS)
+        command.add_argument("--sandbox-window-seconds", type=int, default=SANDBOX_WINDOW_SECONDS)
         if name == "report":
             command.add_argument("--output", type=Path)
+            command.add_argument("--mode", choices=MODES, default="live")
         else:
             command.add_argument("--host", default="127.0.0.1")
             command.add_argument("--port", type=int, default=8002)
             command.add_argument("--ingest-token-file", type=Path)
             command.add_argument("--read-token-file", type=Path)
+            command.add_argument("--report-interval-seconds", type=float, default=REPORT_INTERVAL_SECONDS)
+            _retention_options(command)
     labels = commands.add_parser("labels")
     labels.add_argument("--db", type=Path, required=True)
     labels.add_argument("--input", type=Path, required=True)
@@ -242,6 +256,7 @@ def _parser():
     ship.add_argument("--batch-size", type=int, default=100)
     ship.add_argument("--interval", type=float, default=0, help="0 sends one batch then exits")
     ship.add_argument("--allow-http", action="store_true", help="Explicit opt-in for trusted private HTTP")
+    _retention_options(ship)
     status = commands.add_parser("status")
     status.add_argument("--db", type=Path, required=True)
     backup = commands.add_parser("backup")
@@ -274,9 +289,15 @@ def main(argv=None):
         # Reading the wrong path must not silently create a fresh empty database.
         if args.command != "serve" and not args.db.is_file():
             raise ValueError("Monitoring database does not exist")
+        if args.command == "backup":
+            backup_database(args.db, args.output)
+            _output({"backup": str(args.output)})
+            return 0
+        if args.command in ("serve", "ship") and min(args.live_retention_seconds, args.sandbox_retention_seconds) <= 0:
+            raise ValueError("Retention durations must be positive")
         store = MonitoringStore(args.db)
         if args.command == "report":
-            _output(report_for(store, **_options(args)), args.output)
+            _output(report_for(store, mode=args.mode, **_options(args)), args.output)
         elif args.command == "labels":
             if args.match_flight:
                 try:
@@ -297,21 +318,18 @@ def main(argv=None):
                 _output(store.import_labels(rows))
         elif args.command == "status":
             _output(store.queue_status("central"))
-        elif args.command == "backup":
-            if args.output.exists():
-                raise ValueError("Backup destination already exists")
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            with sqlite3.connect(args.db) as source, sqlite3.connect(args.output) as target:
-                source.backup(target)
-            _output({"backup": str(args.output)})
         elif args.command == "serve":
             from laia_flights.monitoring.transport import read_secret
-            options = _options(args)
-            report_for(store, **options)  # fail fast on bad windows or thresholds
-            _serve(create_monitoring_app(store,
+            app = create_monitoring_app(store,
                    ingest_token=read_secret(args.ingest_token_file),
                    read_token=read_secret(args.read_token_file, env_name="MONITORING_READ_TOKEN"),
-                   report_options=options), args.host, args.port)
+                   report_options=_options(args), report_interval_seconds=args.report_interval_seconds,
+                   live_retention_seconds=args.live_retention_seconds,
+                   sandbox_retention_seconds=args.sandbox_retention_seconds)
+            try:
+                _serve(app, args.host, args.port)
+            finally:
+                app.extensions["stop_monitoring_worker"]()
         elif args.command == "ship":
             from laia_flights.monitoring.transport import read_secret, ship_once
             import math
@@ -319,6 +337,7 @@ def main(argv=None):
                 raise ValueError("Shipping interval must be finite and nonnegative")
             token = read_secret(args.token_file)
             failures = 0
+            next_cleanup = time.monotonic()
             while True:
                 delay = args.interval
                 try:
@@ -336,11 +355,21 @@ def main(argv=None):
                         return 1
                     failures = min(failures + 1, 6)
                     delay = min(60, args.interval * 2 ** failures)
+                if time.monotonic() >= next_cleanup:
+                    try:
+                        store.prune(retention_cutoffs(datetime.now(timezone.utc), args.live_retention_seconds,
+                                                      args.sandbox_retention_seconds), checkpoint_name="central")
+                    except sqlite3.Error:
+                        print("Monitoring retention cleanup failed. Retrying in 60 seconds.", file=sys.stderr)
+                    next_cleanup = time.monotonic() + 60
                 if not args.interval:
                     break
                 time.sleep(delay)
         return 0
-    except (ValueError, TypeError, OSError, TransportError) as exc:
+    except ReinitializationRequired as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    except (ValueError, TypeError, OSError, TransportError, sqlite3.Error) as exc:
         # Operator arguments may contain URLs/secrets. Do not echo their values.
         print(f"Monitoring operation failed ({type(exc).__name__}); check configuration and storage", file=sys.stderr)
         return 2

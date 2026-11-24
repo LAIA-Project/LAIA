@@ -35,6 +35,8 @@ def main():
         _, plan = experiment_plan(config, features)
         print(json.dumps(plan, indent=2))
         return 0
+    if 'q4_comparison' in config['selection']:
+        parser.error('Q4 testing belongs to VM Delivery; use the notebook for local training and validation')
     if not args.data or not args.output:
         parser.error('--data and --output are required unless --dry-run is used')
     tracker = None

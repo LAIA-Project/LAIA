@@ -1,38 +1,40 @@
-"""Authenticated central ingestion, windowed reports and Prometheus exposition.
-
-This service is separate from public flight inference. Label imports are an
-operator CLI action; no public endpoint can alter ground truth.
-"""
+"""Authenticated central ingestion and cached monitoring reports."""
 from datetime import datetime, timedelta, timezone
 import hmac
 import json
 import math
+from threading import Event, Thread
 
 from flask import Flask, Response, jsonify, request
 
-from laia_flights.monitoring.report import build_report
-from laia_flights.monitoring.store import utc_timestamp
+from laia_flights.monitoring.report import build_report, percentile
+from laia_flights.monitoring.store import LIVE_RETENTION_SECONDS, MODES, SANDBOX_RETENTION_SECONDS
+from laia_flights.monitoring.store import retention_cutoffs, utc_timestamp
+from laia_flights.monitoring.transport import MAX_LABEL_EVENTS, MAX_REQUEST_BYTES, validate_token
+
+
+MODEL_WINDOW_SECONDS = 3 * 86400
+SANDBOX_WINDOW_SECONDS = 3600
+SERVICE_WINDOW_SECONDS = 21600
+REPORT_INTERVAL_SECONDS = 60
 
 
 def report_for(store, *, start=None, end=None, as_of=None, baseline_start=None,
                baseline_end=None, baseline_previous_window=False, model_version=None,
-               thresholds=None, service_window_seconds=300):
-    """Use explicit, half-open observation windows and label-availability cutoff."""
+               thresholds=None, service_window_seconds=SERVICE_WINDOW_SECONDS, mode="live",
+               model_window_seconds=MODEL_WINDOW_SECONDS, sandbox_window_seconds=SANDBOX_WINDOW_SECONDS):
+    """Report a single mode over half-open observation windows."""
     cutoff = utc_timestamp(as_of if as_of is not None else datetime.now(timezone.utc))
     end = utc_timestamp(end if end is not None else cutoff)
-    explicit_start = start is not None
-    label_delay = (thresholds or {}).get("expected_label_delay_seconds", 172800)
-    if type(label_delay) not in {int, float} or not math.isfinite(label_delay) or label_delay < 0:
-        raise ValueError("Expected a finite nonnegative label delay")
-    if (type(service_window_seconds) not in {int, float}
-            or not math.isfinite(service_window_seconds) or service_window_seconds <= 0):
-        raise ValueError("Expected a finite positive service window")
-    # A 24h prediction window with a 48h label SLA would expire every prediction
-    # before its label is due. Keep a longer model cohort and a short independent
-    # service window, so late model outcomes and current failures both remain visible.
-    start = utc_timestamp(start if start is not None else (
-        datetime.fromisoformat(end.replace("Z", "+00:00"))
-        - timedelta(seconds=max(7 * 86400, label_delay + 86400))))
+    window_seconds = sandbox_window_seconds if mode == "sandbox" else model_window_seconds
+    if mode == "sandbox":
+        service_window_seconds = sandbox_window_seconds
+    for window in (window_seconds, service_window_seconds):
+        if not math.isfinite(window) or window <= 0:
+            raise ValueError("Report windows must be finite and positive")
+    window_end = datetime.fromisoformat(end.replace("Z", "+00:00"))
+    service_start = utc_timestamp(start if start is not None else window_end - timedelta(seconds=service_window_seconds))
+    start = utc_timestamp(start if start is not None else window_end - timedelta(seconds=window_seconds))
     if not start < end <= cutoff:
         raise ValueError("Require start < end <= as_of")
     if baseline_previous_window:
@@ -51,22 +53,23 @@ def report_for(store, *, start=None, end=None, as_of=None, baseline_start=None,
         if not baseline_start < baseline_end <= start:
             raise ValueError("Baseline must be earlier and disjoint from current window")
         baseline = store.snapshot(start=baseline_start, end=baseline_end,
-                                  as_of=cutoff, model_version=model_version)
-    snapshot = store.snapshot(start=start, end=end, as_of=cutoff, model_version=model_version)
-    report = build_report(snapshot, baseline=baseline, as_of=cutoff, **(thresholds or {}))
-    service_start = start if explicit_start else utc_timestamp(
-        datetime.fromisoformat(end.replace("Z", "+00:00")) - timedelta(seconds=service_window_seconds))
-    if service_start != start:
-        service_requests = [row for row in snapshot["requests"] if row["occurred_at"] >= service_start]
-        service_report = build_report({"requests": service_requests, "predictions": []},
-                                      as_of=cutoff, **(thresholds or {}))
-        report["service"] = service_report["service"]
-        report["alerts"] = [a for a in report["alerts"] if a["scope"] != "service"] + service_report["alerts"]
+                                  as_of=cutoff, model_version=model_version, mode=mode, details=False)
+    snapshot = store.snapshot(start=min(start, service_start), end=end, as_of=cutoff,
+                              model_version=model_version, mode=mode, details=False)
+    last_event_at = snapshot["requests"][-1]["occurred_at"] if snapshot["requests"] else None
+    if start > service_start:
+        snapshot["predictions"] = [row for row in snapshot["predictions"] if row["occurred_at"] >= start]
+    snapshot["requests"] = [row for row in snapshot["requests"] if row["occurred_at"] >= service_start]
+    report = build_report(snapshot, baseline=baseline, as_of=cutoff, validated=True, **(thresholds or {}))
+    delays = sorted(store.label_delays(received_since=start, observed_before=end, as_of=cutoff,
+                                       mode=mode, model_version=model_version))
+    report["label_delay_seconds"] = {"p50": percentile(delays, .5), "p95": percentile(delays, .95)}
     report["window"] = dict(start=start, end=end, as_of=cutoff,
                             baseline_start=baseline_start, baseline_end=baseline_end,
                             service_start=service_start, service_end=end)
     report["generated_at"] = cutoff
-    report["last_event_at"] = max((r["occurred_at"] for r in snapshot["requests"]), default=None)
+    report["mode"] = mode
+    report["last_event_at"] = last_event_at
     return report
 
 
@@ -85,18 +88,21 @@ def prometheus_metrics(report):
     """Windowed quantities are gauges. Undefined model metrics are omitted."""
     lines = ["# Windowed monitoring gauges; absent metrics mean not evaluable.\n"]
     service = report["service"]
+    mode = {"mode": report["mode"]}
     for outcome, key in (("success", "success_count"), ("client_error", "client_error_count"),
                          ("server_error", "server_error_count")):
-        lines.append(_sample("laia_monitor_requests", service[key], {"outcome": outcome}))
+        lines.append(_sample("laia_monitor_requests", service[key], dict(mode, outcome=outcome)))
     latency = service["p95_latency_ms"]
-    lines.append(_sample("laia_monitor_request_p95_seconds", None if latency is None else latency / 1000))
+    lines.append(_sample("laia_monitor_request_p95_seconds", None if latency is None else latency / 1000, mode))
     lines.append(_sample("laia_monitor_report_generated_timestamp_seconds",
-                         datetime.fromisoformat(report["generated_at"].replace("Z", "+00:00")).timestamp()))
+                         datetime.fromisoformat(report["generated_at"].replace("Z", "+00:00")).timestamp(), mode))
     if report.get("last_event_at"):
         lines.append(_sample("laia_monitor_last_event_timestamp_seconds",
-                             datetime.fromisoformat(report["last_event_at"].replace("Z", "+00:00")).timestamp()))
+                             datetime.fromisoformat(report["last_event_at"].replace("Z", "+00:00")).timestamp(), mode))
+    for quantile, value in report["label_delay_seconds"].items():
+        lines.append(_sample("laia_monitor_label_delay_seconds", value, dict(mode, percentile=quantile)))
     for model in report["models"]:
-        identity = {k: model[k] for k in ("model_version", "config_sha256")}
+        identity = dict(mode, model_version=model["model_version"], config_sha256=model["config_sha256"])
         groups = [("overall", "all", model["overall"])]
         for scope, values in model["subgroups"].items():
             groups.extend((scope, name, group) for name, group in values.items())
@@ -106,6 +112,7 @@ def prometheus_metrics(report):
             lines.append(_sample("laia_monitor_labeled_predictions", group["n"], labels))
             lines.append(_sample("laia_monitor_label_coverage", group["label_coverage"], labels))
             lines.append(_sample("laia_monitor_mature_label_coverage", group["mature_label_coverage"], labels))
+            lines.append(_sample("laia_monitor_fallback_ratio", group["fallback_ratio"], labels))
             if group.get("metrics"):
                 for field in ("macro_f1", "severe_recall"):
                     lines.append(_sample("laia_monitor_" + field, group["metrics"][field], labels))
@@ -114,14 +121,16 @@ def prometheus_metrics(report):
     for alert in report["alerts"]:
         labels = {k: alert.get(k) or "" for k in
                   ("kind", "scope", "group", "model_version", "config_sha256", "metric")}
-        lines.append(_sample("laia_monitor_alert_active", 1, labels))
+        lines.append(_sample("laia_monitor_alert_active", 1, dict(mode, **labels)))
     return "".join(lines)
 
 
-def producer_metrics(store, checkpoint="central"):
-    """Expose durable queue pressure separately from central model reports."""
+def producer_metrics(store, checkpoint="central", counters=None):
+    """Expose durable queue pressure and the API's /labels counters, keyed by (name, label pairs)."""
     queue = store.queue_status(checkpoint)
-    text = _sample("laia_monitor_pending_events", queue["pending_count"])
+    text = "".join(_sample(name, value, dict(labels))
+                   for (name, labels), value in sorted((counters or {}).items()))
+    text += _sample("laia_monitor_pending_events", queue["pending_count"])
     text += _sample("laia_monitor_spool_last_sequence", queue["last_sequence"])
     if queue["oldest_pending_at"]:
         text += _sample("laia_monitor_oldest_pending_timestamp_seconds",
@@ -129,14 +138,46 @@ def producer_metrics(store, checkpoint="central"):
     return text
 
 
-def create_monitoring_app(store, *, ingest_token, read_token, report_options=None):
-    """Keep write and read credentials distinct; health exposes no event data."""
-    from laia_flights.monitoring.transport import validate_token
+def create_monitoring_app(store, *, ingest_token, read_token, report_options=None,
+                          report_interval_seconds=REPORT_INTERVAL_SECONDS, live_retention_seconds=LIVE_RETENTION_SECONDS,
+                          sandbox_retention_seconds=SANDBOX_RETENTION_SECONDS, clock=None):
+    """Serve continuously refreshed snapshots and accept durable producer events."""
     ingest_token, read_token = map(validate_token, (ingest_token, read_token))
     if hmac.compare_digest(ingest_token, read_token):
         raise ValueError("Use distinct read and ingestion tokens")
+    if not math.isfinite(report_interval_seconds) or report_interval_seconds <= 0:
+        raise ValueError("Report refresh interval must be finite and positive")
+    now = clock or (lambda: datetime.now(timezone.utc))
+    options = dict(report_options or {})
+    as_of = options.pop("as_of", None)
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+    app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
+
+    def calculate():
+        cutoff = as_of if as_of is not None else now()
+        reports = {mode: report_for(store, mode=mode, as_of=cutoff, **options) for mode in MODES}
+        return reports, "".join(prometheus_metrics(report) for report in reports.values())
+
+    def cutoffs():
+        return retention_cutoffs(now(), live_retention_seconds, sandbox_retention_seconds)
+
+    cached = calculate()
+    stopped = Event()
+
+    def refresh():
+        nonlocal cached
+        while not stopped.wait(report_interval_seconds):
+            try:
+                store.prune(cutoffs())
+            except Exception:
+                app.logger.exception("Monitoring retention cleanup failed")
+            try:
+                cached = calculate()
+            except Exception:
+                app.logger.exception("Monitoring report refresh failed")
+
+    app.extensions["stop_monitoring_worker"] = stopped.set
+    Thread(target=refresh, name="monitoring-reports", daemon=True).start()
 
     @app.before_request
     def authenticate():
@@ -172,22 +213,29 @@ def create_monitoring_app(store, *, ingest_token, read_token, report_options=Non
     @app.post("/ingest")
     def ingest():
         payload = request.get_json(silent=True)
-        if (not isinstance(payload, dict) or set(payload) != {"events"}
-                or not isinstance(payload["events"], list) or not 1 <= len(payload["events"]) <= 100):
+        if not isinstance(payload, dict) or "events" not in payload or payload.keys() - {"events", "labels"}:
             return jsonify(error="expected_1_to_100_events"), 400
+        events, labels = payload["events"], payload.get("labels", [])
+        if (not isinstance(events, list) or len(events) > 100 or not isinstance(labels, list)
+                or len(labels) > MAX_LABEL_EVENTS or not (events or labels)):
+            return jsonify(error="invalid_event_batch"), 400
         try:
-            result = store.import_requests(payload["events"])
-        except (ValueError, TypeError, KeyError):
+            result = store.import_requests(events, labels=payload.get("labels"), expired_before=cutoffs())
+        except (ValueError, TypeError, KeyError, RecursionError):
             return jsonify(error="invalid_or_conflicting_events"), 400
+        if labels and result["labels"]["conflicts"]:
+            app.logger.warning("Monitoring label delivery had %d conflicts", result["labels"]["conflicts"])
         return jsonify(result)
 
     @app.get("/report")
     def report():
-        return jsonify(report_for(store, **(report_options or {})))
+        mode = request.args.get("mode", "live")
+        if mode not in MODES:
+            return jsonify(error="invalid_mode"), 400
+        return jsonify(cached[0][mode])
 
     @app.get("/metrics")
     def metrics():
-        return Response(prometheus_metrics(report_for(store, **(report_options or {}))),
-                        content_type="text/plain; version=0.0.4; charset=utf-8")
+        return Response(cached[1], content_type="text/plain; version=0.0.4; charset=utf-8")
 
     return app

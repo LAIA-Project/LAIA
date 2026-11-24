@@ -190,3 +190,12 @@ separately authorized Stage7/operational work.
 The old `train_candidates.py`/fixed policy remain **legacy regression references**
 for unchanged historical artifact/Staging tests, not supported automated Delivery
 entry points. `train_flights.py` remains the distinct local train-only baseline.
+
+## Staged-versus-deployed model warning — 10 November 2026
+
+The Deployment workflow (push to `main`) now warns, before rolling out, when the staged model scored below the model currently deployed. It never blocks: the release is deployed either way. The earlier idea of failing Delivery before the image build was dropped.
+
+- **Comparison:** the staged version's logged `q4_selection.macro_f1` against that of the version holding the MLflow `production` alias. Both must have been scored on the same Q4 population, checked through the `laia.q4_population_sha256` version tag written at registration.
+- **Warning:** a worse score, a missing metric, a different Q4 population or an unreachable MLflow produces a `::warning::` annotation on the run; the step is `continue-on-error`. No `production` alias (first deployment) or the same version already deployed produces no warning.
+- **`production` alias:** the new step "Record deployed model version in MLflow" sets it, and tags the version `laia.status=production-deployed`, only after the rollout and the production monitoring check both succeeded, and only for a release that passes the same chain and registry-lineage checks as the `staging` alias. A failure of this step is itself non-blocking but leaves the next comparison stale.
+- **Limits:** Q4 already influenced model selection, so this is a regression hint, not an unbiased proof. The `production` alias does not exist until one release has been deployed with this change, so the first run after merge compares nothing. The Deployment workflow now needs `vars.MLFLOW_TRACKING_URI` and the MLflow secrets on the production runner. Implemented in `scripts/tracking/mlflow_tracking.py` (`warn-regression`, `approve-production`) and covered by `tests/tracking/test_promotion_gate.py`; not yet run against the real MLflow server or the production runner.

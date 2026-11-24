@@ -168,12 +168,15 @@ class Tracking:
         except MlflowException as error:
             if error.error_code != 'RESOURCE_ALREADY_EXISTS':
                 raise
+        tags = {'laia.release_id': self.release_id, 'laia.source_sha': self.source_sha,
+                'laia.predictor_sha256': hashlib.sha256((output / 'predictor.joblib').read_bytes()).hexdigest(),
+                'laia.feature_config_file_sha256': hashlib.sha256((output / 'feature_config.json').read_bytes()).hexdigest(),
+                'laia.status': 'candidate'}
+        population = json.loads((output / 'report.json').read_text()).get('q4_selection', {}).get('population')
+        if population is not None:
+            tags['laia.q4_population_sha256'] = population_fingerprint(population)
         version = self.client.create_model_version(
-            model_name, f'runs:/{run_id}/model', run_id=run_id,
-            tags={'laia.release_id': self.release_id, 'laia.source_sha': self.source_sha,
-                  'laia.predictor_sha256': hashlib.sha256((output / 'predictor.joblib').read_bytes()).hexdigest(),
-                  'laia.feature_config_file_sha256': hashlib.sha256((output / 'feature_config.json').read_bytes()).hexdigest(),
-                  'laia.status': 'candidate'})
+            model_name, f'runs:/{run_id}/model', run_id=run_id, tags=tags)
         if version.status != 'READY':
             raise ValueError('MLflow registration is not ready')
         return {'run_id': run_id, 'model_name': model_name, 'model_version': str(version.version)}
@@ -276,8 +279,48 @@ class ExperimentTracking(Tracking):
             raise
 
 
-def approve_staging(client, candidate_path, staged_path, repository):
-    """Only a successful, admitted exact model/image release may move the alias."""
+Q4_METRIC = 'q4_selection.macro_f1'
+
+
+def population_fingerprint(population):
+    return hashlib.sha256(json.dumps(population, sort_keys=True).encode()).hexdigest()
+
+
+def compare_with_production(client, reference):
+    """Describe why the staged model should not replace the deployed one, or return None.
+
+    Q4 already influenced model selection, so this flags a likely regression
+    rather than proving an unbiased difference. It never blocks: a first
+    deployment (no `production` alias) returns None, and a comparison that
+    cannot be made is reported as a message too.
+    """
+    name, version = reference['model_name'], reference['model_version']
+    staged = client.get_model_version(name, version)
+    try:
+        deployed = client.get_model_version_by_alias(name, 'production')
+    except Exception as error:  # an MlflowException; duck-typed so the optional client is not imported here
+        if getattr(error, 'error_code', None) != 'RESOURCE_DOES_NOT_EXIST':
+            raise
+        return None
+    if deployed.version == staged.version:
+        return None
+    staged_metrics = client.get_run(staged.run_id).data.metrics
+    deployed_metrics = client.get_run(deployed.run_id).data.metrics
+    staged_score = staged_metrics.get('test.macro_f1', staged_metrics.get(Q4_METRIC))
+    deployed_score = deployed_metrics.get('test.macro_f1', deployed_metrics.get(Q4_METRIC))
+    if staged_score is None or deployed_score is None:
+        return f'Cannot compare staged version {staged.version} with deployed version {deployed.version}: a run has no {Q4_METRIC} metric'
+    if staged.tags.get('laia.q4_population_sha256') != deployed.tags.get('laia.q4_population_sha256'):
+        return (f'Cannot compare staged version {staged.version} with deployed version {deployed.version}: '
+                'they were scored on a different Q4 population')
+    if staged_score < deployed_score:
+        return (f'Staged model version {staged.version} scored Q4 macro-F1 {staged_score:.4f}, below the deployed '
+                f'version {deployed.version} at {deployed_score:.4f}')
+    return None
+
+
+def admitted_version(client, candidate_path, staged_path, repository):
+    """The MLflow version of an exact model/image release that passed the release chain."""
     from scripts.deployment.release import chain, load
     candidate, raw = load(candidate_path)
     staged, _ = load(staged_path)
@@ -292,6 +335,12 @@ def approve_staging(client, candidate_path, staged_path, repository):
     if (version.status != 'READY' or version.run_id != reference['run_id']
             or any(version.tags.get(k) != v for k, v in expected.items())):
         raise ValueError('MLflow model version does not match the admitted release')
+    return candidate, staged, version
+
+
+def approve_staging(client, candidate_path, staged_path, repository):
+    """Only a successful, admitted exact model/image release may move the alias."""
+    candidate, staged, version = admitted_version(client, candidate_path, staged_path, repository)
     for key, value in {'laia.image': candidate['serving']['image'],
                        'laia.staging_run_id': staged['staging_run_id'],
                        'laia.status': 'staging-approved'}.items():
@@ -299,9 +348,16 @@ def approve_staging(client, candidate_path, staged_path, repository):
     client.set_registered_model_alias(version.name, 'staging', version.version)
 
 
+def approve_production(client, candidate_path, staged_path, repository):
+    """Mark the exact release that was rolled out, so later releases compare against it."""
+    _, _, version = admitted_version(client, candidate_path, staged_path, repository)
+    client.set_model_version_tag(version.name, version.version, 'laia.status', 'production-deployed')
+    client.set_registered_model_alias(version.name, 'production', version.version)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('check', 'approve-staging'))
+    parser.add_argument('operation', choices=('check', 'approve-staging', 'warn-regression', 'approve-production'))
     parser.add_argument('--require-policy', action='store_true')
     parser.add_argument('--candidate', type=Path)
     parser.add_argument('--staging', type=Path)
@@ -311,11 +367,25 @@ def main():
         if args.require_policy:
             selection_policy()
         check_connection()
+    elif args.operation == 'warn-regression':
+        if not args.candidate:
+            parser.error('Comparison requires candidate')
+        from scripts.deployment.release import load
+        try:
+            reference = load(args.candidate)[0]['training']['mlflow']
+            message = compare_with_production(client_from_env(), reference)
+        except Exception as error:  # a warning-only check must not stop the deployment
+            message = f'Could not compare the staged model with the deployed model: {type(error).__name__}'
+        if message:
+            print(f'::warning title=Staged model not better than deployed model::{message}')
+        else:
+            print('Staged model is not worse than the deployed model')
     else:
         if not all((args.candidate, args.staging, args.repository)):
             parser.error('Approval requires candidate, staging and repository')
-        approve_staging(client_from_env(), args.candidate, args.staging, args.repository)
-        print('Exact deployed model approved in MLflow')
+        approve = approve_staging if args.operation == 'approve-staging' else approve_production
+        approve(client_from_env(), args.candidate, args.staging, args.repository)
+        print('Exact release approved in MLflow')
 
 
 if __name__ == '__main__':

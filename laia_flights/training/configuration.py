@@ -13,7 +13,7 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.pipeline import make_pipeline
 
 from laia_flights.training.representations import FeatureRepresentation
-from laia_flights.features import extract_rows, fingerprint
+from laia_flights.features import LEGAL_INPUTS, extract_rows, fingerprint
 from laia_flights.features.selection import load_policy_artifact
 from laia_flights.features.study import adjusted_p_values, study_config
 from laia_flights.models.predictor import FlightPredictor
@@ -35,6 +35,12 @@ def validate_experiment_config(config):
     if len(names) != len(set(names)):
         raise ValueError('Model names must be unique; use separate files for parameter variants')
     config = deepcopy(config)
+    subsets = config['features'].get('source_sets')
+    if subsets:
+        if config['features']['drop_sources'] or config['feature_selection']['enabled']:
+            raise ValueError('Explicit source_sets require empty drop_sources and disabled automatic selection')
+        if len({frozenset(subset) for subset in subsets}) != len(subsets):
+            raise ValueError('Duplicate effective source sets')
     if config['feature_selection']['enabled']:
         excluded = config['features']['drop_sources']
         if excluded:
@@ -100,6 +106,15 @@ def model_parameter_grid(model):
 
 def configurations(config, feature_config):
     grid = config['features']
+    if 'source_sets' in grid:
+        for sources in grid['source_sets']:
+            reduced = deepcopy(config)
+            del reduced['features']['source_sets']
+            reduced['features']['drop_sources'] = sorted(LEGAL_INPUTS.difference(sources))
+            for spec in configurations(reduced, feature_config):
+                spec['name'] += '/sources-' + '+'.join(sorted(sources))
+                yield spec
+        return
     selection = None
     if config['feature_selection']['enabled']:
         artifact, digest = load_policy_artifact(
