@@ -50,6 +50,16 @@ services:
       - --thresholds
       - /config/thresholds.json
       - --baseline-previous-window
+      - --model-window-seconds
+      - "${LAIA_MODEL_WINDOW_SECONDS:-259200}"
+      - --sandbox-window-seconds
+      - "${LAIA_SANDBOX_WINDOW_SECONDS:-3600}"
+      - --report-interval-seconds
+      - "${LAIA_REPORT_INTERVAL_SECONDS:-60}"
+      - --live-retention-seconds
+      - "${LAIA_LIVE_RETENTION_SECONDS:-2592000}"
+      - --sandbox-retention-seconds
+      - "${LAIA_SANDBOX_RETENTION_SECONDS:-86400}"
     ports:
       - "${LAIA_MONITOR_BIND_IP:-127.0.0.1}:${LAIA_MONITOR_PORT:-8002}:8002"
     volumes:

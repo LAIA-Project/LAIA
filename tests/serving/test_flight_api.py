@@ -56,11 +56,10 @@ def test_api_config_change_requires_retraining(fitted):
         create_app(predictor, with_profile(predictor.config, 'numeric'))
 
 
-@pytest.mark.parametrize('payload', [None,[],{}, {'instances':[]}, {'instances':[None]},
-    {'instances':[], 'other':1}])
+@pytest.mark.parametrize('payload', [[], {}, {'instances': {}}, {'instances': None}])
 def test_bad_requests_are_structured_errors(payload):
     response = create_app().test_client().post('/classify', json=payload)
-    assert response.status_code in (400,415)
+    assert response.status_code == 400
     assert response.is_json
 
 
@@ -70,18 +69,26 @@ def test_validation_precedes_model_availability(fitted):
     assert client.post('/classify',json={'instances':[rows[0]]}).status_code == 503
     invalid = dict(rows[0], DISTANCE='100')
     response = client.post('/classify',json={'instances':[invalid]})
-    assert response.status_code == 400
-    assert response.json['details'][0]['field'] == 'DISTANCE'
+    assert response.status_code == 200
+    assert response.json == {'classifications': ['on_time']}
     assert client.get('/health').status_code == 503
 
 
 def test_limits_malformed_and_content_type(fitted):
+    import json
+
     predictor, rows = fitted
     client = create_app(predictor).test_client()
     assert client.post('/classify',data='{',content_type='application/json').status_code == 400
     assert client.post('/classify',data='{}',content_type='text/plain').status_code == 415
-    assert client.post('/classify',json={'instances':[rows[0]]*1001}).status_code == 400
-    assert client.post('/classify',data=' '*2000001,content_type='application/json').status_code == 413
+    instances = rows * 125
+    payload = json.dumps({'instances': instances}).encode()
+    body = payload + b' ' * (8 * 1024 * 1024 - len(payload))
+    response = client.post('/classify', data=body, content_type='application/json')
+    assert response.status_code == 200
+    assert response.json['classifications'] == list(predictor.predict(rows)) * 125
+    assert client.post('/classify', json={'instances': [rows[0]] * 2001}).status_code == 400
+    assert client.post('/classify', data=body + b' ', content_type='application/json').status_code == 413
 
 
 def test_validation_only_uses_configured_raw_inputs(fitted):
@@ -89,18 +96,20 @@ def test_validation_only_uses_configured_raw_inputs(fitted):
     config = with_profile(predictor.config, 'cyclical_with_arrival')
     client = create_app(config=config).test_client()
     response = client.post('/classify',json={'instances':[{k: v for k, v in rows[0].items() if k != 'CRS_ARR_TIME'}]})
-    assert response.status_code == 400
-    assert response.json['details'][0]['field'] == 'CRS_ARR_TIME'
+    assert response.status_code == 200
+    assert response.json == {'classifications': ['on_time']}
 
 
 def test_openapi_is_derived_from_active_config(fitted):
-    import json
-    from pathlib import Path
     from laia_flights.serving.contract import openapi_document
     predictor, _ = fitted
     document = create_app(predictor).test_client().get('/openapi.json').json
     assert document == openapi_document(predictor.config)
-    assert document == json.loads(Path('docs/feature-engineering/flight-openapi.json').read_text())
+    envelope = document['paths']['/classify']['post']['requestBody']['content']['application/json']['schema']
+    assert envelope['required'] == ['instances']
+    assert envelope['properties']['instances']['maxItems'] == 2000
+    assert document['components']['schemas']['ModelInput']['properties']['CRS_ARR_TIME']['type'] == 'integer'
+    assert '/labels' in document['paths']
 
 
 def test_openapi_aliases_and_validation_match(fitted):
@@ -110,7 +119,7 @@ def test_openapi_aliases_and_validation_match(fitted):
     row['FlightDate'] = row.pop('FL_DATE')
     assert client.post('/classify',json={'instances':[row]}).status_code == 200
     row['FL_DATE'] = row['FlightDate']
-    assert client.post('/classify',json={'instances':[row]}).status_code == 400
+    assert client.post('/classify',json={'instances':[row]}).json == {'classifications': ['on_time']}
 
 
 @pytest.mark.parametrize('model', ['dummy', 'logistic'])

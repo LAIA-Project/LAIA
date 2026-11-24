@@ -241,9 +241,7 @@ def test_delivery_feature_selection_survives_export_packaging_and_serving(tmp_pa
     assert set(input_fields(exported)) == expected
     assert predictor.config == exported
     client = create_app(predictor, exported).test_client()
-    fields = client.get('/openapi.json').json['paths']['/classify']['post'][
-        'requestBody']['content']['application/json']['schema']['properties'][
-        'instances']['items']['properties']
+    fields = client.get('/openapi.json').json['components']['schemas']['ModelInput']['properties']
     assert set(fields) & LEGAL_INPUTS == expected
     batch = [{key: value for key, value in row.items() if key in expected} for row in rows[:3]]
     response = client.post('/classify', json={'instances': batch})
@@ -251,7 +249,9 @@ def test_delivery_feature_selection_survives_export_packaging_and_serving(tmp_pa
     assert response.json['classifications'] == list(predictor.predict(batch))
     if 'CRS_ARR_TIME' in expected:
         del batch[0]['CRS_ARR_TIME']
-        assert client.post('/classify', json={'instances': batch}).status_code == 400
+        fallback = client.post('/classify', json={'instances': batch})
+        assert fallback.status_code == 200
+        assert fallback.json['classifications'] == ['on_time', *response.json['classifications'][1:]]
     else:
         # An explicitly excluded field cannot influence extraction or inference.
         with_unused_arrival = [dict(row, CRS_ARR_TIME='not a model input') for row in batch]

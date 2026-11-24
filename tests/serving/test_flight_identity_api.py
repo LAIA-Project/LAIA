@@ -42,7 +42,7 @@ def test_identity_is_persisted_without_changing_model_features_or_response(tmp_p
     assert response.status_code == 200
     assert response.json == {"classifications": ["on_time"]}
     assert response.headers["X-Request-ID"]
-    assert predictor.calls == [[ROW]]
+    assert predictor.calls == [[row]]
     assert predictor.config_hash == before_hash == fingerprint(predictor.config)
     prediction = MonitoringStore(store.path).snapshot(as_of=AS_OF)["predictions"][0]
     assert prediction["flight_identity"] == IDENTITY
@@ -60,7 +60,7 @@ def test_original_bts_aliases_retain_the_same_canonical_identity(tmp_path):
            "CRSDepTime": 800, "CRSArrTime": 1050, "CRSElapsedTime": 350, "Distance": 2475}
     response = client_for(store, predictor).post("/classify", json={"instances": [row]})
     assert response.status_code == 200
-    assert predictor.calls == [[ROW]]
+    assert predictor.calls == [[row]]
     assert store.snapshot(as_of=AS_OF)["predictions"][0]["flight_identity"] == IDENTITY
 
 
@@ -81,7 +81,7 @@ def test_mixed_batch_keeps_optional_identity_aligned_to_its_original_row(tmp_pat
     response = client_for(store, predictor).post("/classify", json={"instances": rows})
     assert response.status_code == 200
     assert response.json == {"classifications": ["on_time", "on_time"]}
-    assert predictor.calls == [[ROW, ROW]]
+    assert predictor.calls == [rows]
     predictions = store.snapshot(as_of=AS_OF)["predictions"]
     assert [p["flight_identity"] for p in predictions] == [None, IDENTITY]
     assert [p["prediction_id"] for p in predictions] == [
@@ -97,7 +97,7 @@ def test_invalid_optional_identity_is_recorded_as_unknown_without_changing_the_o
     unmonitored = create_app(CapturingPredictor()).test_client().post("/classify", json={"instances": rows})
     assert monitored.status_code == unmonitored.status_code == 200
     assert monitored.json == unmonitored.json == {"classifications": ["on_time", "on_time"]}
-    assert predictor.calls == [[ROW, ROW]]
+    assert predictor.calls == [rows]
     predictions = store.snapshot(as_of=AS_OF)["predictions"]
     assert [p["flight_identity"] for p in predictions] == [IDENTITY, None]
     assert [p["flight_key"] is None for p in predictions] == [False, True]
@@ -110,7 +110,7 @@ def test_duplicate_identity_aliases_are_not_silently_selected(tmp_path):
     row = dict(ROW, OP_CARRIER_FL_NUM=123, Flight_Number_Reporting_Airline=123)
     response = client_for(store, predictor).post("/classify", json={"instances": [row]})
     assert response.status_code == 200
-    assert predictor.calls == [[ROW]]
+    assert predictor.calls == [[row]]
     # Neither alias is guessed: the prediction is kept without an identity.
     assert store.snapshot(as_of=AS_OF)["predictions"][0]["flight_identity"] is None
 
@@ -137,19 +137,20 @@ def test_monitoring_disabled_preserves_unused_metadata_behavior():
     assert response.status_code == 200
     assert response.json == {"classifications": ["on_time"]}
     assert "X-Request-ID" not in response.headers
-    assert predictor.calls == [[ROW]]
+    assert predictor.calls == [[row]]
 
 
-def test_strict_extra_field_policy_is_not_bypassed_for_flight_identity(tmp_path):
+def test_fallback_keeps_the_flight_identity_without_invoking_the_model(tmp_path):
     config = load_config()
     config["extra_fields"] = "reject"
     predictor = CapturingPredictor(config)
     store = MonitoringStore(tmp_path / "events.sqlite3")
-    # Identity metadata is an opt-in side channel under the default ignore
-    # policy. It does not weaken an explicitly strict prediction configuration.
     response = client_for(store, predictor).post(
-        "/classify", json={"instances": [dict(ROW, OP_CARRIER_FL_NUM=123)]})
-    assert response.status_code == 400
-    assert any(detail["field"] == "OP_CARRIER_FL_NUM" for detail in response.json["details"])
+        "/classify", json={"instances": [dict(ROW, OP_CARRIER_FL_NUM=123, ARR_DELAY=99)]})
+    assert response.status_code == 200
+    assert response.json == {"classifications": ["on_time"]}
     assert not predictor.calls
-    assert store.snapshot(as_of=AS_OF)["predictions"] == []
+    prediction = store.snapshot(as_of=AS_OF)["predictions"][0]
+    assert prediction["flight_identity"] == IDENTITY
+    assert prediction["fallback"]
+    assert prediction["features"] == {"OP_UNIQUE_CARRIER": "AA", "ORIGIN": "JFK"}

@@ -23,6 +23,8 @@ class Docker:
     def call(self, *args, timeout=45):
         result = subprocess.run(["docker", *args], capture_output=True, text=True, timeout=timeout)
         if result.returncode:
+            if "Monitoring database requires reinitialization" in result.stderr:
+                raise RuntimeError("Monitoring spool requires reinitialization before deployment")
             # Do not print container configuration, environment or arbitrary application logs.
             raise RuntimeError(f"Docker {args[0]} failed with exit {result.returncode}")
         return result.stdout.strip()
@@ -105,12 +107,7 @@ def _check_monitoring_ready(base, wait_seconds, expected_config=None):
 
 
 def _monitoring_preflight(docker, image_id, name, volume, token_file, mounts):
-    """Prove access and schema compatibility without migrating the live spool.
-
-    The administrator initializes the volume and database before deployment.
-    A schema-changing upgrade needs a coordinated backup/migration procedure;
-    this release path must remain compatible with the previous writer.
-    """
+    """Check spool access and schema compatibility before replacing the API."""
     resources = json.loads(docker.call("volume", "inspect", volume))
     if len(resources) != 1 or resources[0].get("Name") != volume:
         raise ValueError("Monitoring volume must already exist")
@@ -120,7 +117,7 @@ import json
 from pathlib import Path
 import sqlite3
 import tempfile
-from laia_flights.monitoring.store import MonitoringStore
+from laia_flights.monitoring.store import check_schema
 from laia_flights.monitoring.transport import read_secret
 
 database = Path('/spool/events.sqlite3')
@@ -130,14 +127,8 @@ with tempfile.NamedTemporaryFile(prefix='.laia-rollout-', dir='/spool') as probe
     probe.write(b'permission probe')
     probe.flush()
     os.fsync(probe.fileno())
-with tempfile.TemporaryDirectory(prefix='laia-schema-') as directory:
-    expected = MonitoringStore(Path(directory) / 'events.sqlite3')
-    with closing(sqlite3.connect(str(expected.path))) as connection:
-        supported = connection.execute('PRAGMA user_version').fetchone()[0]
 with closing(sqlite3.connect('file:/spool/events.sqlite3?mode=ro', uri=True)) as connection:
-    actual = connection.execute('PRAGMA user_version').fetchone()[0]
-if actual != supported:
-    raise ValueError('Coordinated monitoring schema migration required')
+    check_schema(connection)
 """
     if token_file is not None:
         script += "read_secret(Path('/run/secrets/read_token'))\n"
@@ -165,10 +156,13 @@ app = create_app(predictor)
     batch = client.post('/classify', json={'instances':[samples[index] for index in order]})
     if batch.status_code != 200 or batch.json.get('classifications') != [singles[index] for index in order]:
         raise ValueError('Candidate batch ordering failed')
-    bad = client.post('/classify', json={'instances':[{**samples[0], 'DISTANCE':'far'}]})
+    fallback = client.post('/classify', json={'instances':[None]})
+    if fallback.status_code != 200 or fallback.json != {'classifications':['on_time']}:
+        raise ValueError('Candidate row fallback failed')
+    bad = client.post('/classify', json={'instances':{}})
     if bad.status_code != 400 or bad.json.get('error') != 'invalid_input':
         raise ValueError('Candidate input validation failed')
-print(json.dumps({'config_sha256':health.json['config_sha256'], 'schema_version':supported}))
+print(json.dumps({'config_sha256':health.json['config_sha256']}))
 """
     try:
         result = json.loads(docker.call(

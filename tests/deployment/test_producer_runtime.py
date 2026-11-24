@@ -126,9 +126,9 @@ def test_initializer_rejects_old_schema_without_modifying_its_evidence(tmp_path)
     with sqlite3.connect(path) as connection:
         connection.execute("CREATE TABLE evidence (value TEXT)")
         connection.execute("INSERT INTO evidence VALUES ('retain me')")
-        connection.execute("PRAGMA user_version=2")
+        connection.execute("PRAGMA user_version=3")
     before = path.read_bytes()
-    with pytest.raises(SystemExit, match="coordinated maintenance"):
+    with pytest.raises(ValueError, match="requires reinitialization"):
         exec(initializer_for(path), {})
     assert path.read_bytes() == before
 

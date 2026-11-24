@@ -21,7 +21,7 @@ tests:
   - name: report alerts preserve model identity and resolve when omitted
     interval: 1m
     input_series:
-      - series: 'laia_monitor_alert_active{kind="low_macro_f1",scope="overall",group="all",model_version="model-a",config_sha256="config-a",metric="macro_f1"}'
+      - series: 'laia_monitor_alert_active{mode="live",kind="low_macro_f1",scope="overall",group="all",model_version="model-a",config_sha256="config-a",metric="macro_f1"}'
         values: 1 1 1 stale _ _
     alert_rule_test:
       - eval_time: 2m
@@ -29,6 +29,7 @@ tests:
         exp_alerts:
           - exp_labels:
               kind: low_macro_f1
+              mode: live
               scope: overall
               group: all
               model_version: model-a
@@ -40,6 +41,32 @@ tests:
               description: An adequately supported report threshold is breached; inspect the authenticated report for evidence.
       - eval_time: 5m
         alertname: LAIAMonitorReportAlert
+        exp_alerts: []
+  - name: a report that stops updating triggers the stale warning
+    interval: 1m
+    input_series:
+      - series: 'laia_monitor_report_generated_timestamp_seconds{mode="live"}'
+        values: '0+60x2 120+0x9'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: LAIAMonitorReportStale
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: LAIAMonitorReportStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: Central monitoring report is stale
+              description: The latest report has been more than five minutes old for two minutes.
+  - name: regularly updated reports do not trigger the stale warning
+    interval: 1m
+    input_series:
+      - series: 'laia_monitor_report_generated_timestamp_seconds{mode="live"}'
+        values: '0+60x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: LAIAMonitorReportStale
         exp_alerts: []
   - name: a healthy service and unsupported absent metrics do not alert
     interval: 1m
