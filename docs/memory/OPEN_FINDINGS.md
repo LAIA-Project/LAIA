@@ -288,3 +288,10 @@ Branch `feat/leaderboard-contract` (uncommitted at recording time, base `9088ba1
 - Service alert trade-off: live/manual service window 6 h with `minimum_service_support` 5; one failure keeps the error rate elevated for up to 6 h.
 - Interface dependency: `laia_flights/serving/api.py` calls `normalize_record`, `parse_value`, `InputError`, `input_fields` and the `fields`/`aliases` config structure; André's features work should keep them stable.
 - Pre-existing: the API still runs Flask's development server (`flight_app.py`); consider waitress before live scoring.
+### Leaderboard follow-up status — 2026-11-24T23:41:52+00:00 — brunodu
+
+- PR #36 merged to `develop` on 2026-11-24T21:30:25Z by jnmonsanto; GitHub shows only Copilot comments and no approving review. PR #37 (`feat/testes-validacao`, dtoandre) was merged directly into `main` at 22:54:23Z by jnmonsanto and carried PR #36 with it, bypassing the develop-to-main release step.
+- Production is unchanged: Deployment 45505233220 stopped at "Find staged release". Until the VMs are prepared, a deployment that finds a staged release would fail at "Prepare persistent production monitoring" (the v4 shipper Compose imports `check_schema`, absent from the installed monitoring image) before touching the API.
+- Blocker (dtoandre's change): `2_delivery.yml` checkout uses `lfs: true`, the training runner lacks `git-lfs`, and the repository has no `.gitattributes`; Delivery 45508410873 fails, so no new staged release can be produced.
+- Follow-up fixes on `fix/leaderboard-review-followups` (Copilot, code review, Codex, Gemini): replay windows skip wall-clock pruning and label expiry; unknown predictor classes return 500; notifications keep `mode`; `LAIAFallbackRatioHigh` alert; fallback panel colours; `minimum_service_support` validation; cutover checklist `docs/monitoring/5_V4_CUTOVER_CHECKLIST.md`. Deliberately not changed: single-element array class check, test clock, Alertmanager `group_by`, read-only version probe, alert minimum sample, checklist E.2 ordering.
+- Positive evidence: Staging 45508898291 deployed PR #36 serving code to VM1 and passed smoke checks (including row fallback).

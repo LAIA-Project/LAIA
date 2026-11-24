@@ -1,5 +1,17 @@
 # Repository and monitoring snapshot
 
+## Leaderboard follow-up checkpoint — 2026-11-24T23:41:52+00:00 — brunodu
+
+Observed after `git fetch` (2026-11-24 ~23:25): `origin/develop` and `origin/main`
+at `039746ac87a146383104c94ab62688ee12408206`. Local branch
+`fix/leaderboard-review-followups` (no upstream yet): `3a3bdd1` (fixes, parent
+`9d4096d`) and merge `f321264` (parents `3a3bdd1`, `039746a`). No skip-worktree or
+assume-unchanged flags; `docs/vm/vm-pws.txt`, `laia_flights/features/`,
+`laia_flights/models/` and `configs/` untouched by this branch. Scope hashes for the
+11 non-memory paths:
+[2026-11-24-leaderboard-followups-files.tsv](snapshots/2026-11-24-leaderboard-followups-files.tsv).
+Checkpoint only, not a continuous watcher.
+
 ## Leaderboard commit-preparation checkpoint — 2026-11-24T20:40:09+00:00 — brunodu
 
 Observed branch `feat/leaderboard-contract` (no upstream); HEAD and the local
