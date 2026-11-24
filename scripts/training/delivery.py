@@ -105,6 +105,8 @@ def main():
     if args.dry_run:
         print(json.dumps(experiment_plan(config, features)[1], indent=2))
         return
+    if 'q4_comparison' in config['selection']:
+        parser.error('Q4 testing belongs to VM Delivery; use the notebook for local training and validation')
     if not args.data or not args.output or args.output.exists():
         parser.error('Delivery requires data and a new output directory')
     names = [os.environ.get(key, '') for key in

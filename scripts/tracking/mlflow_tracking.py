@@ -304,8 +304,10 @@ def compare_with_production(client, reference):
         return None
     if deployed.version == staged.version:
         return None
-    staged_score = client.get_run(staged.run_id).data.metrics.get(Q4_METRIC)
-    deployed_score = client.get_run(deployed.run_id).data.metrics.get(Q4_METRIC)
+    staged_metrics = client.get_run(staged.run_id).data.metrics
+    deployed_metrics = client.get_run(deployed.run_id).data.metrics
+    staged_score = staged_metrics.get('test.macro_f1', staged_metrics.get(Q4_METRIC))
+    deployed_score = deployed_metrics.get('test.macro_f1', deployed_metrics.get(Q4_METRIC))
     if staged_score is None or deployed_score is None:
         return f'Cannot compare staged version {staged.version} with deployed version {deployed.version}: a run has no {Q4_METRIC} metric'
     if staged.tags.get('laia.q4_population_sha256') != deployed.tags.get('laia.q4_population_sha256'):

@@ -489,9 +489,26 @@ strict chronological order. Original source times govern this reconciliation.
 
 - 2026-11-24 — Miguel Santos (name carried; GitHub username unconfirmed) — [promotion-gate commit and PR](2026-11-24.md): read-only review, 12 tests passed, commit/push/PR to develop approved; logging cutoff set, outcomes deferred to backfill.
 
+- 2026-11-24 — dtoandre — [Leitura e atualização de memória](2026-11-24.md).
+- 2026-11-24T16:31:46.9037073+00:00 — dtoandre — [Revalidação local](2026-11-24.md#revalidacao-local).
+- 2026-11-24T16:39:38.0489699+00:00 — dtoandre — [Criação de feat/testes-validacao](2026-11-24.md).
+- 2026-11-24T16:42:48.3014442+00:00 — dtoandre — [Mudança e publicação do branch de testes e validação](2026-11-24.md).
+- 2026-11-24T16:48:11.5815195+00:00 — dtoandre — [Explicação de features, testes e VM1](2026-11-24.md).
+- 2026-11-24T16:56:23.6423135+00:00 — dtoandre — [Proposta de treino no notebook e validação na VM](2026-11-24.md).
+- 2026-11-24T17:07:39.7780382+00:00 — dtoandre — [Clarificação do papel da VM e do notebook](2026-11-24.md).
+- 2026-11-24T17:11:52.3878863+00:00 — dtoandre — [Separação temporal e finalista por modelo](2026-11-24.md).
+- 2026-11-24T17:21:08.7035718+00:00 — dtoandre — sincronização com develop e reconciliação das entradas locais e de Miguel Santos no diário de 24 de novembro; mantidas as referências recebidas de 10 e 17 de novembro.
+- 2026-11-24T17:38:52.8768181+00:00 — dtoandre — [Implementação e validação sintética do fluxo de finalistas](2026-11-24.md).
+- 2026-11-24T17:56:38.4663696+00:00 — dtoandre — [Seleção multi-seed e promoção do vencedor Q4](2026-11-24.md).
+- 2026-11-24T22:18:29.3047563+00:00 — dtoandre — [Configuração do notebook, exclusividade de Q4 na VM e registo MLflow](2026-11-24.md).
+- 2026-11-24T22:31:51.0909739+00:00 — dtoandre — [Confirmação da memória local](2026-11-24.md).
+- 2026-11-24T22:32:59.5363534+00:00 — dtoandre — [Proposta de commit local](2026-11-24.md#proposta-de-commit).
+- 2026-11-24 — dtoandre — Push dos commits de develop no branch de testes, ver diário.
+- 2026-11-24T22:35:11.3272722+00:00 — dtoandre — aprovação dos 30 caminhos e cutoff de commit/push.
 - 2026-11-24 (original time unavailable; backfilled 2026-11-24T20:40:09+00:00) — Miguel Santos (name carried) — [promotion-gate cutoff backfill](2026-11-24.md): commit `e94f09f` verified on `origin/develop`; PR #35 MERGED 2026-11-24T17:14:31Z by BrunoSuDu (merge `9088ba1`); final reply unavailable (gap recorded).
 
 - 2026-11-24T17:32–20:33+00:00 — brunodu — [leaderboard contract, Codex sessions](2026-11-24.md): implementation on `feat/leaderboard-contract`, two review/fix rounds, Codex verbatim backfill section `brunodu-leaderboard-contract-a369-backfill`.
 
 - 2026-11-24T18:16–2026-11-24T20:40:09+00:00 — brunodu — [leaderboard contract, Claude Code session](2026-11-24.md): summary entries (not verbatim) for two reviews, fixes to /labels and /classify tolerance, Codex prompts, verification (762 passed, 23 skipped), commit-proposal preparation; commit pending approval.
 - 2026-11-24T20:52–2026-11-24T21:01:53+00:00 — brunodu — [post-commit backfill and follow-ups](2026-11-24.md): backfilled commit `e0b4706` and push of `feat/leaderboard-contract`; monitoring-image provenance (manual operator build/load, no workflow); next-step plan; log commit and PR to develop proposed, pending approval.
+- 2026-11-24T22:41:35.7291430+00:00 — dtoandre — reconciliação da sessão local com registos de Miguel Santos e brunodu, PR #36; backfill do cutoff do commit 18c5d6e.

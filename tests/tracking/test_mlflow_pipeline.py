@@ -203,7 +203,7 @@ def test_secret_steps_and_staging_publication_are_explicitly_gated():
     assert 'TRAIN_MEMORY' in delivery['env']
     for step in delivery['steps']:
         if 'MLFLOW_TRACKING_PASSWORD' in step.get('env', {}):
-            assert step['name'] in ('Verify authenticated MLflow API access', 'Train, track and select flight candidates in container')
+            assert step['name'] in ('Verify authenticated MLflow API access', 'Test frozen notebook finalists in container')
     stage = yaml.load((root / '.github/workflows/3_staging.yml').read_text(), Loader=yaml.BaseLoader)['jobs']['stage']['steps']
     approval = next(s for s in stage if s.get('id') == 'registry')
     for gate in ('checks', 'cleanup', 'deploy', 'record'):

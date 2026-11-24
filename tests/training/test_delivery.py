@@ -268,6 +268,10 @@ def test_training_configs_select_exactly_the_declared_sources():
         if path.name == 'schema.json':
             continue
         config = load_experiment_config(path)
-        expected = LEGAL_INPUTS - set(config['features']['drop_sources'])
+        default = LEGAL_INPUTS - set(config['features']['drop_sources'])
+        expected = {frozenset(group) for group in config['features'].get('source_sets', [default])}
         settings, _ = experiment_plan(config, load_config())
-        assert all(set(input_fields(value['configuration'])) == expected for value in settings), path
+        for family in config['models']:
+            actual = {frozenset(input_fields(spec['configuration'])) for spec in settings
+                      if spec['model']['name'] == family['name']}
+            assert actual == expected, (path, family['name'])

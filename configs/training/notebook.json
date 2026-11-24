@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "logistic",
+      "parameters": {
+        "max_iter": 1500
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    },
+    {
+      "name": "tree",
+      "parameters": {
+        "max_depth": 8
+      }
+    }
+  ],
+  "features": {
+    "date_encodings": [
+      "numeric",
+      "cyclic"
+    ],
+    "clock_encodings": [
+      "numeric",
+      "cyclic"
+    ],
+    "numeric_scalers": [
+      "robust"
+    ],
+    "drop_sources": [],
+    "source_sets": [
+      [
+        "FL_DATE",
+        "OP_UNIQUE_CARRIER",
+        "ORIGIN",
+        "DEST",
+        "CRS_DEP_TIME",
+        "CRS_ARR_TIME",
+        "CRS_ELAPSED_TIME",
+        "DISTANCE"
+      ],
+      [
+        "FL_DATE",
+        "OP_UNIQUE_CARRIER",
+        "ORIGIN",
+        "DEST",
+        "CRS_DEP_TIME",
+        "CRS_ARR_TIME",
+        "CRS_ELAPSED_TIME"
+      ],
+      [
+        "FL_DATE",
+        "OP_UNIQUE_CARRIER",
+        "ORIGIN",
+        "DEST",
+        "CRS_DEP_TIME",
+        "CRS_ARR_TIME",
+        "DISTANCE"
+      ]
+    ]
+  },
+  "representations": [
+    {
+      "kind": "none",
+      "scope": "numeric"
+    }
+  ],
+  "validation": {
+    "period": "2022_only",
+    "folds": 5,
+    "inner_folds": 3,
+    "max_per_split": 10000,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "selection": {
+    "metric": "macro_f1",
+    "minimum": {}
+  },
+  "resources": {
+    "max_dense_bytes": 268435456,
+    "max_runs": 135,
+    "max_fits": 676
+  },
+  "feature_selection": {
+    "enabled": false
+  },
+  "export_models": true
+}
