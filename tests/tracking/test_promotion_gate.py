@@ -59,6 +59,14 @@ def test_worse_staged_model_is_described_for_the_warning():
     assert '0.3000' in message and '0.3500' in message and 'version 2' in message and 'version 1' in message
 
 
+def test_frozen_finalist_uses_test_metric_for_advisory_comparison():
+    client = Registry(0.3, 0.4)
+    client.runs['staged'] = {'test.macro_f1': 0.3}
+    client.runs['deployed'] = {'test.macro_f1': 0.4}
+    message = compare_with_production(client, reference())
+    assert '0.3000' in message and '0.4000' in message
+
+
 def test_first_deployment_has_nothing_to_compare():
     assert compare_with_production(Registry(0.30, deployed=False), reference()) is None
 

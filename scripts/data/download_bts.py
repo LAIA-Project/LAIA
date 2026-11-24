@@ -123,9 +123,10 @@ def download(output, partitions=None, workers=2):
         html = response.read().decode('utf-8')
     links = ArchiveLinks()
     links.feed(html)
-    expected = partitions or [f"{year}-{month:02d}" for year in (2022, 2023) for month in range(1, 13)]
+    expected = partitions or [f"{year}-{month:02d}" for year in (2022, 2023)
+                              for month in range(1, 13 if year == 2022 else 10)]
     # Missing months are a hard error: a partial official index must not silently
-    # produce a supposedly complete two-year development snapshot.
+    # produce a supposedly complete pre-Q4 development snapshot.
     if not set(expected) <= links.links.keys():
         raise ValueError("Official index is missing expected monthly archives")
     manifest_path = output / 'manifest.json'
@@ -148,7 +149,7 @@ def download(output, partitions=None, workers=2):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('data/raw/bts'))
-    parser.add_argument('--partition', action='append', help='YYYY-MM; default all 24 months')
+    parser.add_argument('--partition', action='append', help='YYYY-MM; default January 2022 through September 2023')
     parser.add_argument('--workers', type=int, choices=(1, 2), default=2)
     args = parser.parse_args()
     download(args.output, args.partition, args.workers)

@@ -87,7 +87,7 @@ def iter_csv(paths):
 
 
 def development_sample(paths, config, max_per_split=10000, seed=42, *,
-                       included_splits=("train", "validation"), audit_fields=False):
+                       included_splits=("train", "validation"), audit_fields=False, reject_test_rows=False):
     """Reservoir sample train/validation separately; never inspect test outcomes.
 
     Sample preserves prevalence in expectation (no class balancing). Invalid
@@ -117,6 +117,8 @@ def development_sample(paths, config, max_per_split=10000, seed=42, *,
             counts["invalid_or_out_of_scope_date"] += 1
             continue
         if split == "test":
+            if reject_test_rows:
+                raise ValueError("Local development inputs must exclude Q4 archives")
             # Protect final-test outcomes before eligibility/label construction.
             # Only its date and presence contribute to development bookkeeping.
             counts["protected_test_rows"] += 1

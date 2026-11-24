@@ -45,29 +45,22 @@ def test_delivery_requires_tested_same_repository_push():
     assert build["with"]["context"] == "${{ env.BUILD_CONTEXT }}"
 
 
-def test_delivery_uses_explicit_configurable_engine_and_exact_selected_artifacts():
-    delivery = workflow("2_delivery.yml")["jobs"]["deliver"]
-    assert delivery["env"]["LAIA_TRAINING_CONFIG"] == "${{ vars.LAIA_TRAINING_CONFIG }}"
-    assert delivery["env"]["LAIA_FEATURE_SELECTION_POLICY"] == (
-        "${{ vars.LAIA_FEATURE_SELECTION_POLICY }}")
+def test_delivery_uses_frozen_finalists_and_only_q4():
     text = (ROOT / ".github/workflows/2_delivery.yml").read_text()
-    assert "scripts.training.delivery --training-config" in text
-    assert '--feature-selection-policy "$LAIA_FEATURE_SELECTION_POLICY"' in text
-    assert 'git ls-files --error-unmatch "$POLICY_PATH"' in text
-    assert 'cp "$POLICY_PATH" "$TRAIN_DIR/$POLICY_PATH"' in text
-    assert "configs/feature_selection_artifact.schema.json" in text
-    assert "--dry-run" in text
-    assert "train_candidates" not in text and "categorical_robust" not in text
-    assert "configs/training/schema.json" in text
-    assert "requirements-experiments.txt" in text
-    assert "feature_config_sha256" in text
-    assert 'docker image rm "$TRAIN_IMAGE"' in text
-    assert text.index("--dry-run") < text.index("Fetch BTS development archives")
-    assert 'MONTHS+=("${year}-${month}")' in text
-    assert 'TEST_START=$(jq' not in text
-    assert '.q4_selection_evaluated == true' in text
+    assert 'MONTHS=(2023-10 2023-11 2023-12)' in text
+    assert 'scripts.training.frozen_delivery --manifest' in text
+    assert 'scripts.training.delivery --training-config' not in text
+    assert '$FINALIST_BLOBS:/blobs:ro' in text
     staging = (ROOT / ".github/workflows/3_staging.yml").read_text()
     assert 'test "$ACTUAL_CONFIG" = "$FEATURE_CONFIG_SHA256"' in staging
+
+
+def test_pr_checks_configuration_without_q4_or_deserialization():
+    ci = workflow('1_ci.yml')['jobs']['finalist-contract']
+    commands = ' '.join(step.get('run', '') for step in ci['steps'])
+    assert 'scripts.training.finalist_contract' in commands
+    assert 'download_bts' not in commands and 'frozen_delivery' not in commands
+    assert ci['runs-on'] == 'ubuntu-latest'
 
 
 def test_ci_all_model_inference_and_notebook_dependencies_are_required():

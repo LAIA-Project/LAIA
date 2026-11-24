@@ -855,3 +855,9 @@ Memory synchronization observed branch docs/intermediate-delivery-report@760b4a3
 ## LNCS intermediate report — 2026-11-09T01:36:36.319330+00:00 — jnmonsanto
 
 Report-only authoring boundary: all non-memory tracked/nonignored files covered by prior memory-refresh snapshot rehashed unchanged; added docs/report artifacts and mandatory memory/checkpoint only. Existing dirty implementation preserved; no staging/ref/source changes. Report source/PDF/ZIP hashes captured; compile auxiliaries and QA images outside repository.
+
+2026-11-24 — dtoandre. Checkout inicialmente limpo em main ae95a2d (merge do PR #34), origin/main local no mesmo commit e origin/develop local em 32b6788. O repositório inclui treino temporal para atrasos de voos BTS, API por lotes, MLflow, quatro workflows e monitorização. A evidência de produção consultada é histórica. Relatório intermédio em docs/report/. Checkpoint: snapshots/2026-11-24-dtoandre-files.tsv.
+2026-11-24T16:42:48.3014442+00:00 — dtoandre. Branch ativo feat/testes-validacao, upstream origin/feat/testes-validacao e referência remota verificada em 32b6788af5c28f74539ac93f39a9a220de8c4c96. Cinco caminhos de memória pendentes, nenhum staged.
+2026-11-24T17:21:08.7035718+00:00 — dtoandre. HEAD, origin/develop e FETCH_HEAD em 9088ba196a7701e862f4eac747a1734479a547c9. Branch ativo dois commits à frente do upstream próprio. Cinco caminhos locais de memória pendentes.
+2026-11-24 — dtoandre. Push confirmado de feat/testes-validacao para o branch remoto homónimo, até 9088ba1. Implementação permanece local e não commitada.
+2026-11-24T22:35:11.3272722+00:00 — HEAD e upstream em 9088ba1 antes da publicação aprovada. 30 caminhos, índice inicialmente vazio, sem flags especiais.

@@ -12,7 +12,7 @@ permissions:
   packages: write
 jobs:
   deliver:
-    # Only a successful CI run triggered by a push to develop in this repository may train.
+    # Only a successful CI run triggered by a push to develop in this repository may test frozen artifacts.
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
@@ -20,15 +20,13 @@ jobs:
       github.event.workflow_run.head_branch == 'develop' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [ self-hosted, flight-training ]
-    # The first run on a runner downloads about two years of BTS archives; later runs reuse the cache.
+    # The first run on a runner downloads about three Q4 BTS archives; later runs reuse the cache.
     timeout-minutes: 480
     env:
       TRAIN_CONTAINER: training-${{ github.run_id }}-${{ github.run_attempt }}
       TRAIN_IMAGE: laia-training:${{ github.run_id }}-${{ github.run_attempt }}
       TRAIN_CPUS: "4"
       TRAIN_MEMORY: 4g
-      LAIA_TRAINING_CONFIG: ${{ vars.LAIA_TRAINING_CONFIG }}
-      LAIA_FEATURE_SELECTION_POLICY: ${{ vars.LAIA_FEATURE_SELECTION_POLICY }}
       MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
       MLFLOW_EXPERIMENT_NAME: ${{ vars.MLFLOW_EXPERIMENT_NAME }}
       MLFLOW_MODEL_NAME: ${{ vars.MLFLOW_MODEL_NAME }}
@@ -41,6 +39,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
+          lfs: true
       - name: Verify authenticated MLflow API access
         env:
           MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
@@ -49,22 +48,9 @@ jobs:
           set -euo pipefail
           test -n "$MLFLOW_EXPERIMENT_NAME"
           test -n "$MLFLOW_MODEL_NAME"
-          test -n "$LAIA_TRAINING_CONFIG"
-          # Limit the selected configuration to a regular checked-out training JSON.
-          [[ "$LAIA_TRAINING_CONFIG" =~ ^configs/training/[A-Za-z0-9_.-]+\.json$ ]]
-          test -f "$LAIA_TRAINING_CONFIG"
-          test ! -L "$LAIA_TRAINING_CONFIG"
-          jq -e '.feature_selection.enabled | type == "boolean"' "$LAIA_TRAINING_CONFIG" > /dev/null
-          POLICY_PATH=$(jq -r '.feature_selection.policy_path // empty' "$LAIA_TRAINING_CONFIG")
-          if [[ -n "$POLICY_PATH" ]]; then
-            test "$LAIA_FEATURE_SELECTION_POLICY" = "$POLICY_PATH"
-            [[ "$POLICY_PATH" =~ ^configs/training/(policies/)?[A-Za-z0-9_.-]+\.json$ ]]
-            test -f "$POLICY_PATH"
-            test ! -L "$POLICY_PATH"
-            git ls-files --error-unmatch "$POLICY_PATH" > /dev/null
-          else
-            test -z "$LAIA_FEATURE_SELECTION_POLICY"
-          fi
+          test -s configs/finalists/manifest.json
+          test -d configs/finalists/blobs
+          echo "FINALIST_BLOBS=$GITHUB_WORKSPACE/configs/finalists/blobs" >> "$GITHUB_ENV"
           python3 -m scripts.tracking.mlflow_tracking check
       - name: Check release storage and create isolated training directory
         run: |
@@ -77,48 +63,18 @@ jobs:
           cp requirements.txt requirements-experiments.txt requirements-tracking.txt "$TRAIN_DIR/"
           cp -r laia_flights "$TRAIN_DIR/laia_flights"
           cp scripts/__init__.py "$TRAIN_DIR/scripts/"
-          install -d "$TRAIN_DIR/scripts/data" "$TRAIN_DIR/scripts/training" "$TRAIN_DIR/scripts/tracking"
-          cp scripts/data/__init__.py scripts/data/download_bts.py "$TRAIN_DIR/scripts/data/"
-          cp scripts/training/__init__.py scripts/training/train_flights.py scripts/training/run_experiments.py scripts/training/delivery.py "$TRAIN_DIR/scripts/training/"
-          cp scripts/tracking/__init__.py scripts/tracking/mlflow_tracking.py "$TRAIN_DIR/scripts/tracking/"
-          cp configs/flight_features.json "$TRAIN_DIR/configs/"
-          cp configs/feature_selection_artifact.schema.json "$TRAIN_DIR/configs/"
+          cp -r scripts/training scripts/tracking "$TRAIN_DIR/scripts/"
           install -d "$TRAIN_DIR/configs/training"
-          cp configs/training/schema.json "$TRAIN_DIR/configs/training/"
-          cp "$LAIA_TRAINING_CONFIG" "$TRAIN_DIR/configs/training/selected.json"
-          POLICY_PATH=$(jq -r '.feature_selection.policy_path // empty' "$LAIA_TRAINING_CONFIG")
-          if [[ -n "$POLICY_PATH" ]]; then
-            install -d "$TRAIN_DIR/$(dirname "$POLICY_PATH")"
-            cp "$POLICY_PATH" "$TRAIN_DIR/$POLICY_PATH"
-          fi
-      - name: Build pinned CPU training environment and validate workload
-        run: |
-          set -euo pipefail
-          docker build --file deploy/training/Dockerfile --tag "$TRAIN_IMAGE" "$TRAIN_DIR"
-          docker run --rm --name "$TRAIN_CONTAINER" --label "laia.job=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --cpus "$TRAIN_CPUS" --memory "$TRAIN_MEMORY" --pids-limit 256 \
-            --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/work \
-            -e LAIA_FEATURE_SELECTION_POLICY \
-            -v "$TRAIN_DIR:/work" -w /work "$TRAIN_IMAGE" \
-            sh -c 'if [ -n "$LAIA_FEATURE_SELECTION_POLICY" ]; then
-              python -m scripts.training.delivery --training-config configs/training/selected.json \
-                --feature-selection-policy "$LAIA_FEATURE_SELECTION_POLICY" --dry-run
-            else
-              python -m scripts.training.delivery --training-config configs/training/selected.json --dry-run
-            fi'
-      # Development fitting excludes Q4. Q4 archives are used only after one
-      # finalist per family is frozen, for explicit second-stage selection.
-      - name: Fetch BTS development archives
+          cp configs/training/notebook.json configs/training/schema.json "$TRAIN_DIR/configs/training/"
+          cp configs/flight_features.json configs/finalists/manifest.json "$TRAIN_DIR/configs/"
+      - name: Build pinned inference environment
+        run: docker build --file deploy/training/Dockerfile --tag "$TRAIN_IMAGE" "$TRAIN_DIR"
+      - name: Fetch Q4 test archives
         run: |
           set -euo pipefail
           BTS_DIR="${HOME}/.cache/laia/bts"
           mkdir -p "$BTS_DIR"
-          MONTHS=()
-          for year in 2022 2023; do
-            for month in 01 02 03 04 05 06 07 08 09 10 11 12; do
-              MONTHS+=("${year}-${month}")
-            done
-          done
+          MONTHS=(2023-10 2023-11 2023-12)
           ARGS=()
           for m in "${MONTHS[@]}"; do ARGS+=(--partition "$m"); done
           python3 -m scripts.data.download_bts --output "$BTS_DIR" "${ARGS[@]}"
@@ -127,7 +83,7 @@ jobs:
             jq -r --arg p "$m" '.archives[$p].filename' "$BTS_DIR/manifest.json" >> "$TRAIN_DIR/data_files.txt"
           done
           echo "BTS_DIR=$BTS_DIR" >> "$GITHUB_ENV"
-      - name: Train, track and select flight candidates in container
+      - name: Test frozen notebook finalists in container
         env:
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
           MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
@@ -139,29 +95,19 @@ jobs:
             --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -e OPENBLAS_NUM_THREADS=1 -e PYTHONPATH=/work \
             -e LAIA_SOURCE_SHA="$SOURCE_SHA" \
-            -e LAIA_FEATURE_SELECTION_POLICY \
             -e MLFLOW_TRACKING_URI -e MLFLOW_EXPERIMENT_NAME -e MLFLOW_MODEL_NAME \
             -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
             -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \
             -e LAIA_RELEASE_ID="r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             -v "$TRAIN_DIR:/work" -v "$BTS_DIR:/data:ro" -w /work \
-            "$TRAIN_IMAGE" \
-            sh -c 'if [ -n "$LAIA_FEATURE_SELECTION_POLICY" ]; then
-              python -m scripts.training.delivery --training-config configs/training/selected.json \
-                --feature-selection-policy "$LAIA_FEATURE_SELECTION_POLICY" \
-                --output /work/run --data $(sed "s#^#/data/#" data_files.txt)
-            else
-              python -m scripts.training.delivery --training-config configs/training/selected.json \
-                --output /work/run --data $(sed "s#^#/data/#" data_files.txt)
-            fi'
-          test -s "$TRAIN_DIR/run/predictor.joblib"
-          jq -e '.status == "refitted" and .test_evaluated == false and
-            .q4_selection_evaluated == true and .q4_selection.eligible == true and
-            .model == .settings.model.name and .mlflow.model_version != null' "$TRAIN_DIR/run/report.json" > /dev/null
+            -v "$FINALIST_BLOBS:/blobs:ro" "$TRAIN_IMAGE" \
+            sh -ec 'set --; while IFS= read -r file; do set -- "$@" "/data/$file"; done < data_files.txt
+              python -m scripts.training.frozen_delivery --manifest configs/manifest.json \
+                --blobs /blobs --output /work/run --data "$@"'
           # The serving image keeps the historical packaged model path checked by Staging and rollout.
           cp "$TRAIN_DIR/run/predictor.joblib" "$TRAIN_DIR/model_data/model.pkl"
           python3 -m scripts.deployment.prepare_build_context --model "$TRAIN_DIR/model_data/model.pkl" --output "$BUILD_CONTEXT" --config "$TRAIN_DIR/run/feature_config.json"
-          jq '{model, profile, scores, q4_selection, selection, final_refit_seed, refit_rows, counts, procedure_status, test_evaluated, mlflow}' "$TRAIN_DIR/run/report.json"
+          jq '{model, test_evaluated, population}' "$TRAIN_DIR/run/report.json"
       - name: Lowercase repo name for GHCR
         id: img
         run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"

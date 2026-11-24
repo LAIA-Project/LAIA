@@ -488,3 +488,20 @@ strict chronological order. Original source times govern this reconciliation.
 - 2026-11-09T11:16Z — Miguel Santos (name supplied; GitHub username unconfirmed) — [miguel-santos-20261109-backfill](2026-11-09.md): backfilled the commit b71be3d (`test(notebook): remove notebook tests from the CI suite`, pushed to docs/intermediate-delivery-report) and logged the user's statement that LAIA_TRAINING_CONFIG exists (unverified by Claude). Note: this requester's exchanges 16-24 (CI failure, Python 3.10 .venv rebuild, notebook restore, notebook-test removal) occurred on 2026-11-09 but are in [2026-11-08.md](2026-11-08.md); not moved, append-only.
 
 - 2026-11-24 — Miguel Santos (name carried; GitHub username unconfirmed) — [promotion-gate commit and PR](2026-11-24.md): read-only review, 12 tests passed, commit/push/PR to develop approved; logging cutoff set, outcomes deferred to backfill.
+
+- 2026-11-24 — dtoandre — [Leitura e atualização de memória](2026-11-24.md).
+- 2026-11-24T16:31:46.9037073+00:00 — dtoandre — [Revalidação local](2026-11-24.md#revalidacao-local).
+- 2026-11-24T16:39:38.0489699+00:00 — dtoandre — [Criação de feat/testes-validacao](2026-11-24.md).
+- 2026-11-24T16:42:48.3014442+00:00 — dtoandre — [Mudança e publicação do branch de testes e validação](2026-11-24.md).
+- 2026-11-24T16:48:11.5815195+00:00 — dtoandre — [Explicação de features, testes e VM1](2026-11-24.md).
+- 2026-11-24T16:56:23.6423135+00:00 — dtoandre — [Proposta de treino no notebook e validação na VM](2026-11-24.md).
+- 2026-11-24T17:07:39.7780382+00:00 — dtoandre — [Clarificação do papel da VM e do notebook](2026-11-24.md).
+- 2026-11-24T17:11:52.3878863+00:00 — dtoandre — [Separação temporal e finalista por modelo](2026-11-24.md).
+- 2026-11-24T17:21:08.7035718+00:00 — dtoandre — sincronização com develop e reconciliação das entradas locais e de Miguel Santos no diário de 24 de novembro; mantidas as referências recebidas de 10 e 17 de novembro.
+- 2026-11-24T17:38:52.8768181+00:00 — dtoandre — [Implementação e validação sintética do fluxo de finalistas](2026-11-24.md).
+- 2026-11-24T17:56:38.4663696+00:00 — dtoandre — [Seleção multi-seed e promoção do vencedor Q4](2026-11-24.md).
+- 2026-11-24T22:18:29.3047563+00:00 — dtoandre — [Configuração do notebook, exclusividade de Q4 na VM e registo MLflow](2026-11-24.md).
+- 2026-11-24T22:31:51.0909739+00:00 — dtoandre — [Confirmação da memória local](2026-11-24.md).
+- 2026-11-24T22:32:59.5363534+00:00 — dtoandre — [Proposta de commit local](2026-11-24.md#proposta-de-commit).
+- 2026-11-24 — dtoandre — Push dos commits de develop no branch de testes, ver diário.
+- 2026-11-24T22:35:11.3272722+00:00 — dtoandre — aprovação dos 30 caminhos e cutoff de commit/push.

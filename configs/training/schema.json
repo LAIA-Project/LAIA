@@ -72,6 +72,7 @@
         "date_encodings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["numeric", "categorical", "cyclic", "cyclic_trend"]}},
         "clock_encodings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["numeric", "categorical", "cyclic"]}},
         "numeric_scalers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["standard", "robust", "maxabs", "none"]}},
+        "source_sets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]}}},
         "drop_sources": {"type": "array", "uniqueItems": true, "items": {"enum": ["OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_ELAPSED_TIME", "DISTANCE", "FL_DATE", "CRS_DEP_TIME", "CRS_ARR_TIME"]}}
       }
     },
