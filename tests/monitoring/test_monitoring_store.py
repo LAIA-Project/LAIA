@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from laia_flights.monitoring.store import MonitoringStore, utc_timestamp
+from laia_flights.monitoring.store import MonitoringStore, retention_cutoffs, utc_timestamp
 
 
 TIME = "2023-01-01T12:00:00Z"
@@ -206,6 +206,16 @@ def test_request_import_rejects_whole_batch_on_conflict_or_bad_event(tmp_path):
     assert [e["request_id"] for e in receiver.export_requests()] == ["existing"]
 
 
+def test_ingestion_cannot_commit_requests_when_their_label_batch_fails(tmp_path):
+    spool = MonitoringStore(tmp_path / "spool.db")
+    central = MonitoringStore(tmp_path / "central.db")
+    record(spool, "new", mode="live")
+    outcome = dict(label("missing:0"), outcome={"ARR_DELAY": -5}, mode="live", occurred_at=TIME)
+    with pytest.raises(ValueError, match="match a stored prediction"):
+        central.import_requests(spool.export_requests(), labels=[outcome])
+    assert central.export_requests() == []
+
+
 def test_checkpoint_is_durable_monotonic_and_rejects_unknown_positions(tmp_path):
     path = tmp_path / "producer.db"
     store = MonitoringStore(path)
@@ -249,7 +259,7 @@ def test_export_validates_cursor_and_batch_bounds(tmp_path, changes):
         store.export_requests(**changes)
 
 
-@pytest.mark.parametrize("version", [1, 2, 4])
+@pytest.mark.parametrize("version", [0, 3, 5])
 def test_unsupported_schema_is_rejected_without_modifying_the_ledger(tmp_path, version):
     path = tmp_path / "other-schema.db"
     with sqlite3.connect(path) as connection:
@@ -258,6 +268,60 @@ def test_unsupported_schema_is_rejected_without_modifying_the_ledger(tmp_path, v
         connection.execute(f"PRAGMA user_version={version}")
     connection.close()
     before = path.read_bytes()
-    with pytest.raises(ValueError, match="Unsupported"):
+    with pytest.raises(ValueError, match="requires reinitialization"):
         MonitoringStore(path)
     assert path.read_bytes() == before
+
+
+def test_v3_backup_and_empty_v4_initialization(tmp_path, capsys):
+    from scripts.monitoring.monitoring import main
+
+    old, backup, fresh = (tmp_path / name for name in ("old.db", "backup.db", "fresh.db"))
+    with sqlite3.connect(old) as connection:
+        connection.execute("PRAGMA journal_mode=WAL")
+        connection.execute("PRAGMA user_version=3")
+        connection.execute("CREATE TABLE requests (request_id TEXT)")
+        connection.execute("INSERT INTO requests VALUES ('original')")
+    try:
+        assert main(["status", "--db", str(old)]) == 2
+        assert "requires reinitialization" in capsys.readouterr().err
+        assert main(["backup", "--db", str(old), "--output", str(backup)]) == 0
+        with sqlite3.connect(backup) as copy:
+            assert copy.execute("PRAGMA user_version").fetchone()[0] == 3
+            assert copy.execute("SELECT request_id FROM requests").fetchone()[0] == "original"
+        copy.close()
+    finally:
+        connection.close()
+    fresh.touch()
+    store = MonitoringStore(fresh)
+    with store._connection() as new:
+        assert new.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert new.execute("SELECT COUNT(*) FROM requests").fetchone()[0] == 0
+
+
+def test_retention_protects_pending_requests_and_labels_and_keeps_cursors(tmp_path):
+    spool = MonitoringStore(tmp_path / "spool.db")
+    central = MonitoringStore(tmp_path / "central.db")
+    for store in (spool, central):
+        record(store, "expired", mode="sandbox", source_request_id="older")
+        record(store, "pending-label", mode="sandbox", source_request_id="callback")
+        record(store, "pending-request", mode="sandbox")
+        record(store, "kept-live", mode="live")
+    spool.record_outcomes("sandbox", "callback", utc_timestamp(LATER), ["on_time", "severe_delay"],
+                          ['{"ARR_DELAY":-5}', '{"ARR_DELAY":90}'])
+    cutoffs = retention_cutoffs(datetime.fromisoformat("2023-01-03T12:00:00+00:00"))
+    spool.set_checkpoint("central", 2)
+    assert spool.prune(cutoffs, checkpoint_name="central") == 1
+    assert [row["request_id"] for row in spool.export_requests(after_sequence=2)] == ["pending-request", "kept-live"]
+    assert spool.queue_status("central")["pending_count"] == 4
+    assert central.prune(cutoffs) == 3
+    assert [row["request_id"] for row in central.export_requests()] == ["kept-live"]
+
+    pending = list(spool.iter_labels(0, 2, 5))
+    result = central.import_requests([], labels=pending, expired_before=cutoffs)
+    assert result["labels"] == {"inserted": 0, "duplicates": 0, "expired": 2, "conflicts": 0}
+    spool.set_checkpoint("central:labels", pending[-1]["sequence"])
+    assert spool.prune(cutoffs, checkpoint_name="central") == 1
+    assert spool.get_checkpoint("central") == 2
+    assert list(spool.iter_labels(1, 2, 5)) == []
+    assert spool.queue_status("central")["pending_count"] == 2

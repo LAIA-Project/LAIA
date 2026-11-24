@@ -1,5 +1,24 @@
 # Current project state
 
+## Leaderboard contract — 2026-11-24T20:40:09+00:00 — brunodu
+
+`develop` is at `9088ba1` (PR #35, warning-only promotion comparison, merged
+2026-11-24). Branch `feat/leaderboard-contract` holds uncommitted work awaiting
+commit approval: `/classify` accepts the course leaderboard envelope
+(`request_id`, `mode`; up to 2,000 rows and 8 MiB) with per-row `on_time`
+fallback; new `/labels` callback joins outcomes by mode, external request ID
+and position; monitoring ledger schema v4 (mode, source request ID, outcomes,
+fallback flags) with a separate label cursor through VM2 → VM3 `/ingest`;
+mode-aware retention (sandbox 24 h, live/manual 30 days), cached reports
+(live 3-day model window, sandbox 1 h, 1-day label grace, label-delay
+p50/p95), Grafana mode filter and fallback ratio, report-stale alert. Local
+validation: full pytest 762 passed / 23 skipped, ruff and mypy clean; Codex
+reports promtool and the isolated Docker acceptance passed. Not deployed; the
+first v4 release needs ledger reinitialization (see
+[runbook](../monitoring/1_LOCAL_MONITORING.md)). Open items:
+[OPEN_FINDINGS](OPEN_FINDINGS.md). Scope snapshot:
+[2026-11-24-leaderboard-commit-prep-files.tsv](snapshots/2026-11-24-leaderboard-commit-prep-files.tsv).
+
 ## Commit preparation synchronization — 2026-11-09T01:46:00+00:00 — jnmonsanto
 
 Memory re-synchronized after the LNCS report (`docs/report/`) and the earlier

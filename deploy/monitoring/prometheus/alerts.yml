@@ -15,6 +15,13 @@ groups:
         annotations:
           summary: Central monitoring metrics unavailable
           description: Prometheus cannot collect the central monitoring report.
+      - alert: LAIAMonitorReportStale
+        expr: time() - max(laia_monitor_report_generated_timestamp_seconds) > 300
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Central monitoring report is stale
+          description: The latest report has been more than five minutes old for two minutes.
       - alert: LAIAProducerExporterDown
         expr: up{job="flight-producer"} == 0
         for: 1m
@@ -30,7 +37,7 @@ groups:
           summary: Health probe exporter unavailable
           description: Endpoint availability cannot be checked while the probe exporter is unavailable.
       - alert: LAIAMonitorReportAlert
-        expr: laia_monitor_alert_active > 0
+        expr: laia_monitor_alert_active{mode="live"} > 0
         for: 1m
         labels: {severity: warning}
         annotations:

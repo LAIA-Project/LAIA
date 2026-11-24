@@ -274,3 +274,17 @@ Observation from reading `.github/workflows/1_ci.yml`, `2_delivery.yml`, `3_stag
 ### Status update — 2026-11-11 — Miguel Santos (revises the 2026-11-10 update)
 
 Design changed at the requester's direction: no blocking Delivery gate. The Delivery-stage step, `selection.promotion` config/schema and their test edits were removed (the files were restored from Git). Instead, `4_deployment.yml` (push to `main`) gets a non-blocking step that warns before rollout when the staged model's Q4 macro-F1 is below the model holding a new MLflow `production` alias, plus a step that sets that alias after a successful rollout and monitoring check. Code: `compare_with_production`, `approve_production`, `warn-regression` and `approve-production` in `scripts/tracking/mlflow_tracking.py`; tests in `tests/tracking/test_promotion_gate.py`. Local evidence: `tests/tracking` and `tests/training/test_delivery.py` 72 passed, 2 skipped; Ruff clean; full suite and mypy not re-run after the change. Not verified: actionlint, real MLflow server, production runner (needs MLflow variable/secrets), hosted workflow run. Still uncommitted on branch `feat/delivery-promotion-gate`; the finding stays open until reviewed, merged and exercised. Details in [CONFIGURABLE_DELIVERY](../cicd/7_CONFIGURABLE_DELIVERY.md).
+
+### Status update — 2026-11-24 — recorded by brunodu
+
+The warning-only comparison step was committed as `e94f09f` and merged to `develop` through PR #35 (MERGED 2026-11-24T17:14:31Z, merge `9088ba1`; GitHub `reviewDecision` empty). Not yet verified: a hosted `4_deployment.yml` run against real MLflow.
+
+## Leaderboard contract open items — 2026-11-24 — brunodu
+
+Branch `feat/leaderboard-contract` (uncommitted at recording time, base `9088ba1`). Local evidence: ruff, mypy, full pytest 762 passed / 23 skipped; Codex reports both CI promtool checks and the isolated Docker monitoring acceptance passed within 180 s (not rerun by Claude). Not deployed; no VM touched.
+- Deployment: monitoring ledger schema v4 rejects v3 databases. VM3 and VM2 test ledgers must be backed up and reinitialized, and the old `flight-api` container removed before the first v4 release (runbook `docs/monitoring/1_LOCAL_MONITORING.md`). No rollback container exists during that first release.
+- Model team: server-side fallback returns `on_time` for rows with null/invalid required fields. Recommended: fold-local imputation with missing indicators, retrain, then remove the serving fallback. Watch `laia_monitor_fallback_ratio` after the first sandbox runs (e.g. `FL_DATE` format mismatch would make every row fall back).
+- Observe after deploy: whether sandbox reuses `request_id` (`record_outcomes` cost grows with retained attempts); the `invalid` label counter (labels with missing outcomes are skipped by design); real live label delay p50/p95 to tune `expected_label_delay_seconds`.
+- Service alert trade-off: live/manual service window 6 h with `minimum_service_support` 5; one failure keeps the error rate elevated for up to 6 h.
+- Interface dependency: `laia_flights/serving/api.py` calls `normalize_record`, `parse_value`, `InputError`, `input_fields` and the `fields`/`aliases` config structure; André's features work should keep them stable.
+- Pre-existing: the API still runs Flask's development server (`flight_app.py`); consider waitress before live scoring.

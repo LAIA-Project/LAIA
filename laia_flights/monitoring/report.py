@@ -16,6 +16,7 @@ from laia_flights.monitoring.store import utc_timestamp
 CLASSES = ("on_time", "moderate_delay", "severe_delay")
 CATEGORICAL_FIELDS = ("OP_UNIQUE_CARRIER", "ORIGIN", "DEST")
 NUMERIC_FIELDS = ("DISTANCE", "CRS_ELAPSED_TIME", "CRS_DEP_TIME")
+LABEL_GRACE_SECONDS = 86400
 
 
 def _number(value, name, *, minimum=0, maximum=None):
@@ -91,16 +92,16 @@ def _snapshot(value, as_of=None):
     return dict(value, predictions=visible_predictions)
 
 
-def _percentile(values, fraction):
+def percentile(values, fraction):
     """Nearest-rank percentile, so small samples have a documented convention."""
-    return sorted(values)[max(0, math.ceil(len(values) * fraction) - 1)] if values else None
+    return values[math.ceil(len(values) * fraction) - 1] if values else None
 
 
 def _service(requests, minimum_support):
     count = len(requests)
     client = sum(400 <= row["status_code"] < 500 for row in requests)
     server = sum(500 <= row["status_code"] < 600 for row in requests)
-    latency = [row["latency_ms"] for row in requests]
+    latency = sorted(row["latency_ms"] for row in requests)
     return {
         "status": "no_requests" if not count else (
             "insufficient_support" if count < minimum_support else "evaluated"),
@@ -110,18 +111,19 @@ def _service(requests, minimum_support):
         "server_error_count": server,
         "client_error_rate": client / count if count else None,
         "server_error_rate": server / count if count else None,
-        "p50_latency_ms": _percentile(latency, .5),
-        "p95_latency_ms": _percentile(latency, .95),
+        "p50_latency_ms": percentile(latency, .5),
+        "p95_latency_ms": percentile(latency, .95),
     }
 
 
-def _performance(rows, minimum_support, as_of=None, expected_label_delay_seconds=172800):
+def _performance(rows, minimum_support, as_of=None, expected_label_delay_seconds=LABEL_GRACE_SECONDS):
     labeled = [row for row in rows if row.get("label") is not None]
     count = len(labeled)
     result = {"status": "awaiting_labels" if not count else (
         "insufficient_support" if count < minimum_support else "evaluated"),
         "prediction_count": len(rows), "n": count,
         "pending_count": len(rows) - count,
+        "fallback_ratio": sum(bool(row.get("fallback")) for row in rows) / len(rows) if rows else None,
         "label_coverage": count / len(rows) if rows else None,
         "predicted_class_distribution": {
             name: sum(row["predicted_class"] == name for row in rows) / len(rows)
@@ -270,24 +272,17 @@ def _performance_alerts(current, reference, scope, group, model, config, thresho
     return alerts
 
 
-def build_report(snapshot, *, baseline=None, minimum_support=30, minimum_severe_support=5,
+def build_report(snapshot, *, baseline=None, minimum_support=30, minimum_severe_support=5, minimum_service_support=5,
                  max_error_rate=.05, max_client_error_rate=.1, max_latency_ms=1000.0, min_macro_f1=.3,
                  min_severe_recall=.2, max_f1_drop=.1, drift_threshold=.2, as_of=None,
-                 expected_label_delay_seconds=172800, min_mature_label_coverage=.8):
-    """Calculate service, delayed-label, subgroup and descriptive drift evidence.
-
-    Windows and as-of label visibility are selected by the store/CLI. Baselines
-    must be earlier, disjoint windows; only matching model/config pairs are
-    compared. Alerts are report records, not messages sent to external services.
-    Small groups remain visible but cannot generate performance/drift alerts.
-    Label-coverage alerts apply only after the expected delay, with enough mature
-    predictions. Omitting as_of disables maturity checks explicitly; the function
-    never consults a wall clock, so replay and regression tests are deterministic.
-    """
+                 expected_label_delay_seconds=LABEL_GRACE_SECONDS, min_mature_label_coverage=.8,
+                 validated=False):
+    """Calculate windowed service, model, subgroup and drift metrics."""
     _positive_integer(minimum_support, "minimum_support")
     _positive_integer(minimum_severe_support, "minimum_severe_support")
     thresholds = dict(minimum_support=minimum_support,
                       minimum_severe_support=minimum_severe_support,
+                      minimum_service_support=minimum_service_support,
                       max_error_rate=max_error_rate, max_client_error_rate=max_client_error_rate,
                       max_latency_ms=max_latency_ms,
                       min_macro_f1=min_macro_f1, min_severe_recall=min_severe_recall,
@@ -300,9 +295,10 @@ def build_report(snapshot, *, baseline=None, minimum_support=30, minimum_severe_
     _number(max_latency_ms, "max_latency_ms")
     _number(expected_label_delay_seconds, "expected_label_delay_seconds")
     as_of = utc_timestamp(as_of) if as_of is not None else None
-    snapshot = _snapshot(snapshot, as_of)
-    baseline = _snapshot(baseline, as_of) if baseline is not None else None
-    service = _service(snapshot["requests"], minimum_support)
+    if not validated:
+        snapshot = _snapshot(snapshot, as_of)
+        baseline = _snapshot(baseline, as_of) if baseline is not None else None
+    service = _service(snapshot["requests"], minimum_service_support)
     report = {"schema_version": 1, "thresholds": thresholds,
               "threshold_policy": "illustrative_local_defaults_not_production_calibrated",
               "as_of": as_of, "service": service,
@@ -320,8 +316,11 @@ def build_report(snapshot, *, baseline=None, minimum_support=30, minimum_severe_
         overall = _performance(rows, minimum_support, as_of, expected_label_delay_seconds)
         reference_overall = (_performance(reference_rows, minimum_support, as_of, expected_label_delay_seconds)
                              if reference_rows is not None else None)
-        drift = _drift(rows, reference_rows, minimum_support)
-        prediction_drift = _prediction_drift(rows, reference_rows, minimum_support)
+        model_rows = [row for row in rows if not row.get("fallback")]
+        model_reference = ([row for row in reference_rows if not row.get("fallback")]
+                           if reference_rows is not None else None)
+        drift = _drift(model_rows, model_reference, minimum_support)
+        prediction_drift = _prediction_drift(model_rows, model_reference, minimum_support)
         item = {"model_version": model, "config_sha256": config,
                 "prediction_count": len(rows), "overall": overall,
                 "baseline_status": "matched" if reference_rows is not None else "no_matching_baseline",

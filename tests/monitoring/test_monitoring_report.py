@@ -47,7 +47,7 @@ def test_request_metrics_do_not_count_batch_flights_as_requests():
     requests = [dict(request_id=f"r{i}", status_code=code, latency_ms=latency, batch_size=size)
                 for i, (code, latency, size) in enumerate(
                     [(200, 10, 10), (400, 20, 0), (503, 30, 0), (200, 40, 1)])]
-    report = build_report(snapshot(rows, requests), minimum_support=1,
+    report = build_report(snapshot(rows, requests), minimum_service_support=1,
                           max_error_rate=.2, max_latency_ms=35)
     service = report["service"]
     assert report["prediction_count"] == 10
@@ -101,14 +101,14 @@ def test_label_maturity_requires_explicit_as_of_and_observes_grace_period():
     unconfigured = build_report(source, minimum_support=3)["models"][0]["overall"]
     assert unconfigured["maturity_status"] == "not_configured"
     assert unconfigured["mature_count"] is unconfigured["mature_label_coverage"] is None
-    before = build_report(source, minimum_support=3, as_of="2023-02-02T23:59:59Z")
+    before = build_report(source, minimum_support=3, as_of="2023-02-01T23:59:59Z")
     overall = before["models"][0]["overall"]
     assert overall["maturity_status"] == "awaiting_maturity"
     assert overall["mature_count"] == overall["mature_labeled_count"] == 0
     assert overall["mature_label_coverage"] is None
     assert before["alerts"] == []
-    # At the inclusive 48-hour SLA boundary an entirely broken label feed alerts.
-    after = build_report(source, minimum_support=3, as_of="2023-02-03T00:00:00Z")
+    # At the inclusive one-day SLA boundary an entirely broken label feed alerts.
+    after = build_report(source, minimum_support=3, as_of="2023-02-02T00:00:00Z")
     mature = after["models"][0]["overall"]
     assert mature["status"] == "awaiting_labels"
     assert mature["maturity_status"] == "evaluated"
@@ -124,7 +124,8 @@ def test_mature_label_coverage_excludes_young_predictions_from_denominator():
     for row in rows[3:]:
         row["occurred_at"] = "2023-02-02T12:00:00Z"
     report = build_report(snapshot(rows), minimum_support=3,
-                          as_of="2023-02-03T00:00:00Z", min_mature_label_coverage=.5)
+                          as_of="2023-02-03T00:00:00Z", min_mature_label_coverage=.5,
+                          expected_label_delay_seconds=172800)
     overall = report["models"][0]["overall"]
     assert overall["label_coverage"] == pytest.approx(1 / 103)
     assert overall["mature_count"] == 3
@@ -286,6 +287,22 @@ def test_prediction_distribution_shift_is_distinct_from_input_and_performance_dr
     assert drift["status"] == "evaluated" and drift["value"] == 1
     assert report["models"][0]["overall"]["status"] == "awaiting_labels"
     assert {a["kind"] for a in report["alerts"]} == {"prediction_drift"}
+
+
+def test_fallbacks_count_towards_performance_but_are_excluded_from_drift():
+    valid = prediction(0, "severe_delay", "severe_delay")
+    fallback = dict(prediction(1, "severe_delay"), features={"OP_UNIQUE_CARRIER": "ZZ", "ORIGIN": "LAX"},
+                    fallback=True)
+    reference = snapshot([valid])
+    report = build_report(snapshot([valid, fallback]), baseline=reference, minimum_support=1)
+    model = report["models"][0]
+    assert model["overall"]["metrics"]["accuracy"] == .5
+    assert model["overall"]["fallback_ratio"] == .5
+    assert model["drift"]["fields"]["DISTANCE"]["current_missing"] == 0
+    assert model["drift"]["fields"]["OP_UNIQUE_CARRIER"]["current_n"] == 1
+    assert model["drift"]["fields"]["ORIGIN"]["new_to_baseline_count"] == 0
+    assert model["prediction_drift"]["current_n"] == 1
+    assert model["prediction_drift"]["value"] == 0
 
 
 @pytest.mark.parametrize("distance", [0, 200])

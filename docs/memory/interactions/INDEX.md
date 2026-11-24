@@ -488,3 +488,9 @@ strict chronological order. Original source times govern this reconciliation.
 - 2026-11-09T11:16Z — Miguel Santos (name supplied; GitHub username unconfirmed) — [miguel-santos-20261109-backfill](2026-11-09.md): backfilled the commit b71be3d (`test(notebook): remove notebook tests from the CI suite`, pushed to docs/intermediate-delivery-report) and logged the user's statement that LAIA_TRAINING_CONFIG exists (unverified by Claude). Note: this requester's exchanges 16-24 (CI failure, Python 3.10 .venv rebuild, notebook restore, notebook-test removal) occurred on 2026-11-09 but are in [2026-11-08.md](2026-11-08.md); not moved, append-only.
 
 - 2026-11-24 — Miguel Santos (name carried; GitHub username unconfirmed) — [promotion-gate commit and PR](2026-11-24.md): read-only review, 12 tests passed, commit/push/PR to develop approved; logging cutoff set, outcomes deferred to backfill.
+
+- 2026-11-24 (original time unavailable; backfilled 2026-11-24T20:40:09+00:00) — Miguel Santos (name carried) — [promotion-gate cutoff backfill](2026-11-24.md): commit `e94f09f` verified on `origin/develop`; PR #35 MERGED 2026-11-24T17:14:31Z by BrunoSuDu (merge `9088ba1`); final reply unavailable (gap recorded).
+
+- 2026-11-24T17:32–20:33+00:00 — brunodu — [leaderboard contract, Codex sessions](2026-11-24.md): implementation on `feat/leaderboard-contract`, two review/fix rounds, Codex verbatim backfill section `brunodu-leaderboard-contract-a369-backfill`.
+
+- 2026-11-24T18:16–2026-11-24T20:40:09+00:00 — brunodu — [leaderboard contract, Claude Code session](2026-11-24.md): summary entries (not verbatim) for two reviews, fixes to /labels and /classify tolerance, Codex prompts, verification (762 passed, 23 skipped), commit-proposal preparation; commit pending approval.

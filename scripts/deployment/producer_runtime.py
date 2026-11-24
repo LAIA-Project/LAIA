@@ -95,6 +95,8 @@ class ProducerRuntime:
         except (OSError, subprocess.TimeoutExpired):
             raise RuntimeError("Production monitoring command could not complete") from None
         if result.returncode:
+            if "Monitoring database requires reinitialization" in result.stderr:
+                raise RuntimeError("Monitoring spool requires reinitialization before deployment")
             raise RuntimeError("Production monitoring command failed; inspect it privately")
         return result.stdout
 
@@ -120,8 +122,7 @@ class ProducerRuntime:
 
     def prepare(self):
         configuration = self.configuration()
-        # The initializer only accepts empty/current-schema storage. A schema
-        # transition requires an explicit maintenance operation with writers stopped.
+        # Provisioning can initialize an empty spool. Existing stores are checked in place.
         self.call("run", "--rm", "--no-deps", "-T", "spool-init")
         self.call("up", "-d", "--no-deps", "--no-build", "--wait", "--wait-timeout", "45", "shipper")
         return configuration, self.status()

@@ -58,7 +58,9 @@ def check_service(base, wait_seconds=60):
         raise AssertionError("Batch must return one classification per instance")
     if batch != [singles[i] for i in order]:
         raise AssertionError("Batch classifications differ from input-order single classifications")
-    bad = request_json(base, "/classify", {"instances": [{**SAMPLES[0], "DISTANCE": "far"}]}, expect=400)
+    if classify(base, [None, SAMPLES[0]]) != ["on_time", singles[0]]:
+        raise AssertionError("Invalid rows must receive an ordered fallback result")
+    bad = request_json(base, "/classify", {"instances": {}}, expect=400)
     if bad.get("error") != "invalid_input":
         raise AssertionError("Invalid input must be rejected with a structured error")
     print("PASS readiness, valid classes, single/batch ordering and input validation")
