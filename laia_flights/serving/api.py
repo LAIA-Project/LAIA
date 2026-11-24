@@ -1,5 +1,7 @@
-"""Flight API factory: strict validation from the model's frozen configuration."""
+"""Flight inference and delayed leaderboard outcomes."""
+from collections import Counter
 from copy import deepcopy
+from threading import Lock
 from datetime import datetime, timezone
 from time import perf_counter
 from uuid import uuid4
@@ -7,29 +9,28 @@ from uuid import uuid4
 from flask import Flask, g, jsonify, request
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
 
-from laia_flights.features import InputError, fingerprint, load_config, validate_batch, validate_config
-from laia_flights.serving.contract import openapi_document
+from laia_flights.features import InputError, fingerprint, load_config, normalize_record, parse_value, validate_config
+from laia_flights.monitoring.store import LEADERBOARD_MODES, encode_outcome, parse_source_request_id, utc_timestamp
+from laia_flights.serving.contract import MAX_BATCH_SIZE, MAX_REQUEST_BYTES, openapi_document
 
 
 def create_app(predictor=None, config=None, *, monitor=None, model_version=None, clock=None,
                monitor_read_token=None):
-    """Build an isolated flight service around an optional trusted predictor.
-
-    Prefer the artifact's frozen schema. An explicit configuration is permitted
-    only when its fingerprint matches, preventing training/serving skew.
-    Without a model, input validation remains available but prediction is unready.
-    """
+    """Build a flight service using the predictor's frozen feature contract."""
     config = deepcopy(config if config is not None else
                       predictor.config if predictor is not None else load_config())
     validate_config(config)
-    if predictor is not None and predictor.config_hash != fingerprint(config):
+    config_hash = fingerprint(config)
+    if predictor is not None and predictor.config_hash != config_hash:
         raise ValueError("Model/config mismatch: retrain rather than changing serving transforms")
+    now = clock or (lambda: datetime.now(timezone.utc))
+    counters = Counter()  # Process-lifetime /labels counters for the producer exporter.
+    counter_lock = Lock()
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = config["max_request_bytes"]
+    app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
     if monitor is not None:
         if not isinstance(model_version, str) or not model_version.strip():
             raise ValueError("Monitoring requires an explicit model version")
-        from laia_flights.monitoring.store import utc_timestamp
         from laia_flights.monitoring.identity import extract_flight_identity
         if monitor_read_token is not None:
             from laia_flights.monitoring.transport import validate_token
@@ -43,7 +44,9 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
                 if not hmac.compare_digest(request.headers.get("Authorization", "").encode(),
                                            ("Bearer " + monitor_read_token).encode()):
                     return jsonify(error="unauthorized"), 401
-                return Response(producer_metrics(monitor),
+                with counter_lock:
+                    label_counters = dict(counters)
+                return Response(producer_metrics(monitor, counters=label_counters),
                                 content_type="text/plain; version=0.0.4; charset=utf-8")
 
         @app.before_request
@@ -53,10 +56,10 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
             if request.endpoint == "classify":
                 g.monitor_id = uuid4().hex
                 g.monitor_started = perf_counter()
-                g.monitor_time = utc_timestamp(clock() if clock else datetime.now(timezone.utc))
-                g.monitor_rows = None
-                g.monitor_classes = None
-                g.monitor_flight_identities = None
+                g.monitor_time = utc_timestamp(now())
+                g.monitor_mode = "manual"
+                g.monitor_source_id = None
+                g.monitor_predictions = {}
 
         @app.after_request
         def persist_monitoring(response):
@@ -65,12 +68,11 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
             try:
                 monitor.record_request(
                     request_id=g.monitor_id, occurred_at=g.monitor_time,
-                    model_version=model_version, config_sha256=fingerprint(config),
+                    model_version=model_version, config_sha256=config_hash,
                     status_code=response.status_code,
                     latency_ms=(perf_counter() - g.monitor_started) * 1000,
-                    records=g.monitor_rows if response.status_code == 200 else None,
-                    classifications=g.monitor_classes if response.status_code == 200 else None,
-                    flight_identities=g.monitor_flight_identities if response.status_code == 200 else None,
+                    mode=g.monitor_mode, source_request_id=g.monitor_source_id, validated=True,
+                    **(g.monitor_predictions if response.status_code == 200 else {}),
                 )
             except Exception:
                 # Enabled monitoring promises durable events. Do not acknowledge
@@ -103,7 +105,7 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
     def health():
         """Distinguish a running HTTP process from a model ready for prediction."""
         ready = predictor is not None
-        result = dict(ready=ready, config_sha256=fingerprint(config))
+        result = dict(ready=ready, config_sha256=config_hash)
         if monitor is not None:
             try:
                 monitor.check_writable()
@@ -116,26 +118,49 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
 
     @app.post("/classify")
     def classify():
-        """Validate the entire batch before returning any ordered classifications."""
         payload = request.get_json()
-        if not isinstance(payload, dict) or set(payload) != {"instances"}:
-            return jsonify(error="invalid_input", details=[{
-                "row": None, "field": "instances", "message": "expected only an instances array"}]), 400
-        try:
-            rows = validate_batch(payload["instances"], config)
-        except InputError as exc:
-            return jsonify(error="invalid_input", details=exc.errors), 400
-        identities = None
+        if not isinstance(payload, dict):
+            return jsonify(error="invalid_input"), 400
         if monitor is not None:
-            # Resolve identity from the original rows: model normalization
-            # deliberately discards flight numbers and other unused metadata.
-            # Identity is optional monitoring metadata. It must never change the
-            # predictor's input or the classification outcome, so an invalid,
-            # ambiguous or inconsistent identity is recorded as unknown (None)
-            # instead of rejecting a row the model can classify. Such rows stay
-            # unmatched at label import, where they are counted and reported.
-            identities = []
-            for original, normalized in zip(payload["instances"], rows):
+            # Correlation metadata must never cost a classification: unusable values are recorded as absent.
+            mode, source_id = payload.get("mode", "manual"), payload.get("request_id")
+            if mode not in LEADERBOARD_MODES and mode != "manual":
+                app.logger.warning("Recording an unusable classify mode as manual")
+                mode = "manual"
+            if source_id is not None:
+                try:
+                    source_id = parse_source_request_id(source_id)
+                except ValueError:
+                    app.logger.warning("Ignoring an unusable classify request_id")
+                    source_id = None
+            g.monitor_mode, g.monitor_source_id = mode, source_id
+        instances = payload.get("instances")
+        if not isinstance(instances, list) or len(instances) > MAX_BATCH_SIZE:
+            return jsonify(error="invalid_input", details=[{
+                "row": None, "field": "instances", "message": f"expected an array of up to {MAX_BATCH_SIZE} rows"}]), 400
+
+        rows, fallback, valid_indices, identities = [], [], [], []
+        for i, original in enumerate(instances):
+            try:
+                normalized = normalize_record(original, config, i)
+            except InputError:
+                normalized = {}
+                if isinstance(original, dict):
+                    for field in ("OP_UNIQUE_CARRIER", "ORIGIN"):
+                        spec = config["fields"][field]
+                        present = [name for name in (field, *spec.get("aliases", ())) if name in original]
+                        if len(present) != 1:
+                            continue
+                        try:
+                            normalized[field] = parse_value(original[present[0]], spec)
+                        except ValueError:
+                            pass
+                fallback.append(True)
+            else:
+                valid_indices.append(i)
+                fallback.append(False)
+            rows.append(normalized)
+            if monitor is not None:
                 try:
                     identity = extract_flight_identity(original)
                 except ValueError:
@@ -145,23 +170,73 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
                         for field, value in identity.items()):
                     identity = None
                 identities.append(identity)
-        if predictor is None:
-            return jsonify(error="model_unavailable", message="No trained flight model configured"), 503
-        try:
-            classifications = list(predictor.predict(rows))
-            # Treat count/class violations as internal failures, never as a
-            # partially successful batch with silently missing results.
-            if len(classifications) != len(rows) or any(c not in config["classes"] for c in classifications):
-                raise ValueError("Invalid predictor output")
-        except Exception:
-            # Retain a server-side traceback while keeping implementation details
-            # and potentially sensitive diagnostic data out of the public error.
-            app.logger.exception("Flight prediction failed")
-            return jsonify(error="prediction_failed"), 500
+
+        classifications = ["on_time"] * len(rows)
+        if valid_indices:
+            if predictor is None:
+                return jsonify(error="model_unavailable", message="No trained flight model configured"), 503
+            size = config["max_batch_size"]
+            try:
+                for start in range(0, len(valid_indices), size):
+                    indices = valid_indices[start:start + size]
+                    predicted = predictor.predict([instances[i] for i in indices])
+                    for i, label in zip(indices, predicted, strict=True):
+                        classifications[i] = label
+            except Exception:
+                app.logger.exception("Flight prediction failed")
+                return jsonify(error="prediction_failed"), 500
         if monitor is not None:
-            g.monitor_rows = rows
-            g.monitor_classes = classifications
-            g.monitor_flight_identities = identities
+            g.monitor_predictions = dict(records=rows, classifications=classifications,
+                                         flight_identities=identities, fallback=fallback)
         return jsonify(classifications=classifications)
+
+    def receive_labels(payload, mode, received_at):
+        if mode == "unknown":
+            return dict(error="invalid_labels"), 400
+        classes, outcomes = payload.get("labels"), payload.get("outcomes")
+        if not isinstance(classes, list) or not isinstance(outcomes, list) or len(classes) > MAX_BATCH_SIZE:
+            return dict(error="invalid_labels"), 400
+        try:
+            source_id = parse_source_request_id(payload.get("request_id"))
+        except ValueError:
+            return dict(error="invalid_labels"), 400
+        # The evaluator does not resend a delivered callback, so one malformed
+        # position must not discard the others. None marks a skipped position.
+        valid, encoded = [], []
+        for i, label in enumerate(classes):
+            try:
+                if label not in config["classes"] or not isinstance(outcomes[i], dict):
+                    raise ValueError
+                encoded.append(encode_outcome(outcomes[i]))
+                valid.append(label)
+            except (IndexError, ValueError, RecursionError):
+                valid.append(None)
+                encoded.append(None)
+        invalid = valid.count(None)
+        if monitor is None:
+            return dict(status="received", matched=0, inserted=0, duplicates=0, conflicts=0,
+                        unmatched=len(valid) - invalid, invalid=invalid), 200
+        try:
+            counts = monitor.record_outcomes(mode, source_id, received_at, valid, encoded)
+        except Exception:
+            app.logger.exception("Monitoring labels could not be persisted")
+            return dict(error="monitoring_unavailable"), 503
+        return dict(status="received", invalid=invalid, **counts), 200
+
+    @app.post("/labels")
+    def labels():
+        received_at = utc_timestamp(now())
+        payload = request.get_json(silent=True)
+        mode = payload.get("mode") if isinstance(payload, dict) else None
+        mode = mode if mode in LEADERBOARD_MODES else "unknown"
+        result, status = receive_labels(payload, mode, received_at)
+        with counter_lock:
+            counters["laia_monitor_label_deliveries_total", (("mode", mode), ("status", str(status)))] += 1
+            for name in ("inserted", "duplicates", "conflicts", "unmatched", "invalid") if status == 200 else ():
+                counters["laia_monitor_label_rows_total", (("mode", mode), ("result", name))] += result[name]
+        if status == 400 or result.get("invalid") or result.get("conflicts"):
+            app.logger.warning("Leaderboard labels not fully applied: status=%s mode=%s invalid=%s conflicts=%s",
+                               status, mode, result.get("invalid"), result.get("conflicts"))
+        return jsonify(result), status
 
     return app

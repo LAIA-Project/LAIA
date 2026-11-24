@@ -1,5 +1,24 @@
 # Current project state
 
+## Leaderboard contract — 2026-11-24T20:40:09+00:00 — brunodu
+
+`develop` is at `9088ba1` (PR #35, warning-only promotion comparison, merged
+2026-11-24). Branch `feat/leaderboard-contract` holds uncommitted work awaiting
+commit approval: `/classify` accepts the course leaderboard envelope
+(`request_id`, `mode`; up to 2,000 rows and 8 MiB) with per-row `on_time`
+fallback; new `/labels` callback joins outcomes by mode, external request ID
+and position; monitoring ledger schema v4 (mode, source request ID, outcomes,
+fallback flags) with a separate label cursor through VM2 → VM3 `/ingest`;
+mode-aware retention (sandbox 24 h, live/manual 30 days), cached reports
+(live 3-day model window, sandbox 1 h, 1-day label grace, label-delay
+p50/p95), Grafana mode filter and fallback ratio, report-stale alert. Local
+validation: full pytest 762 passed / 23 skipped, ruff and mypy clean; Codex
+reports promtool and the isolated Docker acceptance passed. Not deployed; the
+first v4 release needs ledger reinitialization (see
+[runbook](../monitoring/1_LOCAL_MONITORING.md)). Open items:
+[OPEN_FINDINGS](OPEN_FINDINGS.md). Scope snapshot:
+[2026-11-24-leaderboard-commit-prep-files.tsv](snapshots/2026-11-24-leaderboard-commit-prep-files.tsv).
+
 ## Commit preparation synchronization — 2026-11-09T01:46:00+00:00 — jnmonsanto
 
 Memory re-synchronized after the LNCS report (`docs/report/`) and the earlier
@@ -797,3 +816,4 @@ Created26-page A4LNCS intermediate report under docs/report/ from current README
 2026-11-24T17:56:38.4663696+00:00 — dtoandre. Protocolo multi-seed implementado localmente: 5+ seeds, ranking por família em folds de treino 2022, validação separada, comparação média Q4 no PR, identidade do vencedor verificada depois do merge em develop e promoção do digest em main. Q4 agora é seleção. Notebook sintético 24 receitas, 610 fits previstos, 10 pipelines; 754 testes passaram e 23 skips. Sem execução em infraestrutura.
 2026-11-24T22:18:29.3047563+00:00 — dtoandre. Configuração única em configs/training/notebook.json (models, features.source_sets, validation.seeds); manifesto verificado no PR e na VM1. Q4 real exclusivo da VM1 após successful push CI em develop. MLflow com execução por família, métricas por seed, configuração e registo do vencedor. README atualizado. Suite final 757 pass/23 skips/3 avisos, validação sintética do notebook e tracking real em armazenamento temporário. Ainda sem confirmação nas VMs e sem publicação.
 2026-11-24T22:35:11.3272722+00:00 — dtoandre aprovou o commit e push com todos os 30 caminhos, incluindo a nota vazia. Resultados pendentes no cutoff.
+2026-11-24T22:42:55.1960835+00:00 — dtoandre. Reconciliação local: pipeline multi-seed do notebook e Q4 na VM coexistem com contrato leaderboard (fallback por linha e callback /labels). Ainda sem publicação desta integração.

@@ -47,7 +47,8 @@ university network or its VPN; this private IP is not publicly Internet-routable
 | --- | --- | --- |
 | GET | [http://10.17.0.230/health](http://10.17.0.230/health) | Model and enabled monitoring-storage readiness |
 | GET | [http://10.17.0.230/openapi.json](http://10.17.0.230/openapi.json) | Machine-readable contract for the loaded model |
-| POST | [http://10.17.0.230/classify](http://10.17.0.230/classify) | Ordered batch classification; send JSON as below |
+| POST | [http://10.17.0.230/classify](http://10.17.0.230/classify) | Ordered batch classification |
+| POST | [http://10.17.0.230/labels](http://10.17.0.230/labels) | Evaluator outcome callback after the leaderboard-enabled release |
 
 `/classify` requires a POST client; opening its link in a browser sends GET.
 The application has no homepage or Swagger UI route. Example request:
@@ -58,8 +59,10 @@ curl --fail-with-body http://10.17.0.230/classify \
   -d '{"instances":[{"FL_DATE":"2023-03-15","OP_UNIQUE_CARRIER":"AA","ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ARR_TIME":1050,"CRS_ELAPSED_TIME":350,"DISTANCE":2475}]}'
 ```
 
-Response shape: `{"classifications":["on_time"]}`; the label here is illustrative.
-Use the linked OpenAPI document for required fields of the currently loaded recipe.
+The current source accepts up to 2,000 instances and 8 MiB per request. `request_id`
+and `mode` are optional, and other top-level fields are ignored. The ordered response
+has shape `{"classifications":["on_time"]}`. Invalid rows receive `on_time` in their
+original positions. Use the deployed OpenAPI document for the active contract.
 Real requests enter the production prediction ledger when monitoring is enabled.
 The separate HTTPS `/metrics` route is restricted to monitoring hosts and requires
 a read token; it is not an evaluator endpoint.
@@ -109,6 +112,19 @@ flowchart LR
 ## Python execution flow
 
 The notebook calls `local_plan` and `export_finalists` in [local_finalists.py](scripts/training/local_finalists.py). [Configuration expansion](laia_flights/training/configuration.py) builds each recipe from the declared raw sources, encodings, scaler, projection and classifier. The same [contract checker](scripts/training/finalist_contract.py) runs in PR CI and before VM inference. [VM Delivery](scripts/training/frozen_delivery.py) evaluates the frozen artifacts, logs the results and registers the winner.
+
+At inference:
+
+```text
+Docker CMD -> flight_app.main -> joblib.load(trusted full predictor)
+  -> serving.api.create_app(predictor, optional matching config)
+  -> POST /classify -> features.normalize_record (each row)
+  -> valid rows in batches -> FlightPredictor.predict -> features.feature_rows -> fitted estimator.predict
+  -> ordered {"classifications": [...]} with on_time for invalid rows
+  -> optional after_request -> MonitoringStore.record_request
+```
+
+The loaded feature configuration defines the predictor inputs. Leaderboard request limits and row fallback follow the serving API contract below.
 
 ## Docker images and deployed artifacts
 
@@ -276,12 +292,13 @@ curl --fail-with-body -sS http://127.0.0.1:8001/classify \
   -d '{"instances":[{"FL_DATE":"2023-03-15","OP_UNIQUE_CARRIER":"AA","ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ARR_TIME":1050,"CRS_ELAPSED_TIME":350,"DISTANCE":2475}]}'
 ```
 
-Output shape: `{"classifications":["on_time"]}` (illustrative label, not a result).
-Order/count match input, including repeats; entire batch validated before success.
+The response has shape `{"classifications":["on_time"]}` and preserves input order
+and count, including repeats.
 Date is ISO, HHMM 800 means 08:00, duration minutes, distance miles. Arrival-enabled
 profiles also require scheduled `CRS_ARR_TIME`; loaded `/openapi.json` is authority.
-Root accepts only `instances`; default extra row fields are ignored, not predictors.
-Current source limits 1,000 rows/2,000,000 request bytes.
+The JSON object requires an `instances` array and accepts optional `request_id` and
+`mode`. Other top-level fields are ignored. `mode` records `live` or `sandbox` when
+provided and defaults to `manual`. The limits are 2,000 rows and an 8 MiB body.
 
 ### Extra fields, required fields and batch errors
 
@@ -292,36 +309,25 @@ column present in a BTS record. Current defaults set `extra_fields: "ignore"`:
 | --- | --- |
 | Contains all required inputs plus additional fields | Extra fields are accepted and discarded before prediction; only configured features enter the estimator. |
 | Omits a source explicitly excluded by the fitted recipe | Accepted; that source is not required. Supplying it also does not make it a predictor. |
-| Omits a required source | HTTP 400 with the row index, field and `required field missing`. |
-| Supplies an invalid required value or multiple aliases for one required source | HTTP 400 with validation details. |
-| Contains one invalid row among valid rows | Entire batch rejected with HTTP 400; no partial predictions. |
-
-For example, when arrival is required, a flight missing `CRS_ARR_TIME` returns
-an error shaped like this (zero-based row index):
-
-```json
-{
-  "error": "invalid_input",
-  "details": [
-    {"row": 0, "field": "CRS_ARR_TIME", "message": "required field missing"}
-  ]
-}
-```
+| Omits a required source or supplies an invalid value | That row receives `on_time` as its fallback classification. |
+| Supplies multiple aliases for a required source or is not an object | That row receives `on_time` as its fallback classification. |
 
 Adding unrelated columns never compensates for a missing required input. Accepted
 outcome fields such as `ARR_DELAY` are discarded, not learned or used at inference.
 Optional scheduled-flight identity metadata may separately support monitoring
 label matching; it does not enter the model's predictor features.
 
-The outer request envelope is stricter: it must be `{"instances": [...]}` with
-no additional top-level keys. The extra-field allowance applies to each flight
-object inside that array. Consult the live `/openapi.json` because an older
-production artifact can require fewer inputs than the current source defaults.
-
-`/health`200 means ready;503 means model absent or monitoring storage unready.
-Invalid input/JSON 400, wrong media 415, oversized request 413; monitored persistence
-failure 503. No model startup does not load an old pickle or become prediction-ready.
+`/classify` returns HTTP 400 for malformed JSON or an invalid request envelope,
+including an `instances` array beyond the row limit. A wrong content type returns
+415, an oversized body returns 413 and a persistence failure returns 503 when
+monitoring is enabled. `/health` returns 200 when ready and 503 when the model or
+monitoring storage is unavailable. A process started without a model stays unready.
 Optional `--config` must match the embedded model config; omit it to use that config.
+
+The evaluator sends `POST /labels` with `request_id`, `mode`, and parallel `labels`
+and `outcomes` arrays in the original instance order. Monitoring matches by mode,
+request ID and row position, then forwards outcomes to the central ledger. A valid
+callback returns HTTP 200 with processing counts. See the [monitoring guide](docs/monitoring/1_LOCAL_MONITORING.md#receive-leaderboard-labels).
 
 For a **synthetic local image smoke**, not a real flight performance demo:
 
@@ -392,6 +398,8 @@ python -m mypy
 ```
 
 The local verification on 24 November 2026 completed with 757 passing tests, 23 skips and three QDA warnings. The integration tests use synthetic dates, alternative feature sets, non-consecutive seeds and a temporary MLflow registry. A manifest mismatch signals a stale export or a different checked-in experiment. A checksum failure identifies a missing, incomplete or modified blob. Real Q4 archives are accessed only by the VM release workflow.
+
+Leaderboard coverage also checks the row-level fallback for missing required inputs, ordered batch responses and matching delayed outcomes through `POST /labels`.
 
 ## Documentation organization
 

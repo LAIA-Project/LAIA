@@ -1,5 +1,18 @@
 # Repository and monitoring snapshot
 
+## Leaderboard commit-preparation checkpoint — 2026-11-24T20:40:09+00:00 — brunodu
+
+Observed branch `feat/leaderboard-contract` (no upstream); HEAD and the local
+`origin/develop` ref are `9088ba196a7701e862f4eac747a1734479a547c9` (remote refs
+last fetched 2026-11-24 ~17:33; not refetched). 32 modified tracked paths, nothing
+staged, no untracked files, no skip-worktree/assume-unchanged flags;
+`docs/vm/vm-pws.txt` unchanged. Recent develop history: `9088ba1` merge of PR #35,
+`e94f09f` promotion comparison (Miguel Santos), `32b6788` merge of PR #33. Scope
+hashes for 31 non-memory paths:
+[2026-11-24-leaderboard-commit-prep-files.tsv](snapshots/2026-11-24-leaderboard-commit-prep-files.tsv).
+Delta versus `9088ba1`: modifications only, no additions or removals; this is a
+checkpoint, not a continuous watcher.
+
 ## Commit-preparation checkpoint — 2026-11-09T01:46:00+00:00 — jnmonsanto
 
 Observed branch `docs/intermediate-delivery-report`; HEAD and the remote-tracking
@@ -861,3 +874,4 @@ Report-only authoring boundary: all non-memory tracked/nonignored files covered 
 2026-11-24T17:21:08.7035718+00:00 — dtoandre. HEAD, origin/develop e FETCH_HEAD em 9088ba196a7701e862f4eac747a1734479a547c9. Branch ativo dois commits à frente do upstream próprio. Cinco caminhos locais de memória pendentes.
 2026-11-24 — dtoandre. Push confirmado de feat/testes-validacao para o branch remoto homónimo, até 9088ba1. Implementação permanece local e não commitada.
 2026-11-24T22:35:11.3272722+00:00 — HEAD e upstream em 9088ba1 antes da publicação aprovada. 30 caminhos, índice inicialmente vazio, sem flags especiais.
+2026-11-24T22:42:55.1960835+00:00 — dtoandre. Merge iniciado antes da sessão: HEAD 18c5d6e, MERGE_HEAD 9d4096d (PR #36). Três conflitos resolvidos; git ls-files -u vazio. Alterações de monitorização, serving e testes já integradas no índice preservadas. Sem commit de merge.

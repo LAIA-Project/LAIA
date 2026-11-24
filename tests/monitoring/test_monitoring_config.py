@@ -129,16 +129,29 @@ def test_authenticated_scrapes_and_default_probes_do_not_require_a_phantom_produ
 
 
 def test_dashboard_preserves_windowed_gauges_and_missing_data():
-    dashboard = json.loads((CONFIG / "grafana/dashboards/flight-monitoring.json").read_text())
-    expressions = [target["expr"] for panel in dashboard["panels"] for target in panel["targets"]]
+    dashboard = json.loads((CONFIG / "grafana/dashboards/flight-monitoring.json").read_text(encoding="utf-8"))
+    # Section rows group the panels; a collapsed row carries its panels inside it.
+    rows = [panel for panel in dashboard["panels"] if panel["type"] == "row"]
+    panels = [panel for panel in dashboard["panels"] if panel["type"] != "row"]
+    panels += [child for row in rows for child in row.get("panels", [])]
+    assert len(rows) >= 6 and dashboard["panels"][0]["type"] == "row"
+    assert all(panel.get("description") for panel in panels)
+    expressions = [target["expr"] for panel in panels for target in panel["targets"]]
     assert all("rate(laia_monitor_" not in expr for expr in expressions)
     assert all("or vector(0)" not in expr and "or on() vector(0)" not in expr for expr in expressions)
     assert any("laia_monitor_pending_events" in expr for expr in expressions)
     assert any("laia_monitor_macro_f1" in expr for expr in expressions)
     assert any("laia_monitor_severe_recall" in expr for expr in expressions)
     assert any("laia_monitor_label_coverage" in expr for expr in expressions)
-    assert all(panel["datasource"]["uid"] == "laia-prometheus" for panel in dashboard["panels"])
-    assert all(panel["fieldConfig"]["defaults"]["custom"]["spanNulls"] is False for panel in dashboard["panels"])
+    assert any('laia_monitor_fallback_ratio{mode="$mode",' in expr for expr in expressions)
+    mode = dashboard["templating"]["list"][0]
+    assert mode["name"] == "mode" and mode["current"]["value"] == "live"
+    assert all(panel["datasource"]["uid"] == "laia-prometheus" for panel in panels)
+    assert all(panel["fieldConfig"]["defaults"]["custom"]["spanNulls"] is False
+               for panel in panels if panel["type"] == "timeseries")
+    # Missing data is labelled instead of being drawn as a misleading zero.
+    assert all(panel["fieldConfig"]["defaults"].get("noValue")
+               for panel in panels if panel["type"] in {"stat", "bargauge", "table"})
 
 
 def test_threshold_file_is_accepted_by_the_actual_report_calculator():
@@ -156,7 +169,7 @@ def test_compose_monitoring_commands_follow_the_actual_cli_contract():
         for service in load_yaml(filename)["services"].values():
             command = service.get("command", [])
             if command[:3] == ["python", "-m", "scripts.monitoring.monitoring"]:
-                parser.parse_args(command[3:])
+                parser.parse_args([re.sub(r"\$\{\w+:-(.+)\}", r"\1", arg) for arg in command[3:]])
     local = load_yaml("compose.local.yaml")["services"]["shipper"]
     remote = load_yaml("compose.shipper.yaml")["services"]["shipper"]
     assert "--allow-http" in local["command"]
@@ -168,7 +181,7 @@ def test_model_alert_rules_keep_report_identity_and_have_resolution_tests():
     names = {rule["alert"] for rule in rules}
     assert len(names) == len(rules)
     report_rule = next(rule for rule in rules if rule["alert"] == "LAIAMonitorReportAlert")
-    assert report_rule["expr"] == "laia_monitor_alert_active > 0"
+    assert report_rule["expr"] == 'laia_monitor_alert_active{mode="live"} > 0'
     assert report_rule["for"] == "1m"
     # Aggregating away identity here would merge models and hide subgroup alerts.
     assert "sum" not in report_rule["expr"]

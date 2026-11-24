@@ -27,17 +27,18 @@ services:
         from pathlib import Path
         import sqlite3
         import ssl
-        from laia_flights.monitoring.store import MonitoringStore
+        from contextlib import closing
+        from laia_flights.monitoring.store import MonitoringStore, check_schema
         from laia_flights.monitoring.transport import read_secret
         path = Path('/spool/events.sqlite3')
         if path.exists():
-            with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as connection:
-                version = connection.execute('PRAGMA user_version').fetchone()[0]
-                tables = connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-                if version == 3 and connection.execute('SELECT 1 FROM checkpoints c LEFT JOIN requests r ON c.sequence=r.sequence WHERE c.sequence > 0 AND r.sequence IS NULL LIMIT 1').fetchone():
+            with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)) as connection:
+                if check_schema(connection) and connection.execute("""
+                    SELECT 1 FROM checkpoints c WHERE c.sequence > COALESCE(
+                        (SELECT seq FROM sqlite_sequence WHERE name=CASE WHEN c.name LIKE '%:labels'
+                            THEN 'label_events' ELSE 'requests' END), 0) LIMIT 1
+                """).fetchone():
                     raise SystemExit('Spool delivery checkpoint requires operator reconciliation')
-            if version != 3 and (version != 0 or tables):
-                raise SystemExit('Spool schema upgrade requires a coordinated maintenance operation')
         ingest = read_secret('/run/secrets/ingest_token')
         read = read_secret('/run/secrets/read_token')
         if ingest == read:
@@ -67,6 +68,10 @@ services:
       - /run/certs/monitor-ca.crt
       - --interval
       - "5"
+      - --live-retention-seconds
+      - "${LAIA_LIVE_RETENTION_SECONDS:-2592000}"
+      - --sandbox-retention-seconds
+      - "${LAIA_SANDBOX_RETENTION_SECONDS:-86400}"
     volumes:
       - producer-spool:/spool
       - ${LAIA_MONITOR_CA_FILE:-/etc/laia/tls/monitor-ca.crt}:/run/certs/monitor-ca.crt:ro
@@ -81,7 +86,7 @@ services:
         - CMD
         - python
         - -c
-        - "import sqlite3; c=sqlite3.connect('file:/spool/events.sqlite3?mode=ro', uri=True); assert c.execute('PRAGMA user_version').fetchone()[0] == 3; c.execute('SELECT sequence FROM checkpoints').fetchall(); c.close()"
+        - "import sqlite3; from laia_flights.monitoring.store import check_schema; c=sqlite3.connect('file:/spool/events.sqlite3?mode=ro', uri=True); check_schema(c); c.close()"
 
 volumes:
   producer-spool:

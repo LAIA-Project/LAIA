@@ -37,7 +37,7 @@ class FakeDocker:
             if "--entrypoint" in args and "-c" in args:
                 if self.fault == "monitor_preflight":
                     raise RuntimeError("Injected incompatible monitoring schema")
-                return json.dumps({"config_sha256": "f" * 64, "schema_version": 3})
+                return json.dumps({"config_sha256": "f" * 64})
             name = args[args.index("--name") + 1]
             token = args[args.index("--label") + 1].split("=", 1)[1]
             image_index = args.index(IMAGE_ID)
@@ -194,6 +194,22 @@ def test_monitoring_release_preserves_the_initialized_spool_and_mounts_token_rea
     assert token_value not in json.dumps(state) and token_value not in str(docker.calls)
     assert any(call[:2] == ("volume", "inspect") for call in docker.calls)
     assert not any(call[:2] in (("volume", "create"), ("volume", "rm")) for call in docker.calls)
+
+
+def test_first_monitored_deployment_uses_the_initialized_spool(monkeypatch):
+    docker = FakeDocker(old=False)
+    probed = []
+
+    def readiness(_base, _wait, expected=None):
+        assert docker.container("test-api")["Id"] == "new-container"
+        probed.append(expected)
+
+    monkeypatch.setattr("scripts.deployment.rollout._check_monitoring_ready", readiness)
+    state = rollout(IMAGE, SHA, MODEL, "test-api", docker=docker, monitor_volume="production-spool")
+    assert state["result"] == "deployed" and state["service_healthy"]
+    assert state["previous_container"] == ""
+    assert probed == ["f" * 64]
+    assert not any(call[0] in {"stop", "rename"} for call in docker.calls)
 
 
 @pytest.mark.parametrize("fault", ["missing_volume", "monitor_preflight"])

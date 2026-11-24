@@ -1,9 +1,5 @@
-"""Authenticated, bounded, at-least-once shipping of durable monitoring events.
-
-No response body, token or target URL is included in errors. A receiver must
-commit the complete batch before acknowledging it; retries are deduplicated by
-the immutable request IDs in MonitoringStore.
-"""
+"""Authenticated, bounded, at-least-once shipping of durable monitoring events."""
+from contextlib import closing
 from http.client import HTTPException
 import ipaddress
 import json
@@ -16,8 +12,9 @@ from urllib.parse import urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 
-MAX_REQUEST_BYTES = 4 * 1024 * 1024
+MAX_REQUEST_BYTES = 16 * 1024 * 1024
 MAX_ACK_BYTES = 64 * 1024
+MAX_LABEL_EVENTS = 2000
 
 
 class TransportError(RuntimeError):
@@ -84,35 +81,55 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _payload(events):
-    prefix, suffix = b'{"events":[', b"]}"
-    parts, selected, size = [], [], len(prefix) + len(suffix)
+def _payload(events, field="events"):
+    prefix = b'{"events":[],"labels":[' if field == "labels" else b'{"events":['
+    suffix = b"]}"
+    payload = bytearray(prefix)
+    sequences = []
     for event in events:
         try:
             encoded = json.dumps(event, separators=(",", ":"), ensure_ascii=False,
-                                 allow_nan=False).encode("utf-8")
+                                 allow_nan=False).encode("utf-8", "backslashreplace")
         except (TypeError, ValueError, UnicodeError):
             raise TransportError("A queued monitoring event cannot be encoded") from None
-        additional = len(encoded) + bool(parts)
-        if size + additional > MAX_REQUEST_BYTES:
-            if not parts:
-                raise TransportError("One queued monitoring event exceeds the 4 MiB delivery limit")
+        if len(payload) + len(encoded) + len(suffix) + bool(sequences) > MAX_REQUEST_BYTES:
+            if not sequences:
+                raise TransportError("One queued monitoring event exceeds the delivery limit")
             break
-        parts.append(encoded)
-        selected.append(event)
-        size += additional
-    return selected, prefix + b",".join(parts) + suffix
+        if sequences:
+            payload.extend(b",")
+        payload.extend(encoded)
+        sequences.append(event["sequence"])
+    payload.extend(suffix)
+    return sequences, bytes(payload)
+
+
+def _acknowledge(opener, endpoint, token, payload, timeout):
+    request = Request(endpoint, data=payload, method="POST", headers={
+        "Authorization": "Bearer " + token, "Content-Type": "application/json",
+        "Accept": "application/json",
+    })
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            if response.status != 200:
+                raise TransportError("Monitoring receiver did not acknowledge the batch")
+            content = response.read(MAX_ACK_BYTES + 1)
+            if len(content) > MAX_ACK_BYTES:
+                raise TransportError("Monitoring acknowledgement exceeds the size limit")
+            return json.loads(content.decode("utf-8"))
+    except (HTTPError, URLError, OSError, HTTPException, ValueError, UnicodeError):
+        raise TransportError("Monitoring delivery failed; queued events were retained") from None
+
+
+def _confirmed(counts, keys, expected):
+    return (isinstance(counts, dict) and counts.keys() == keys
+            and all(type(value) is int and value >= 0 for value in counts.values())
+            and sum(counts.values()) == expected)
 
 
 def ship_once(store, target, token, *, batch_size=100, checkpoint_name="central",
               timeout=10, allow_http=False, ca_file=None):
-    """Deliver one bounded batch and acknowledge it only after a valid HTTP 200.
-
-    An interrupted response can follow a committed receiver transaction. Retry
-    sends the same IDs; a duplicate acknowledgement safely advances the cursor.
-    An explicit CA file extends the system trust roots; certificate-chain and
-    server-name/IP verification remain mandatory. HTTP cannot use a CA file.
-    """
+    """Ship bounded request and label batches, advancing each cursor after acknowledgement."""
     endpoint = _endpoint(target, allow_http)
     token = validate_token(token)
     handlers = [_NoRedirect()]
@@ -133,46 +150,36 @@ def ship_once(store, target, token, *, batch_size=100, checkpoint_name="central"
         raise TransportError("Monitoring timeout must be a finite positive number")
     if type(batch_size) is not int or not 1 <= batch_size <= 100:
         raise TransportError("Monitoring batch_size must be between 1 and 100")
+    opener = build_opener(*handlers)
+    label_checkpoint_name = checkpoint_name + ":labels"
+    sent = labels_sent = 0
     try:
         checkpoint = store.get_checkpoint(checkpoint_name)
-        events = store.export_requests(after_sequence=checkpoint, limit=batch_size)
-    except Exception:
-        raise TransportError("Unable to read the monitoring delivery queue") from None
-    if not events:
-        try:
-            pending = store.queue_status(checkpoint_name)["pending_count"]
-        except Exception:
-            raise TransportError("Unable to read monitoring delivery status") from None
-        return {"sent": 0, "checkpoint": checkpoint, "pending_count": pending}
-    selected, payload = _payload(events)
-    request = Request(endpoint, data=payload, method="POST", headers={
-        "Authorization": "Bearer " + token, "Content-Type": "application/json",
-        "Accept": "application/json",
-    })
-    try:
-        with build_opener(*handlers).open(request, timeout=timeout) as response:
-            if response.status != 200:
-                raise TransportError("Monitoring receiver did not acknowledge the batch")
-            content = response.read(MAX_ACK_BYTES + 1)
-            if len(content) > MAX_ACK_BYTES:
-                raise TransportError("Monitoring acknowledgement exceeds the size limit")
-            try:
-                acknowledgement = json.loads(content.decode("utf-8"))
-            except (ValueError, UnicodeError):
-                raise TransportError("Monitoring receiver returned an invalid acknowledgement") from None
+        with closing(store.iter_requests(after_sequence=checkpoint, limit=batch_size)) as events:
+            selected, payload = _payload(events)
+        if selected:
+            ack = _acknowledge(opener, endpoint, token, payload, timeout)
+            if not _confirmed(ack, {"inserted", "duplicates"}, len(selected)):
+                raise TransportError("Monitoring receiver did not confirm the complete request batch")
+            sent, checkpoint = len(selected), selected[-1]
+            store.set_checkpoint(checkpoint_name, checkpoint)
+        after = store.get_checkpoint(label_checkpoint_name)
+        with closing(store.iter_labels(after, checkpoint, MAX_LABEL_EVENTS)) as events:
+            selected, payload = _payload(events, "labels")
+        if selected:
+            ack = _acknowledge(opener, endpoint, token, payload, timeout)
+            if (not isinstance(ack, dict) or ack.keys() != {"inserted", "duplicates", "labels"}
+                    or not _confirmed({k: ack[k] for k in ("inserted", "duplicates")}, {"inserted", "duplicates"}, 0)
+                    or not _confirmed(ack["labels"], {"inserted", "duplicates", "expired", "conflicts"}, len(selected))):
+                raise TransportError("Monitoring receiver did not confirm the complete label batch")
+            labels_sent = len(selected)
+            store.set_checkpoint(label_checkpoint_name, selected[-1])
+        pending = store.queue_status(checkpoint_name)["pending_count"]
     except TransportError:
         raise
-    except (HTTPError, URLError, OSError, HTTPException, ValueError, UnicodeError):
-        raise TransportError("Monitoring delivery failed; queued events were retained") from None
-    if (not isinstance(acknowledgement, dict) or set(acknowledgement) != {"inserted", "duplicates"}
-            or any(type(acknowledgement[key]) is not int or acknowledgement[key] < 0
-                   for key in ("inserted", "duplicates"))
-            or sum(acknowledgement.values()) != len(selected)):
-        raise TransportError("Monitoring receiver did not confirm the complete batch")
-    checkpoint = selected[-1]["sequence"]
-    try:
-        store.set_checkpoint(checkpoint_name, checkpoint)
-        pending = store.queue_status(checkpoint_name)["pending_count"]
     except Exception:
-        raise TransportError("Unable to acknowledge monitoring delivery locally; retry is safe") from None
-    return {"sent": len(selected), "checkpoint": checkpoint, "pending_count": pending}
+        raise TransportError("Unable to read or acknowledge the delivery queue; retry is safe") from None
+    result = {"sent": sent, "checkpoint": checkpoint, "pending_count": pending}
+    if labels_sent:
+        result["labels_sent"] = labels_sent
+    return result

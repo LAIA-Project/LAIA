@@ -505,3 +505,10 @@ strict chronological order. Original source times govern this reconciliation.
 - 2026-11-24T22:32:59.5363534+00:00 — dtoandre — [Proposta de commit local](2026-11-24.md#proposta-de-commit).
 - 2026-11-24 — dtoandre — Push dos commits de develop no branch de testes, ver diário.
 - 2026-11-24T22:35:11.3272722+00:00 — dtoandre — aprovação dos 30 caminhos e cutoff de commit/push.
+- 2026-11-24 (original time unavailable; backfilled 2026-11-24T20:40:09+00:00) — Miguel Santos (name carried) — [promotion-gate cutoff backfill](2026-11-24.md): commit `e94f09f` verified on `origin/develop`; PR #35 MERGED 2026-11-24T17:14:31Z by BrunoSuDu (merge `9088ba1`); final reply unavailable (gap recorded).
+
+- 2026-11-24T17:32–20:33+00:00 — brunodu — [leaderboard contract, Codex sessions](2026-11-24.md): implementation on `feat/leaderboard-contract`, two review/fix rounds, Codex verbatim backfill section `brunodu-leaderboard-contract-a369-backfill`.
+
+- 2026-11-24T18:16–2026-11-24T20:40:09+00:00 — brunodu — [leaderboard contract, Claude Code session](2026-11-24.md): summary entries (not verbatim) for two reviews, fixes to /labels and /classify tolerance, Codex prompts, verification (762 passed, 23 skipped), commit-proposal preparation; commit pending approval.
+- 2026-11-24T20:52–2026-11-24T21:01:53+00:00 — brunodu — [post-commit backfill and follow-ups](2026-11-24.md): backfilled commit `e0b4706` and push of `feat/leaderboard-contract`; monitoring-image provenance (manual operator build/load, no workflow); next-step plan; log commit and PR to develop proposed, pending approval.
+- 2026-11-24T22:41:35.7291430+00:00 — dtoandre — reconciliação da sessão local com registos de Miguel Santos e brunodu, PR #36; backfill do cutoff do commit 18c5d6e.

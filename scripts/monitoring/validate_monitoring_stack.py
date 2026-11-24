@@ -137,8 +137,8 @@ class Acceptance:
                 last_progress = time.monotonic()
             time.sleep(min(interval, self.remaining()))
 
-    def report(self):
-        return self.http(self.args.monitor, "/report", token=self.read_token)[0]
+    def report(self, mode="live"):
+        return self.http(self.args.monitor, f"/report?mode={mode}", token=self.read_token)[0]
 
     def run(self):
         self.step = "local_alert_receiver_configuration"
@@ -169,6 +169,7 @@ class Acceptance:
         before_client_errors = initial["service"]["client_error_count"]
         before_pending = sum(model["overall"]["pending_count"] for model in initial["models"])
         labels, request_ids = [], []
+        arrival_delays = {"on_time": -5, "moderate_delay": 30, "severe_delay": 75}
         # A fresh synthetic subgroup creates a distinct real Alertmanager alert
         # on repeated runs, without resetting its notification repeat interval.
         synthetic_origin = "".join(secrets.choice(string.ascii_uppercase) for _ in range(3))
@@ -178,7 +179,7 @@ class Acceptance:
             for index, row in enumerate(batch):
                 row["OP_CARRIER_FL_NUM"] = (1000 if sample["OP_UNIQUE_CARRIER"] == "AA" else 2000) + index
                 row["ORIGIN"] = synthetic_origin if sample["OP_UNIQUE_CARRIER"] == "AA" else second_origin
-            response, headers = self.http(self.args.api, "/classify", payload={"instances": batch})
+            response, headers = self.http(self.args.api, "/classify", payload={"instances": batch, "mode": "live"})
             predictions = response.get("classifications")
             identity = headers.get("X-Request-ID")
             if (not identity or not isinstance(predictions, list) or len(predictions) != len(batch)
@@ -194,10 +195,10 @@ class Acceptance:
                                "Flight_Number_Reporting_Airline": flight["OP_CARRIER_FL_NUM"],
                                "Origin": flight["ORIGIN"], "Dest": flight["DEST"],
                                "CRSDepTime": flight["CRS_DEP_TIME"],
-                               "ArrDelay": {"on_time": -5, "moderate_delay": 30, "severe_delay": 75}[truth],
+                               "ArrDelay": arrival_delays[truth],
                                "Cancelled": 0, "Diverted": 0})
         for _index in range(40):
-            self.http(self.args.api, "/classify", payload={"instances": [{"DISTANCE": "invalid"}]}, expected=400)
+            self.http(self.args.api, "/classify", payload={"instances": {}, "mode": "live"}, expected=400)
         pending = self.wait("durable_shipping_and_pending_labels", self.report, lambda report: (
             report["prediction_count"] >= before_predictions + 120
             and report["service"]["client_error_count"] >= before_client_errors + 40
@@ -239,6 +240,19 @@ class Acceptance:
         self.checked("delayed_labels_and_airline_performance_alert", imported_labels=120,
                      model_versions=sorted({model["model_version"] for model in evaluated["models"]}),
                      active_alert_kinds=sorted({alert["kind"] for alert in evaluated["alerts"]}))
+
+        self.step = "sandbox_leaderboard_labels"
+        before_sandbox = sum(model["overall"]["n"] for model in self.report("sandbox")["models"])
+        correlation = {"mode": "sandbox", "request_id": secrets.token_hex(16)}
+        prediction, _headers = self.http(self.args.api, "/classify", payload={**correlation, "instances": SAMPLES})
+        truth = prediction["classifications"]
+        callback, _headers = self.http(self.args.api, "/labels", payload={
+            **correlation, "labels": truth, "outcomes": [{"ARR_DELAY": arrival_delays[label]} for label in truth]})
+        if callback.get("inserted") != len(SAMPLES):
+            raise ValidationError("The API did not accept all sandbox labels")
+        self.wait(self.step, lambda: self.report("sandbox"), lambda report: (
+            sum(model["overall"]["n"] for model in report["models"]) >= before_sandbox + len(SAMPLES)))
+        self.checked(self.step, forwarded_labels=len(SAMPLES))
 
         targets = self.wait("prometheus_scrape_targets", lambda: self.http(
             self.args.prometheus, "/api/v1/targets")[0], lambda data: (

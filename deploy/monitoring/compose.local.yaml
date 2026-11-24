@@ -87,6 +87,10 @@ services:
       - /run/secrets/ingest_token
       - --interval
       - "5"
+      - --live-retention-seconds
+      - "${LAIA_LIVE_RETENTION_SECONDS:-2592000}"
+      - --sandbox-retention-seconds
+      - "${LAIA_SANDBOX_RETENTION_SECONDS:-86400}"
       - --allow-http
     volumes: [producer-spool:/spool]
     secrets: [ingest_token]
