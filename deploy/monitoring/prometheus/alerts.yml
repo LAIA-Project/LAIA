@@ -43,6 +43,14 @@ groups:
         annotations:
           summary: Model or data monitoring threshold breached
           description: An adequately supported report threshold is breached; inspect the authenticated report for evidence.
+      # Sandbox shares the input contract and its one-hour window detects a format change first.
+      - alert: LAIAFallbackRatioHigh
+        expr: laia_monitor_fallback_ratio{mode=~"live|sandbox",scope="overall"} > 0.2
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: Many predictions bypass the model
+          description: More than 20% of predictions received the on_time fallback because their inputs could not be parsed.
       - alert: LAIAProducerBacklog
         expr: laia_monitor_pending_events > 1000
         for: 5m

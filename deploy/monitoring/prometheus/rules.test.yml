@@ -59,6 +59,53 @@ tests:
             exp_annotations:
               summary: Central monitoring report is stale
               description: The latest report has been more than five minutes old for two minutes.
+  - name: a sustained high fallback ratio warns, a low one does not
+    interval: 1m
+    input_series:
+      - series: 'laia_monitor_fallback_ratio{mode="sandbox",scope="overall",group="all",model_version="model-a",config_sha256="config-a"}'
+        values: '0.5+0x20'
+      - series: 'laia_monitor_fallback_ratio{mode="live",scope="overall",group="all",model_version="model-a",config_sha256="config-a"}'
+        values: '0.1+0x20'
+      - series: 'laia_monitor_fallback_ratio{mode="manual",scope="overall",group="all",model_version="model-a",config_sha256="config-a"}'
+        values: '0.9+0x20'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: LAIAFallbackRatioHigh
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: LAIAFallbackRatioHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              mode: sandbox
+              scope: overall
+              group: all
+              model_version: model-a
+              config_sha256: config-a
+            exp_annotations:
+              summary: Many predictions bypass the model
+              description: More than 20% of predictions received the on_time fallback because their inputs could not be parsed.
+  - name: live fallback alerts on the overall scope only
+    interval: 1m
+    input_series:
+      - series: 'laia_monitor_fallback_ratio{mode="live",scope="overall",group="all",model_version="model-a",config_sha256="config-a"}'
+        values: '0.5+0x20'
+      - series: 'laia_monitor_fallback_ratio{mode="live",scope="airline",group="AA",model_version="model-a",config_sha256="config-a"}'
+        values: '0.9+0x20'
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: LAIAFallbackRatioHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              mode: live
+              scope: overall
+              group: all
+              model_version: model-a
+              config_sha256: config-a
+            exp_annotations:
+              summary: Many predictions bypass the model
+              description: More than 20% of predictions received the on_time fallback because their inputs could not be parsed.
   - name: regularly updated reports do not trigger the stale warning
     interval: 1m
     input_series:

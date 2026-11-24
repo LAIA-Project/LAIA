@@ -181,6 +181,9 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
                     indices = valid_indices[start:start + size]
                     predicted = predictor.predict([instances[i] for i in indices])
                     for i, label in zip(indices, predicted, strict=True):
+                        # The ledger trusts these classes; one unknown label would block central delivery.
+                        if label not in config["classes"]:
+                            raise ValueError("Predictor returned an unknown class")
                         classifications[i] = label
             except Exception:
                 app.logger.exception("Flight prediction failed")
