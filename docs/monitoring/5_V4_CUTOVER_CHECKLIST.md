@@ -12,6 +12,7 @@
 - 下面用 `<SHA>` 表示后续修复 PR 合并进 develop 后的提交，`<SHORT>` 是它的前 7 位，`<IMAGE_ID>` 是新监控镜像的 `sha256:` ID，`<DATE>` 是操作当天的 UTC 日期（`YYYYMMDD`）。尖括号里的值要替换成实际值。
 - 每做完一个阶段，就在当天的 `docs/memory/interactions/` 日志里记一条：做了什么、看到的结果、镜像 ID 和备份路径。不要记录任何 token 内容。
 - **执行前要确认的未知项：**VM3 中央库的 volume 名（预计 `laia-monitoring_monitor-data`）、两台 VM 的 nginx 站点文件路径和 access log 路径、VM3 的 read token 文件路径。清单里都附了查看命令。
+- **执行进度（2026-11-25，brunodu）：**C、D、E 已完成。镜像从 `ccb85f0` 构建，VM3、VM2 上的 ID 都是 `sha256:0dc2d2810ec43207c8533da17cf8fc5e5e5cbdf6ddc67a8f292ee0ad01bc863e`。VM3 的 `current` 已指向 `/opt/laia/monitoring/releases/20261125-ccb85f0`，旧目录是 `20261106-e160756ab0be`。中央库是 v4；旧库备份在 `/srv/laia/monitoring-backups/v4-cutover-vm3-20261125/`（74 个请求、10050 条预测，完整性 ok）。VM3 nginx 的上限已改为 16m。F 尚未开始。如果发布提交和 `ccb85f0` 之间监控相关路径有变化，要先重建镜像。
 - 所有 nginx 和数据库备份都放在 `/srv/laia/monitoring-backups/` 下。**不要把备份文件放进 nginx 的配置目录**，否则可能被一起加载。
 
 ## A. 后续修复 PR 合并到 develop
@@ -86,6 +87,8 @@ sudo docker load -i /tmp/laia-monitoring-<SHORT>-image.tar
 sudo docker image inspect laia-monitoring:<SHORT> --format '{{.Id}}'   # 等于 <IMAGE_ID>
 ```
 
+镜像 ID 取决于 Docker 的镜像存储方式：containerd 存储显示 OCI 索引摘要；经典存储显示归档 `manifest.json` 里的配置摘要。所以本机和 VM 的存储方式不同时，两边显示的 ID 可能不一样。后面写进配置文件的，以 VM 上 `docker image inspect` 实际显示的值为准，它必须是这两个摘要之一。2026-11-25 构建本机和两台 VM 都用 containerd 存储，显示的都是 `sha256:0dc2d281…`。
+
 ## E. VM3 中央端切换（API 不停机）
 
 先换 VM3。旧的 v3 shipper 仍会发旧格式的事件，v4 中央端可以接收，所以这一步不影响 API。
@@ -118,10 +121,10 @@ VOL=laia-monitoring_monitor-data
 B=/srv/laia/monitoring-backups/v4-cutover-vm3-<DATE>
 sudo install -d -o 10001 -g 10001 -m 0750 "$B"
 sudo docker run --rm --user 10001:10001 --network none -v "$VOL":/state -v "$B":/backup --entrypoint python <IMAGE_ID> -m scripts.monitoring.monitoring backup --db /state/events.sqlite3 --output /backup/vm3-central-v3.sqlite3
-sudo docker run --rm --user 10001:10001 --network none -v "$B":/backup:ro --entrypoint python <IMAGE_ID> -c "import sqlite3; c=sqlite3.connect('file:/backup/vm3-central-v3.sqlite3?mode=ro', uri=True); print(c.execute('pragma user_version').fetchone()[0], c.execute('select count(*) from requests').fetchone()[0], c.execute('select count(*) from predictions').fetchone()[0])"
+sudo docker run --rm --user 10001:10001 --network none -v "$B":/backup:ro --entrypoint python <IMAGE_ID> -c "import sqlite3; c=sqlite3.connect('file:/backup/vm3-central-v3.sqlite3?mode=ro&immutable=1', uri=True); print(c.execute('pragma user_version').fetchone()[0], c.execute('select count(*) from requests').fetchone()[0], c.execute('select count(*) from predictions').fetchone()[0], c.execute('pragma integrity_check').fetchone()[0])"
 ```
 
-预期：版本为 `3`，请求数和预测数大于 0。**不符合就停下**，用 `up -d` 恢复旧服务后排查，不要进入第 4 步。
+预期：版本为 `3`，请求数和预测数大于 0，最后一项为 `ok`。**不符合就停下**，用 `up -d` 恢复旧服务后排查，不要进入第 4 步。必须用 `immutable=1`：备份保留了原库的 WAL 模式，从只读挂载以 `mode=ro` 打开会报 `unable to open database file`（2026-11-25 在 VM3 上遇到过）。
 
 **4. 改镜像固定值，删除旧库，启动 v4**
 
@@ -153,6 +156,7 @@ sudo nginx -t && sudo systemctl reload nginx
 **6. 验证**
 
 ```bash
+cd /opt/laia/monitoring/current     # compose 文件路径是相对的；切换 current 后也要重新 cd
 curl -sS --cacert /etc/laia/tls/monitor-ca.crt https://10.17.0.166/healthz
 sudo docker compose --env-file /etc/laia/config/monitoring.env -f deploy/monitoring/compose.yaml -f deploy/monitoring/compose.vm.yaml exec monitoring python -c "import sqlite3; print(sqlite3.connect('/state/events.sqlite3').execute('pragma user_version').fetchone()[0])"
 ```
@@ -188,10 +192,10 @@ sudo docker stop laia-producer-shipper-1
 B=/srv/laia/monitoring-backups/v4-cutover-vm2-<DATE>
 sudo install -d -o 10001 -g 10001 -m 0750 "$B"
 sudo docker run --rm --user 10001:10001 --network none -v laia-production-spool:/spool -v "$B":/backup --entrypoint python <IMAGE_ID> -m scripts.monitoring.monitoring backup --db /spool/events.sqlite3 --output /backup/vm2-spool-v3.sqlite3
-sudo docker run --rm --user 10001:10001 --network none -v "$B":/backup:ro --entrypoint python <IMAGE_ID> -c "import sqlite3; c=sqlite3.connect('file:/backup/vm2-spool-v3.sqlite3?mode=ro', uri=True); print(c.execute('pragma user_version').fetchone()[0], c.execute('select count(*) from requests').fetchone()[0])"
+sudo docker run --rm --user 10001:10001 --network none -v "$B":/backup:ro --entrypoint python <IMAGE_ID> -c "import sqlite3; c=sqlite3.connect('file:/backup/vm2-spool-v3.sqlite3?mode=ro&immutable=1', uri=True); print(c.execute('pragma user_version').fetchone()[0], c.execute('select count(*) from requests').fetchone()[0], c.execute('pragma integrity_check').fetchone()[0])"
 ```
 
-预期：版本为 `3`，请求数大于 0。**不符合就停下，不要删库**：执行 `sudo docker start laia-producer-shipper-1`，再用 H 里 VM2 的 API 启动命令，以 `<OLD_SERVING_IMAGE>` 恢复 API，然后排查。不要执行 H 里的换库步骤。确认无误后再删除：
+预期：版本为 `3`，请求数大于 0，最后一项为 `ok`。**不符合就停下，不要删库**：执行 `sudo docker start laia-producer-shipper-1`，再用 H 里 VM2 的 API 启动命令，以 `<OLD_SERVING_IMAGE>` 恢复 API，然后排查。不要执行 H 里的换库步骤。确认无误后再删除：
 
 ```bash
 sudo docker run --rm --user 10001:10001 --network none -v laia-production-spool:/spool --entrypoint python <IMAGE_ID> -c "from pathlib import Path; [Path('/spool/events.sqlite3' + s).unlink(missing_ok=True) for s in ('', '-wal', '-shm')]"

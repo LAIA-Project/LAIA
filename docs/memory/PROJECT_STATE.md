@@ -1,5 +1,17 @@
 # Current project state
 
+## v4 monitoring cutover progress — 2026-11-25 — brunodu
+
+VM3 runs the v4 central monitoring service from release `20261125-ccb85f0` with
+image `sha256:0dc2d281…` and a fresh v4 ledger (v3 backup verified and kept);
+nginx accepts 16m. The same image is loaded on VM2, but VM2 still runs the old
+shipper, v3 spool and v3 API, so leaderboard-format requests are still rejected in
+production. VM2's cutover and the production release wait for the finalist bundle
+(CI `finalist-contract` and Delivery currently fail without `configs/finalists/`),
+a successful Staging run and PR #38. Progress and commands:
+[v4 cutover checklist](../monitoring/5_V4_CUTOVER_CHECKLIST.md),
+[OPEN_FINDINGS](OPEN_FINDINGS.md).
+
 ## Leaderboard follow-ups and pipeline state — 2026-11-24T23:41:52+00:00 — brunodu
 
 `develop` and `main` are both at `039746a` (PR #37 from dtoandre, merged directly
