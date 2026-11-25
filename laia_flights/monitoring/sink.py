@@ -30,7 +30,8 @@ def create_sink_app(output, token):
         body = request.get_json(silent=True)
         if not isinstance(body, dict) or not isinstance(body.get("alerts"), list):
             return jsonify(error="invalid_alerts"), 400
-        allowed = {"alertname", "kind", "scope", "group", "model_version", "config_sha256", "severity", "instance", "job"}
+        allowed = {"alertname", "kind", "scope", "group", "model_version", "config_sha256", "severity", "instance", "job",
+                   "mode"}
         alerts = []
         for alert in body["alerts"]:
             if not isinstance(alert, dict) or not isinstance(alert.get("labels"), dict):

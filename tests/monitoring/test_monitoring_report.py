@@ -353,7 +353,8 @@ def test_missing_drift_fields_are_visible_and_small_baseline_suppresses_comparis
 
 @pytest.mark.parametrize("kwargs", [
     {"minimum_support": 0}, {"minimum_support": True}, {"minimum_support": 2.5},
-    {"minimum_severe_support": -1}, {"max_error_rate": -1}, {"max_error_rate": 1.1},
+    {"minimum_severe_support": -1}, {"minimum_service_support": 0}, {"minimum_service_support": -5},
+    {"max_error_rate": -1}, {"max_error_rate": 1.1},
     {"max_client_error_rate": -1}, {"max_client_error_rate": float("inf")},
     {"max_latency_ms": float("nan")}, {"max_latency_ms": -1},
     {"min_macro_f1": float("inf")}, {"min_severe_recall": True},

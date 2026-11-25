@@ -99,10 +99,13 @@ def test_fallback_rows_keep_positions_and_retain_only_valid_group_fields(tmp_pat
     assert origin["__missing__"]["prediction_count"] == 2
 
 
-def test_failed_model_records_error_without_predictions(tmp_path):
+@pytest.mark.parametrize("failure", ["raise", "unknown_class"])
+def test_failed_model_records_error_without_predictions(tmp_path, failure):
     class Broken(Predictor):
         def predict(self, records):
-            raise RuntimeError("internal failure")
+            if failure == "raise":
+                raise RuntimeError("internal failure")
+            return ["late"] * len(records)
     store = MonitoringStore(tmp_path / "events.sqlite3")
     response = monitored(store, Broken()).post("/classify", json={"instances": [flight()]})
     assert response.status_code == 500
@@ -306,13 +309,13 @@ def test_report_rejects_future_or_overlapping_windows(tmp_path, changes):
 def test_notification_sink_records_only_authorized_test_alerts(tmp_path):
     output = tmp_path / "notifications.jsonl"
     client = create_sink_app(output, READ_TOKEN).test_client()
-    payload = {"alerts": [{"status": "firing", "labels": {"alertname": "TestAlert", "secret": "drop"}}]}
+    payload = {"alerts": [{"status": "firing", "labels": {"alertname": "TestAlert", "mode": "sandbox", "secret": "drop"}}]}
     assert client.post("/alerts", json=payload).status_code == 401
     assert not output.exists()
     response = client.post("/alerts", json=payload, headers={"Authorization": "Bearer " + READ_TOKEN})
     assert response.json == {"received": 1}
     event = json.loads(output.read_text())
-    assert event["alerts"] == [{"status": "firing", "labels": {"alertname": "TestAlert"}}]
+    assert event["alerts"] == [{"status": "firing", "labels": {"alertname": "TestAlert", "mode": "sandbox"}}]
 
 
 def test_init_creates_distinct_credentials_without_printing_or_overwriting(tmp_path, capsys):
@@ -457,6 +460,46 @@ def test_cached_reports_separate_live_and_sandbox_windows(tmp_path, monkeypatch,
         metrics = client.get("/metrics", headers=headers).data
         assert b'laia_monitor_requests{mode="sandbox",outcome="success"} 1' in metrics
         assert b'laia_monitor_fallback_ratio{config_sha256="config",group="all",mode="live",' in metrics
+    finally:
+        app.extensions["stop_monitoring_worker"]()
+
+
+@pytest.mark.parametrize("fixed", ["as_of", "end"])
+def test_fixed_window_replay_refreshes_without_pruning_history(tmp_path, monkeypatch, fixed):
+    from laia_flights.monitoring import service
+
+    ticks = Queue()
+
+    class ControlledTick:
+        def wait(self, _seconds):
+            return ticks.get()
+
+        def set(self):
+            ticks.put(True)
+
+    monkeypatch.setattr(service, "Event", ControlledTick)
+    store = MonitoringStore(tmp_path / "events.sqlite3")
+    pruned = []
+    monkeypatch.setattr(store, "prune", pruned.append)
+    options = WINDOW if fixed == "as_of" else {key: value for key, value in WINDOW.items() if key != "as_of"}
+    app = create_monitoring_app(store, ingest_token=WRITE_TOKEN, read_token=READ_TOKEN, report_options=options)
+    store.record_request(request_id="replayed", occurred_at="2023-03-02T10:00:00Z", mode="live",
+                         model_version="model", config_sha256="config", status_code=200, latency_ms=3,
+                         records=[flight()], classifications=["on_time"])
+    client = app.test_client()
+    headers = {"Authorization": "Bearer " + READ_TOKEN}
+    try:
+        ticks.put(False)
+        deadline = time.monotonic() + 5
+        while client.get("/report", headers=headers).json["prediction_count"] == 0 and time.monotonic() < deadline:
+            time.sleep(.01)
+        assert client.get("/report", headers=headers).json["prediction_count"] == 1
+        assert pruned == []
+        orphan = {"prediction_id": "missing:0", "classification": "on_time", "available_at": NOW,
+                  "outcome": {"ARR_DELAY": -5}, "mode": "live", "occurred_at": "2023-03-02T09:00:00Z"}
+        rejected = client.post("/ingest", json={"events": [], "labels": [orphan]},
+                               headers={"Authorization": "Bearer " + WRITE_TOKEN})
+        assert rejected.status_code == 400
     finally:
         app.extensions["stop_monitoring_worker"]()
 

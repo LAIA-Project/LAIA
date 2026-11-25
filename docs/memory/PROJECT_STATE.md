@@ -1,5 +1,31 @@
 # Current project state
 
+## v4 monitoring cutover progress — 2026-11-25 — brunodu
+
+VM3 runs the v4 central monitoring service from release `20261125-ccb85f0` with
+image `sha256:0dc2d281…` and a fresh v4 ledger (v3 backup verified and kept);
+nginx accepts 16m. The same image is loaded on VM2, but VM2 still runs the old
+shipper, v3 spool and v3 API, so leaderboard-format requests are still rejected in
+production. VM2's cutover and the production release wait for the finalist bundle
+(CI `finalist-contract` and Delivery currently fail without `configs/finalists/`),
+a successful Staging run and PR #38. Progress and commands:
+[v4 cutover checklist](../monitoring/5_V4_CUTOVER_CHECKLIST.md),
+[OPEN_FINDINGS](OPEN_FINDINGS.md).
+
+## Leaderboard follow-ups and pipeline state — 2026-11-24T23:41:52+00:00 — brunodu
+
+`develop` and `main` are both at `039746a` (PR #37 from dtoandre, merged directly
+into `main` by jnmonsanto, carrying PR #36). Production is unchanged: the
+Deployment stopped at "Find staged release", and Delivery currently fails because
+the training runner lacks `git-lfs` (`lfs: true` in `2_delivery.yml`). PR #36's
+serving code passed Staging on VM1. Branch `fix/leaderboard-review-followups`
+(commit `3a3bdd1`, merge with develop `f321264`) fixes the post-merge review
+findings and adds the [v4 cutover checklist](../monitoring/5_V4_CUTOVER_CHECKLIST.md);
+local validation on the merged tree: 771 passed / 24 skipped, ruff and mypy clean,
+promtool rules and tests pass. The v4 monitoring image still has to be built and
+loaded by hand on VM3 and VM2 before any production release. Details:
+[OPEN_FINDINGS](OPEN_FINDINGS.md).
+
 ## Leaderboard contract — 2026-11-24T20:40:09+00:00 — brunodu
 
 `develop` is at `9088ba1` (PR #35, warning-only promotion comparison, merged
