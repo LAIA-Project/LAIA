@@ -144,6 +144,10 @@ def test_dashboard_preserves_windowed_gauges_and_missing_data():
     assert any("laia_monitor_severe_recall" in expr for expr in expressions)
     assert any("laia_monitor_label_coverage" in expr for expr in expressions)
     assert any('laia_monitor_fallback_ratio{mode="$mode",' in expr for expr in expressions)
+    # A high fallback ratio means most rows bypassed the model, so colours must worsen upwards.
+    fallback = next(panel for panel in panels if "laia_monitor_fallback_ratio" in panel["targets"][0]["expr"])
+    steps = fallback["fieldConfig"]["defaults"]["thresholds"]["steps"]
+    assert [step["color"] for step in steps] == ["green", "orange", "red"]
     mode = dashboard["templating"]["list"][0]
     assert mode["name"] == "mode" and mode["current"]["value"] == "live"
     assert all(panel["datasource"]["uid"] == "laia-prometheus" for panel in panels)

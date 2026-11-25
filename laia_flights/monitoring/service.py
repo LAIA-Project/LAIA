@@ -150,6 +150,8 @@ def create_monitoring_app(store, *, ingest_token, read_token, report_options=Non
     now = clock or (lambda: datetime.now(timezone.utc))
     options = dict(report_options or {})
     as_of = options.pop("as_of", None)
+    # A fixed as_of or window end replays historical evidence; wall-clock retention would erase it.
+    replay = as_of is not None or options.get("end") is not None
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
 
@@ -167,10 +169,11 @@ def create_monitoring_app(store, *, ingest_token, read_token, report_options=Non
     def refresh():
         nonlocal cached
         while not stopped.wait(report_interval_seconds):
-            try:
-                store.prune(cutoffs())
-            except Exception:
-                app.logger.exception("Monitoring retention cleanup failed")
+            if not replay:
+                try:
+                    store.prune(cutoffs())
+                except Exception:
+                    app.logger.exception("Monitoring retention cleanup failed")
             try:
                 cached = calculate()
             except Exception:
@@ -220,7 +223,9 @@ def create_monitoring_app(store, *, ingest_token, read_token, report_options=Non
                 or len(labels) > MAX_LABEL_EVENTS or not (events or labels)):
             return jsonify(error="invalid_event_batch"), 400
         try:
-            result = store.import_requests(events, labels=payload.get("labels"), expired_before=cutoffs())
+            # Replay ledgers are never pruned, so a missing prediction there is an error, not expiry.
+            result = store.import_requests(events, labels=payload.get("labels"),
+                                           expired_before=None if replay else cutoffs())
         except (ValueError, TypeError, KeyError, RecursionError):
             return jsonify(error="invalid_or_conflicting_events"), 400
         if labels and result["labels"]["conflicts"]:

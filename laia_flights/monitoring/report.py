@@ -280,6 +280,7 @@ def build_report(snapshot, *, baseline=None, minimum_support=30, minimum_severe_
     """Calculate windowed service, model, subgroup and drift metrics."""
     _positive_integer(minimum_support, "minimum_support")
     _positive_integer(minimum_severe_support, "minimum_severe_support")
+    _positive_integer(minimum_service_support, "minimum_service_support")
     thresholds = dict(minimum_support=minimum_support,
                       minimum_severe_support=minimum_severe_support,
                       minimum_service_support=minimum_service_support,

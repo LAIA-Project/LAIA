@@ -236,7 +236,7 @@ Install the development dependencies, acquire the 21 development months and run 
 | `finalists/manifest.json` | Full experiment, data and feature-contract fingerprints, fitted configurations and hashes of all finalists |
 | `finalists/blobs/<sha256>` | One frozen predictor per model and seed, including the fitted feature transforms |
 
-Place the exported manifest and its matching `blobs/` under `configs/finalists/` in the release PR. Large artifacts can use Git LFS. Review their origin: only trusted model bundles may be loaded by the VM. A change to the experiment requires a fresh matching export.
+Place the exported manifest and its matching `blobs/` under `configs/finalists/` in the release PR. Commit the blobs as ordinary Git files: the CI and Delivery checkouts do not fetch Git LFS objects (`lfs: false`), and a notebook bundle is well under 1 MB. Review their origin: only trusted model bundles may be loaded by the VM. A change to the experiment requires a fresh matching export.
 
 ## Configuring models, features and seeds
 
