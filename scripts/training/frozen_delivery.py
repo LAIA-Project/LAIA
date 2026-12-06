@@ -74,6 +74,8 @@ def track_results(tracker, report, output, registered_name):
     from scripts.tracking.mlflow_tracking import population_fingerprint
     client = tracker.client
     by_name = {f['model']: f for f in report['finalists']}
+    # Delivery pulls the Q4 archives from DVC and passes the pointer hash; unset outside Delivery.
+    data_version = os.environ.get('LAIA_DATA_VERSION')
     for model, result in report['results'].items():
         finalist = by_name[model]
         run = tracker.start(model, {'recipe': finalist['recipe'], 'selection': 'mean_q4_across_seeds',
@@ -81,6 +83,8 @@ def track_results(tracker, report, output, registered_name):
         try:
             client.set_tag(run, 'laia.test_evaluated', 'true')
             client.set_tag(run, 'laia.q4_winner', str(model == report['model']).lower())
+            if data_version:
+                client.set_tag(run, 'laia.q4_dvc_md5', data_version)
             for metric, value in result['scores'].items():
                 client.log_metric(run, f'q4_mean.{metric}', value)
             for member in result['seeds']:
@@ -101,6 +105,9 @@ def track_results(tracker, report, output, registered_name):
     reference = tracker.publish(winner_run, output, registered_name)
     client.set_model_version_tag(reference['model_name'], reference['model_version'],
         'laia.q4_population_sha256', population_fingerprint(report['population']))
+    if data_version:
+        client.set_model_version_tag(reference['model_name'], reference['model_version'],
+                                     'laia.q4_dvc_md5', data_version)
     write_json(output / 'mlflow.json', reference)
 
 

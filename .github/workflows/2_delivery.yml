@@ -20,7 +20,7 @@ jobs:
       github.event.workflow_run.head_branch == 'develop' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [ self-hosted, flight-training ]
-    # The first run on a runner downloads about three Q4 BTS archives; later runs reuse the cache.
+    # Each run pulls the three versioned Q4 BTS archives (about 86 MB) from the DVC store on this host.
     timeout-minutes: 480
     env:
       TRAIN_CONTAINER: training-${{ github.run_id }}-${{ github.run_attempt }}
@@ -69,20 +69,27 @@ jobs:
           cp configs/flight_features.json configs/finalists/manifest.json "$TRAIN_DIR/configs/"
       - name: Build pinned inference environment
         run: docker build --file deploy/training/Dockerfile --tag "$TRAIN_IMAGE" "$TRAIN_DIR"
-      - name: Fetch Q4 test archives
+      - name: Fetch versioned Q4 test archives
         run: |
           set -euo pipefail
-          BTS_DIR="${HOME}/.cache/laia/bts"
-          mkdir -p "$BTS_DIR"
+          export PATH="$HOME/.local/bin:$PATH"
+          command -v dvc >/dev/null || { echo "dvc is missing for this runner user: pipx install 'dvc==3.67.1'" >&2; exit 1; }
+          test "$(dvc --version)" = "3.67.1"
+          # The committed remote is the SSH URL used from laptops; this runner reads the same directory locally.
+          dvc remote modify --local vm1 url /srv/laia/dvc-store
+          dvc pull data/raw/bts_q4.dvc
+          BTS_DIR="$GITHUB_WORKSPACE/data/raw/bts_q4"
           MONTHS=(2023-10 2023-11 2023-12)
-          ARGS=()
-          for m in "${MONTHS[@]}"; do ARGS+=(--partition "$m"); done
-          python3 -m scripts.data.download_bts --output "$BTS_DIR" "${ARGS[@]}"
           : > "$TRAIN_DIR/data_files.txt"
           for m in "${MONTHS[@]}"; do
             jq -r --arg p "$m" '.archives[$p].filename' "$BTS_DIR/manifest.json" >> "$TRAIN_DIR/data_files.txt"
           done
+          while IFS= read -r file; do test -s "$BTS_DIR/$file"; done < "$TRAIN_DIR/data_files.txt"
           echo "BTS_DIR=$BTS_DIR" >> "$GITHUB_ENV"
+          DATA_VERSION="$(sed -n 's/^- md5: //p' data/raw/bts_q4.dvc)"
+          test -n "$DATA_VERSION"
+          echo "Q4 data version (DVC md5): $DATA_VERSION"
+          echo "LAIA_DATA_VERSION=$DATA_VERSION" >> "$GITHUB_ENV"
       - name: Test frozen notebook finalists in container
         env:
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -94,7 +101,7 @@ jobs:
             --cpus "$TRAIN_CPUS" --memory "$TRAIN_MEMORY" --pids-limit 256 \
             --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -e OPENBLAS_NUM_THREADS=1 -e PYTHONPATH=/work \
-            -e LAIA_SOURCE_SHA="$SOURCE_SHA" \
+            -e LAIA_SOURCE_SHA="$SOURCE_SHA" -e LAIA_DATA_VERSION \
             -e MLFLOW_TRACKING_URI -e MLFLOW_EXPERIMENT_NAME -e MLFLOW_MODEL_NAME \
             -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD \
             -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \

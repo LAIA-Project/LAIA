@@ -15,6 +15,7 @@ import time
 from laia_flights.monitoring.service import MODEL_WINDOW_SECONDS, REPORT_INTERVAL_SECONDS, SANDBOX_WINDOW_SECONDS
 from laia_flights.monitoring.service import SERVICE_WINDOW_SECONDS, create_monitoring_app, report_for
 from laia_flights.monitoring.store import LIVE_RETENTION_SECONDS, MODES, SANDBOX_RETENTION_SECONDS
+from laia_flights.monitoring.store import SCHEMA_VERSION, utc_timestamp
 from laia_flights.monitoring.store import MonitoringStore, ReinitializationRequired, backup_database, retention_cutoffs
 from laia_flights.monitoring.transport import MAX_REQUEST_BYTES, TransportError
 
@@ -195,6 +196,50 @@ def demo(output):
             "reports": ["pending.json", "evaluated.json"]}
 
 
+EXPORT_MODES = ("live", "manual")
+EXPORT_FIELDS = ("prediction_id", "request_id", "mode", "occurred_at", "model_version", "config_sha256",
+                 "predicted_class", "label", "label_available_at", "flight_key", "outcome_json")
+
+
+def export_labelled(store, output, *, start=None, end=None, as_of=None, modes=EXPORT_MODES):
+    """Write the labelled, non-fallback predictions of a window as one deterministic CSV.
+
+    Only labels already available at `as_of` are exported. Rows are ordered by request time,
+    request and row position, so the same window and `as_of` always give identical bytes.
+    A `<output>.meta.json` file records the window and the CSV hash; both files are meant to be
+    versioned with DVC, because the ledger prunes live rows after 30 days.
+    """
+    destination = Path(output)
+    metadata_path = destination.with_name(destination.name + ".meta.json")
+    if destination.exists() or metadata_path.exists():
+        raise ValueError("Export output already exists")
+    as_of = utc_timestamp(as_of if as_of is not None else datetime.now(timezone.utc))
+    rows = []
+    for mode in modes:
+        snapshot = store.snapshot(start=start, end=end, as_of=as_of, mode=mode)
+        rows.extend(row for row in snapshot["predictions"] if row["label"] is not None and not row["fallback"])
+    # Stable sort: snapshot order already keeps row positions inside a request.
+    rows.sort(key=lambda row: (row["occurred_at"], row["request_id"]))
+    features = sorted({name for row in rows for name in row["features"]})
+    columns = [*EXPORT_FIELDS, *features]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("x", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=columns, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({**{field: row.get(field) for field in EXPORT_FIELDS if field != "outcome_json"},
+                             "outcome_json": json.dumps(row["outcome"], sort_keys=True, separators=(",", ":"))
+                             if row.get("outcome") is not None else "",
+                             **row["features"]})
+    metadata = {"schema_version": SCHEMA_VERSION, "modes": list(modes),
+                "start": utc_timestamp(start) if start is not None else None,
+                "end": utc_timestamp(end) if end is not None else None, "as_of": as_of,
+                "rows": len(rows), "requests": len({row["request_id"] for row in rows}),
+                "columns": columns, "csv_sha256": hashlib.sha256(destination.read_bytes()).hexdigest()}
+    _output(metadata, metadata_path)
+    return metadata
+
+
 def _serve(app, host, port):
     # Waitress is installed by requirements-monitoring.txt, including in the
     # production image. Flask's development server is never the default here.
@@ -262,6 +307,15 @@ def _parser():
     backup = commands.add_parser("backup")
     backup.add_argument("--db", type=Path, required=True)
     backup.add_argument("--output", type=Path, required=True)
+    export = commands.add_parser("export-labelled",
+                                 help="Labelled live predictions of a window as CSV plus metadata, for DVC")
+    export.add_argument("--db", type=Path, required=True, help="Use a backup copy, not the live ledger")
+    export.add_argument("--output", type=Path, required=True, help="New CSV path; <path>.meta.json is also written")
+    export.add_argument("--start", help="Inclusive UTC window start (ISO with offset)")
+    export.add_argument("--end", help="Exclusive UTC window end (ISO with offset)")
+    export.add_argument("--as-of", help="Only labels available by this time; default now")
+    export.add_argument("--mode", action="append", choices=MODES, dest="modes",
+                        help="Repeatable; default live and manual (sandbox rows are pruned after 24 h)")
     sink = commands.add_parser("sink", help="Local/private Alertmanager test receiver")
     sink.add_argument("--output", type=Path, required=True)
     sink.add_argument("--token-file", type=Path)
@@ -298,6 +352,9 @@ def main(argv=None):
         store = MonitoringStore(args.db)
         if args.command == "report":
             _output(report_for(store, mode=args.mode, **_options(args)), args.output)
+        elif args.command == "export-labelled":
+            _output(export_labelled(store, args.output, start=args.start, end=args.end, as_of=args.as_of,
+                                    modes=tuple(args.modes) if args.modes else EXPORT_MODES))
         elif args.command == "labels":
             if args.match_flight:
                 try:
