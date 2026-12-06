@@ -7,7 +7,7 @@ review by someone else, Conventional Commits). Do it when you need a reproducibl
 example before a retraining or once a week. One version can hold many days.
 
 Commands are for Git Bash or Linux. You need the university network or VPN, DVC set up as in
-[the setup guide](0_SETUP_AND_USAGE.md), and `jq`.
+[the setup guide](0_SETUP_AND_USAGE.md), and Python (the one in your DVC virtual environment is fine).
 
 ## 1. Check what is waiting on VM3
 
@@ -17,7 +17,8 @@ ssh laia-monitor 'ls -lh /srv/laia/rounds-exports/ | tail -20; tail -5 /var/log/
 
 Every day should have a `rounds-YYYY-MM-DD.csv.gz` and a `.csv.gz.meta.json`. A day missing here
 is a failed or skipped run: read the log, and backfill with `DAYS=<day>` while the ledger still
-has the rows (live rows are pruned after 30 days).
+has the rows (live rows are pruned after 30 days). The log file only exists after the first
+cron run, so `tail` fails until then.
 
 ## 2. Start a task branch from develop
 
@@ -39,16 +40,24 @@ Copy only days that are not already in `data/rounds/`. Never edit or rename a fi
 ## 4. Check the files before versioning them
 
 ```bash
-for f in data/rounds/*.csv.gz; do
-  expected=$(jq -r .sha256 "$f.meta.json"); actual=$(sha256sum "$f" | cut -d' ' -f1)
-  [ "$expected" = "$actual" ] || echo "HASH MISMATCH: $f"
-done
-jq -c '{day, rows, requests, as_of}' data/rounds/*.meta.json         # one line per day
+python -c "
+import datetime, glob, hashlib, json
+days = []
+for f in sorted(glob.glob('data/rounds/*.csv.gz')):
+    meta = json.load(open(f + '.meta.json'))
+    ok = hashlib.sha256(open(f, 'rb').read()).hexdigest() == meta['sha256']
+    days.append(datetime.date.fromisoformat(meta['day']))
+    print(meta['day'], 'rows', meta['rows'], 'requests', meta['requests'], 'as_of', meta['as_of'][:16], 'OK' if ok else 'HASH MISMATCH')
+gaps = [str(a + datetime.timedelta(days=1)) for a, b in zip(days, days[1:]) if (b - a).days != 1]
+print('missing days after:', gaps or 'none')
+"
 zcat data/rounds/rounds-2026-12-05.csv.gz | head -3                  # eyeball the columns
 ```
 
-Look for: no `HASH MISMATCH`, no day with `rows` 0 (unless nothing was sent that day), no gap in
-the list of days, and `as_of` at least 12 hours after the end of each day.
+Use `.venv/Scripts/python` (Git Bash on Windows) or `python` if it is on your path. It prints one
+line per day. Look for: no `HASH MISMATCH`, `missing days after: none`, no day with `rows` 0 (unless
+nothing was sent that day), about 48 requests of 1,000 rows on a normal day, and `as_of` at least
+12 hours after the end of each day.
 
 ## 5. Create the new data version
 
