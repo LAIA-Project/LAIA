@@ -673,7 +673,7 @@ class MonitoringStore:
                 f"SELECT * FROM requests WHERE {where} ORDER BY occurred_at, request_id", parameters)]
             observations = {row["request_id"]: row for row in requests}
             predictions = []
-            detail_fields = ", p.prediction_id, p.flight_identity, p.flight_key, l.outcome" if details else ""
+            detail_fields = ", p.prediction_id, p.row_index, p.flight_identity, p.flight_key, l.outcome" if details else ""
             order = " ORDER BY r.occurred_at, p.request_id, p.row_index" if details else ""
             for row in connection.execute(
                     "SELECT p.request_id, p.features, p.predicted_class, p.fallback, "
@@ -691,7 +691,8 @@ class MonitoringStore:
                 }
                 if details:
                     prediction.update(prediction_id=row["prediction_id"], request_id=observed["request_id"],
-                                      mode=observed["mode"],
+                                      source_request_id=observed["source_request_id"],
+                                      row_index=row["row_index"], mode=observed["mode"],
                                       flight_identity=json.loads(row["flight_identity"]) if row["flight_identity"] else None,
                                       flight_key=row["flight_key"],
                                       outcome=json.loads(row["outcome"]) if visible and row["outcome"] else None)

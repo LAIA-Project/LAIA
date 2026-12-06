@@ -1,5 +1,6 @@
 """Verify the labelled-predictions export that feeds DVC, using no project models."""
 import csv
+import gzip
 import hashlib
 import json
 
@@ -14,6 +15,8 @@ LATER = "2023-01-02T12:00:00Z"
 AS_OF = "2023-01-03T00:00:00Z"
 ROW = {"FL_DATE": "2023-01-01", "OP_UNIQUE_CARRIER": "AA", "ORIGIN": "JFK",
        "DEST": "LAX", "CRS_DEP_TIME": 800, "CRS_ELAPSED_TIME": 350, "DISTANCE": 2475}
+FLIGHT = {"FL_DATE": "2023-01-01", "OP_UNIQUE_CARRIER": "AA", "OP_CARRIER_FL_NUM": "7",
+          "ORIGIN": "JFK", "DEST": "LAX", "CRS_DEP_TIME": 800}
 
 
 def record(store, identity, **changes):
@@ -31,7 +34,8 @@ def label(identity, classification, available_at=LATER):
 @pytest.fixture
 def store(tmp_path):
     store = MonitoringStore(tmp_path / "ledger.sqlite3")
-    live = record(store, "live-1", mode="live")
+    live = record(store, "live-1", mode="live", source_request_id="evaluator-uuid-1",
+                  flight_identities=[FLIGHT, {**FLIGHT, "OP_CARRIER_FL_NUM": "8"}])
     sandbox = record(store, "sandbox-1", mode="sandbox")
     fallback = record(store, "live-2", mode="live", occurred_at="2023-01-01T13:00:00Z",
                       fallback=[True, False])
@@ -45,7 +49,8 @@ def store(tmp_path):
 
 
 def read(path):
-    with open(path, encoding="utf-8", newline="") as stream:
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -58,8 +63,17 @@ def test_export_keeps_only_labelled_live_rows_known_at_as_of(store, tmp_path):
     assert {row["mode"] for row in rows} == {"live"}
     assert rows[0]["OP_UNIQUE_CARRIER"] == "AA" and rows[0]["ORIGIN"] == "JFK"
     assert meta["rows"] == 2 and meta["requests"] == 2 and meta["modes"] == ["live", "manual"]
-    assert meta["csv_sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
+    assert meta["sha256"] == hashlib.sha256(output.read_bytes()).hexdigest() and meta["compressed"] is False
     assert json.loads((tmp_path / "round.csv.meta.json").read_text()) == meta
+
+
+def test_export_keeps_the_evaluator_request_id_row_position_and_flight_number(store, tmp_path):
+    export_labelled(store, tmp_path / "ids.csv", as_of=AS_OF, modes=("live",))
+    first, second = read(tmp_path / "ids.csv")
+    assert (first["source_request_id"], first["row_index"], first["OP_CARRIER_FL_NUM"]) == (
+        "evaluator-uuid-1", "0", "7")
+    assert (second["source_request_id"], second["row_index"]) == ("", "1")
+    assert second["request_id"] == "live-2" and second["OP_CARRIER_FL_NUM"] == ""
 
 
 def test_export_can_include_sandbox_and_respects_the_window(store, tmp_path):
@@ -84,9 +98,37 @@ def test_export_requires_timezone_aware_times(store, tmp_path):
         export_labelled(store, tmp_path / "bad.csv", as_of="2023-01-03T00:00:00")
 
 
-def test_command_line_exports_from_a_database_copy(store, tmp_path, capsys):
-    output = tmp_path / "cli.csv"
-    assert main(["export-labelled", "--db", str(store.path), "--output", str(output), "--as-of", AS_OF]) == 0
-    assert json.loads(capsys.readouterr().out)["rows"] == 2
-    assert len(read(output)) == 2
+def test_day_export_waits_for_late_labels_and_never_overlaps_other_days(store, tmp_path):
+    with pytest.raises(ValueError, match="may still be arriving.*2023-01-02T12:00:00.000000Z"):
+        export_labelled(store, tmp_path / "early.csv", day="2023-01-01", as_of="2023-01-02T11:59:59Z")
+    assert not (tmp_path / "early.csv").exists() and not (tmp_path / "early.csv.meta.json").exists()
+    done = export_labelled(store, tmp_path / "d1.csv", day="2023-01-01", as_of="2023-01-04T00:00:00Z")
+    assert done["rows"] == 3 and done["day"] == "2023-01-01"      # includes the label that arrived on Jan 4
+    assert done["start"] == "2023-01-01T00:00:00.000000Z" and done["end"] == "2023-01-02T00:00:00.000000Z"
+    # A later run for the same day gives the same rows; the next day has none of them.
+    again = export_labelled(store, tmp_path / "d1b.csv", day="2023-01-01", as_of="2023-01-09T00:00:00Z")
+    assert read(tmp_path / "d1.csv") == read(tmp_path / "d1b.csv") and again["rows"] == 3
+    assert export_labelled(store, tmp_path / "d2.csv", day="2023-01-02", as_of="2023-01-09T00:00:00Z")["rows"] == 0
+    with pytest.raises(ValueError, match="replaces"):
+        export_labelled(store, tmp_path / "bad.csv", day="2023-01-01", start=TIME, as_of="2023-01-09T00:00:00Z")
+
+
+def test_gzip_output_is_readable_and_byte_identical_between_runs(store, tmp_path):
+    first = export_labelled(store, tmp_path / "a.csv.gz", as_of=AS_OF)
+    second = export_labelled(store, tmp_path / "b.csv.gz", as_of=AS_OF)
+    assert (tmp_path / "a.csv.gz").read_bytes() == (tmp_path / "b.csv.gz").read_bytes()
+    assert first["compressed"] is True and first == second
+    assert first["sha256"] == hashlib.sha256((tmp_path / "a.csv.gz").read_bytes()).hexdigest()
+    plain = export_labelled(store, tmp_path / "a.csv", as_of=AS_OF)
+    assert read(tmp_path / "a.csv.gz") == read(tmp_path / "a.csv") and plain["rows"] == 2
+
+
+def test_command_line_exports_one_day_from_a_database_copy(store, tmp_path, capsys):
+    output = tmp_path / "cli.csv.gz"
+    assert main(["export-labelled", "--db", str(store.path), "--output", str(output),
+                 "--day", "2023-01-01", "--as-of", "2023-01-04T00:00:00Z"]) == 0
+    assert json.loads(capsys.readouterr().out)["rows"] == 3
+    assert len(read(output)) == 3
+    assert main(["export-labelled", "--db", str(store.path), "--output", str(tmp_path / "soon.csv"),
+                 "--day", "2023-01-01", "--as-of", "2023-01-02T00:00:00Z"]) != 0
     assert main(["export-labelled", "--db", str(tmp_path / "missing.db"), "--output", str(tmp_path / "x.csv")]) != 0

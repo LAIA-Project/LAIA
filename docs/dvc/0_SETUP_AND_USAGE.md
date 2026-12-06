@@ -118,46 +118,88 @@ the restart is needed so the service sees the group. Expect `laia-data` in the `
 
 The evaluator's requests and labels are kept only in the VM3 monitoring ledger, which prunes
 live rows after 30 days. The subcommand `export-labelled` writes the labelled, non-fallback
-live/manual predictions of a window as one deterministic CSV plus `<file>.meta.json`
-(window, `as_of`, row counts, columns, CSV SHA-256). Features are one column each; the BTS
-outcome is kept as `outcome_json`. Sandbox rows are excluded unless `--mode sandbox` is given.
+live/manual predictions of a window as one deterministic file plus `<file>.meta.json`
+(window, `as_of`, row counts, columns, SHA-256 of the stored bytes).
 
-Labels for the half-hourly stream arrive in a burst roughly every nine hours, so export
-after a burst (or daily) and always with an explicit `--as-of`.
+**Format** (checked against a real VM3 ledger on 2026-12-06): one row per prediction with
+`prediction_id`, `request_id` (our ID), `source_request_id` (the evaluator's UUID),
+`row_index`, `mode`, `occurred_at`, `model_version`, `config_sha256`, `predicted_class`, `label`,
+`label_available_at`, `flight_key`, `OP_CARRIER_FL_NUM`, `outcome_json` (the evaluator's 15 BTS
+outcome fields such as `ARR_DELAY` and `DEP_DELAY`, as JSON) and then one column per predictor
+(the 8 legal inputs). The outcome fields are known only after departure: use them to evaluate,
+never as features. Sandbox rows are excluded unless `--mode sandbox` is given.
+
+**One complete day per file.** `--day YYYY-MM-DD` selects a UTC day and refuses to run until
+`--as-of` is 12 hours after the day ends (the slowest live label seen took about 10.5 h).
+After that the day's file never changes and consecutive days never overlap, so DVC stores each
+row once. An output name ending in `.csv.gz` is written as deterministic gzip.
 
 ```bash
-# 1. VM3, writers are not stopped: take a consistent copy with the existing backup command
-#    (same pattern as docs/monitoring/5_V4_CUTOVER_CHECKLIST.md, with a fresh output name).
-sudo docker run --rm --user 10001:10001 --network none -v "$VOL":/state -v "$B":/backup   --entrypoint python <IMAGE_ID> -m scripts.monitoring.monitoring backup   --db /state/events.sqlite3 --output /backup/rounds-$(date -u +%Y%m%dT%H%M%SZ).sqlite3
-
-# 2. Laptop: copy the backup, export from the copy (the production image does not need rebuilding)
-scp <vm3>:/srv/laia/monitoring-backups/<dir>/rounds-<stamp>.sqlite3 .
-python -m scripts.monitoring.monitoring export-labelled --db rounds-<stamp>.sqlite3   --output data/rounds/rounds-<stamp>.csv --as-of 2026-12-06T18:00:00Z   --start 2026-12-01T00:00:00Z --end 2026-12-06T18:00:00Z
-
-# 3. Version it (first time creates data/rounds.dvc; later exports are new versions of it)
-dvc add data/rounds && dvc push data/rounds.dvc
-git add data/rounds.dvc && git commit -m "feat(dvc): add evaluator round export <stamp>"
+python -m scripts.monitoring.monitoring export-labelled --db <ledger-copy>.sqlite3 \
+  --day 2026-12-05 --as-of 2026-12-06T13:15:00Z --output data/rounds/rounds-2026-12-05.csv.gz
 ```
 
-Never run the export against the live ledger file, only against a backup copy. The CSV holds
-evaluator flight rows: it stays in the DVC store on VM1, not in Git, and the backup copy
-should be deleted from the laptop afterwards.
+Never run it against the live ledger file, only against a backup copy. The files hold evaluator
+flight rows: they go to the DVC store on VM1, not to Git.
+
+### Daily export on VM3 (cron)
+
+`deploy/monitoring/export-rounds.sh`, started by `deploy/monitoring/cron/laia-rounds-export` at
+13:15 UTC, copies the ledger once and writes `rounds-<day>.csv.gz` plus its `.meta.json` into
+`/srv/laia/rounds-exports/` for each of the last three days not exported yet (so a missed run
+heals itself). It never touches Git or DVC: registering files as a data version stays manual
+([guide](1_ROUNDS_VERSIONING_GUIDE.md)). The copy of the ledger is removed on exit, and the run
+stops if less than 2 GiB is free.
+
+One-time installation on VM3 (needs sudo; a production change):
+
+1. The monitoring image on VM3 must contain `export-labelled`. After this change is on `develop`,
+   build and load a new image with the procedure in
+   [the cutover checklist](../monitoring/5_V4_CUTOVER_CHECKLIST.md) (stages C and D) and put the
+   new `deploy/monitoring` bundle under `/opt/laia/monitoring/releases/` as in stage E, so that
+   `/opt/laia/monitoring/current/deploy/monitoring/export-rounds.sh` exists and is executable.
+2. Create `/etc/laia/config/rounds-export.env` (root, mode 0600):
+   ```
+   IMAGE=sha256:<id of the new monitoring image>
+   OUT_OWNER=<your VM user, so that you can scp the files>
+   ```
+3. Dry run for yesterday, then look at the result:
+   ```bash
+   sudo DAYS=$(date -u -d yesterday +%F) /opt/laia/monitoring/current/deploy/monitoring/export-rounds.sh
+   ls -lh /srv/laia/rounds-exports/ && cat /srv/laia/rounds-exports/*.meta.json | head -30
+   ```
+4. Install the cron job and check it the next day in `/var/log/laia-rounds-export.log`:
+   ```bash
+   sudo install -m 0644 -o root -g root /opt/laia/monitoring/current/deploy/monitoring/cron/laia-rounds-export /etc/cron.d/laia-rounds-export
+   ```
+
+The files are kept on VM3 until you have versioned them; nothing deletes them, so check the disk
+now and then. The size per day is unmeasured: the first dry run tells.
 
 ## Verification
 
-- Full test suite on this branch: 780 passed, 23 skipped (the skips need a Docker image),
+- Full test suite on this branch: 786 passed, 23 skipped (the skips need a Docker image),
   ruff and mypy clean; every `run` block of the Delivery workflow passes `bash -n`.
 - New tests: `tests/monitoring/test_monitoring_export.py` (window, labels known at `as_of`,
-  mode filter, determinism, no overwrite, command line), `tests/training/test_data_version_tag.py`
+  mode filter, evaluator request ID / row index / flight number, `--day` waiting for late
+  labels and not overlapping, deterministic gzip, command line),
+  `tests/deployment/test_export_rounds_cron.py` (script parses, isolation and cleanup,
+  cron runs daily as root after the 12 h label wait), `tests/training/test_data_version_tag.py`
   and `test_delivery_pulls_versioned_q4_through_dvc_and_fails_closed` in
   `tests/deployment/test_workflow_policies.py`.
+- The export format was derived from a real VM3 ledger copy (2026-12-06: 559,000 predictions,
+  label delay 1 h to 10.5 h) and the code was run on the repo's synthetic demo ledger.
 
 ## Not done yet
 
 - **The Delivery change has never run on VM1.** The runner setup above is not done, and
   actionlint (a CI step) could not be run locally. Run Delivery on a branch before relying on it.
-- **No real export exists.** The export was tested only on synthetic ledgers; nothing from VM3
-  has been exported or versioned, and no round data is in the DVC store.
+- **The cron job has never run.** `export-rounds.sh` was only syntax-checked and covered by
+  static tests; its Docker calls need the new monitoring image on VM3, which is not built or
+  loaded yet. Do the dry run in "Daily export on VM3" before installing the cron file.
+- **No real export exists.** `export-labelled` was run only on synthetic ledgers; nothing from
+  VM3 has been exported or versioned, and no round data is in the DVC store. The size per
+  exported day is unmeasured.
 - Storage is one directory on VM1; it is not backed up elsewhere.
 - `docs/usage/*` and the README still describe `download_bts` for acquiring development data;
   that remains the way to acquire new files, which are then versioned with `dvc add`.

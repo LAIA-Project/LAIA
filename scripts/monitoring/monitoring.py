@@ -1,9 +1,11 @@
 """Operate flight monitoring locally or in an isolated production service."""
 import argparse
 import csv
-from contextlib import nullcontext
-from datetime import datetime, timezone
+from contextlib import ExitStack, nullcontext
+from datetime import datetime, timedelta, timezone
+import gzip
 import hashlib
+import io
 from itertools import chain
 import json
 import os
@@ -197,45 +199,72 @@ def demo(output):
 
 
 EXPORT_MODES = ("live", "manual")
-EXPORT_FIELDS = ("prediction_id", "request_id", "mode", "occurred_at", "model_version", "config_sha256",
-                 "predicted_class", "label", "label_available_at", "flight_key", "outcome_json")
+EXPORT_FIELDS = ("prediction_id", "request_id", "source_request_id", "row_index", "mode", "occurred_at",
+                 "model_version", "config_sha256", "predicted_class", "label", "label_available_at",
+                 "flight_key", "OP_CARRIER_FL_NUM", "outcome_json")
+# The slowest live label seen on VM3 took about 10.5 h. Waiting 12 h after a day ends means every
+# row of that day is labelled, so the exported file never changes afterwards.
+LABEL_WAIT = timedelta(hours=12)
 
 
-def export_labelled(store, output, *, start=None, end=None, as_of=None, modes=EXPORT_MODES):
-    """Write the labelled, non-fallback predictions of a window as one deterministic CSV.
+def export_labelled(store, output, *, start=None, end=None, as_of=None, modes=EXPORT_MODES, day=None):
+    """Write the labelled, non-fallback predictions of a window as one deterministic file.
 
-    Only labels already available at `as_of` are exported. Rows are ordered by request time,
-    request and row position, so the same window and `as_of` always give identical bytes.
-    A `<output>.meta.json` file records the window and the CSV hash; both files are meant to be
-    versioned with DVC, because the ledger prunes live rows after 30 days.
+    `day` (YYYY-MM-DD, UTC) selects one complete day and refuses to run until its labels have had
+    time to arrive, so consecutive days never overlap and a day is exported only once. Only labels
+    already available at `as_of` are exported. Rows are ordered by request time, request and row
+    position, so the same window and `as_of` always give identical bytes. An output name ending
+    in `.gz` is written as deterministic gzip. A `<output>.meta.json` file records the window and
+    the file hash; both are meant to be versioned with DVC, because the ledger prunes live rows
+    after 30 days.
     """
     destination = Path(output)
     metadata_path = destination.with_name(destination.name + ".meta.json")
     if destination.exists() or metadata_path.exists():
         raise ValueError("Export output already exists")
+    if day is not None:
+        if start is not None or end is not None:
+            raise ValueError("--day replaces --start and --end")
+        first = datetime.fromisoformat(day).replace(tzinfo=timezone.utc)
+        start, end = first, first + timedelta(days=1)
     as_of = utc_timestamp(as_of if as_of is not None else datetime.now(timezone.utc))
+    if day is not None:
+        ready = end + LABEL_WAIT
+        if datetime.fromisoformat(as_of.replace("Z", "+00:00")) < ready:
+            raise ValueError(f"Labels for {day} may still be arriving; export with as-of at or after "
+                             f"{utc_timestamp(ready)}")
     rows = []
     for mode in modes:
         snapshot = store.snapshot(start=start, end=end, as_of=as_of, mode=mode)
         rows.extend(row for row in snapshot["predictions"] if row["label"] is not None and not row["fallback"])
-    # Stable sort: snapshot order already keeps row positions inside a request.
-    rows.sort(key=lambda row: (row["occurred_at"], row["request_id"]))
+    rows.sort(key=lambda row: (row["occurred_at"], row["request_id"], row["row_index"]))
     features = sorted({name for row in rows for name in row["features"]})
     columns = [*EXPORT_FIELDS, *features]
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with destination.open("x", encoding="utf-8", newline="") as stream:
+    compressed = destination.suffix == ".gz"
+    with ExitStack() as stack:
+        raw = stack.enter_context(destination.open("xb"))
+        # mtime=0 and no stored file name keep the gzip bytes identical between runs.
+        binary = (stack.enter_context(gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0))
+                  if compressed else raw)
+        stream = stack.enter_context(io.TextIOWrapper(binary, encoding="utf-8", newline=""))
         writer = csv.DictWriter(stream, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         for row in rows:
-            writer.writerow({**{field: row.get(field) for field in EXPORT_FIELDS if field != "outcome_json"},
-                             "outcome_json": json.dumps(row["outcome"], sort_keys=True, separators=(",", ":"))
-                             if row.get("outcome") is not None else "",
-                             **row["features"]})
-    metadata = {"schema_version": SCHEMA_VERSION, "modes": list(modes),
+            identity = row.get("flight_identity") or {}
+            writer.writerow({
+                **{field: row.get(field) for field in EXPORT_FIELDS
+                   if field not in ("outcome_json", "OP_CARRIER_FL_NUM")},
+                "OP_CARRIER_FL_NUM": identity.get("OP_CARRIER_FL_NUM"),
+                "outcome_json": json.dumps(row["outcome"], sort_keys=True, separators=(",", ":"))
+                if row.get("outcome") is not None else "",
+                **row["features"]})
+    metadata = {"schema_version": SCHEMA_VERSION, "modes": list(modes), "day": day,
                 "start": utc_timestamp(start) if start is not None else None,
                 "end": utc_timestamp(end) if end is not None else None, "as_of": as_of,
                 "rows": len(rows), "requests": len({row["request_id"] for row in rows}),
-                "columns": columns, "csv_sha256": hashlib.sha256(destination.read_bytes()).hexdigest()}
+                "columns": columns, "compressed": compressed,
+                "sha256": hashlib.sha256(destination.read_bytes()).hexdigest()}
     _output(metadata, metadata_path)
     return metadata
 
@@ -310,7 +339,9 @@ def _parser():
     export = commands.add_parser("export-labelled",
                                  help="Labelled live predictions of a window as CSV plus metadata, for DVC")
     export.add_argument("--db", type=Path, required=True, help="Use a backup copy, not the live ledger")
-    export.add_argument("--output", type=Path, required=True, help="New CSV path; <path>.meta.json is also written")
+    export.add_argument("--output", type=Path, required=True,
+                        help="New file path (.csv.gz for gzip); <path>.meta.json is also written")
+    export.add_argument("--day", help="One complete UTC day, YYYY-MM-DD; needs --as-of 12 h after it ends")
     export.add_argument("--start", help="Inclusive UTC window start (ISO with offset)")
     export.add_argument("--end", help="Exclusive UTC window end (ISO with offset)")
     export.add_argument("--as-of", help="Only labels available by this time; default now")
@@ -354,7 +385,7 @@ def main(argv=None):
             _output(report_for(store, mode=args.mode, **_options(args)), args.output)
         elif args.command == "export-labelled":
             _output(export_labelled(store, args.output, start=args.start, end=args.end, as_of=args.as_of,
-                                    modes=tuple(args.modes) if args.modes else EXPORT_MODES))
+                                    modes=tuple(args.modes) if args.modes else EXPORT_MODES, day=args.day))
         elif args.command == "labels":
             if args.match_flight:
                 try:

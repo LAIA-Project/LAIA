@@ -1,0 +1,6 @@
+# Install on VM3 as /etc/cron.d/laia-rounds-export (root-owned, mode 0644, no dot in the name).
+# 13:15 UTC is more than 12 h after midnight, so the previous UTC day has had time to receive
+# all its labels (the export refuses earlier).
+SHELL=/bin/bash
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+15 13 * * * root /opt/laia/monitoring/current/deploy/monitoring/export-rounds.sh >> /var/log/laia-rounds-export.log 2>&1
