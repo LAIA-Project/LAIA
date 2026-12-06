@@ -4,7 +4,14 @@ __pycache__/
 .venv/
 
 # Full BTS snapshots and generated experiments are local assets, not Git data.
-/data/
+# Raw data is versioned by DVC: each output folder is ignored by name and only the *.dvc
+# pointers are tracked. Do not use negated (!) patterns under data/: they stop DVC from finding
+# the pointers, so plain `dvc status` and `dvc pull` report nothing.
+/data/raw/bts/
+/data/raw/bts_q4/
+/data/rounds/
+/data/**/*.zip
+/data/**/*.sqlite3
 /artifacts/
 **/.ipynb_checkpoints/
 .laia-venv/
