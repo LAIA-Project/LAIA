@@ -612,3 +612,16 @@ Added REFRESH_2026-11-09.md, November9 daily journal and snapshots/2026-11-09-me
 ## LNCS intermediate report — 2026-11-09T01:36:36.319330+00:00 — jnmonsanto
 
 New report context docs/report/: intermediate-report.tex, intermediate-report.pdf(26pages), overleaf-report.zip(main.tex+unmodified installedllncs.cls+instructions), README.md and source-manifest.tsv. New scoped checkpoint snapshots/2026-11-09-lncs-report-files.tsv. No external figures required; diagrams vector TikZ, bibliography embedded.
+
+
+## 2026-12-03T21:09:49.211722+00:00 additional safe-inspection evidence — José Nuno Monsanto
+
+- snapshots/2026-12-03-model-static-inspection.json: all10current models parsed to EOF, full decoded numeric arrays, references, ranges and manifest checks; no executable code.
+- snapshots/2026-12-03-retired-model-static-inspection.json: both historical model pickle versions parsed to EOF as inert data.
+- snapshots/2026-12-03-git-static-inspection.json: every81physical .git file and1384stored object, all392index entries and60cache-tree records, complete pack/loose-object structural/checksum coverage; credential content not duplicated.
+
+Earlier outside-docs-reading.tsv retains its original partial-binary classification as historical evidence; these later records supersede it for static artifact inspection, without rewriting the prior snapshot. Actions/provenance: interactions/2026-12-03.md BINARY-GIT-01 onward.
+
+## 2026-12-03 current-state review continuation — José Nuno Monsanto
+
+Reused the verified same-day full-read records for current memory and documentation and the 180-file outside-docs project-text coverage; see `interactions/2026-12-03.md` and the dated coverage manifests. The live checkout recheck at 22:31Z found only memory documents/snapshots modified or untracked, no staged paths, and no special index flags. No new project-content coverage claim is made for historical Git revisions, which were explicitly out of scope. Current Git details are in `REPOSITORY_STATE.md`; this continuation and its precise evidence boundary are in the daily interaction log.

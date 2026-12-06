@@ -302,3 +302,12 @@ Branch `feat/leaderboard-contract` (uncommitted at recording time, base `9088ba1
 - VM2 unchanged: old shipper image and v3 spool; shipper reported `checkpoint 74`, `pending_count 0`. Delivery from the v3 shipper to the v4 central service is not yet observed (no new events). VM2 cutover (checklist stage F) waits for the finalist bundle, a successful Staging run and PR #38.
 - Until VM2 is cut over, the production API is the old v3 contract and rejects leaderboard requests that carry `request_id`/`mode` with 400.
 - The architecture gap in M11 (no automated monitoring image build/publish) remains open; a separate task was proposed.
+## 2026-12-03 source-reading observations — José Nuno Monsanto
+
+Unfixed observations from complete source/configuration reading (not runtime validation):
+
+- deploy/monitoring/grafana/dashboards/flight-monitoring.json describes a seven-day model window, whereas laia_flights/monitoring/service.py defaults to three days. Its report-age description says normally under 30 seconds although the default refresh is 60 seconds.
+- Dashboard subgroup descriptions claim insufficient-support metrics are hidden; report/service code and tests/monitoring/test_monitoring_report.py instead expose metrics for labelled groups while gating alerts by support. CPU panel legend includes mountpoint although its CPU series lacks that label.
+- Legacy scripts/training/delivery.py preflight requires Q4 configuration but its CLI rejects Q4; current workflow invokes frozen_delivery instead. No fix or test execution authorized by the reading request.
+
+Evidence/coverage: interactions/2026-12-03.md SOURCE entries and snapshots/2026-12-03-outside-docs-reading.tsv. Binary artifacts are hash-verified/static-prefix-inspected only; do not describe them as fully interpreted or evaluated.

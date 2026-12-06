@@ -1,5 +1,14 @@
 # Current project state
 
+## Local sync checkpoint — 2026-12-06 — jnmonsanto
+
+Fetched `origin`, fast-forwarded local `main` to `b341b4c`, and created local
+`feat/model-training-configuration` at `origin/develop` (`2993b54`). The fetched
+commits changed no files compared with the prior local HEAD. Pre-existing
+uncommitted documentation records remain in the worktree. This is a local Git
+observation, not evidence of deployment or newly implemented training work.
+See the [interaction record](interactions/2026-12-06.md).
+
 ## v4 monitoring cutover progress — 2026-11-25 — brunodu
 
 VM3 runs the v4 central monitoring service from release `20261125-ccb85f0` with
@@ -843,3 +852,22 @@ Created26-page A4LNCS intermediate report under docs/report/ from current README
 2026-11-24T22:18:29.3047563+00:00 — dtoandre. Configuração única em configs/training/notebook.json (models, features.source_sets, validation.seeds); manifesto verificado no PR e na VM1. Q4 real exclusivo da VM1 após successful push CI em develop. MLflow com execução por família, métricas por seed, configuração e registo do vencedor. README atualizado. Suite final 757 pass/23 skips/3 avisos, validação sintética do notebook e tracking real em armazenamento temporário. Ainda sem confirmação nas VMs e sem publicação.
 2026-11-24T22:35:11.3272722+00:00 — dtoandre aprovou o commit e push com todos os 30 caminhos, incluindo a nota vazia. Resultados pendentes no cutoff.
 2026-11-24T22:42:55.1960835+00:00 — dtoandre. Reconciliação local: pipeline multi-seed do notebook e Q4 na VM coexistem com contrato leaderboard (fallback por linha e callback /labels). Ainda sem publicação desta integração.
+
+## 2026-12-03 reading checkpoint — José Nuno Monsanto
+
+Completed sequential project-text familiarization outside docs: 170 text files, including all 48 files under tests, all notebook text/stored outputs/metadata and 15 decoded plots. Coverage details and read ranges are in interactions/2026-12-03.md (SOURCE entries); the file/hash checkpoint is snapshots/2026-12-03-outside-docs-reading.tsv. Ten finalist blobs (424231 bytes) were byte-read and SHA256-verified; static pickle inspection reached joblib raw-array blocks, so their contents are **not claimed fully interpreted**. No deserialization or application/test execution occurred. The 72 internal .git files were excluded from project-content reading. Empty .agents/.aws/.codex directories and absence of symlinks verified.
+
+Live local Git at this boundary: main tracks origin/main, HEAD 223b1a7b63f4698f396ca0635a7a8435ce70c7e2; tracked/staged source unchanged, all 392 tracked index flags H. Local memory updates remain uncommitted. No fetch, remote verification, commit, push or deployment performed. Existing source now implements flight inference/training/monitoring; older scaffold descriptions in AGENTS are historical. The current Delivery workflow evaluates frozen notebook finalists on Q4 and packages exact selected seed bytes; this reading does not establish current deployed state or fresh test results.
+
+
+## 2026-12-03T21:09:49.211722+00:00 remaining-binary/Git inspection — José Nuno Monsanto
+
+Supersedes the preceding partial binary/Git coverage limitation for **safe static inspection**. All ten current finalist artifacts (424231 bytes) fully parsed through exact EOF by a temporary inert symbolic opcode inspector; all 60 raw arrays decoded, no external constructor/reducer invoked. Embedded configs/seeds/fingerprints match the manifest; numeric values finite; all five trees have valid connected acyclic child references and depth 8. Two retired historical model pickles also fully inert-parsed (eight arrays). No model loaded or executed.
+
+Every current physical .git file (81 files, 7683036 bytes) byte-read and accounted, including all 51 loose objects, pack/idx/reverse-index, full text of 14 sample hooks, refs/reflogs/config and working index. All 1384 available objects, including unreachable, consumed and checked: 89 commits, 461 trees, 834 blobs. All 1333 packed entries CRC/zlib/length and pack/index/reverse-index checks pass; all 392 working-index entries and 60 cache-tree entries decoded. git fsck --full --strict --no-reflogs and verify-pack pass; eight dangling trees preserved. All 17 binary Git blobs accounted; historical PDFs/ZIP are exact current-doc matches. Credential-note content and reflog emails protected from outputs/records.
+
+Evidence: snapshots/2026-12-03-model-static-inspection.json, snapshots/2026-12-03-retired-model-static-inspection.json and snapshots/2026-12-03-git-static-inspection.json; actions in interactions/2026-12-03.md BINARY-GIT entries. Static byte/structure coverage is distinct from manual line-by-line rereading of every historical source revision, runtime testing and live remote verification. No source changes, tests, network, hooks, model execution, commit or push. Prior 180-file outside-docs checkpoint unchanged.
+
+## 2026-12-03T22:31:21+00:00 current-state review continuation — José Nuno Monsanto
+
+Reused the same-day full-reading and coverage evidence recorded in `interactions/2026-12-03.md` and the dated snapshots: onboarding and memory records, current documentation, and the 180-file outside-docs project-text review. The current daily log was read through line 1709 before this continuation. No historical Git revision was read for this review. A fresh read-only Git check confirmed `main`/`origin/main` at `223b1a7b63f4698f396ca0635a7a8435ce70c7e2`, no staged paths, and no non-`H` index flags. Current dirty/untracked paths are memory records and snapshots only; no source, configuration, workflow, script or test path changed. No deployment, remote state or test/build/training result was newly verified. Detailed status: `REPOSITORY_STATE.md`; interaction evidence and coverage boundary: `interactions/2026-12-03.md`.

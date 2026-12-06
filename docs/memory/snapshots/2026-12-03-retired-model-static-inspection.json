@@ -1,0 +1,926 @@
+{
+  "requester": "José Nuno Monsanto",
+  "method": "Entire historical model payloads parsed as inert symbolic data; no reducer or model code invoked",
+  "models": [
+    {
+      "oid": "279ff2006f6404dbc9571bc2f5fde0c8cc0cfd58",
+      "bytes": 991,
+      "opcodes": {
+        "PROTO": 1,
+        "FRAME": 5,
+        "SHORT_BINUNICODE": 42,
+        "MEMOIZE": 69,
+        "STACK_GLOBAL": 4,
+        "EMPTY_TUPLE": 5,
+        "NEWOBJ": 5,
+        "EMPTY_DICT": 5,
+        "MARK": 8,
+        "NEWFALSE": 5,
+        "BINFLOAT": 2,
+        "NEWTRUE": 8,
+        "BININT1": 19,
+        "NONE": 13,
+        "TUPLE1": 3,
+        "BINGET": 34,
+        "TUPLE3": 3,
+        "REDUCE": 3,
+        "BININT": 6,
+        "TUPLE": 3,
+        "BUILD": 8,
+        "SETITEMS": 5,
+        "TUPLE2": 1,
+        "STOP": 1
+      },
+      "strings": [
+        "1.7.2",
+        "<",
+        "C",
+        "LogisticRegression",
+        "NumpyArrayWrapper",
+        "_sklearn_version",
+        "allow_mmap",
+        "class_weight",
+        "classes_",
+        "coef_",
+        "deprecated",
+        "dtype",
+        "dual",
+        "f8",
+        "fit_intercept",
+        "i4",
+        "i8",
+        "intercept_",
+        "intercept_scaling",
+        "joblib.numpy_pickle",
+        "l1_ratio",
+        "l2",
+        "lbfgs",
+        "max_iter",
+        "multi_class",
+        "n_features_in_",
+        "n_iter_",
+        "n_jobs",
+        "ndarray",
+        "numpy",
+        "numpy_array_alignment_bytes",
+        "order",
+        "penalty",
+        "random_state",
+        "shape",
+        "sklearn.linear_model._logistic",
+        "solver",
+        "subclass",
+        "tol",
+        "verbose",
+        "warm_start"
+      ],
+      "references": [
+        "joblib.numpy_pickle.NumpyArrayWrapper",
+        "numpy.dtype",
+        "numpy.ndarray",
+        "sklearn.linear_model._logistic.LogisticRegression"
+      ],
+      "arrays": [
+        {
+          "offset": 537,
+          "shape": [
+            3
+          ],
+          "order": "C",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "i8",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 3,
+          "padding_bytes": 6,
+          "bytes": 24,
+          "sha256": "ab25350e3e65efebe24584461683ecda68725576e825e550038b90e7b1479946",
+          "minimum": 0,
+          "maximum": 2,
+          "nonfinite": 0,
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "end": 568
+        },
+        {
+          "offset": 656,
+          "shape": [
+            1
+          ],
+          "order": "C",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "i4",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 1,
+          "padding_bytes": 15,
+          "bytes": 4,
+          "sha256": "cb4b9dbbeb77704337f1b45fd423801e5df7d62212f235c0529a39f766586a7f",
+          "minimum": 111,
+          "maximum": 111,
+          "nonfinite": 0,
+          "values": [
+            111
+          ],
+          "end": 676
+        },
+        {
+          "offset": 764,
+          "shape": [
+            3,
+            4
+          ],
+          "order": "C",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "f8",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 12,
+          "padding_bytes": 3,
+          "bytes": 96,
+          "sha256": "1fdc09553cbe2589c1af033bc455f854a0620457eae5a18e33958110486d7a4f",
+          "minimum": -2.516037199666637,
+          "maximum": 2.7230572136182967,
+          "nonfinite": 0,
+          "values": [
+            -0.4241593764724635,
+            0.9663348466673634,
+            -2.516037199666637,
+            -1.0820524533052984,
+            0.5346410915679208,
+            -0.3203970572016162,
+            -0.2070200139516686,
+            -0.9432489854841273,
+            -0.11048171509544776,
+            -0.6459377894657373,
+            2.7230572136182967,
+            2.025301438789416
+          ],
+          "end": 864
+        },
+        {
+          "offset": 921,
+          "shape": [
+            3
+          ],
+          "order": "C",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "f8",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 3,
+          "padding_bytes": 6,
+          "bytes": 24,
+          "sha256": "ef3d93af4fbf23860325e4808818dc8da7d61ef59c5a6b16ce4810b5b63bcb5f",
+          "minimum": -12.089491595297252,
+          "maximum": 9.85533211540977,
+          "nonfinite": 0,
+          "values": [
+            9.85533211540977,
+            2.234159479887914,
+            -12.089491595297252
+          ],
+          "end": 952
+        }
+      ],
+      "root": {
+        "reference": "sklearn.linear_model._logistic.LogisticRegression",
+        "args": [],
+        "state": {
+          "penalty": "l2",
+          "dual": false,
+          "tol": 0.0001,
+          "C": 1.0,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "class_weight": null,
+          "random_state": null,
+          "solver": "lbfgs",
+          "max_iter": 200,
+          "multi_class": "deprecated",
+          "verbose": 0,
+          "warm_start": false,
+          "n_jobs": null,
+          "l1_ratio": null,
+          "n_features_in_": 4,
+          "classes_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                3
+              ],
+              "i8"
+            ],
+            "state": {
+              "offset": 537,
+              "shape": [
+                3
+              ],
+              "order": "C",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "i8",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 3,
+              "padding_bytes": 6,
+              "bytes": 24,
+              "sha256": "ab25350e3e65efebe24584461683ecda68725576e825e550038b90e7b1479946",
+              "minimum": 0,
+              "maximum": 2,
+              "nonfinite": 0,
+              "values": [
+                0,
+                1,
+                2
+              ],
+              "end": 568
+            }
+          },
+          "n_iter_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                1
+              ],
+              "i4"
+            ],
+            "state": {
+              "offset": 656,
+              "shape": [
+                1
+              ],
+              "order": "C",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "i4",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 1,
+              "padding_bytes": 15,
+              "bytes": 4,
+              "sha256": "cb4b9dbbeb77704337f1b45fd423801e5df7d62212f235c0529a39f766586a7f",
+              "minimum": 111,
+              "maximum": 111,
+              "nonfinite": 0,
+              "values": [
+                111
+              ],
+              "end": 676
+            }
+          },
+          "coef_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                3,
+                4
+              ],
+              "f8"
+            ],
+            "state": {
+              "offset": 764,
+              "shape": [
+                3,
+                4
+              ],
+              "order": "C",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "f8",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 12,
+              "padding_bytes": 3,
+              "bytes": 96,
+              "sha256": "1fdc09553cbe2589c1af033bc455f854a0620457eae5a18e33958110486d7a4f",
+              "minimum": -2.516037199666637,
+              "maximum": 2.7230572136182967,
+              "nonfinite": 0,
+              "values": [
+                -0.4241593764724635,
+                0.9663348466673634,
+                -2.516037199666637,
+                -1.0820524533052984,
+                0.5346410915679208,
+                -0.3203970572016162,
+                -0.2070200139516686,
+                -0.9432489854841273,
+                -0.11048171509544776,
+                -0.6459377894657373,
+                2.7230572136182967,
+                2.025301438789416
+              ],
+              "end": 864
+            }
+          },
+          "intercept_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                3
+              ],
+              "f8"
+            ],
+            "state": {
+              "offset": 921,
+              "shape": [
+                3
+              ],
+              "order": "C",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "f8",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 3,
+              "padding_bytes": 6,
+              "bytes": 24,
+              "sha256": "ef3d93af4fbf23860325e4808818dc8da7d61ef59c5a6b16ce4810b5b63bcb5f",
+              "minimum": -12.089491595297252,
+              "maximum": 9.85533211540977,
+              "nonfinite": 0,
+              "values": [
+                9.85533211540977,
+                2.234159479887914,
+                -12.089491595297252
+              ],
+              "end": 952
+            }
+          },
+          "_sklearn_version": "1.7.2"
+        }
+      }
+    },
+    {
+      "oid": "76ea43709b9c77c1002f49c5967e43a10b202276",
+      "bytes": 975,
+      "opcodes": {
+        "PROTO": 1,
+        "FRAME": 5,
+        "SHORT_BINUNICODE": 41,
+        "MEMOIZE": 68,
+        "STACK_GLOBAL": 4,
+        "EMPTY_TUPLE": 5,
+        "NEWOBJ": 5,
+        "EMPTY_DICT": 5,
+        "MARK": 8,
+        "BINFLOAT": 3,
+        "NEWFALSE": 5,
+        "NEWTRUE": 8,
+        "BININT1": 19,
+        "NONE": 12,
+        "TUPLE1": 3,
+        "BINGET": 33,
+        "TUPLE3": 3,
+        "REDUCE": 3,
+        "BININT": 6,
+        "TUPLE": 3,
+        "BUILD": 8,
+        "SETITEMS": 5,
+        "TUPLE2": 1,
+        "STOP": 1
+      },
+      "strings": [
+        "1.9.1",
+        "<",
+        "C",
+        "F",
+        "LogisticRegression",
+        "NumpyArrayWrapper",
+        "_sklearn_version",
+        "allow_mmap",
+        "class_weight",
+        "classes_",
+        "coef_",
+        "deprecated",
+        "dtype",
+        "dual",
+        "f8",
+        "fit_intercept",
+        "i4",
+        "i8",
+        "intercept_",
+        "intercept_scaling",
+        "joblib.numpy_pickle",
+        "l1_ratio",
+        "lbfgs",
+        "max_iter",
+        "n_features_in_",
+        "n_iter_",
+        "n_jobs",
+        "ndarray",
+        "numpy",
+        "numpy_array_alignment_bytes",
+        "order",
+        "penalty",
+        "random_state",
+        "shape",
+        "sklearn.linear_model._logistic",
+        "solver",
+        "subclass",
+        "tol",
+        "verbose",
+        "warm_start"
+      ],
+      "references": [
+        "joblib.numpy_pickle.NumpyArrayWrapper",
+        "numpy.dtype",
+        "numpy.ndarray",
+        "sklearn.linear_model._logistic.LogisticRegression"
+      ],
+      "arrays": [
+        {
+          "offset": 526,
+          "shape": [
+            3
+          ],
+          "order": "C",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "i8",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 3,
+          "padding_bytes": 1,
+          "bytes": 24,
+          "sha256": "ab25350e3e65efebe24584461683ecda68725576e825e550038b90e7b1479946",
+          "minimum": 0,
+          "maximum": 2,
+          "nonfinite": 0,
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "end": 552
+        },
+        {
+          "offset": 640,
+          "shape": [
+            1
+          ],
+          "order": "C",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "i4",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 1,
+          "padding_bytes": 15,
+          "bytes": 4,
+          "sha256": "3f56473d402a3176f3cb8bbe1a85ae9805d876cb1a8398188774c6afc929cb8b",
+          "minimum": 110,
+          "maximum": 110,
+          "nonfinite": 0,
+          "values": [
+            110
+          ],
+          "end": 660
+        },
+        {
+          "offset": 750,
+          "shape": [
+            3,
+            4
+          ],
+          "order": "F",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "f8",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 12,
+          "padding_bytes": 1,
+          "bytes": 96,
+          "sha256": "aa890d24d3fe035d9fb62bee1f6aaabbea47a23c69e1d07353d3d6521f504781",
+          "minimum": -2.515364869140507,
+          "maximum": 2.722400734307051,
+          "nonfinite": 0,
+          "values": [
+            -0.42483619824342383,
+            0.5351244819808799,
+            -0.11028828373744512,
+            0.9674161518732904,
+            -0.32086870511831334,
+            -0.6465474467549713,
+            -2.515364869140507,
+            -0.20703586516653272,
+            2.722400734307051,
+            -1.0823571370266478,
+            -0.9431528181621606,
+            2.025509955188826
+          ],
+          "end": 848
+        },
+        {
+          "offset": 905,
+          "shape": [
+            3
+          ],
+          "order": "C",
+          "dtype": {
+            "reference": "numpy.dtype",
+            "args": [
+              "f8",
+              false,
+              true
+            ],
+            "state": [
+              3,
+              "<",
+              null,
+              null,
+              null,
+              -1,
+              -1,
+              0
+            ]
+          },
+          "elements": 3,
+          "padding_bytes": 6,
+          "bytes": 24,
+          "sha256": "620e3cb00b306ee3f428f76c80b3a7892dca3b939afcb8db86ad5ae2d8b183ba",
+          "minimum": -12.086179789022095,
+          "maximum": 9.853931855200816,
+          "nonfinite": 0,
+          "values": [
+            9.853931855200816,
+            2.232247933820715,
+            -12.086179789022095
+          ],
+          "end": 936
+        }
+      ],
+      "root": {
+        "reference": "sklearn.linear_model._logistic.LogisticRegression",
+        "args": [],
+        "state": {
+          "penalty": "deprecated",
+          "C": 1.0,
+          "l1_ratio": 0.0,
+          "dual": false,
+          "tol": 0.0001,
+          "fit_intercept": true,
+          "intercept_scaling": 1,
+          "class_weight": null,
+          "random_state": null,
+          "solver": "lbfgs",
+          "max_iter": 200,
+          "verbose": 0,
+          "warm_start": false,
+          "n_jobs": null,
+          "n_features_in_": 4,
+          "classes_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                3
+              ],
+              "i8"
+            ],
+            "state": {
+              "offset": 526,
+              "shape": [
+                3
+              ],
+              "order": "C",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "i8",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 3,
+              "padding_bytes": 1,
+              "bytes": 24,
+              "sha256": "ab25350e3e65efebe24584461683ecda68725576e825e550038b90e7b1479946",
+              "minimum": 0,
+              "maximum": 2,
+              "nonfinite": 0,
+              "values": [
+                0,
+                1,
+                2
+              ],
+              "end": 552
+            }
+          },
+          "n_iter_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                1
+              ],
+              "i4"
+            ],
+            "state": {
+              "offset": 640,
+              "shape": [
+                1
+              ],
+              "order": "C",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "i4",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 1,
+              "padding_bytes": 15,
+              "bytes": 4,
+              "sha256": "3f56473d402a3176f3cb8bbe1a85ae9805d876cb1a8398188774c6afc929cb8b",
+              "minimum": 110,
+              "maximum": 110,
+              "nonfinite": 0,
+              "values": [
+                110
+              ],
+              "end": 660
+            }
+          },
+          "coef_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                3,
+                4
+              ],
+              "f8"
+            ],
+            "state": {
+              "offset": 750,
+              "shape": [
+                3,
+                4
+              ],
+              "order": "F",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "f8",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 12,
+              "padding_bytes": 1,
+              "bytes": 96,
+              "sha256": "aa890d24d3fe035d9fb62bee1f6aaabbea47a23c69e1d07353d3d6521f504781",
+              "minimum": -2.515364869140507,
+              "maximum": 2.722400734307051,
+              "nonfinite": 0,
+              "values": [
+                -0.42483619824342383,
+                0.5351244819808799,
+                -0.11028828373744512,
+                0.9674161518732904,
+                -0.32086870511831334,
+                -0.6465474467549713,
+                -2.515364869140507,
+                -0.20703586516653272,
+                2.722400734307051,
+                -1.0823571370266478,
+                -0.9431528181621606,
+                2.025509955188826
+              ],
+              "end": 848
+            }
+          },
+          "intercept_": {
+            "reference": "inert.numpy.array",
+            "args": [
+              [
+                3
+              ],
+              "f8"
+            ],
+            "state": {
+              "offset": 905,
+              "shape": [
+                3
+              ],
+              "order": "C",
+              "dtype": {
+                "reference": "numpy.dtype",
+                "args": [
+                  "f8",
+                  false,
+                  true
+                ],
+                "state": [
+                  3,
+                  "<",
+                  null,
+                  null,
+                  null,
+                  -1,
+                  -1,
+                  0
+                ]
+              },
+              "elements": 3,
+              "padding_bytes": 6,
+              "bytes": 24,
+              "sha256": "620e3cb00b306ee3f428f76c80b3a7892dca3b939afcb8db86ad5ae2d8b183ba",
+              "minimum": -12.086179789022095,
+              "maximum": 9.853931855200816,
+              "nonfinite": 0,
+              "values": [
+                9.853931855200816,
+                2.232247933820715,
+                -12.086179789022095
+              ],
+              "end": 936
+            }
+          },
+          "_sklearn_version": "1.9.1"
+        }
+      }
+    }
+  ]
+}

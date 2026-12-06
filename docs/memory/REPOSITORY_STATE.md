@@ -1,5 +1,16 @@
 # Repository and monitoring snapshot
 
+## Sync checkpoint — 2026-12-06T13:51:18+00:00 — jnmonsanto
+
+Fetched `origin`; local `main` fast-forwarded from `223b1a7` to `b341b4c`.
+Current local branch `feat/model-training-configuration` starts at
+`origin/develop` `2993b54` with zero ahead/behind commits. No path differences
+between either fetched tree and the original HEAD; prior modified and untracked
+memory work remains present, and nothing was staged. The December 6 interaction
+record and this checkpoint add memory changes. No full filesystem/hash snapshot
+was created at this checkpoint; the Git tree comparison does not establish
+untracked or filesystem content changes. Credential contents were not read.
+
 ## Leaderboard follow-up checkpoint — 2026-11-24T23:41:52+00:00 — brunodu
 
 Observed after `git fetch` (2026-11-24 ~23:25): `origin/develop` and `origin/main`
@@ -887,3 +898,12 @@ Report-only authoring boundary: all non-memory tracked/nonignored files covered 
 2026-11-24 — dtoandre. Push confirmado de feat/testes-validacao para o branch remoto homónimo, até 9088ba1. Implementação permanece local e não commitada.
 2026-11-24T22:35:11.3272722+00:00 — HEAD e upstream em 9088ba1 antes da publicação aprovada. 30 caminhos, índice inicialmente vazio, sem flags especiais.
 2026-11-24T22:42:55.1960835+00:00 — dtoandre. Merge iniciado antes da sessão: HEAD 18c5d6e, MERGE_HEAD 9d4096d (PR #36). Três conflitos resolvidos; git ls-files -u vazio. Alterações de monitorização, serving e testes já integradas no índice preservadas. Sem commit de merge.
+
+
+## 2026-12-03T21:09:49.211722+00:00 safe binary/Git checkpoint — José Nuno Monsanto
+
+Local main/origin-main snapshot HEAD223b1a7b63f4698f396ca0635a7a8435ce70c7e2 unchanged; no fetch. Complete current .git byte/structure inventory in snapshots/2026-12-03-git-static-inspection.json:81files/1384objects, integrity checks passed, eight dangling trees preserved. Working index392stage0entries, no extended flags; no staging performed. Current and retired model artifacts fully inert-parsed; snapshots/2026-12-03-model-static-inspection.json and snapshots/2026-12-03-retired-model-static-inspection.json. All180outside-docs files unchanged versus previous checkpoint. Memory records remain locally modified/untracked, no commit/push. Coverage is bounded checkpoint inspection, no continuous watcher or execution/remote evidence.
+
+## 2026-12-03T22:31:21+00:00 live checkout recheck — José Nuno Monsanto
+
+Read-only status: local `main` at `223b1a7b63f4698f396ca0635a7a8435ce70c7e2`, tracking `origin/main`; status reports no divergence. The five-entry local log ends at the PR #39 merge. Four tracked modified paths are memory documents (`INVENTORY.md`, `OPEN_FINDINGS.md`, `PROJECT_STATE.md`, `REPOSITORY_STATE.md`); seven untracked paths are the current daily log and 2026-12-03 memory snapshots. No paths are staged. All 392 tracked index entries report `H`; no special flags were listed. No fetch or remote verification was performed. No source paths are changed. This checkpoint does not verify live deployments or remote state.
