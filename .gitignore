@@ -4,7 +4,13 @@ __pycache__/
 .venv/
 
 # Full BTS snapshots and generated experiments are local assets, not Git data.
-/data/
+# Raw data is versioned by DVC: only the *.dvc pointers and DVC-written .gitignore files are tracked.
+/data/*
+!/data/*.dvc
+!/data/raw/
+/data/raw/*
+!/data/raw/*.dvc
+!/data/raw/.gitignore
 /artifacts/
 **/.ipynb_checkpoints/
 .laia-venv/
