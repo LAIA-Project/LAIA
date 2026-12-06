@@ -40,12 +40,14 @@ the `laia-data` group on VM1.
 ```bash
 dvc pull data/raw/bts.dvc            # fetch the development data
 dvc pull data/raw/bts_q4.dvc         # fetch Q4 only
-dvc data status                      # local data matches the pointers?
+dvc pull                             # fetch every versioned dataset
+dvc status                           # local data matches the pointers?
+dvc status -c                        # and VM1 has everything the pointers need?
 ```
 
-Name the `.dvc` file when pulling. Plain `dvc status` and `dvc pull` without a
-target did not find the pointers when this was set up (DVC 3.67.1), while the
-named form works.
+Pull only what you need: the whole set is about 700 MB. `.gitignore` lists each data folder
+by name and has no negated rules; with negated (`!`) patterns DVC 3.67.1 did not find the
+pointers, so plain `dvc status` and `dvc pull` reported nothing.
 
 ## Adding or changing data (a new version)
 

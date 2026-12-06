@@ -107,7 +107,7 @@ dvc pull data/rounds.dvc && ls data/rounds | wc -l          # file count = 2 per
 | Added a wrong file before step 5 | Delete it from `data/rounds/` and redo step 5. |
 | Already ran `dvc push` with a wrong file | Fix it and run step 5 again. The extra object stays in the store, unreferenced, and does no harm. |
 | `dvc push` cannot connect | VPN, your user in `.dvc/config.local`, group `laia-data` on VM1. |
-| `dvc add` says the output is ignored by Git | `.gitignore` must contain `!/data/*.dvc`; update your branch from `develop`. |
+| `dvc add` says the output is ignored by Git, or plain `dvc status` finds nothing | `.gitignore` must list the data folders by name (`/data/rounds/`) and have no `!` rules under `data/`; update your branch from `develop`. |
 | Version needed for a retraining | Note the tag; in the training run record the `md5` of `data/rounds.dvc` (and never use the `outcome_json` fields as features). |
 
 Nothing here removes data from VM3. Delete old exports there only after the version is merged
