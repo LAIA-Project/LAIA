@@ -1,5 +1,26 @@
 # Chronological interaction index
 
+- 2026-12-07T15:56:10.401+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T155610Z-generic-delivery-commit-push`: [December 7 log](2026-12-07.md).
+  Conventional commit/push requested; exact19-file proposal/message/feature
+  branch destination reviewed; live remote matchesHEAD. Approval pending.
+  No staged work, commit or push yet; main/side-chat records consolidated.
+  Subsequent exact approval:commit and push WITHOUT coauthor trailer.
+  Same19paths/message subject/feature destination; execution pending.
+
+- 2026-12-07T15:51:59.881+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T155159Z-delivery-step-label`: [December 7 log](2026-12-07.md).
+  Requested workflow label drops notebook; two dependent test expectations
+  updated,2targeted tests passed. No functional pipeline or remote change.
+
+- 2026-12-07T15:36:31.742Z / 15:37:11.529Z — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T154230Z-generic-delivery-implementation`:
+  [December 7 log](2026-12-07.md). Exact recovered question/answer chooses
+  reviewed-Git bundle input; local generic preparation/CI/Delivery implemented,
+  legacy audit handling repaired after first targeted failure.36tests,
+  Ruff/mypy67 and legacy/temporal actual checks pass. No model adoption or
+  remote operations. Individual continuation action times unavailable.
+
 - 2026-12-07T02:08:57.273+00:00 — José Nuno Monsanto (@jnmonsanto) —
   `20261207T020857Z-three-size-run-confirmation`:
   [December 7 log](2026-12-07.md); confirmed requested50k/100k/200kstudy
@@ -724,3 +745,11 @@ strict chronological order. Original source times govern this reconciliation.
   develop and uncommitted merge into task branch; no conflicts.19incoming DVC/
   monitoring paths,41targetedtests/Ruff/mypy66/bundle passed. Final merge commit
   awaits explicit approval; no push.
+
+- 2026-12-07T15:25:46+00:00 — José Nuno Monsanto — mergec31cce1completed,
+  both histories retained,clean checkout,no assistant push; deferred outcomes/
+  exact reply backfilled at next interaction.
+- 2026-12-07T15:33:47.534+00:00 — José Nuno Monsanto —
+  [frozen-seed pipeline confirmation](2026-12-07.md): actualRF43/XGB42/LGB42
+  bundle reverifies; core VM exact-artifact path ready, automated workflow
+  adoption still pending despite DVC merge. No implementation/VM execution.

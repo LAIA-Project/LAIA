@@ -305,3 +305,12 @@ def test_temporal_export_fits_all_curves_and_resumes_verified_work(tmp_path, mon
     assert json.loads((output / 'learning_curve.json').read_text())['evaluation_population']['n'] == 10000
     validate_bundle(manifest, output / 'blobs', raw, load_config())
     validate_bundle(json.loads((thin / 'manifest.json').read_text()), thin / 'blobs', raw, load_config())
+    from scripts.training.prepare_frozen_bundle import prepare_bundle
+    prepared = tmp_path / 'prepared'
+    staged = prepare_bundle(tmp_path, 'run/manifest.json', prepared, load_config())
+    assert staged['finalists'] == manifest['finalists'] and staged['artifact_scope'] == 'selected_only'
+    assert 'learning_curve_sha256' not in staged
+    assert {path.name for path in prepared.iterdir()} == {
+        'manifest.json', 'experiment.json', 'validation.json', 'selection.json', 'blobs'}
+    assert {path.name for path in (prepared / 'blobs').iterdir()} == {
+        finalist['selected_member']['sha256'] for finalist in manifest['finalists']}

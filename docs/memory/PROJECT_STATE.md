@@ -1,5 +1,37 @@
 # Current project state
 
+Commit/push preparation at2026-12-07T15:56:10.401+00:00, @jnmonsanto:
+all19pending generic-Delivery/label/tests/docs/memory files proposed together,
+message `feat(delivery): accept reviewed frozen training bundles` plus default
+Copilot trailer. Local and liveorigin featurebranch bothc31cce1; no staging,
+commit or push yet. Exact proposal awaiting approval; no new model adoption.
+Approval subsequently received:commit AND push same19paths, exact message
+without coauthor trailer. Preparation/cutoff verification pending; outcomes
+not yet known. No extra commit or release operation authorized.
+
+## Generic reviewed-bundle Delivery — 7 December 2026 — José Nuno Monsanto
+
+Express local implementation request and reviewed-Git input choice now have
+working source/tests/docs. CI and Delivery share LAIA_FINALIST_MANIFEST,
+default configs/finalists/manifest.json, and derive the exact reviewed
+experiment from that manifest. Preparation uses existing strict contracts,
+current schema/features/catalog, protected source paths, checksum-verified
+copies and a fresh isolated destination. Selected-seed exports preserve
+all-seed audit but stage only selected weights; legacy preserves all seeds.
+Runtime mounts the whole bundle read-only with explicit experiment/audit/blob
+paths, before unchanged exact-winner tracking and release gates.
+
+36 focused tests, Ruff and mypy67 passed; actual legacy and six full/thin
+staged/compact/temporal exports verified read-only. Broader existing training
+regression:273passed/1skipped in215.52s; the extended full-temporal preparation
+integration then passed separately in17.93s. First targeted run exposed and repaired obsolete
+legacy validation-hash metadata handling; no strict verifier weakened.
+No model adoption, GitHub variable change, commit/push, Docker build, DVC pull,
+VM/Q4 BTS execution or MLflow publication. Existing old release files remain
+unchanged. Live branch c31cce1 feature branch; all task edits unstaged.
+The earlier automated-wiring blocker below is superseded for local source
+capability, not for reviewed artifact adoption or live commissioning.
+
 ## Local results finalized without retraining — 7 December 2026 — José Nuno Monsanto
 
 Explicit repair approval at 02:25:15.602Z supersedes the pending-authorization
@@ -54,6 +86,13 @@ Fetchedorigin/develop53e966b and merged into current task branch with
 41targeted tests/Ruff/mypy66passed; actual temporal thin bundle still verifies.
 Final merge commit pending explicit proposal approval. No retraining, DVC pull,
 VM or registry operation; old frozen release defaults still not adopted anew.
+
+Merge completion verified:c31cce1at15:25:46Z,24paths,two parents,clean immediately
+afterward,no assistant push. At15:33readiness check,core exact selected-seed VM
+path supportsRF43/XGB42/LGB42but automated Delivery stilloldlogistic/tree and
+notebook experiment. DVC merge did not adopt temporal artifacts/config/catalog/
+audit evidence. Actual thin bundle reverifies; no VM run or MLflow write.
+Successful merge cutoff/backfill completed in daily log; current logs dirty.
 
 Update verified at15:16:36Z: approved commit actually completed as
 a9f498dc39507d472dd84636cc512d62e8ee0cef at15:04:48Z,182paths,no coauthor,

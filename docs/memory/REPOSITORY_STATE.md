@@ -1,5 +1,42 @@
 # Repository and monitoring snapshot
 
+Commit preparation:19pending safe files (16tracked modifications/3untracked),
+HEADc31cce1 and liveorigin featurebranch matching; empty index/flags preserved.
+Exact files/message/destination recorded in dailylog155610entry; awaiting
+explicit approval. Scope includes prior2checkpoints, not new model artifacts.
+Approval now confirmed for one commit AND push, without coauthor trailer;
+same19paths and feature destination. Execution outcome pending.
+Precutoff15:59:11.704847verification confirms exact19paths, empty index,
+no special flags/unrelated files and unchanged reviewed source/doc hashes.
+Logging cutoff now recorded; successful post-cutoff outcome deferred for
+next-interaction backfill rather than another repository write/commit.
+
+## Delivery label-only follow-up — 2026-12-07T15:52:38+00:00 — @jnmonsanto
+
+Requested label changed to `Test frozen finalists in container`; two dependent
+test expectations updated. Both targeted tests passed; whitespace passed.
+HEADc31cce1/index empty/previous dirty work preserved. No behavior or release
+change. Targeted checkpoint hashes, superseding prior hashes only for these
+three files (not full-tree monitoring):
+
+- `.github/workflows/2_delivery.yml`:868bd1f579e9f3b4b99605fc044382f9237f38821a5e28fc392548e06376e096
+- `tests/deployment/test_workflow_policies.py`:197bfc36ba67c6a5d65aa3f12d420888f2797841d86f06ab7e43bcdcdbc3cf43
+- `tests/tracking/test_mlflow_pipeline.py`:29b8eb3a55d4513ecc1d3fefd0125f279816df56e7789df8963658fe533596c2
+
+## Generic Delivery implementation checkpoint — 7 December 2026 — José Nuno Monsanto
+
+Live branchfeat/model-training-configuration,HEADc31cce1; nothing staged and
+relevant index flags allH. Current task changes2workflows/new preparation CLI/
+3existing tests and directly dependent docs; inherited memory retained.
+[Targeted hash/delta coverage](snapshots/2026-12-07-generic-delivery-154909-files.tsv)
+and [Git/recent-commit boundary](snapshots/2026-12-07-generic-delivery-154909-git.txt)
+cover28files, not a whole-tree inventory or continuous watcher. Delta from
+the earlier report includes prior merge/history; no source authorship inferred
+from mtime. Final record/snapshot writes follow sampling.
+Regression273passed/1skipped; extended temporal preparation integration,
+Ruff/mypy67 and legacy plus6full/thin actual contracts passed. Existing release
+bundle remains unchanged; no commit/push/adoption/VM/MLflow operation.
+
 ## Uncommitted develop merge — 7 December 2026 — José Nuno Monsanto
 
 Current task branchHEAD04c8160a788130bca6fbfb814722173f17f336ee;

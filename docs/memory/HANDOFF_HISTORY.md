@@ -1,5 +1,27 @@
 # Handoff and visible-chat history
 
+## 7 December 2026 — @jnmonsanto — approved generic Delivery commit/push
+
+Exact19-file local implementation/rename/tests/docs/memory scope approved,
+message `feat(delivery): accept reviewed frozen training bundles`, no coauthor
+trailer. Branch/destinationfeat/model-training-configuration onorigin.
+Preparation verified remote matchesc31cce1; commit/push stillpending.
+No model adoption/PR/merge/deployment. Successful post-cutoff results/final
+reply must be backfilled next interaction; no extra cleanup commit.
+
+## 7 December 2026 — José Nuno Monsanto — generic Delivery input
+
+Approved implementation route: reviewed bundle in Git checkout. Local source
+now verifies/stages matching embedded experiments, supported model families,
+selected frozen seeds and required audits using existing strict contracts;
+CI and Delivery share LAIA_FINALIST_MANIFEST with legacy default compatibility.
+Full/thin staged, compact and temporal bundles pass read-only verification.
+No actual bundle adoption, VM run, GitHub variable change or publication.
+Broader regression273passed/1skipped; extended temporal preparation integration,
+Ruff and mypy67passed. Final checkpoint follows this note's sampling boundary.
+See [current input/adoption guide](../cicd/7_CONFIGURABLE_DELIVERY.md#reviewed-frozen-bundle-input--7-december-2026)
+and [attributed actions/first-run repair](interactions/2026-12-07.md).
+
 ## 7 December 2026 — José Nuno Monsanto — temporal-large implementation
 
 Implemented the expressly chosen all-policy 50k/100k/200k study, with200k

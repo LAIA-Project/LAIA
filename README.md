@@ -391,7 +391,26 @@ Install the development dependencies, acquire the 21 development months and run 
 | `finalists/cache.json` | Cache hit/miss/eviction and payload-size counters when run-scoped caching is enabled |
 | `finalists/learning_curve.json`, `finalists/diagnostics/learning_curve/models/` | Temporal-large only: all-size metrics/provenance and thirty smaller-size diagnostic model members; only the fifteen 200k members enter the main frozen bundle |
 
-Place the exported manifest and its matching `blobs/` under `configs/finalists/` in the release PR. Commit the blobs as ordinary Git files: the CI and Delivery checkouts do not fetch Git LFS objects (`lfs: false`), and a notebook bundle is well under 1 MB. Review their origin: only trusted model bundles may be loaded by the VM. A change to the experiment requires a fresh matching export.
+Adopt a trusted exported bundle through a release PR. The default reviewed
+manifest is `configs/finalists/manifest.json`; repository variable
+**`LAIA_FINALIST_MANIFEST`** can select another repository-relative manifest
+in the tested checkout. CI and Delivery use the same input and its embedded
+experiment: no fixed family list, seed or notebook preset is imposed.
+Commit the bundle as ordinary Git files, not Git LFS pointers (`lfs: false`).
+Larger tree/booster bundles are not necessarily small; verify ordinary-Git file
+limits before adopting one.
+
+Keep the manifest, `blobs/` and required audit files together. Prefer the
+exporter's selected-only directory for compact/staged/temporal studies:
+`validation.json` and `selection.json` retain every seed's audit while only the
+selected weights travel. A full temporal bundle additionally needs its
+`learning_curve.json` and referenced diagnostic artifacts for verification.
+Delivery validates the complete source before staging only selected candidates;
+legacy bundles keep their all-seed behavior. It copies exact bytes and writes
+the matching runtime `experiment.json`, without refitting. Missing, altered,
+incompatible or symlinked inputs fail before Q4 acquisition. See
+[reviewed-bundle adoption](docs/cicd/7_CONFIGURABLE_DELIVERY.md#reviewed-frozen-bundle-input--7-december-2026).
+This capability does not itself adopt local results or authorize publication.
 
 The small-bundle estimate above is historical, not a guarantee for the 200k
 temporal-large forest/booster exports. Measure the new artifacts and review
@@ -400,7 +419,15 @@ do not belong in the release bundle.
 
 ## Configuring models, features and seeds
 
-Edit [notebook.json](configs/training/notebook.json). [schema.json](configs/training/schema.json) defines accepted values. This same JSON travels inside the manifest. PR CI and VM1 compare it with the file in the checked-out commit and verify each recipe, hyperparameter set, seed, effective feature contract and predictor checksum.
+Choose the local experiment, such as [compact.json](configs/training/compact.json)
+or [temporal-large.json](configs/training/temporal-large.json);
+[notebook.json](configs/training/notebook.json) remains the historical release
+example. [schema.json](configs/training/schema.json) defines accepted values.
+The exact experiment travels inside the reviewed manifest. CI and VM1 validate
+it against the current schema/catalog and verify each recipe, hyperparameter
+set, seed, effective feature contract and predictor checksum. The explicit
+experiment argument on the lower-level verifier remains available for checking
+against a separately selected preset.
 
 | JSON setting | What to change |
 | --- | --- |
@@ -430,9 +457,10 @@ The notebook defaults to compact mode; select it explicitly with
 compact protocol is available through `scripts.training.run_experiments`; its
 `--dry-run` rejects over-budget work before data loading. Joint training exports
 frozen local finalists; VM Delivery owns Q4 evaluation and MLflow tracking.
-The active Delivery workflow still compares the manifest against
-`configs/training/notebook.json`; an opt-in export requires the reviewed release
-configuration and a fresh matching bundle before publication.
+The active Delivery workflow derives the matching experiment from the reviewed
+manifest selected by `LAIA_FINALIST_MANIFEST`. An opt-in export still requires
+reviewed bundle adoption before publication; changing a local preset alone does
+not change the release.
 
 ## Training, ranking and one final model
 
@@ -510,8 +538,8 @@ now evaluates three artifacts. Existing default release bundles keep their polic
 
 ## Pipeline, configurations, variables and data splits
 
-1. **PR targeting develop:** hosted CI runs the software tests on fixtures and checks `configs/finalists/manifest.json` against the declared experiment and artifact hashes. The contract job reads JSON and hashes the bytes; it does not deserialize predictors or fetch BTS data.
-2. **Reviewed merge to develop:** successful push CI triggers Delivery on the self-hosted VM1 runner. It downloads only the three Q4 archives, checks the manifest again and evaluates every frozen pipeline. Missing or inconsistent configuration or artifacts stop the release.
+1. **PR targeting develop:** hosted CI runs fixture tests and verifies the reviewed manifest selected by `LAIA_FINALIST_MANIFEST` (default `configs/finalists/manifest.json`), its embedded experiment and artifact/audit hashes. The contract job reads JSON and hashes bytes; it does not deserialize predictors or fetch BTS data.
+2. **Reviewed merge to develop:** successful push CI triggers Delivery on the self-hosted VM1 runner. Before acquiring the three Q4 archives it verifies that same bundle in the pinned environment and stages exact candidates, matching experiment and audits read-only. Q4 evaluates one selected seed per family for new-policy bundles, all seeds for legacy. Missing or inconsistent configuration/artifacts stop the release.
 3. **Staging:** the service on VM1 loads the published image by digest. Staging verifies the predictor and feature hashes, performs smoke and readiness checks, and approves the registered MLflow version.
 4. **Reviewed merge to main:** production finds the successful staged release with the same source tree and deploys its digest to VM2.
 

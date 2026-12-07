@@ -1,5 +1,23 @@
 # Repository and documentation inventory
 
+## Generic frozen-export Delivery — 7 December 2026 — José Nuno Monsanto
+
+New [preparation CLI](../../scripts/training/prepare_frozen_bundle.py) reuses the
+strict verifier and checksum-copy prior art; no new model/schema/runtime format.
+Changed CI/Delivery workflow input and isolated preparation/runtime wiring,
+focused seed-handoff/workflow tests plus the existing temporal full-export
+integration, README, Delivery guide and handoff guide.
+No notebook, study configuration, trained artifact or original run changed.
+Local validation and adoption boundaries are in the
+[daily interaction record](interactions/2026-12-07.md). Older inventory
+statements remain historical, not current deployment evidence.
+Regression273passed/1skipped; extended temporal preparation integration,
+Ruff/mypy67passed. Checkpoint coverage is task/contract files, not a full-tree
+or continuous monitoring claim.
+Checkpoint [hash/delta](snapshots/2026-12-07-generic-delivery-154909-files.tsv)
+and [Git boundary](snapshots/2026-12-07-generic-delivery-154909-git.txt)
+preserve earlier snapshots and disclose subsequent logging writes.
+
 ## Temporal-large implementation verified — 7 December 2026 — José Nuno Monsanto
 
 New authorized opt-in configuration

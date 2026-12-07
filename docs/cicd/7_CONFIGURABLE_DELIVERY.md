@@ -6,7 +6,80 @@
 Requester **jnmonsanto**, Stage 6 approved8 November2026. Implemented and tested
 locally; no workflow published/dispatched, shared MLflow/VM modified or image pushed.
 
-## Current release boundary — 6 December 2026
+## Reviewed frozen-bundle input — 7 December 2026
+
+The current [Delivery workflow](../../.github/workflows/2_delivery.yml) accepts
+any bundle supported by the existing local exporter, schema, model runtime and
+strict frozen-artifact verifier. This is not support for arbitrary pickle files
+or unknown classifier types. José Nuno Monsanto chose the **reviewed Git
+checkout** route; external uploaded/VM-directory admission is not implemented.
+
+Repository variable **`LAIA_FINALIST_MANIFEST`** selects a repository-relative
+regular manifest, default `configs/finalists/manifest.json`. Both
+[PR contract CI](../../.github/workflows/1_ci.yml) and Delivery use it. The
+manifest must be tracked and source model/audit paths must remain inside the
+checkout without symlink ancestors or traversal. Its embedded experiment is
+the reviewed configuration, checked against current shared features, schema,
+baseline catalog, recipes, parameters, seeds, scores and file hashes. No
+hard-coded family, selected seed or experiment preset is required.
+
+### Adopt an export
+
+1. Preserve the completed local run. In a separately authorized release change,
+   copy a **trusted** exporter bundle to a reviewed Git directory. Prefer
+   `vm-candidates/<bundle-id>/` for `best_validation`: include manifest,
+   `validation.json`, `selection.json` and `blobs/` together. Do not copy
+   checkpoints, cached data, credentials or a whole run indiscriminately.
+2. Legacy version2 requires every declared seed blob; its historical
+   validation-hash metadata does not require an otherwise unused audit file.
+   Full version3 requires every seed blob and audit; full temporal exports also
+   require learning-curve evidence and every referenced diagnostic artifact.
+   Selected-only temporal exports deliberately omit those local diagnostics.
+3. Use ordinary Git blobs, not LFS pointers: checkout has `lfs: false`.
+   Larger models can exceed ordinary-Git hosting limits; check sizes rather
+   than assuming the historical sub-megabyte bundle size applies.
+4. Use the default reviewed path, or separately authorize setting
+   `LAIA_FINALIST_MANIFEST` to the adopted manifest's relative path.
+   Local artifact paths are examples only; ignored/uncommitted local results
+   are not available in the tested CI/Delivery checkout.
+5. Review and merge through the existing gates. This implementation has not
+   adopted the temporal models, set a GitHub variable, transferred files,
+   run the VM, registered a model or published an image.
+
+Read-only local preflight (no data, fitting or model deserialization):
+
+```bash
+python -m scripts.training.prepare_frozen_bundle \
+  --manifest configs/finalists/manifest.json --check
+```
+
+### Automated preparation and execution
+
+Delivery admits only successful same-repository develop-push CI and checks out
+that exact SHA. It builds the existing pinned inference environment from an
+isolated source/config context, then runs
+[prepare_frozen_bundle.py](../../scripts/training/prepare_frozen_bundle.py)
+with the checkout mounted read-only and network disabled. Strict validation of
+the complete source occurs before staging or Q4 acquisition. A fresh isolated
+destination receives checksum-verified copies and an explicit matching
+`experiment.json`; preparation neither fits nor deserializes predictors.
+
+For `best_validation`, a validated full export is staged as selected-only.
+All-seed validation/selection audits remain intact, but nonselected weights and
+learning-curve diagnostics do not enter VM inference. Legacy retains all seeds.
+The complete prepared directory is mounted at `/frozen:ro`, keeping audit files
+beside `blobs/` for runtime revalidation. The evaluator receives explicit
+manifest, blobs and experiment paths. It loads exactly the frozen selected
+artifact per family (all members for legacy), performs inference on the common
+DVC-backed eligible Q4 population, logs candidates and registers only the exact
+winner. No encoding/hyperparameter/seed search or retraining occurs on the VM.
+Existing tracking/data-version tags and serving/release-lineage gates remain.
+
+Local fixture/contract verification is not live VM/MLflow commissioning.
+Q4 selects the winning family, so its scores are model-selection evidence,
+not an independent final test.
+
+## Historical release boundary — 6 December 2026
 
 The notebook/CLI now supports local
 [joint derived-feature search](../model-development/DERIVED_FEATURE_ABLATIONS.md).
@@ -51,7 +124,7 @@ No Q4 fitting, hyperparameter search or threshold tuning occurs. Configured
 minima apply to development aggregates and Q4 scores. A family without a complete
 eligible champion blocks selection rather than silently disappearing.
 
-## Select the configuration
+## Historical training-on-Delivery configuration (Stage 6)
 
 Set repository variable **`LAIA_TRAINING_CONFIG`** to a checked-out, regular,
 non-symlink JSON basename such as `configs/training/baseline_delivery.json`. The path must
@@ -129,7 +202,7 @@ Real execution requires data/new output and authenticated MLflow settings plus
 supplies exact tested `LAIA_SOURCE_SHA`. No quality threshold is read from old
 `MODEL_MIN_*` or `MODEL_SELECTION_MODE` environment variables.
 
-## Delivery sequence and artifacts
+## Historical Stage 6 Delivery sequence and artifacts
 
 1. Admit only successful same-repository CI for push to develop and checkout its
    exact tested SHA. Verify configured names/path and authenticated MLflow API.

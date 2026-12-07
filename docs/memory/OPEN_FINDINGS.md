@@ -1,5 +1,18 @@
 # Open findings and follow-up register
 
+## Generic Delivery adoption/commissioning — 7 December 2026 — José Nuno Monsanto
+
+Local Delivery now accepts the supported reviewed frozen-export protocols
+without hard-coded experiment/families/seeds; CI checks the same manifest.
+Focused fixtures and all actual available full/thin bundles verify.
+Remaining boundary: a separately authorized reviewed bundle must enter the
+tested checkout, and nondefault input needs the repository variable configured.
+No temporal result was adopted or uploaded, and no live VM/Q4/MLflow workflow
+was commissioned. Ordinary-Git hosting limits must be checked for large model
+weights; LFS pointers are not fetched. Unknown model types and external upload
+admission are outside this implementation. Scientific severe-precision and
+reused-validation limitations are unchanged.
+
 ## Temporal-large study evidence boundary — 7 December 2026 — José Nuno Monsanto
 
 The requester chose all-policy 50k/100k/200k learning curves with 200k

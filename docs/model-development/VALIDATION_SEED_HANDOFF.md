@@ -56,6 +56,20 @@ ordering to prevent meaningless hash/bundle changes after checkpoint reads.
 
 ## Transfer bundle and verifier
 
+**Automated reviewed-Git handoff (7 December):** CI and Delivery now accept a
+manifest selected by `LAIA_FINALIST_MANIFEST` (default
+`configs/finalists/manifest.json`) and use its embedded reviewed experiment.
+The bundle must be adopted into the tested checkout through a reviewed release
+change; local training output is not automatically uploaded or published.
+Keep manifest, blobs and required validation/selection evidence together.
+Preparation verifies the entire source without loading predictors, copies
+exact selected weights and audit files, and writes the matching runtime
+experiment. A full temporal source also needs local learning-curve diagnostics
+for initial verification; the exporter's selected-only source does not.
+Legacy all-seed behavior remains. See
+[input, adoption and runtime sequence](../cicd/7_CONFIGURABLE_DELIVERY.md#reviewed-frozen-bundle-input--7-december-2026).
+No live VM run or new model adoption was performed by implementing this path.
+
 New-policy manifests are **version3**, with `seed_policy: best_validation`,
 `seed_selection_rule`, `validation_sampling_seed` and `artifact_scope`. There is
 no global `deployment_seed`: different families may select different seeds.

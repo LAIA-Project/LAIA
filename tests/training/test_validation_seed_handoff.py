@@ -168,3 +168,65 @@ def test_explicit_contract_cli_checks_thin_bundle_without_loading_models(selecte
     monkeypatch.setattr('sys.argv',['finalist_contract','--manifest',str(thin/'manifest.json'),
         '--blobs',str(thin/'blobs'),'--experiment',str(experiment)])
     assert finalist_contract.main()==0
+
+
+@pytest.mark.parametrize('full', [False, True])
+def test_prepare_reviewed_bundle_preserves_frozen_seeds_and_audit(selected_bundle, monkeypatch, full):
+    from scripts.training.prepare_frozen_bundle import prepare_bundle
+    config, _, output, manifest, best, q4 = selected_bundle
+    source = output if full else output / manifest['vm_bundle_path']
+    source_hash = training.sha256(source / 'manifest.json')
+    prepared = output.parent / 'prepared'
+    with monkeypatch.context() as preparation:
+        preparation.setattr('joblib.load', lambda *args: pytest.fail('Preparation deserialized a model'))
+        result = prepare_bundle(output.parent, (source / 'manifest.json').relative_to(output.parent),
+                                prepared, load_config())
+    assert result['experiment'] == json.loads((prepared / 'experiment.json').read_text()) == config
+    assert result['finalists'] == manifest['finalists']
+    assert result['artifact_scope'] == 'selected_only'
+    assert len(list((prepared / 'blobs').iterdir())) == len(best)
+    assert training.sha256(source / 'manifest.json') == source_hash
+    for name in ['validation.json', 'selection.json']:
+        assert (prepared / name).read_bytes() == (source / name).read_bytes()
+    monkeypatch.setattr(training, 'fit_research', lambda *args: pytest.fail('VM attempted training'))
+    report = frozen_delivery.test_frozen(result, prepared / 'blobs', [q4],
+                                         output.parent / 'prepared-q4', load_config(), config)
+    assert all(value['seeds'][0]['seed'] == best[family] for family, value in report['results'].items())
+    assert all(len(value['seeds']) == 1 for value in report['results'].values())
+    with pytest.raises(ValueError, match='new directory'):
+        prepare_bundle(output.parent, (source / 'manifest.json').relative_to(output.parent),
+                       prepared, load_config())
+
+
+def test_prepare_legacy_bundle_keeps_legacy_seed_policy(tmp_path, monkeypatch):
+    from scripts.training.prepare_frozen_bundle import prepare_bundle
+    monkeypatch.setattr('joblib.load', lambda *args: pytest.fail('Preparation deserialized a model'))
+    source = json.loads(Path('configs/finalists/manifest.json').read_text())
+    result = prepare_bundle(Path('.'), 'configs/finalists/manifest.json', tmp_path / 'prepared')
+    assert result == source
+    assert {path.name for path in (tmp_path / 'prepared/blobs').iterdir()} == {
+        member['sha256'] for finalist in source['finalists'] for member in finalist['members']}
+
+
+def test_reviewed_bundle_paths_reject_traversal_and_symlinks(tmp_path):
+    from scripts.training.prepare_frozen_bundle import repository_file
+    outside = tmp_path / 'outside.json'
+    outside.write_text('{}')
+    repository = tmp_path / 'checkout'
+    repository.mkdir()
+    (repository / 'linked').symlink_to(tmp_path, target_is_directory=True)
+    for relative in [outside, Path('../outside.json'), Path('linked/outside.json')]:
+        with pytest.raises(ValueError, match='checkout|symbolic links'):
+            repository_file(repository, relative)
+
+
+def test_prepare_rejects_invalid_audit_before_creating_output(selected_bundle):
+    from scripts.training.prepare_frozen_bundle import prepare_bundle
+    _, _, output, manifest, _, _ = selected_bundle
+    source = output / manifest['vm_bundle_path']
+    (source / 'validation.json').write_text('[]')
+    prepared = output.parent / 'invalid-prepared'
+    with pytest.raises(ValueError, match='Validation audit'):
+        prepare_bundle(output.parent, (source / 'manifest.json').relative_to(output.parent),
+                       prepared, load_config())
+    assert not prepared.exists()
