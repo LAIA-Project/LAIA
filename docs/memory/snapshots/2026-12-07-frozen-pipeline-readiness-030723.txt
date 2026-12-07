@@ -1,0 +1,20 @@
+# José Nuno Monsanto (@jnmonsanto); 2026-12-07T03:10:01.671758+00:00; read-only pipeline readiness scope.
+Coverage: ten consulted workflow/source/config/runtime files and actual thin manifest; other paths outside this checkpoint. No predictor deserialization or remote operations.
+path	bytes	sha256
+.github/workflows/2_delivery.yml	9978	1d7d513015e8ca765978c2f2b9d89745b37ceedcd18de50819903c4fe09f316a
+.github/workflows/1_ci.yml	7545	37bec8d1fd9c8d8a2ed3f030fbb7e0ebd32e44c089d80255a60a7d93354dd584
+scripts/training/frozen_delivery.py	7141	7e1538642e2f210a9f12ba3648eb1e0c92cbc10a1f3e6235905034b0f727f59b
+scripts/training/seed_policy.py	1728	064dc4fe530bd5bc0162611efe9a0f41efbb1f14e3b77461fd4f1d9a7afe9780
+scripts/tracking/mlflow_tracking.py	20826	7c9dbeadefd8babe2c088495922764083cfb57ac87722c0d5fc8080b9f508282
+laia_flights/training/baselines.py	2894	4e6814b8874eb48f92f247f6dc5555c8068479a3ea701aecd288249709e35590
+configs/training/temporal-large.json	3497	7b95538ed0ed797978a56c0447b35784d2b526bf5ae9792001a8be9c313e8944
+configs/finalists/manifest.json	220446	7768766fd2d6b24ef79ad4ae2fadc9d52a77cb7a7c25324f7b79c54bb977fcc1
+deploy/training/Dockerfile	491	8716de7f0010e01287e886b8f480e8f27efb7f2de8526d6b6b1728c813acc1d0
+requirements.txt	534	cdbfed5c176ecb9f9f6c0453f6773fd026b391b820e7e875f87302f336a51322
+artifacts/temporal-large-2026-12-07/vm-candidates/4e70c503492894fe77a77754f1ee0407ba94715c87a9ae5fc71c1b0b03b33bdf/manifest.json	385072	cbeadb1717641c33caa4e0155d72e9f3b61fb542124030ace8aba6e31eba66b5
+$ git rev-parse HEAD
+1f698fa3d81104e873f05bff70f0c7fc65ffc73a
+$ git branch --show-current
+feat/model-training-configuration
+$ git diff --cached --name-only
+

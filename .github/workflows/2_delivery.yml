@@ -27,6 +27,7 @@ jobs:
       TRAIN_IMAGE: laia-training:${{ github.run_id }}-${{ github.run_attempt }}
       TRAIN_CPUS: "4"
       TRAIN_MEMORY: 4g
+      FINALIST_MANIFEST: ${{ vars.LAIA_FINALIST_MANIFEST || 'configs/finalists/manifest.json' }}
       MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
       MLFLOW_EXPERIMENT_NAME: ${{ vars.MLFLOW_EXPERIMENT_NAME }}
       MLFLOW_MODEL_NAME: ${{ vars.MLFLOW_MODEL_NAME }}
@@ -48,9 +49,8 @@ jobs:
           set -euo pipefail
           test -n "$MLFLOW_EXPERIMENT_NAME"
           test -n "$MLFLOW_MODEL_NAME"
-          test -s configs/finalists/manifest.json
-          test -d configs/finalists/blobs
-          echo "FINALIST_BLOBS=$GITHUB_WORKSPACE/configs/finalists/blobs" >> "$GITHUB_ENV"
+          git ls-files --error-unmatch -- "$FINALIST_MANIFEST"
+          test -s "$FINALIST_MANIFEST"
           python3 -m scripts.tracking.mlflow_tracking check
       - name: Check release storage and create isolated training directory
         run: |
@@ -65,10 +65,21 @@ jobs:
           cp scripts/__init__.py "$TRAIN_DIR/scripts/"
           cp -r scripts/training scripts/tracking "$TRAIN_DIR/scripts/"
           install -d "$TRAIN_DIR/configs/training"
-          cp configs/training/notebook.json configs/training/schema.json "$TRAIN_DIR/configs/training/"
-          cp configs/flight_features.json configs/finalists/manifest.json "$TRAIN_DIR/configs/"
+          cp configs/training/schema.json "$TRAIN_DIR/configs/training/"
+          install -d "$TRAIN_DIR/configs/training/policies"
+          cp configs/training/policies/model-baselines.json "$TRAIN_DIR/configs/training/policies/"
+          cp configs/flight_features.json "$TRAIN_DIR/configs/"
       - name: Build pinned inference environment
         run: docker build --file deploy/training/Dockerfile --tag "$TRAIN_IMAGE" "$TRAIN_DIR"
+      - name: Verify and stage reviewed frozen candidates
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cpus "$TRAIN_CPUS" --memory "$TRAIN_MEMORY" --pids-limit 256 \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e PYTHONPATH=/work \
+            -e FINALIST_MANIFEST -v "$TRAIN_DIR:/work" -v "$GITHUB_WORKSPACE:/checkout:ro" -w /work "$TRAIN_IMAGE" \
+            sh -ec 'python -m scripts.training.prepare_frozen_bundle --repository /checkout \
+              --manifest "$FINALIST_MANIFEST" --output /work/configs/finalists'
+          echo "FINALIST_BUNDLE=$TRAIN_DIR/configs/finalists" >> "$GITHUB_ENV"
       - name: Fetch versioned Q4 test archives
         run: |
           set -euo pipefail
@@ -90,7 +101,7 @@ jobs:
           test -n "$DATA_VERSION"
           echo "Q4 data version (DVC md5): $DATA_VERSION"
           echo "LAIA_DATA_VERSION=$DATA_VERSION" >> "$GITHUB_ENV"
-      - name: Test frozen notebook finalists in container
+      - name: Test frozen finalists in container
         env:
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
           MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
@@ -107,10 +118,10 @@ jobs:
             -e MLFLOW_HTTP_REQUEST_TIMEOUT -e MLFLOW_HTTP_REQUEST_MAX_RETRIES \
             -e LAIA_RELEASE_ID="r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             -v "$TRAIN_DIR:/work" -v "$BTS_DIR:/data:ro" -w /work \
-            -v "$FINALIST_BLOBS:/blobs:ro" "$TRAIN_IMAGE" \
+            -v "$FINALIST_BUNDLE:/frozen:ro" "$TRAIN_IMAGE" \
             sh -ec 'set --; while IFS= read -r file; do set -- "$@" "/data/$file"; done < data_files.txt
-              python -m scripts.training.frozen_delivery --manifest configs/manifest.json \
-                --blobs /blobs --output /work/run --data "$@"'
+              python -m scripts.training.frozen_delivery --manifest /frozen/manifest.json \
+                --experiment /frozen/experiment.json --blobs /frozen/blobs --output /work/run --data "$@"'
           # The serving image keeps the historical packaged model path checked by Staging and rollout.
           cp "$TRAIN_DIR/run/predictor.joblib" "$TRAIN_DIR/model_data/model.pkl"
           python3 -m scripts.deployment.prepare_build_context --model "$TRAIN_DIR/model_data/model.pkl" --output "$BUILD_CONTEXT" --config "$TRAIN_DIR/run/feature_config.json"

@@ -1,0 +1,5 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T23:46:13+00:00; compared with copilot-handoff-233722-files.tsv using matching coverage. Sensitive contents metadata-only.
+path	status	old_bytes	new_bytes	old_sha256	new_sha256
+docs/memory/INVENTORY.md	modified	83587	84250	f72b738c1b85c38af686f14af105cdd3c23d7be67fc3af0cab698c52d933d950	ff23354560e847c9a66698cb6790e40458f670c23a5a3930a59eab52e9708b86
+docs/memory/interactions/2026-12-06.md	modified	331005	347359	de4a026a6c82d2971d29572c841b35e3ca0fb1417c938b55fce26f34e9b5100c	9bb5914a9ab832c91bf7d63b044bcdf1b681a3f5bb41481cb7764b3980258f2d
+docs/memory/interactions/INDEX.md	modified	63310	63643	416b46a0d265ba6a993cc62f4710bb7494e02dfd9985e371274fc6703b02e4c5	1a7780d07cc184f376ad8838cead63ace47e0896197a60e0d564fef86677d909

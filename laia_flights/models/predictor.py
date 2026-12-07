@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 from laia_flights.features import FROZEN_PROFILE, feature_rows, fingerprint, validate_config
+from laia_flights.cache import current_cache
 
 
 class FlightPredictor:
@@ -20,12 +21,17 @@ class FlightPredictor:
 
     def predict(self, records):
         """Return one class per raw input, retaining its original position."""
-        return self.estimator.predict(feature_rows(records, self.config))
+        return self.estimator.predict(self._features(records))
 
     def predict_proba(self, records):
         """Probabilities in configured class order, independent of sklearn order."""
         indices = [list(self.estimator.classes_).index(c) for c in self.config["classes"]]
-        return self.estimator.predict_proba(feature_rows(records, self.config))[:, indices]
+        return self.estimator.predict_proba(self._features(records))[:, indices]
+
+    def _features(self, records):
+        cache = current_cache()
+        return (cache.extract(records, self.config, feature_rows) if cache is not None
+                else feature_rows(records, self.config))
 
     @property
     def supports_probabilities(self):

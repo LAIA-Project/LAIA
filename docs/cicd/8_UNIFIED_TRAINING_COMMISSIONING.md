@@ -1,10 +1,26 @@
 # Unified flight training: evidence and commissioning plan
 
+> Current local training: [compact encoding/imbalance search](../model-development/COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
+
+
 Stage7 requester **jnmonsanto**, approved8 November2026. This is a documented
 plan and local evidence consolidation, **not** operational authorization or a
 claim of a commissioned VM/GitHub release.
 
 ## Evidence boundary
+
+**6 December software update:** local
+[joint-search implementation](../model-development/DERIVED_FEATURE_ABLATIONS.md)
+adds fixed parameter-grid candidates, exact fit planning and per-family/seed
+frozen export through notebook/CLI. Synthetic round trips and regression checks
+are local evidence only. Full BTS execution, fresh joint release artifacts and
+VM commissioning remain unverified. The Stage 7 evidence below is historical;
+its nested-search workload formulas do not describe the new opt-in protocol.
+
+The subsequent run-scoped cache implementation has synthetic equivalence,
+invalidation and leakage-boundary tests; it does not establish a real-data speedup
+or hardware/RSS capacity. Benchmark cache hit rates/eviction and total RSS before
+increasing experiment limits. Verified local joint-search resumption is implemented; bounded local workers and optional booster GPUs are now implemented.
 
 | Surface | Verified local evidence | Still not established |
 | --- | --- | --- |
@@ -162,3 +178,88 @@ Stage6 is validated locally. Commit proposal/scope are available in
 [exact path inventory](../planning/UNIFIED_TRAINING_COMMIT_SCOPE.tsv).
 No source change, new real model selection, dependency installation, VM action,
 remote mutation, staging, commit or push was performed in Stage7.
+
+### Local joint-search continuation (6 December 2026)
+
+`resources.checkpoint.enabled: true` enables verified fold/refit/validation
+checkpoints. Repeat the local CLI command with `--resume`, identical data/config/
+source/runtime and the same owned output directory. Notebook users set
+`LAIA_NOTEBOOK_RESUME=1` and the original explicit `LAIA_NOTEBOOK_OUTPUT_DIR`.
+An exclusive OS lock protects writes; incomplete/corrupt tasks are recomputed.
+The preprocessing/PCA/LDA cache remains in memory and restarts empty. Full planned
+workload caps still apply; bounded local execution is available. Checkpoints
+are local operational evidence, not release dependencies or VM training input.
+See [resumption protocol, counters and recovery limitations](../model-development/DERIVED_FEATURE_ABLATIONS.md#resuming-interrupted-joint-training).
+
+### Bounded workers and optional GPUs (6 December 2026)
+
+`resources.execution` enables spawned local joint-fold workers with parent-only
+checkpoint writes and private caches. Explicit CPU/thread, parent/worker memory
+reservations and detected affinity/cgroup capacity limit concurrency. Memory
+admission is not a hard RSS/VRAM cap. `accelerator: "auto"` probes XGBoost/LightGBM,
+serializes GPU fits and falls back to CPU when unavailable; forest and PCA/LDA
+remain CPU. GPU builds/drivers are optional and separate from CPU serving.
+Auto-mode budgets include a possible additional CPU attempt for each booster fit;
+unchanged safety caps still block the full exhaustive workload. `execution.json`
+records device/concurrency/cache evidence; resolved backend/thread identity must
+match on resume. No GPU speedup or real hardware transfer has been verified.
+See [resource, resumption and accelerator details](../model-development/DERIVED_FEATURE_ABLATIONS.md#bounded-parallel-execution-and-optional-gpus).
+
+## Measured local performance — 6 December 2026
+
+A four-season 2022 BTS benchmark used 10,000 eligible flights, the three declared
+model families, all five projection arms and five chronological folds. Across
+nine small cases, 330 fold fits completed without failed candidates. On the
+i9-9900K machine with 64 GB RAM, eight workers with one thread took 15.02 seconds
+(repeat: 14.77 seconds) for the 30-fold stress mix, versus 66.53 seconds with one
+worker. Peak summed process-tree RSS was 2.13 GiB. Recommend 8×1 for dedicated
+bounded studies or 4×1 for lighter work, retaining the portable 2×1 default.
+No source/config settings were changed. GPU was not usable from this environment.
+
+Uniform-subset calibration extrapolates 8.08 years at 8×1; the broad-feature
+stress mix gives about 14 years. These are conditional scenarios, not confidence
+bounds or a guarantee. The eager full catalog and verbose Gaussian/fold reports
+also imply much more RAM/disk than this machine has. Keep full-study caps blocked;
+stream candidate/aggregate state and compact diagnostics before a full run,
+without excluding valid feature combinations. See [measurements, scope, machine
+profile and caveats](../model-development/benchmarks/2026-12-06/REPORT.md).
+
+## Bounded staged search implemented — 6 December 2026
+
+Use `configs/training/ablations/staged.json` for the earlier forest/XGBoost/LightGBM
+study. All 14 model families remain selectable via the baseline catalog. The new
+protocol budgets 500 subset/projection pairs, 50 promotions, five survivors,
+40 parameter trials, ten local alternatives and three confirmation recipes per
+family, followed by five final seeds. CPU cap: 4,350 attempts; 2,442 seeded
+candidate evaluations; 15 held-out inference evaluations. Search scores are
+compact, the full catalog is never materialized, and `selection.json` is bound
+into the frozen manifest. Current final sample cap is 10,000 eligible 2022 rows.
+Validation labels are sampled only after selection; no Q4 fitting occurs. This
+is a heuristic search, not exhaustive coverage. The legacy experiment and
+default release bundle are preserved. See [protocol, source provenance, stopping
+rules, resource budgets and release evidence](../model-development/STAGED_SEARCH.md).
+
+## Validation-selected VM candidates — implemented 6 December 2026
+
+The staged experiment uses `selection.seed_policy: "best_validation"`. Train and
+validate all five classifier seeds on fixed populations, choose each family's
+validation winner by macro-F1/delay precision/severe recall/lowest seed, and
+retain every artifact and validation record locally. A version3 selected-only
+bundle under `vm-candidates/<bundle-id>/` carries only the chosen three weights
+plus all-seed audit metadata. The VM evaluates those exact candidates, deploys
+the Q4 winner with its own selected seed/hash, and logs `q4_selected.*` and all
+validation scores in MLflow. Existing version2 bundles retain legacy behavior.
+Use the matching reviewed experiment/catalog when verifying/adopting a new
+bundle; legacy release defaults are unchanged. Q4 is model-selection evidence
+when it chooses promotion. See [bundle paths, verification, seed policy and
+scientific limits](../model-development/VALIDATION_SEED_HANDOFF.md). No actual VM transfer/MLflow write occurred here.
+
+## Current compact study — 6 December 2026
+
+The notebook now defaults to `configs/training/compact.json` and `search_protocol: "compact"`. It keeps all predictor quantities, omits year/PCA/LDA from predictors and compares48 grouped encoding recipes ×three training imbalance policies on two fixed2022 chronological windows. The top2 encoding/policy pairs per family get eight regularization settings, followed by five final seed refits per selected family. CPU cap975fits(864screen+96grid+15final),495candidate/fidelity evaluations,15natural2023validation inference evaluations. Search fits up to10kactualtraining rows/window; final cap50k(49998ifexactthreeclassbalance). Allfive runs and per-class reports/counts are retained; only one validation-selected artifact per family goes into the verifiedthree-candidate VM bundle. A compact BTS experiment has now completed; no VM transfer has occurred (see completed results below).
+
+Natural/weighted training shares rows; weights use only training labels. Balanced class reservoirs draw unique eligible flights within each training window; holdouts and2023 stay natural. PCA/LDA remain exploratory training-only notebook diagnostics. Cache/resume/source-identity/parent-only journal and bounded CPU/GPU retry controls remain active; autoGPU mode needs an explicit1625fit allowance. Historical baseline/exhaustive/staged sections below or above retain their original scope; they are not current notebook defaults. [Current protocol, precise windows/grids and limitations](../model-development/COMPACT_SEARCH.md).
+
+## Completed compact run — 6 December 2026
+
+The full local experiment completed: 975 classifier fits, 15 final validation evaluations, 27min46s journal elapsed; 15 local model artifacts and three selected-only VM candidates verified. Five-seed mean macro-F1 changed RF0.339887→0.370414 / XGB0.336346→0.379397 / LGB0.337046→0.374122. Mean severe recall changed 4.03%→49.22% / 3.58%→40.66% / 3.71%→39.07%, respectively. Selected seeds are RF43/ XGB42/ LGB42. The same natural 10k 2023 validation sampling provenance/support is verified; multiple training interventions changed together, so this is not isolated causal evidence. Severe precision remains ~12%, with many false alerts and lower overall accuracy. No new in-sample training evaluation or calibrated operating point was established. [Measured results, per-seed scores, hashes, runtime scope and limitations](../model-development/experiments/2026-12-06-compact/REPORT.md). No VM transfer, Q4 evaluation or MLflow publication was performed. Earlier pending-run statements record implementation/proposal time and are superseded by this observed completion.

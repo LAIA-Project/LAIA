@@ -84,6 +84,8 @@ class FisherLDA(ClassifierMixin, BaseEstimator):
         self.classes_ = np.unique(y)
         if type(self.n_components) is not int or not 1 <= self.n_components <= 2:
             raise ValueError('Fisher LDA requires one or two components')
+        if not any(np.any(np.ptp(X[np.asarray(y) == label], axis=0)) for label in self.classes_):
+            raise ValueError('Fisher LDA has no within-class variation')
         self.projection_ = LinearDiscriminantAnalysis(
             solver='svd', n_components=min(self.n_components, X.shape[1], len(self.classes_) - 1),
             priors=np.full(len(self.classes_), 1 / len(self.classes_)), tol=self.tol)
@@ -100,15 +102,15 @@ class FisherLDA(ClassifierMixin, BaseEstimator):
 
 
 class XGBoostClassifier(ClassifierMixin, BaseEstimator):
-    """Encode project string labels explicitly for the optional CPU estimator."""
+    """Encode project string labels for CPU-portable optional booster training."""
     def __init__(self, parameters=None):
         self.parameters = parameters
 
-    def fit(self, X, y):
+    def fit(self, X, y, sample_weight=None):
         from xgboost import XGBClassifier
         self.classes_, encoded = np.unique(y, return_inverse=True)
-        self.estimator_ = XGBClassifier(**(self.parameters or {}))
-        self.estimator_.fit(X, encoded)
+        from laia_flights.training.execution import fit_booster
+        self.estimator_, self.execution_ = fit_booster('xgboost', XGBClassifier, self.parameters or {}, X, encoded, sample_weight=sample_weight)
         self.n_features_in_ = X.shape[1]
         return self
 
@@ -124,11 +126,12 @@ class XGBoostClassifier(ClassifierMixin, BaseEstimator):
 
 
 class LightGBMClassifier(XGBoostClassifier):
-    """Label adapter using the fitted CPU booster for unnamed encoded matrices."""
-    def fit(self, X, y):
+    """Label adapter using the fitted booster for unnamed encoded matrices."""
+    def fit(self, X, y, sample_weight=None):
         from lightgbm import LGBMClassifier
         self.classes_, encoded = np.unique(y, return_inverse=True)
-        self.estimator_ = LGBMClassifier(**(self.parameters or {})).fit(X, encoded)
+        from laia_flights.training.execution import fit_booster
+        self.estimator_, self.execution_ = fit_booster('lightgbm', LGBMClassifier, self.parameters or {}, X, encoded, sample_weight=sample_weight)
         self.n_features_in_ = X.shape[1]
         return self
 

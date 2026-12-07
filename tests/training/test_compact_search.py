@@ -1,0 +1,287 @@
+"""Compact encodings, genuine fold-local class balance and frozen seed handoff."""
+from copy import deepcopy
+import csv
+import json
+from pathlib import Path
+
+from jsonschema import ValidationError
+import numpy as np
+import pytest
+
+from laia_flights import training
+from laia_flights.features import load_config
+from laia_flights.features.ablation import conflict
+from laia_flights.training import compact
+from laia_flights.training.compact_data import sample_training, window_dataset
+from laia_flights.training.configuration import validate_experiment_config, fit_research
+from scripts.training import local_finalists
+from scripts.training.finalist_contract import validate_bundle
+
+
+def configuration():
+    return json.loads(Path('configs/training/compact.json').read_text())
+
+
+@pytest.fixture
+def compact_inputs(tmp_path):
+    config = configuration()
+    config['models'] = [dict(name='tree', parameters={})]
+    config['compact_search']['parameter_grids'] = {'tree': {'max_depth': [2, 4]}}
+    config['compact_search']['windows'] = [
+        dict(train_start='2022-01-01', train_end='2022-04-01', validation_start='2022-04-01', validation_end='2022-05-01'),
+        dict(train_start='2022-03-01', train_end='2022-06-01', validation_start='2022-06-01', validation_end='2022-07-01')]
+    config['compact_search'].update(window_train_limit=36, window_validation_limit=40, final_train_limit=60)
+    config['validation']['max_per_split'] = 40
+    config['resources']['execution']['enabled'] = False
+    config['resources'].update(max_runs=1000, max_fits=1000)
+    rows = [dict(FL_DATE=f'{month}-01', OP_UNIQUE_CARRIER='AA', ORIGIN='JFK', DEST='LAX',
+        CRS_DEP_TIME=800 + repeat, CRS_ARR_TIME=1100 + repeat, CRS_ELAPSED_TIME=180,
+        DISTANCE=100 + label * 500 + repeat + int(month[-2:]) * 2,
+        ARR_DELAY=delay, CANCELLED=0, DIVERTED=0)
+        for month in ['2022-01','2022-02','2022-03','2022-04','2022-05','2022-06','2023-02']
+        for label, (delay, count) in enumerate([(0, 24), (25, 8), (70, 4)]) for repeat in range(count)]
+    path = tmp_path / 'flights.csv'
+    with path.open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
+    return config, path, tmp_path / 'run'
+
+
+def test_catalog_keeps_all_information_with_48_distinct_grouped_encodings():
+    values = compact.recipes(configuration(), load_config())
+    assert len(values) == len({tuple(f['name'] for f in r['features']) for r in values}) == 48
+    for recipe in values:
+        fields = recipe['features']
+        assert {f['source'] for f in fields} == {'FL_DATE','CRS_DEP_TIME','CRS_ARR_TIME',
+            'OP_UNIQUE_CARRIER','ORIGIN','DEST','DISTANCE','CRS_ELAPSED_TIME'}
+        assert not any(f['extract'] == 'year' for f in fields)
+        assert not any(conflict(a,b) for i,a in enumerate(fields) for b in fields[i+1:])
+        assert len([f for f in fields if f['extract'] == 'identity']) == 5
+        assert all(f['encoding'] == recipe['calendar'] for f in fields if f['source'] == 'FL_DATE')
+
+
+def test_plan_counts_975_cpu_and_gpu_fallback_budget():
+    raw = configuration(); config = validate_experiment_config(raw)
+    _, result = training.experiment_plan(config, load_config())
+    assert result['stages'] == dict(screen=864, tune=96, final=15)
+    assert result['total_fits_upper_bound'] == 975 and result['seed_candidate_runs'] == 495
+    assert result['final_validation_evaluations'] == 15
+    raw['resources']['max_fits'] = 974
+    with pytest.raises(ValueError, match='Compact plan'): local_finalists.local_plan(raw, load_config())
+    raw['resources']['execution']['accelerator'] = 'auto'
+    raw['resources']['max_fits'] = 1625
+    assert local_finalists.local_plan(raw, load_config())[2] == 1625
+
+
+@pytest.mark.parametrize('mutate', [
+    lambda c: c['representations'].append(dict(kind='lda',scope='all',components=2)),
+    lambda c: c['compact_search']['imbalance_policies'].pop(),
+    lambda c: c['compact_search']['windows'][0].update(train_end='2022-08-01'),
+    lambda c: c['compact_search']['windows'][0].update(validation_end='2023-02-01'),
+    lambda c: c['compact_search']['parameter_grids']['forest'].update(class_weight=['balanced']),
+    lambda c: c['validation'].update(seeds=[42,43,44]),
+    lambda c: c['features'].update(drop_sources=['DISTANCE']),
+])
+def test_configuration_rejects_leakage_projection_and_policy_overrides(mutate):
+    config = configuration(); mutate(config)
+    with pytest.raises((ValueError, ValidationError)): validate_experiment_config(config)
+
+
+def test_reservoirs_are_unique_balanced_and_holdouts_remain_natural(compact_inputs, monkeypatch):
+    config,path,_ = compact_inputs
+    from laia_flights.training import compact_data
+    original = compact_data.severity
+    def checked(row):
+        assert row['FL_DATE'].startswith('2022-')
+        return original(row)
+    monkeypatch.setattr(compact_data,'severity',checked)
+    p = sample_training([path],load_config(),config['compact_search'])
+    assert p == sample_training([path],load_config(),config['compact_search'])
+    assert p['counts']['withheld_validation_rows'] == 36
+    for window in p['windows']:
+        from collections import Counter
+        counts = Counter(x['label'] for x in window['balanced'])
+        assert set(counts.values()) == {12}
+        assert len({json.dumps(x,sort_keys=True) for x in window['balanced']}) == 36
+        assert Counter(x['label'] for x in window['holdout'])['on_time'] > Counter(x['label'] for x in window['holdout'])['severe_delay']
+    for policy in compact.POLICIES:
+        rows,labels,folds = window_dataset(p,policy)
+        for train,valid in folds:
+            assert max(rows[i]['FL_DATE'] for i in train) < min(rows[i]['FL_DATE'] for i in valid)
+            assert len(train) == 36 and len(valid) == 36
+    assert p['final']['class_quota'] == 20
+
+
+def test_weights_use_only_supplied_training_labels(compact_inputs, monkeypatch):
+    config,path,_ = compact_inputs
+    p = sample_training([path],load_config(),config['compact_search'])
+    items=p['windows'][0]['natural'];rows=[x['record'] for x in items];labels=[x['label'] for x in items]
+    from sklearn.tree import DecisionTreeClassifier
+    fit = DecisionTreeClassifier.fit
+    captured=[]
+    def checked(self,X,y,**kwargs):
+        captured.append(kwargs.get('sample_weight'))
+        return fit(self,X,y,**kwargs)
+    monkeypatch.setattr(DecisionTreeClassifier,'fit',checked)
+    spec=compact.make_spec(config,load_config(),'tree',compact.recipes(config,load_config())[0],
+                           'class_weighted',dict(max_depth=2))
+    fit_research(rows,labels,spec)
+    from sklearn.utils.class_weight import compute_sample_weight
+    np.testing.assert_array_equal(captured[0],compute_sample_weight('balanced',labels))
+    assert captured[0][labels.index('severe_delay')] > captured[0][labels.index('on_time')]
+
+
+@pytest.mark.parametrize('family',['xgboost','lightgbm'])
+def test_booster_adapters_preserve_row_weights_and_encoded_class_order(monkeypatch,family):
+    from laia_flights.models.registry import make_classifier
+    seen=[]
+    def fit(name,factory,parameters,X,y,*,sample_weight=None):
+        seen.append((name,y,sample_weight));return object(),dict(device='cpu')
+    monkeypatch.setattr('laia_flights.training.execution.fit_booster',fit)
+    model=make_classifier(family,dict(n_estimators=2))
+    weights=np.array([1.,2.,3.]);model.fit(np.array([[0],[1],[2]]),['on_time','moderate_delay','severe_delay'],sample_weight=weights)
+    np.testing.assert_array_equal(seen[0][1],[1,0,2]);np.testing.assert_array_equal(seen[0][2],weights)
+
+
+def test_compact_export_freezes_before_validation_keeps_five_and_resumes(compact_inputs,monkeypatch):
+    config,path,out=compact_inputs
+    fit=training.fit_research;calls=[];sample=local_finalists.development_sample
+    def checked(rows,labels,spec):
+        assert all(x['FL_DATE'].startswith('2022-') for x in rows)
+        calls.append((spec['imbalance_policy'],len(rows),spec['classifier_seed']))
+        return fit(rows,labels,spec)
+    def heldout(*a,**kw):
+        assert (out/'selection.json').exists()
+        return sample(*a,**kw)
+    monkeypatch.setattr(training,'fit_research',checked)
+    monkeypatch.setattr(local_finalists,'development_sample',heldout)
+    manifest=local_finalists.export_finalists([path],out,config,load_config())
+    assert {x[0] for x in calls} == set(compact.POLICIES)
+    assert len(calls) <= local_finalists.local_plan(config,load_config())[2]
+    assert [x[2] for x in calls[-5:]] == [42,43,44,45,46]
+    finalist=manifest['finalists'][0]
+    assert len(finalist['members']) == 5
+    assert all(x['validation_metrics']['support']['severe_delay'] == 4 for x in finalist['members'])
+    assert len(list((out/'blobs').iterdir())) == 5
+    thin=out/manifest['vm_bundle_path'];assert len(list((thin/'blobs').iterdir())) == 1
+    validate_bundle(manifest,out/'blobs',config,load_config())
+    validate_bundle(json.loads((thin/'manifest.json').read_text()),thin/'blobs',config,load_config())
+    monkeypatch.setattr(training,'fit_research',lambda *a:pytest.fail('Repeated completed fit'))
+    resumed=local_finalists.export_finalists([path],out,config,load_config(),resume=True)
+    assert resumed == manifest
+    bad=deepcopy(manifest);bad['finalists'][0]['members'][0]['configuration']['experiment']['imbalance_policy']='natural-bogus'
+    with pytest.raises(ValueError):validate_bundle(bad,out/'blobs',config,load_config())
+
+
+def test_compact_interruption_retries_only_unfinished_work(compact_inputs,monkeypatch):
+    config,path,out=compact_inputs;fit=training.fit_research;calls=[]
+    def interrupted(*a):
+        if len(calls)==2:raise KeyboardInterrupt()
+        calls.append(1);return fit(*a)
+    monkeypatch.setattr(training,'fit_research',interrupted)
+    with pytest.raises(KeyboardInterrupt):local_finalists.export_finalists([path],out,config,load_config())
+    monkeypatch.setattr(training,'fit_research',fit)
+    local_finalists.export_finalists([path],out,config,load_config(),resume=True)
+    state=json.loads((out/'run_state.json').read_text());assert state['reused_tasks'] >= 2 and state['status']=='complete'
+
+
+def test_compact_parallel_accepts_fixed_windows(compact_inputs):
+    config,path,out=compact_inputs;config['resources']['execution'].update(enabled=True,max_workers=2,cpu_budget=2)
+    manifest=local_finalists.export_finalists([path],out,config,load_config())
+    assert manifest['seed_policy']=='best_validation'
+    report=json.loads((out/'execution.json').read_text())
+    assert all(x['maximum_in_flight']<=2 for x in report['seeds'])
+
+
+def test_three_families_export_fifteen_runs_and_three_candidates(compact_inputs,monkeypatch):
+    config,path,out=compact_inputs
+    from laia_flights.training import baselines
+    catalog=baselines.load_baselines()
+    for family in ['forest','xgboost','lightgbm']:
+        catalog['models'][family]['parameters']['n_estimators']=2
+    monkeypatch.setattr(baselines,'load_baselines',lambda:catalog)
+    monkeypatch.setattr(compact,'load_baselines',lambda:catalog)
+    config['models']=configuration()['models']
+    config['compact_search']['parameter_grids']={
+        'forest':{'max_depth':[2]},'xgboost':{'max_depth':[2]},'lightgbm':{'num_leaves':[3]}}
+    manifest=local_finalists.export_finalists([path],out,config,load_config())
+    assert len(manifest['finalists'])==3
+    assert sum(len(f['members'])for f in manifest['finalists'])==15
+    thin=out/manifest['vm_bundle_path']
+    assert len(list((thin/'blobs').iterdir()))==3
+    validate_bundle(json.loads((thin/'manifest.json').read_text()),thin/'blobs',config,load_config())
+
+
+def test_window_sampler_rejects_missing_validation_dates_and_q4(compact_inputs):
+    config,path,_=compact_inputs
+    content=path.read_text();path.write_text('\n'.join(line for line in content.splitlines() if not line.startswith('2023-'))+'\n')
+    with pytest.raises(ValueError,match='validation-period'):sample_training([path],load_config(),config['compact_search'])
+    path.write_text(content.replace('2023-02-01','2023-10-01'))
+    with pytest.raises(ValueError,match='Q4'):sample_training([path],load_config(),config['compact_search'])
+
+
+def test_gpu_cpu_retry_preserves_multiclass_sample_weights():
+    from laia_flights.training.execution import execution_context, fit_booster
+    calls=[]
+    class Estimator:
+        def __init__(self,**settings):self.settings=settings
+        def fit(self,X,y,*,sample_weight=None):
+            calls.append((self.settings['device'],list(sample_weight)))
+            if self.settings['device'].startswith('cuda'):raise RuntimeError('CUDA out of memory')
+            return self
+        def set_params(self,**params):self.settings.update(params);return self
+    with execution_context(dict(threads_per_worker=1,gpu_device=0),{'xgboost':dict(device='cuda')}):
+        _,runtime=fit_booster('xgboost',Estimator,dict(device='cpu'),[[0],[1],[2]],[0,1,2],sample_weight=[.4,2.,4.])
+    assert calls==[('cuda:0',[.4,2.,4.]),('cpu',[.4,2.,4.])]
+    assert runtime['fit_attempts']==2 and runtime['fallback'] is True
+
+
+def test_small_grid_cannot_force_a_regression_against_screened_baselines(compact_inputs,monkeypatch):
+    from types import SimpleNamespace
+    config,path,_=compact_inputs
+    populations=sample_training([path],load_config(),config['compact_search'])
+    base=compact.load_baselines()['models']['tree']['parameters']
+    def evaluate(rows,labels,spec,validation,budget,**options):
+        score=.9 if spec['model']['parameters']==base else .1
+        return dict(status='evaluated',folds=[],scores=dict(macro_f1=score,delay_precision=.5,severe_recall=.5))
+    monkeypatch.setattr(training,'evaluate_procedure',evaluate)
+    journal=SimpleNamespace(population=lambda *a,**kw:None)
+    winners,_,selection=compact.select(populations,config,load_config(),journal,SimpleNamespace(fits=0),None,{})
+    assert winners[0]['model']['parameters']==base
+    compact.verify_spec(winners[0],config,load_config())
+    assert len(selection['stages']['tree']['retained_baselines'])==2
+
+
+@pytest.mark.parametrize('mutate',[
+    lambda c:c['features'].update(date_encodings=['numeric']),
+    lambda c:c['compact_search'].update(final_train_limit=10),
+    lambda c:c['validation'].update(max_per_split=1),
+])
+def test_compact_rejects_ignored_encoding_choices_and_inadequate_final_caps(mutate):
+    config=configuration();mutate(config)
+    with pytest.raises(ValueError):validate_experiment_config(config)
+
+
+def test_default_calendar_windows_observe_holdout_month_only_in_the_past():
+    for w in configuration()['compact_search']['windows']:
+        assert w['train_end']==w['validation_start']
+        month_start=w['validation_start'][:8]+'01'
+        assert w['train_start']<=month_start<w['train_end']
+
+
+def test_baseline_catalog_cannot_double_apply_class_balance(monkeypatch):
+    catalog=compact.load_baselines();catalog['models']['forest']['parameters']['class_weight']='balanced'
+    monkeypatch.setattr(compact,'load_baselines',lambda:catalog)
+    with pytest.raises(ValueError,match='second imbalance'):validate_experiment_config(configuration())
+
+
+def test_sparse_class_quota_does_not_limit_other_classes_to_reservoir_prefixes():
+    from laia_flights.training.compact_data import training_reservoir,add_training,finish_training
+    classes=load_config()['classes'];pool=training_reservoir(15,42,classes)
+    for label,count in zip(classes,[5,5,2]):
+        for i in range(count):add_training(pool,dict(record={'id':i},label=label))
+    seen=set()
+    for seed in range(50):
+        result=finish_training(pool,seed)
+        assert len(result['balanced'])==6
+        seen.update(x['record']['id'] for x in result['balanced'] if x['label']==classes[0])
+    assert seen==set(range(5))

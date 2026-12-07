@@ -1,0 +1,8 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T17:16:53.034089+00:00; compared to benchmark-files.tsv. Metadata-only paths not content-compared. No continuous watcher.
+path	status
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/STAGED_SEARCH_PROPOSAL.md	added

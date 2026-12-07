@@ -1,0 +1,27 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T23:04:07.680872+00:00; compared to compact-user-run-guide-files.tsv. Metadata-only paths not content-compared. No continuous watcher.
+path	status
+README.md	modified
+docs/cicd/7_CONFIGURABLE_DELIVERY.md	modified
+docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md	modified
+docs/feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md	modified
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/OPEN_FINDINGS.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/REPOSITORY_STATE.md	modified
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/COMPACT_SEARCH.md	modified
+docs/model-development/ENCODING_ONLY_SEARCH_PROPOSAL.md	modified
+docs/model-development/STAGED_SEARCH.md	modified
+docs/model-development/VALIDATION_SEED_HANDOFF.md	modified
+docs/model-development/experiments/2026-12-06-compact/REPORT.md	added
+docs/model-development/experiments/2026-12-06-compact/comparison.csv	added
+docs/model-development/experiments/2026-12-06-compact/comparison.json	added
+docs/model-development/experiments/2026-12-06-compact/per-seed.csv	added
+docs/model-development/experiments/2026-12-06-compact/results.json	added
+docs/model-development/experiments/2026-12-06-compact/run-identity.json	added
+docs/model-development/experiments/2026-12-06-compact/selection-summary.json	added
+docs/usage/0_START_HERE.md	modified
+docs/usage/1_CONFIGURATION.md	modified
+docs/usage/2_FEATURES_AND_TRAINING.md	modified

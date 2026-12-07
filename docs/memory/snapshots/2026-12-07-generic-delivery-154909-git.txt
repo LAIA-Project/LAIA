@@ -1,0 +1,38 @@
+Requester: José Nuno Monsanto (@jnmonsanto)
+Observed boundary:2026-12-07T15:49:09.936247+00:00
+Branch:feat/model-training-configuration
+HEAD:c31cce1af0324c8dae72fd04748c6e4c1f78c59a
+Nothing staged; relevant tracked flags all H, preserved.
+14tracked modified paths plus untracked preparation CLI before snapshot/state/log writes.
+No fetch, commit, push, branch switch, model adoption or remote write in this task.
+
+Recent local commits (not live remote/deployment proof):
+c31cce1 chore(merge): sync develop into model-training branch
+04c8160 docs(memory): record commit outcome and merge preparation
+ae02d2d Committing memory and handoff files
+a9f498d feat(training): add resumable staged and temporal model studies
+53e966b Merge pull request #42 from LAIA-Project/feat/dvc-data-versioning
+
+Task source changes:2workflows,1new helper,3existing test files.
+Direct docs:README,Delivery guide,seed-handoff guide.
+Inherited and automatic memory changes preserved; originals/bundles unchanged.
+No broad tree inventory or continuous monitoring claimed.
+273existing regression tests passed/1skipped; extended full-temporal preparation
+integration passed separately; Ruff and mypy67passed;7actual bundle checks passed.
+No Docker build, real Q4 inference or MLflow/publication performed.
+
+Approved commit/push boundary (original approval timestamp unavailable):
+19safe paths pending; localHEAD and liveorigin featurebranch bothc31cce1.
+Message:feat(delivery): accept reviewed frozen training bundles
+No coauthor trailer. Explicit19-path staging, one commit and featurebranch
+push authorized; force/rebase/extra commits/PR/deployment excluded.
+Core source/config hashes verified at prior checkpoint; later label changes
+have3targeted hashes at15:52:38inREPOSITORY_STATE. Records legitimately change
+before cutoff; post-success results are not claimed here.
+
+Precutoff observed2026-12-07T15:59:11.704847+00:00:
+Exact19approved paths present, no unrelated/staged files, HEADc31cce1.
+All non-memory source/doc hashes match the original checkpoint or verified
+label follow-up; existing catalog/schema/features/default manifest unchanged.
+Relevant index flags preserved. Logging cutoff recorded in dailylog; intended
+commit/push outcomes pending, post-success backfill required.

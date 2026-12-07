@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "forest",
+      "parameters": {}
+    },
+    {
+      "name": "xgboost",
+      "parameters": {}
+    },
+    {
+      "name": "lightgbm",
+      "parameters": {}
+    }
+  ],
+  "features": {
+    "date_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "clock_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "numeric_scalers": [
+      "robust"
+    ],
+    "drop_sources": [],
+    "derived_ablation": {
+      "enabled": true
+    }
+  },
+  "representations": [
+    {
+      "kind": "none",
+      "scope": "numeric"
+    },
+    {
+      "kind": "pca",
+      "scope": "numeric",
+      "components": 0.95
+    },
+    {
+      "kind": "pca",
+      "scope": "all",
+      "components": 0.95
+    },
+    {
+      "kind": "lda",
+      "scope": "numeric",
+      "components": 2
+    },
+    {
+      "kind": "lda",
+      "scope": "all",
+      "components": 2
+    }
+  ],
+  "validation": {
+    "period": "2022_only",
+    "search_protocol": "staged",
+    "folds": 5,
+    "inner_folds": 3,
+    "max_per_split": 10000,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "selection": {
+    "metric": "macro_f1",
+    "minimum": {},
+    "seed_policy": "best_validation"
+  },
+  "resources": {
+    "checkpoint": {
+      "enabled": true
+    },
+    "cache": {
+      "enabled": true,
+      "max_bytes": 134217728,
+      "max_entries": 256
+    },
+    "max_dense_bytes": 268435456,
+    "max_runs": 2442,
+    "max_fits": 4350,
+    "execution": {
+      "enabled": true,
+      "max_workers": 8,
+      "threads_per_worker": 1,
+      "cpu_budget": 8,
+      "memory_budget_bytes": 12884901888,
+      "worker_memory_bytes": 1073741824,
+      "parent_memory_bytes": 2147483648,
+      "accelerator": "cpu",
+      "lightgbm_gpu_backend": "cuda",
+      "gpu_device": 0
+    }
+  },
+  "feature_selection": {
+    "enabled": false
+  },
+  "export_models": true,
+  "staged_search": {
+    "screen_candidates": 500,
+    "promote_candidates": 50,
+    "shortlist": 5,
+    "parameter_trials": 40,
+    "feature_neighbors": 10,
+    "confirm_candidates": 3,
+    "search_folds": 3,
+    "batch_size": 10,
+    "minimum_trials": 30,
+    "patience_batches": 3,
+    "minimum_improvement": 0.002,
+    "sampling_seed": 42,
+    "screen_seed": 42,
+    "confirmation_seeds": [
+      42,
+      43,
+      44
+    ],
+    "sample_limits": {
+      "screen": 2000,
+      "search": 10000
+    }
+  }
+}

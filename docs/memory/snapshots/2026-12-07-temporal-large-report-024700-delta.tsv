@@ -1,0 +1,10 @@
+# José Nuno Monsanto (@jnmonsanto); 2026-12-07T02:47:55.451181+00:00; documentation report boundary, not a watcher.
+# Tracked/nonignored regular files incl hidden; excludes snapshot folder, symlinks and ignored runtime/data/dependencies. Secret/environment metadata only. Final log/state writes follow sampling.
+change	path
+modified	docs/memory/INVENTORY.md
+modified	docs/memory/PROJECT_STATE.md
+modified	docs/memory/REPOSITORY_STATE.md
+modified	docs/memory/interactions/2026-12-07.md
+modified	docs/memory/interactions/INDEX.md
+modified	docs/model-development/TEMPORAL_LARGE_SEARCH.md
+added	docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md

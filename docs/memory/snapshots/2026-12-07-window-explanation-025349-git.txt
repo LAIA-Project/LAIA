@@ -1,0 +1,46 @@
+# José Nuno Monsanto (@jnmonsanto); 2026-12-07T02:55:50.329947+00:00; read-only explanation scope checkpoint, not a watcher.
+# Coverage: four consulted source files, completed report and daily log/index only. Other files outside this targeted checkpoint; final bounded logging append follows sampling.
+$ git rev-parse HEAD
+1f698fa3d81104e873f05bff70f0c7fc65ffc73a
+
+$ git status --short --branch --untracked-files=no
+## feat/model-training-configuration
+ M .github/workflows/1_ci.yml
+ M README.md
+ M configs/training/schema.json
+ M docs/cicd/7_CONFIGURABLE_DELIVERY.md
+ M docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md
+ M docs/feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-12-06.md
+ M docs/memory/interactions/INDEX.md
+ M docs/model-development/0_CONFIGURABLE_TRAINING.md
+ M docs/usage/0_START_HERE.md
+ M docs/usage/1_CONFIGURATION.md
+ M docs/usage/2_FEATURES_AND_TRAINING.md
+ M laia_flights/models/predictor.py
+ M laia_flights/models/registry.py
+ M laia_flights/training/__init__.py
+ M laia_flights/training/configuration.py
+ M laia_flights/training/evaluation.py
+ M laia_flights/training/representations.py
+ M notebooks/01_flight_feature_analysis.ipynb
+ M scripts/training/finalist_contract.py
+ M scripts/training/frozen_delivery.py
+ M scripts/training/local_finalists.py
+ M scripts/training/run_experiments.py
+ M tests/training/test_delivery.py
+
+$ git diff --cached --name-only
+
+$ git log -5 --oneline
+1f698fa docs(memory): record December repository review
+2993b54 Merge pull request #40 from LAIA-Project/main
+223b1a7 Merge pull request #39 from LAIA-Project/develop
+76960e4 Merge pull request #38 from LAIA-Project/fix/leaderboard-review-followups
+4e7577c docs(monitoring): fix backup checks and record VM3 v4 cutover
+

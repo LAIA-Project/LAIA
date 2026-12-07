@@ -1,0 +1,86 @@
+Requester: José Nuno Monsanto
+Recorded: 2026-12-06T17:16:53.034089+00:00
+Branch: feat/model-training-configuration
+HEAD: 1f698fa3d81104e873f05bff70f0c7fc65ffc73a
+Status:
+ M README.md
+ M configs/training/schema.json
+ M docs/cicd/7_CONFIGURABLE_DELIVERY.md
+ M docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-12-06.md
+ M docs/memory/interactions/INDEX.md
+ M docs/model-development/0_CONFIGURABLE_TRAINING.md
+ M docs/usage/0_START_HERE.md
+ M docs/usage/1_CONFIGURATION.md
+ M docs/usage/2_FEATURES_AND_TRAINING.md
+ M laia_flights/models/predictor.py
+ M laia_flights/models/registry.py
+ M laia_flights/training/__init__.py
+ M laia_flights/training/configuration.py
+ M laia_flights/training/representations.py
+ M notebooks/01_flight_feature_analysis.ipynb
+ M scripts/training/local_finalists.py
+ M scripts/training/run_experiments.py
+?? configs/training/ablations/
+?? docs/memory/snapshots/2026-12-06-benchmark-delta.tsv
+?? docs/memory/snapshots/2026-12-06-benchmark-files.tsv
+?? docs/memory/snapshots/2026-12-06-benchmark-git.txt
+?? docs/memory/snapshots/2026-12-06-copilot-sync-delta.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-sync-files.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-sync-git.txt
+?? docs/memory/snapshots/2026-12-06-cyclic-clock-parts-delta.tsv
+?? docs/memory/snapshots/2026-12-06-cyclic-clock-parts-files.tsv
+?? docs/memory/snapshots/2026-12-06-cyclic-clock-parts-git.txt
+?? docs/memory/snapshots/2026-12-06-derived-ablations-delta.tsv
+?? docs/memory/snapshots/2026-12-06-derived-ablations-files.tsv
+?? docs/memory/snapshots/2026-12-06-derived-ablations-git.txt
+?? docs/memory/snapshots/2026-12-06-joint-search-delta.tsv
+?? docs/memory/snapshots/2026-12-06-joint-search-files.tsv
+?? docs/memory/snapshots/2026-12-06-joint-search-git.txt
+?? docs/memory/snapshots/2026-12-06-parallel-gpu-delta.tsv
+?? docs/memory/snapshots/2026-12-06-parallel-gpu-files.tsv
+?? docs/memory/snapshots/2026-12-06-parallel-gpu-git.txt
+?? docs/memory/snapshots/2026-12-06-pca-lda-delta.tsv
+?? docs/memory/snapshots/2026-12-06-pca-lda-files.tsv
+?? docs/memory/snapshots/2026-12-06-pca-lda-git.txt
+?? docs/memory/snapshots/2026-12-06-staged-search-proposal-delta.tsv
+?? docs/memory/snapshots/2026-12-06-staged-search-proposal-files.tsv
+?? docs/memory/snapshots/2026-12-06-staged-search-proposal-git.txt
+?? docs/memory/snapshots/2026-12-06-training-cache-delta.tsv
+?? docs/memory/snapshots/2026-12-06-training-cache-files.tsv
+?? docs/memory/snapshots/2026-12-06-training-cache-git.txt
+?? docs/memory/snapshots/2026-12-06-training-resume-delta.tsv
+?? docs/memory/snapshots/2026-12-06-training-resume-files.tsv
+?? docs/memory/snapshots/2026-12-06-training-resume-git.txt
+?? docs/model-development/DERIVED_FEATURE_ABLATIONS.md
+?? docs/model-development/STAGED_SEARCH_PROPOSAL.md
+?? docs/model-development/benchmarks/
+?? laia_flights/cache.py
+?? laia_flights/checkpoint.py
+?? laia_flights/features/ablation.py
+?? laia_flights/training/execution.py
+?? laia_flights/training/parallel.py
+?? tests/training/test_derived_ablations.py
+?? tests/training/test_joint_search.py
+?? tests/training/test_parallel_execution.py
+?? tests/training/test_training_cache.py
+?? tests/training/test_training_resume.py
+Staged:
+Special index flags:
+
+Recent commits (local evidence):
+1f698fa 2026-12-06T13:57:02+00:00 jnmonsanto docs(memory): record December repository review
+2993b54 2026-12-06T13:28:00+00:00 jnmonsanto Merge pull request #40 from LAIA-Project/main
+223b1a7 2026-11-25T04:59:33+00:00 Bruno Du Merge pull request #39 from LAIA-Project/develop
+76960e4 2026-11-25T04:03:07+00:00 Bruno Du Merge pull request #38 from LAIA-Project/fix/leaderboard-review-followups
+4e7577c 2026-11-25T03:48:26+00:00 Bruno Su Du docs(monitoring): fix backup checks and record VM3 v4 cutover
+15c1efc 2026-11-25T03:48:21+00:00 Bruno Su Du feat(training): add notebook finalist bundle
+ccb85f0 2026-11-24T23:42:35+00:00 Bruno Su Du docs(memory): record leaderboard follow-ups, PR #37 merge and pipeline state
+f321264 2026-11-24T23:41:21+00:00 Bruno Su Du chore(merge): merge develop into fix/leaderboard-review-followups
+3a3bdd1 2026-11-24T23:36:59+00:00 Bruno Su Du fix(monitoring): address leaderboard review findings and add v4 cutover checklist
+039746a 2026-11-24T22:54:23+00:00 jnmonsanto Merge pull request #37 from LAIA-Project/feat/testes-validacao

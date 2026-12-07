@@ -1,0 +1,303 @@
+{
+  "forest": {
+    "screen": {
+      "pca/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.3399509803921568
+      },
+      "lda/all": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.3865174828816163
+      },
+      "none/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.3396994022849016
+      },
+      "pca/all": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.33918696827618455
+      },
+      "lda/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.35825894695820176
+      }
+    },
+    "promote": {
+      "lda/all": {
+        "n": 47,
+        "evaluated": 47,
+        "best_macro_f1": 0.3606290908251713
+      },
+      "lda/numeric": {
+        "n": 3,
+        "evaluated": 3,
+        "best_macro_f1": 0.3262906048420992
+      }
+    },
+    "shortlist_parent_arms": [
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      }
+    ],
+    "recheck": {
+      "lda/all": {
+        "n": 41,
+        "best_macro_f1": 0.353034005623444
+      },
+      "pca/all": {
+        "n": 2,
+        "best_macro_f1": 0.3058769112833195
+      },
+      "lda/numeric": {
+        "n": 4,
+        "best_macro_f1": 0.31267243917701343
+      },
+      "none/numeric": {
+        "n": 3,
+        "best_macro_f1": 0.29683182165379013
+      }
+    },
+    "confirm": {
+      "lda/all": {
+        "n": 3,
+        "best_macro_f1": 0.34649844494598886
+      }
+    }
+  },
+  "lightgbm": {
+    "screen": {
+      "pca/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.36543143603475786
+      },
+      "lda/all": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.3938142190743216
+      },
+      "none/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.3439347507627972
+      },
+      "pca/all": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.36157953914497454
+      },
+      "lda/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.39025395656208267
+      }
+    },
+    "promote": {
+      "lda/all": {
+        "n": 39,
+        "evaluated": 39,
+        "best_macro_f1": 0.33932411905338505
+      },
+      "lda/numeric": {
+        "n": 8,
+        "evaluated": 8,
+        "best_macro_f1": 0.3200565938350328
+      },
+      "pca/numeric": {
+        "n": 2,
+        "evaluated": 2,
+        "best_macro_f1": 0.3177068384188102
+      },
+      "pca/all": {
+        "n": 1,
+        "evaluated": 1,
+        "best_macro_f1": 0.32055949211359264
+      }
+    },
+    "shortlist_parent_arms": [
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      }
+    ],
+    "recheck": {
+      "lda/all": {
+        "n": 46,
+        "best_macro_f1": 0.3556518863587648
+      },
+      "none/numeric": {
+        "n": 2,
+        "best_macro_f1": 0.33795336488235844
+      },
+      "lda/numeric": {
+        "n": 1,
+        "best_macro_f1": 0.3257002315648505
+      },
+      "pca/all": {
+        "n": 1,
+        "best_macro_f1": 0.31879637436129465
+      }
+    },
+    "confirm": {
+      "lda/all": {
+        "n": 3,
+        "best_macro_f1": 0.3461595287990868
+      }
+    }
+  },
+  "xgboost": {
+    "screen": {
+      "pca/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.34238930560761965
+      },
+      "lda/all": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.38784137799638
+      },
+      "none/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.3488093337408406
+      },
+      "pca/all": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.34699754253969267
+      },
+      "lda/numeric": {
+        "n": 100,
+        "evaluated": 100,
+        "best_macro_f1": 0.37202072992445134
+      }
+    },
+    "promote": {
+      "lda/all": {
+        "n": 47,
+        "evaluated": 47,
+        "best_macro_f1": 0.350731165728248
+      },
+      "lda/numeric": {
+        "n": 3,
+        "evaluated": 3,
+        "best_macro_f1": 0.3170533801472109
+      }
+    },
+    "shortlist_parent_arms": [
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      },
+      {
+        "kind": "lda",
+        "scope": "all",
+        "components": 2
+      }
+    ],
+    "recheck": {
+      "lda/all": {
+        "n": 42,
+        "best_macro_f1": 0.3578871717132866
+      },
+      "none/numeric": {
+        "n": 1,
+        "best_macro_f1": 0.31356550607411626
+      },
+      "lda/numeric": {
+        "n": 1,
+        "best_macro_f1": 0.31885884399442094
+      },
+      "pca/all": {
+        "n": 3,
+        "best_macro_f1": 0.3104145680435375
+      },
+      "pca/numeric": {
+        "n": 3,
+        "best_macro_f1": 0.3258110698833626
+      }
+    },
+    "confirm": {
+      "lda/all": {
+        "n": 3,
+        "best_macro_f1": 0.34850840896068264
+      }
+    }
+  },
+  "sampling_design": {
+    "screen_pairs": 500,
+    "unique_subsets": 500,
+    "subsets_compared_across_projection_arms": 0,
+    "model_parameter_grid_sizes": {
+      "forest": 144,
+      "xgboost": 648,
+      "lightgbm": 324
+    },
+    "reconstruction": "All initial and local-recheck recipe IDs reproduced from deterministic policy; no fits."
+  }
+}

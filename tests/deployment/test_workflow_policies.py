@@ -50,7 +50,7 @@ def test_delivery_uses_frozen_finalists_and_only_q4():
     assert 'MONTHS=(2023-10 2023-11 2023-12)' in text
     assert 'scripts.training.frozen_delivery --manifest' in text
     assert 'scripts.training.delivery --training-config' not in text
-    assert '$FINALIST_BLOBS:/blobs:ro' in text
+    assert '$FINALIST_BUNDLE:/frozen:ro' in text
     staging = (ROOT / ".github/workflows/3_staging.yml").read_text()
     assert 'test "$ACTUAL_CONFIG" = "$FEATURE_CONFIG_SHA256"' in staging
 
@@ -68,9 +68,24 @@ def test_delivery_pulls_versioned_q4_through_dvc_and_fails_closed():
 def test_pr_checks_configuration_without_q4_or_deserialization():
     ci = workflow('1_ci.yml')['jobs']['finalist-contract']
     commands = ' '.join(step.get('run', '') for step in ci['steps'])
-    assert 'scripts.training.finalist_contract' in commands
+    assert 'scripts.training.prepare_frozen_bundle' in commands and '--check' in commands
     assert 'download_bts' not in commands and 'frozen_delivery' not in commands
     assert ci['runs-on'] == 'ubuntu-latest'
+
+
+def test_delivery_and_ci_use_the_same_reviewed_bundle_and_verified_experiment():
+    delivery = workflow('2_delivery.yml')['jobs']['deliver']
+    ci = workflow('1_ci.yml')['jobs']['finalist-contract']
+    assert delivery['env']['FINALIST_MANIFEST'] == ci['env']['FINALIST_MANIFEST']
+    steps = delivery['steps']
+    prepare = next(step for step in steps if step['name'] == 'Verify and stage reviewed frozen candidates')
+    assert '--network none' in prepare['run'] and '/checkout:ro' in prepare['run']
+    assert 'scripts.training.prepare_frozen_bundle' in prepare['run']
+    test = next(step for step in steps if step['name'] == 'Test frozen finalists in container')
+    assert '--experiment /frozen/experiment.json' in test['run']
+    assert '--manifest /frozen/manifest.json' in test['run'] and '--blobs /frozen/blobs' in test['run']
+    assert steps.index(prepare) < next(i for i, step in enumerate(steps)
+                                     if step['name'] == 'Fetch versioned Q4 test archives')
 
 
 def test_ci_all_model_inference_and_notebook_dependencies_are_required():

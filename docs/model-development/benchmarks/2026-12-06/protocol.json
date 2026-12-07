@@ -1,0 +1,49 @@
+{
+  "scope": "four seasonal 2022 archives; reservoir10000, seed42; timing study, not model selection",
+  "sample_size": 10000,
+  "class_counts": {
+    "moderate_delay": 1368,
+    "on_time": 7984,
+    "severe_delay": 648
+  },
+  "input_counts": {
+    "raw": 2261648,
+    "train:eligible_valid_predictor": 2194683,
+    "train:cancelled": 61676,
+    "train:diverted": 5285,
+    "train:invalid_predictor": 4
+  },
+  "sampling_seconds": 117.96356542699505,
+  "archives": [
+    {
+      "partition": "2022-01",
+      "sha256": "ca1ae860eaa54f1f5dca6764ae594359bd13bee5a98a9e1d39082733e2fffeeb",
+      "bytes": 27656931
+    },
+    {
+      "partition": "2022-04",
+      "sha256": "a6ebfb5e37929860fcb447a24b516972585bc922e459f9cb0c12b40ff1e22b60",
+      "bytes": 27701512
+    },
+    {
+      "partition": "2022-07",
+      "sha256": "edcdae5b306b609ea0b821389e293ae04f3ff9d99fecee623b88e111ce4e9f1a",
+      "bytes": 29564713
+    },
+    {
+      "partition": "2022-10",
+      "sha256": "4133e6e526a038cebeadb7858a5dc3711e859801ba78aacd0c51d2c0da14715e",
+      "bytes": 27884935
+    }
+  ],
+  "population_sha256": "bd3976881f09557b6deb864e9b36e77aac4b26ff994646be368444283aeb1cfb",
+  "harness_sha256": "fa956f4b596fbff2785944edf79210f689fc4e3efd7bbc78afe4784578283c1a",
+  "platform": "Linux-7.2.15-76070215-generic-x86_64-with-glibc2.39",
+  "cpu_model": "Intel Core i9-9900K",
+  "physical_cores": 8,
+  "logical_cpus": 16,
+  "affinity_cpus": 16,
+  "memory_total_bytes": 67326095360,
+  "device_scope": "CPU; installed booster builds fall back; nvidia-smi cannot communicate with driver",
+  "uniform_harness_sha256": "1dbda218e3f19a6a1dcc6990e47d89de4057ce30dfd4b321e150f225b80735c0"
+}

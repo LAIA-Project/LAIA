@@ -1,0 +1,170 @@
+Requester: José Nuno Monsanto
+Recorded: 2026-12-06T23:32:23+00:00 (Europe/Lisbon)
+Purpose: read-only local handoff checkpoint; no remote Git operation.
+Branch: feat/model-training-configuration
+HEAD: 1f698fa3d81104e873f05bff70f0c7fc65ffc73a
+Latest commit: 1f698fa docs(memory): record December repository review
+Change counts: modified/index records=29; untracked=129; staged=0; unstaged=29.
+Nonstandard index flags: none observed.
+artifacts/staged-full-2026-12-06: present; regular files at depth <=2: 27
+artifacts/compact-full-2026-12-06: present; regular files at depth <=2: 27
+Full `git status --short --branch --untracked-files=all` follows:
+## feat/model-training-configuration
+ M .github/workflows/1_ci.yml
+ M README.md
+ M configs/training/schema.json
+ M docs/cicd/7_CONFIGURABLE_DELIVERY.md
+ M docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md
+ M docs/feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-12-06.md
+ M docs/memory/interactions/INDEX.md
+ M docs/model-development/0_CONFIGURABLE_TRAINING.md
+ M docs/usage/0_START_HERE.md
+ M docs/usage/1_CONFIGURATION.md
+ M docs/usage/2_FEATURES_AND_TRAINING.md
+ M laia_flights/models/predictor.py
+ M laia_flights/models/registry.py
+ M laia_flights/training/__init__.py
+ M laia_flights/training/configuration.py
+ M laia_flights/training/evaluation.py
+ M laia_flights/training/representations.py
+ M notebooks/01_flight_feature_analysis.ipynb
+ M scripts/training/finalist_contract.py
+ M scripts/training/frozen_delivery.py
+ M scripts/training/local_finalists.py
+ M scripts/training/run_experiments.py
+ M tests/training/test_delivery.py
+?? .editorconfig
+?? configs/training/ablations/exhaustive.json
+?? configs/training/ablations/staged.json
+?? configs/training/compact.json
+?? configs/training/policies/model-baselines.json
+?? docs/memory/snapshots/2026-12-06-all-models-staged-counts-delta.tsv
+?? docs/memory/snapshots/2026-12-06-all-models-staged-counts-files.tsv
+?? docs/memory/snapshots/2026-12-06-all-models-staged-counts-git.txt
+?? docs/memory/snapshots/2026-12-06-benchmark-delta.tsv
+?? docs/memory/snapshots/2026-12-06-benchmark-files.tsv
+?? docs/memory/snapshots/2026-12-06-benchmark-git.txt
+?? docs/memory/snapshots/2026-12-06-compact-comparison-delta.tsv
+?? docs/memory/snapshots/2026-12-06-compact-comparison-files.tsv
+?? docs/memory/snapshots/2026-12-06-compact-comparison-git.txt
+?? docs/memory/snapshots/2026-12-06-compact-encoding-budget-delta.tsv
+?? docs/memory/snapshots/2026-12-06-compact-encoding-budget-files.tsv
+?? docs/memory/snapshots/2026-12-06-compact-encoding-budget-git.txt
+?? docs/memory/snapshots/2026-12-06-compact-implementation-delta.tsv
+?? docs/memory/snapshots/2026-12-06-compact-implementation-files.tsv
+?? docs/memory/snapshots/2026-12-06-compact-implementation-git.txt
+?? docs/memory/snapshots/2026-12-06-compact-user-run-guide-delta.tsv
+?? docs/memory/snapshots/2026-12-06-compact-user-run-guide-files.tsv
+?? docs/memory/snapshots/2026-12-06-compact-user-run-guide-git.txt
+?? docs/memory/snapshots/2026-12-06-copilot-handoff-233008-delta.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-handoff-233008-files.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-handoff-233008-git.txt
+?? docs/memory/snapshots/2026-12-06-copilot-handoff-233208-delta.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-handoff-233208-files.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-handoff-233208-git.txt
+?? docs/memory/snapshots/2026-12-06-copilot-sync-delta.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-sync-files.tsv
+?? docs/memory/snapshots/2026-12-06-copilot-sync-git.txt
+?? docs/memory/snapshots/2026-12-06-cyclic-clock-parts-delta.tsv
+?? docs/memory/snapshots/2026-12-06-cyclic-clock-parts-files.tsv
+?? docs/memory/snapshots/2026-12-06-cyclic-clock-parts-git.txt
+?? docs/memory/snapshots/2026-12-06-delay-performance-analysis-delta.tsv
+?? docs/memory/snapshots/2026-12-06-delay-performance-analysis-files.tsv
+?? docs/memory/snapshots/2026-12-06-delay-performance-analysis-git.txt
+?? docs/memory/snapshots/2026-12-06-derived-ablations-delta.tsv
+?? docs/memory/snapshots/2026-12-06-derived-ablations-files.tsv
+?? docs/memory/snapshots/2026-12-06-derived-ablations-git.txt
+?? docs/memory/snapshots/2026-12-06-encoding-design-delta.tsv
+?? docs/memory/snapshots/2026-12-06-encoding-design-files.tsv
+?? docs/memory/snapshots/2026-12-06-encoding-design-git.txt
+?? docs/memory/snapshots/2026-12-06-encoding-feasibility-delta.tsv
+?? docs/memory/snapshots/2026-12-06-encoding-feasibility-files.tsv
+?? docs/memory/snapshots/2026-12-06-encoding-feasibility-git.txt
+?? docs/memory/snapshots/2026-12-06-joint-search-delta.tsv
+?? docs/memory/snapshots/2026-12-06-joint-search-files.tsv
+?? docs/memory/snapshots/2026-12-06-joint-search-git.txt
+?? docs/memory/snapshots/2026-12-06-logistic-selectability-delta.tsv
+?? docs/memory/snapshots/2026-12-06-logistic-selectability-files.tsv
+?? docs/memory/snapshots/2026-12-06-logistic-selectability-git.txt
+?? docs/memory/snapshots/2026-12-06-parallel-gpu-delta.tsv
+?? docs/memory/snapshots/2026-12-06-parallel-gpu-files.tsv
+?? docs/memory/snapshots/2026-12-06-parallel-gpu-git.txt
+?? docs/memory/snapshots/2026-12-06-pca-lda-delta.tsv
+?? docs/memory/snapshots/2026-12-06-pca-lda-files.tsv
+?? docs/memory/snapshots/2026-12-06-pca-lda-git.txt
+?? docs/memory/snapshots/2026-12-06-seed-handoff-review-delta.tsv
+?? docs/memory/snapshots/2026-12-06-seed-handoff-review-files.tsv
+?? docs/memory/snapshots/2026-12-06-seed-handoff-review-git.txt
+?? docs/memory/snapshots/2026-12-06-staged-full-run-delta.tsv
+?? docs/memory/snapshots/2026-12-06-staged-full-run-files.tsv
+?? docs/memory/snapshots/2026-12-06-staged-full-run-git.txt
+?? docs/memory/snapshots/2026-12-06-staged-implementation-delta.tsv
+?? docs/memory/snapshots/2026-12-06-staged-implementation-files.tsv
+?? docs/memory/snapshots/2026-12-06-staged-implementation-git.txt
+?? docs/memory/snapshots/2026-12-06-staged-search-proposal-delta.tsv
+?? docs/memory/snapshots/2026-12-06-staged-search-proposal-files.tsv
+?? docs/memory/snapshots/2026-12-06-staged-search-proposal-git.txt
+?? docs/memory/snapshots/2026-12-06-training-cache-delta.tsv
+?? docs/memory/snapshots/2026-12-06-training-cache-files.tsv
+?? docs/memory/snapshots/2026-12-06-training-cache-git.txt
+?? docs/memory/snapshots/2026-12-06-training-resume-delta.tsv
+?? docs/memory/snapshots/2026-12-06-training-resume-files.tsv
+?? docs/memory/snapshots/2026-12-06-training-resume-git.txt
+?? docs/memory/snapshots/2026-12-06-validation-seed-handoff-delta.tsv
+?? docs/memory/snapshots/2026-12-06-validation-seed-handoff-files.tsv
+?? docs/memory/snapshots/2026-12-06-validation-seed-handoff-git.txt
+?? docs/model-development/COMPACT_SEARCH.md
+?? docs/model-development/DERIVED_FEATURE_ABLATIONS.md
+?? docs/model-development/ENCODING_ONLY_SEARCH_PROPOSAL.md
+?? docs/model-development/STAGED_SEARCH.md
+?? docs/model-development/STAGED_SEARCH_PROPOSAL.md
+?? docs/model-development/VALIDATION_SEED_HANDOFF.md
+?? docs/model-development/benchmarks/2026-12-06-staged/REPORT.md
+?? docs/model-development/benchmarks/2026-12-06-staged/results.json
+?? docs/model-development/benchmarks/2026-12-06/REPORT.md
+?? docs/model-development/benchmarks/2026-12-06/candidate-memory.json
+?? docs/model-development/benchmarks/2026-12-06/protocol.json
+?? docs/model-development/benchmarks/2026-12-06/recommended-execution.json
+?? docs/model-development/benchmarks/2026-12-06/results.json
+?? docs/model-development/benchmarks/2026-12-06/validation.json
+?? docs/model-development/experiments/2026-12-06-compact/REPORT.md
+?? docs/model-development/experiments/2026-12-06-compact/comparison.csv
+?? docs/model-development/experiments/2026-12-06-compact/comparison.json
+?? docs/model-development/experiments/2026-12-06-compact/per-seed.csv
+?? docs/model-development/experiments/2026-12-06-compact/results.json
+?? docs/model-development/experiments/2026-12-06-compact/run-identity.json
+?? docs/model-development/experiments/2026-12-06-compact/selection-summary.json
+?? docs/model-development/experiments/2026-12-06-staged/ANALYSIS.md
+?? docs/model-development/experiments/2026-12-06-staged/REPORT.md
+?? docs/model-development/experiments/2026-12-06-staged/development-inputs.json
+?? docs/model-development/experiments/2026-12-06-staged/diagnostics.json
+?? docs/model-development/experiments/2026-12-06-staged/results.json
+?? docs/model-development/experiments/2026-12-06-staged/run-identity.json
+?? docs/model-development/experiments/2026-12-06-staged/search-diagnostics.json
+?? docs/model-development/experiments/2026-12-06-staged/selection-summary.json
+?? laia_flights/cache.py
+?? laia_flights/checkpoint.py
+?? laia_flights/features/ablation.py
+?? laia_flights/training/baselines.py
+?? laia_flights/training/compact.py
+?? laia_flights/training/compact_data.py
+?? laia_flights/training/execution.py
+?? laia_flights/training/parallel.py
+?? laia_flights/training/staged.py
+?? scripts/training/seed_policy.py
+?? scripts/training/vm_bundle.py
+?? tests/features/test_notebook_study.py
+?? tests/training/test_compact_search.py
+?? tests/training/test_derived_ablations.py
+?? tests/training/test_joint_search.py
+?? tests/training/test_parallel_execution.py
+?? tests/training/test_staged_search.py
+?? tests/training/test_training_cache.py
+?? tests/training/test_training_resume.py
+?? tests/training/test_validation_seed_handoff.py

@@ -12,6 +12,8 @@ import warnings
 
 import joblib
 import numpy as np
+from laia_flights.cache import cache_from_resources, training_cache
+from laia_flights.checkpoint import current_journal
 
 from laia_flights.data import development_sample
 from laia_flights.training.evaluation import chronological_folds, evaluate, metric_scores, subgroup_reports
@@ -36,6 +38,31 @@ def write_json(path, value):
 
 def experiment_plan(config, feature_config):
     config = validate_experiment_config(config)
+    if config['validation'].get('search_protocol') in {'staged', 'compact'}:
+        if config['validation']['search_protocol'] == 'compact':
+            from laia_flights.training.compact import plan
+        else:
+            from laia_flights.training.staged import plan
+        return [], plan(config, feature_config)
+    if config['validation'].get('search_protocol', 'nested') == 'joint':
+        # Notebook and CLI use the same per-family, per-seed export contract.
+        from scripts.training.local_finalists import local_plan
+        config, settings, fits = local_plan(config, feature_config)
+        total = len(settings) * len(config['validation']['seeds'])
+        refits = len(config['models']) * len(config['validation']['seeds'])
+        return settings, dict(candidates=len(settings), seed_candidate_runs=total,
+            fold_fits=total * config['validation']['folds'], inner_fold_fits=0,
+            final_search_fits_upper_bound=0, refits=refits, total_fits_upper_bound=fits,
+            max_fits=config['resources']['max_fits'], search_protocol='joint',
+            accelerator_retry_fits_upper_bound=fits - total * config['validation']['folds'] - refits,
+            execution_policy=config['resources'].get('execution', {'enabled': False}),
+            selection_score_not_independent_test=True, feature_selection_enabled=False,
+            feature_selection_candidates=0, feature_selection_association_tests=0,
+            max_feature_selection_tests=0, search_execution_available=True,
+            estimated_seconds=(fits * config['resources']['estimated_seconds_per_fit']
+                               if 'estimated_seconds_per_fit' in config['resources'] else None),
+            period='2022_only', test_evaluated=False, q4_selection_enabled=False,
+            finalists_upper_bound=len(config['models']))
     seeds, outer, inner = (config['validation'][key] for key in ('seeds', 'folds', 'inner_folds'))
     settings = list(configurations(config, feature_config))
     count = len(settings)
@@ -128,7 +155,18 @@ class FitBudget:
         if self.fits >= self.limit:
             raise TimeoutError('Training exhausted configured max_fits')
         self.fits += 1
-        with warnings.catch_warnings():
+        journal = current_journal()
+        if journal is not None:
+            journal.counts['classifier_fits_started'] += 1
+        def retry():
+            self.check()
+            if self.fits >= self.limit:
+                raise TimeoutError('No fit budget remains for CPU fallback')
+            self.fits += 1
+            if journal is not None:
+                journal.counts['classifier_fits_started'] += 1
+        from laia_flights.training.execution import retry_guard
+        with retry_guard(retry), warnings.catch_warnings():
             warnings.simplefilter('error', UserWarning)
             predictor = fit_research(rows, labels, settings)
         self.check()
@@ -301,52 +339,79 @@ def tune_parameters(rows, labels, spec, inner_folds, budget):
                                              selected_parameters=best['parameters'])
 
 
-def evaluate_procedure(rows, labels, spec, validation, budget):
-    """One seed's outer evaluation of a fixed or internally tuned procedure."""
+def evaluate_procedure(rows, labels, spec, validation, budget, *, folds_override=None):
+    """Evaluate every fold, reusing only verified checkpointed task results."""
     reports = []
-    for number, (train, valid) in enumerate(chronological_folds(
-            rows, labels, spec['configuration']['classes'], validation['folds']), 1):
-        train_rows, train_labels = subset(rows, labels, train)
-        valid_rows, valid_labels = subset(rows, labels, valid)
-        parameters, search = tune_parameters(train_rows, train_labels, spec, validation['inner_folds'], budget)
-        report = dict(fold=number, train_n=len(train), validation_n=len(valid),
-            train_start=min(row['FL_DATE'] for row in train_rows),
-            train_end=max(row['FL_DATE'] for row in train_rows),
-            validation_start=min(row['FL_DATE'] for row in valid_rows),
-            validation_end=max(row['FL_DATE'] for row in valid_rows), search=search)
-        reports.append(report)
-        if parameters is None:
-            return dict(status='failed', reason=search['reason'], folds=reports)
-        candidate_spec = deepcopy(spec)
-        if spec.get('feature_selection'):
-            selected_k = search['selected_k']
-            source_scores = _score_selection_sources(train_rows, train_labels, spec, budget)
-            selected_sources = source_scores['ranked_sources'][:selected_k]
-            candidate_spec = _selected_source_spec(spec, selected_sources)
-            report['feature_selection'] = dict(
-                selected_k=selected_k, selected_sources=selected_sources,
-                source_scores=source_scores,
-                policy_path=spec['feature_selection']['policy_path'],
-                policy_sha256=spec['feature_selection']['policy_sha256'],
-                source_config_sha256=fingerprint(spec['configuration']),
-                selected_config_sha256=fingerprint(candidate_spec['configuration']),
-            )
-        candidate_spec['model']['parameters'] = parameters
-        try:
-            predictor = budget.fit(train_rows, train_labels, candidate_spec)
-            metrics = evaluate(predictor, valid_rows, valid_labels)
-            report.update(parameters=parameters, metrics=metrics, scores=metric_scores(metrics),
-                subgroups={field: subgroup_reports(predictor, valid_rows, valid_labels, field)
-                           for field in ('OP_UNIQUE_CARRIER', 'ORIGIN')},
-                gaussian_diagnostics=gaussian_diagnostics(
-                    train_rows, train_labels, candidate_spec['configuration'],
-                    predictor=predictor))
-            del predictor
-        except FIT_ERRORS as error:
-            return dict(status='failed', reason=f'{type(error).__name__}: {error}', folds=reports)
+    journal = current_journal()
+    folds = (folds_override if folds_override is not None else chronological_folds(
+        rows, labels, spec['configuration']['classes'], validation['folds'],
+        allow_single=spec.get('search_protocol') == 'staged'))
+    for number, (train, valid) in enumerate(folds, 1):
+        def operation():
+            return _evaluate_fold(rows, labels, spec, validation, budget, number, train, valid)
+        if journal is None:
+            outcome = operation()
+        else:
+            payload = journal.fold_payload(spec, number, train, valid)
+            outcome = journal.task('fold', payload, operation,
+                verify=lambda result: result.get('status') in {'evaluated', 'failed'} and
+                result.get('report', {}).get('fold') == number)
+        reports.append(outcome['report'])
+        if outcome['status'] != 'evaluated':
+            return dict(status='failed', reason=outcome['reason'], folds=reports)
     scores = mean_scores([report['scores'] for report in reports])
     return dict(status='evaluated', folds=reports, scores=scores,
                 fold_std={key: float(np.std([report['scores'][key] for report in reports])) for key in scores})
+
+
+def _evaluate_fold(rows, labels, spec, validation, budget, number, train, valid):
+    train_rows, train_labels = subset(rows, labels, train)
+    valid_rows, valid_labels = subset(rows, labels, valid)
+    parameters, search = tune_parameters(train_rows, train_labels, spec, validation['inner_folds'], budget)
+    report = dict(fold=number, train_n=len(train), validation_n=len(valid),
+        train_start=min(row['FL_DATE'] for row in train_rows),
+        train_end=max(row['FL_DATE'] for row in train_rows),
+        validation_start=min(row['FL_DATE'] for row in valid_rows),
+        validation_end=max(row['FL_DATE'] for row in valid_rows), search=search)
+    if parameters is None:
+        return dict(status='failed', reason=search['reason'], report=report)
+    candidate_spec = deepcopy(spec)
+    if spec.get('feature_selection'):
+        selected_k = search['selected_k']
+        source_scores = _score_selection_sources(train_rows, train_labels, spec, budget)
+        selected_sources = source_scores['ranked_sources'][:selected_k]
+        candidate_spec = _selected_source_spec(spec, selected_sources)
+        report['feature_selection'] = dict(
+            selected_k=selected_k, selected_sources=selected_sources,
+            source_scores=source_scores,
+            policy_path=spec['feature_selection']['policy_path'],
+            policy_sha256=spec['feature_selection']['policy_sha256'],
+            source_config_sha256=fingerprint(spec['configuration']),
+            selected_config_sha256=fingerprint(candidate_spec['configuration']),
+        )
+    candidate_spec['model']['parameters'] = parameters
+    try:
+        predictor = budget.fit(train_rows, train_labels, candidate_spec)
+        metrics = evaluate(predictor, valid_rows, valid_labels)
+        from laia_flights.training.execution import current_execution
+        if current_execution() is not None:
+            report['execution'] = getattr(predictor.estimator.steps[-1][1], 'execution_',
+                                          dict(device='cpu', fit_attempts=1))
+        report.update(parameters=parameters, metrics=metrics, scores=metric_scores(metrics))
+        if spec.get('search_protocol') == 'compact':
+            from collections import Counter
+            report.update(imbalance_policy=spec['imbalance_policy'],
+                          train_class_counts=dict(Counter(train_labels)))
+        if spec.get('diagnostics') != 'compact':
+            report.update(subgroups={field: subgroup_reports(predictor, valid_rows, valid_labels, field)
+                       for field in ('OP_UNIQUE_CARRIER', 'ORIGIN')},
+            gaussian_diagnostics=gaussian_diagnostics(
+                train_rows, train_labels, candidate_spec['configuration'],
+                predictor=predictor))
+        del predictor
+    except FIT_ERRORS as error:
+        return dict(status='failed', reason=f'{type(error).__name__}: {error}', report=report)
+    return dict(status='evaluated', report=report)
 
 
 def rank_procedures(reports, seeds, selection):
@@ -413,6 +478,10 @@ def refit_procedure(spec, entry, directory, rows, labels, counts, config, lineag
         predictor = budget.fit(rows, labels, final_spec)
         joblib.dump(predictor, directory / 'predictor.joblib')
         write_json(directory / 'feature_config.json', predictor.config)
+        from laia_flights.training.execution import current_execution
+        if current_execution() is not None:
+            report['execution'] = getattr(predictor.estimator.steps[-1][1], 'execution_',
+                                          dict(device='cpu', fit_attempts=1))
         report.update(status='refitted', settings=final_spec, configuration=predictor.config,
             config_sha256=predictor.config_hash,
             hyperparameters=predictor.estimator.steps[-1][1].get_params(deep=False),
@@ -537,8 +606,24 @@ def feature_selection_summary(reports):
 
 
 def run_training(paths, output, config, feature_config, *, source=None, tracker=None, model_name=None):
+    """Run with an isolated bounded cache, when explicitly configured."""
+    config = validate_experiment_config(config)
+    cache = cache_from_resources(config['resources'])
+    with training_cache(cache):
+        summary = _run_training(paths, output, config, feature_config,
+                                source=source, tracker=tracker, model_name=model_name)
+        if cache is not None:
+            summary['cache'] = cache.statistics()
+            write_json(Path(output) / 'cache.json', summary['cache'])
+            write_json(Path(output) / 'summary.json', summary)
+        return summary
+
+
+def _run_training(paths, output, config, feature_config, *, source=None, tracker=None, model_name=None):
     """Evaluate procedures; optionally compare family finalists before registering."""
     config = validate_experiment_config(config)
+    if config['validation'].get('search_protocol', 'nested') in {'joint', 'staged', 'compact'}:
+        raise ValueError('Joint search uses local_finalists.export_finalists or the run_experiments CLI')
     settings, plan = experiment_plan(config, feature_config)
     output = Path(output)
     if output.exists():

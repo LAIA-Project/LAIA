@@ -1,0 +1,21 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T17:08:10.345528+00:00; compared to parallel-gpu-files.tsv. Metadata-only paths not content-compared. No continuous watcher.
+path	status
+README.md	modified
+docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md	modified
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/OPEN_FINDINGS.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/REPOSITORY_STATE.md	modified
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/0_CONFIGURABLE_TRAINING.md	modified
+docs/model-development/DERIVED_FEATURE_ABLATIONS.md	modified
+docs/model-development/benchmarks/2026-12-06/REPORT.md	added
+docs/model-development/benchmarks/2026-12-06/candidate-memory.json	added
+docs/model-development/benchmarks/2026-12-06/protocol.json	added
+docs/model-development/benchmarks/2026-12-06/recommended-execution.json	added
+docs/model-development/benchmarks/2026-12-06/results.json	added
+docs/model-development/benchmarks/2026-12-06/validation.json	added
+docs/usage/1_CONFIGURATION.md	modified
+docs/usage/2_FEATURES_AND_TRAINING.md	modified

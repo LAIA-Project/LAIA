@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "max_workers": 8,
+  "threads_per_worker": 1,
+  "cpu_budget": 8,
+  "memory_budget_bytes": 12884901888,
+  "worker_memory_bytes": 1073741824,
+  "parent_memory_bytes": 2147483648,
+  "accelerator": "cpu",
+  "lightgbm_gpu_backend": "cuda",
+  "gpu_device": 0
+}
