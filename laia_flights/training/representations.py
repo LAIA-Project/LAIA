@@ -17,6 +17,7 @@ from sklearn.preprocessing import StandardScaler, RobustScaler, MaxAbsScaler
 
 from laia_flights.features import extract_rows
 from laia_flights.models.predictor import FlightPredictor
+from laia_flights.cache import current_cache, fit_identity
 
 
 class FeatureRepresentation(BaseEstimator, TransformerMixin):
@@ -34,6 +35,24 @@ class FeatureRepresentation(BaseEstimator, TransformerMixin):
 
     def fit(self, X, y=None):
         """Learn vocabulary, scale and projection exclusively from supplied train X."""
+        self.__dict__.pop('_training_base_cache_key', None)
+        cache, context = current_cache(), fit_identity()
+        key = None
+        if cache is not None and context is not None:
+            key = cache.key('base', context, self.get_params(deep=False), X,
+                            None if y is None else list(y))
+            hit, state = cache.get('base', key)
+            if hit:
+                self.__dict__.clear()
+                self.__dict__.update(state)
+                return self
+        self._fit_uncached(X, y)
+        if key is not None:
+            self._training_base_cache_key = key
+            cache.put('base', key, self.__dict__)
+        return self
+
+    def _fit_uncached(self, X, y=None):
         if self.mode not in {'all', 'pca', 'lda'}:
             raise ValueError('Unknown representation mode')
         self.names_ = sorted(X[0]) if self.selected is None else list(self.selected)
@@ -88,6 +107,18 @@ class FeatureRepresentation(BaseEstimator, TransformerMixin):
         return values
 
     def transform(self, X):
+        cache, fitted = current_cache(), getattr(self, '_training_base_cache_key', None)
+        if cache is None or fitted is None:
+            return self._transform_uncached(X)
+        key = cache.key('base_matrix', fitted, cache.fitted_identity(self.__dict__), X)
+        hit, matrix = cache.get('base_matrix', key)
+        if hit:
+            return matrix
+        matrix = self._transform_uncached(X)
+        cache.put('base_matrix', key, matrix)
+        return matrix
+
+    def _transform_uncached(self, X):
         numeric = sparse.csr_matrix(self.numeric_transform(X))
         if self.encoder_ is None:
             return numeric

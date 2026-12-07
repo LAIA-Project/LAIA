@@ -1,0 +1,7 @@
+{
+  "uniform_4_vs_8_all60_results_identical": true,
+  "stratified_1_vs_8_repeat_all30_results_identical": true,
+  "completed_cases": 9,
+  "completed_fold_fits": 330,
+  "failures": 0
+}

@@ -3,62 +3,172 @@
   "title": "LAIA configurable chronological training matrix",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "models", "features", "representations", "validation", "resources", "export_models", "feature_selection"],
+  "required": [
+    "version",
+    "models",
+    "features",
+    "representations",
+    "validation",
+    "resources",
+    "export_models",
+    "feature_selection"
+  ],
   "properties": {
-    "version": {"const": 1},
-    "export_models": {"type": "boolean"},
+    "version": {
+      "const": 1
+    },
+    "export_models": {
+      "type": "boolean"
+    },
     "feature_selection": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["enabled"],
+      "required": [
+        "enabled"
+      ],
       "properties": {
-        "enabled": {"type": "boolean"},
+        "enabled": {
+          "type": "boolean"
+        },
         "policy_path": {
           "type": "string",
           "pattern": "^configs/training/(policies/)?[A-Za-z0-9_.-]+\\.json$"
         }
       },
-      "if": {"properties": {"enabled": {"const": true}}},
-      "then": {"required": ["policy_path"]},
-      "else": {"not": {"required": ["policy_path"]}}
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "policy_path"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "policy_path"
+          ]
+        }
+      }
     },
     "selection": {
-      "type": "object", "additionalProperties": false, "required": ["metric", "minimum"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "minimum"
+      ],
       "properties": {
-        "metric": {"const": "macro_f1"},
+        "metric": {
+          "const": "macro_f1"
+        },
         "q4_comparison": {
-          "type": "object", "additionalProperties": false, "required": ["seed"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seed"
+          ],
           "properties": {
-            "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
-            "max_rows": {"type": "integer", "minimum": 1}
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max_rows": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         },
         "minimum": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "delay_precision": {"type": "number", "minimum": 0, "maximum": 1},
-            "delay_recall": {"type": "number", "minimum": 0, "maximum": 1},
-            "severe_precision": {"type": "number", "minimum": 0, "maximum": 1},
-            "severe_recall": {"type": "number", "minimum": 0, "maximum": 1}
+            "delay_precision": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "delay_recall": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "severe_precision": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "severe_recall": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
           }
+        },
+        "seed_policy": {
+          "enum": [
+            "all_seeds_mean",
+            "best_validation"
+          ]
         }
       }
     },
     "models": {
-      "type": "array", "minItems": 1, "uniqueItems": true,
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["name", "parameters"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "parameters"
+        ],
         "properties": {
-          "name": {"enum": ["logistic", "mdc", "mahalanobis", "lda", "fisher_lda", "gaussian_nb", "qda", "knn", "svm", "tree", "forest", "adaboost", "xgboost", "lightgbm"]},
-          "parameters": {"type": "object"},
+          "name": {
+            "enum": [
+              "logistic",
+              "mdc",
+              "mahalanobis",
+              "lda",
+              "fisher_lda",
+              "gaussian_nb",
+              "qda",
+              "knn",
+              "svm",
+              "tree",
+              "forest",
+              "adaboost",
+              "xgboost",
+              "lightgbm"
+            ]
+          },
+          "parameters": {
+            "type": "object"
+          },
           "search": {
-            "type": "object", "additionalProperties": false,
-            "required": ["enabled", "param_grid"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "enabled",
+              "param_grid"
+            ],
             "properties": {
-              "enabled": {"type": "boolean"},
+              "enabled": {
+                "type": "boolean"
+              },
               "param_grid": {
                 "type": "object",
-                "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true}
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
               }
             }
           }
@@ -66,63 +176,826 @@
       }
     },
     "features": {
-      "type": "object", "additionalProperties": false,
-      "required": ["date_encodings", "clock_encodings", "numeric_scalers", "drop_sources"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_encodings",
+        "clock_encodings",
+        "numeric_scalers",
+        "drop_sources"
+      ],
       "properties": {
-        "date_encodings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["numeric", "categorical", "cyclic", "cyclic_trend"]}},
-        "clock_encodings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["numeric", "categorical", "cyclic"]}},
-        "numeric_scalers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["standard", "robust", "maxabs", "none"]}},
-        "source_sets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]}}},
-        "drop_sources": {"type": "array", "uniqueItems": true, "items": {"enum": ["OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_ELAPSED_TIME", "DISTANCE", "FL_DATE", "CRS_DEP_TIME", "CRS_ARR_TIME"]}}
+        "date_encodings": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "numeric",
+              "categorical",
+              "cyclic",
+              "cyclic_trend"
+            ]
+          }
+        },
+        "clock_encodings": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "numeric",
+              "categorical",
+              "cyclic"
+            ]
+          }
+        },
+        "numeric_scalers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "standard",
+              "robust",
+              "maxabs",
+              "none"
+            ]
+          }
+        },
+        "derived_ablation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "candidates": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/derived_feature"
+              }
+            }
+          }
+        },
+        "source_sets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "FL_DATE",
+                "OP_UNIQUE_CARRIER",
+                "ORIGIN",
+                "DEST",
+                "CRS_DEP_TIME",
+                "CRS_ARR_TIME",
+                "CRS_ELAPSED_TIME",
+                "DISTANCE"
+              ]
+            }
+          }
+        },
+        "drop_sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "OP_UNIQUE_CARRIER",
+              "ORIGIN",
+              "DEST",
+              "CRS_ELAPSED_TIME",
+              "DISTANCE",
+              "FL_DATE",
+              "CRS_DEP_TIME",
+              "CRS_ARR_TIME"
+            ]
+          }
+        }
       }
     },
     "representations": {
-      "type": "array", "minItems": 1, "uniqueItems": true,
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["kind", "scope"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "scope"
+        ],
         "properties": {
-          "kind": {"enum": ["none", "pca", "lda"]},
-          "scope": {"enum": ["numeric", "all"]},
-          "components": {"oneOf": [{"type": "integer", "minimum": 1}, {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}]}
+          "kind": {
+            "enum": [
+              "none",
+              "pca",
+              "lda"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "numeric",
+              "all"
+            ]
+          },
+          "components": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              }
+            ]
+          }
         }
       }
     },
     "validation": {
-      "type": "object", "additionalProperties": false, "required": ["period", "folds", "max_per_split"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "period",
+        "folds",
+        "max_per_split"
+      ],
       "oneOf": [
-        {"required": ["seeds"], "not": {"anyOf": [{"required": ["seed_count"]}, {"required": ["base_seed"]}]}},
-        {"required": ["seed_count", "base_seed"], "not": {"required": ["seeds"]}}
+        {
+          "required": [
+            "seeds"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "seed_count"
+                ]
+              },
+              {
+                "required": [
+                  "base_seed"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "seed_count",
+            "base_seed"
+          ],
+          "not": {
+            "required": [
+              "seeds"
+            ]
+          }
+        }
       ],
       "properties": {
-        "period": {"enum": ["2022_only", "pooled_development"]},
-        "folds": {"const": 5},
-        "seeds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}},
-        "seed_count": {"type": "integer", "minimum": 1},
-        "base_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
-        "classifier_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
-        "final_refit_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
-        "inner_folds": {"type": "integer", "minimum": 2},
-        "max_per_split": {"type": "integer", "minimum": 1}
-      }
+        "period": {
+          "enum": [
+            "2022_only",
+            "pooled_development"
+          ]
+        },
+        "search_protocol": {
+          "enum": [
+            "nested",
+            "joint",
+            "staged",
+            "compact"
+          ]
+        },
+        "folds": {
+          "enum": [
+            2,
+            4,
+            5
+          ]
+        },
+        "seeds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "seed_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "classifier_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "final_refit_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "inner_folds": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "max_per_split": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "search_protocol": {
+                "const": "compact"
+              }
+            },
+            "required": [
+              "search_protocol"
+            ]
+          },
+          "then": {
+            "properties": {
+              "folds": {
+                "enum": [
+                  2,
+                  4
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "folds": {
+                "const": 5
+              }
+            }
+          }
+        }
+      ]
     },
     "resources": {
-      "type": "object", "additionalProperties": false, "required": ["max_dense_bytes", "max_runs"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_dense_bytes",
+        "max_runs"
+      ],
       "properties": {
-        "max_dense_bytes": {"type": "integer", "minimum": 1},
-        "max_runs": {"type": "integer", "minimum": 1},
-        "max_fits": {"type": "integer", "minimum": 1},
-        "max_feature_selection_tests": {"type": "integer", "minimum": 1},
-        "max_seconds": {"type": "number", "exclusiveMinimum": 0},
-        "estimated_seconds_per_fit": {"type": "number", "exclusiveMinimum": 0}
+        "max_dense_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "checkpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "cache": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_entries": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "max_bytes",
+              "max_entries"
+            ]
+          }
+        },
+        "max_runs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_fits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_feature_selection_tests": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "estimated_seconds_per_fit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_workers": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "threads_per_worker": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "cpu_budget": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "memory_budget_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "worker_memory_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "parent_memory_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "gpu_device": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "accelerator": {
+              "enum": [
+                "cpu",
+                "auto"
+              ]
+            },
+            "lightgbm_gpu_backend": {
+              "enum": [
+                "cuda",
+                "gpu"
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "max_workers",
+              "threads_per_worker",
+              "cpu_budget",
+              "memory_budget_bytes",
+              "worker_memory_bytes",
+              "parent_memory_bytes",
+              "accelerator"
+            ]
+          }
+        }
+      }
+    },
+    "staged_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "screen_candidates",
+        "promote_candidates",
+        "shortlist",
+        "parameter_trials",
+        "feature_neighbors",
+        "confirm_candidates",
+        "search_folds",
+        "batch_size",
+        "minimum_trials",
+        "patience_batches",
+        "minimum_improvement",
+        "sampling_seed",
+        "screen_seed",
+        "confirmation_seeds",
+        "sample_limits"
+      ],
+      "properties": {
+        "screen_candidates": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "promote_candidates": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shortlist": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parameter_trials": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "feature_neighbors": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confirm_candidates": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "search_folds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "batch_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minimum_trials": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "patience_batches": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minimum_improvement": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sampling_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "screen_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "confirmation_seeds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "sample_limits": {
+          "type": "object",
+          "required": [
+            "screen",
+            "search"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "screen": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "search": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "compact_search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windows",
+        "sampling_seed",
+        "search_seed",
+        "shortlist",
+        "window_train_limit",
+        "window_validation_limit",
+        "final_train_limit",
+        "imbalance_policies",
+        "parameter_grids"
+      ],
+      "properties": {
+        "windows": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "train_start",
+              "train_end",
+              "validation_start",
+              "validation_end"
+            ],
+            "properties": {
+              "train_start": {
+                "type": "string",
+                "pattern": "^2022-\\d\\d-\\d\\d$|^2023-01-01$"
+              },
+              "train_end": {
+                "type": "string",
+                "pattern": "^2022-\\d\\d-\\d\\d$|^2023-01-01$"
+              },
+              "validation_start": {
+                "type": "string",
+                "pattern": "^2022-\\d\\d-\\d\\d$|^2023-01-01$"
+              },
+              "validation_end": {
+                "type": "string",
+                "pattern": "^2022-\\d\\d-\\d\\d$|^2023-01-01$"
+              }
+            }
+          }
+        },
+        "sampling_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "search_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "shortlist": {
+          "enum": [
+            2,
+            3
+          ]
+        },
+        "window_train_limit": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "window_validation_limit": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "final_train_limit": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "imbalance_policies": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "natural",
+              "class_weighted",
+              "class_balanced"
+            ]
+          }
+        },
+        "parameter_grids": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "temporal_study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "learning_curve_sizes",
+        "learning_curve_seeds",
+        "export_size",
+        "validation_sample_size"
+      ],
+      "properties": {
+        "learning_curve_sizes": {
+          "const": [
+            50000,
+            100000,
+            200000
+          ]
+        },
+        "learning_curve_seeds": {
+          "const": [
+            42,
+            43,
+            44,
+            45,
+            46
+          ]
+        },
+        "export_size": {
+          "const": 200000
+        },
+        "validation_sample_size": {
+          "const": 10000
+        }
+      }
+    }
+  },
+  "$defs": {
+    "derived_feature": {
+      "type": "object",
+      "required": [
+        "name",
+        "source",
+        "extract",
+        "encoding"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "source": {
+          "enum": [
+            "FL_DATE",
+            "OP_UNIQUE_CARRIER",
+            "ORIGIN",
+            "DEST",
+            "CRS_DEP_TIME",
+            "CRS_ARR_TIME",
+            "CRS_ELAPSED_TIME",
+            "DISTANCE"
+          ]
+        },
+        "extract": {
+          "enum": [
+            "identity",
+            "year",
+            "month",
+            "month_name",
+            "day",
+            "weekday",
+            "weekday_name",
+            "ordinal_day",
+            "hour",
+            "minute",
+            "minutes_since_midnight"
+          ]
+        },
+        "encoding": {
+          "enum": [
+            "categorical",
+            "numeric",
+            "cyclic"
+          ]
+        },
+        "period": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "const": "days_in_month"
+            }
+          ]
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "if": {
+        "properties": {
+          "encoding": {
+            "const": "cyclic"
+          }
+        },
+        "required": [
+          "encoding"
+        ]
+      },
+      "then": {
+        "required": [
+          "period",
+          "offset"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "period"
+              ]
+            },
+            {
+              "required": [
+                "offset"
+              ]
+            }
+          ]
+        }
       }
     }
   },
   "allOf": [
     {
-      "if": {"properties": {"feature_selection": {"properties": {"enabled": {"const": true}}}}},
+      "if": {
+        "properties": {
+          "feature_selection": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
       "then": {
         "properties": {
-          "resources": {"required": ["max_feature_selection_tests"]}
+          "resources": {
+            "required": [
+              "max_feature_selection_tests"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "temporal_study"
+        ]
+      },
+      "then": {
+        "properties": {
+          "validation": {
+            "properties": {
+              "search_protocol": {
+                "const": "compact"
+              },
+              "folds": {
+                "const": 4
+              }
+            }
+          }
         }
       }
     }

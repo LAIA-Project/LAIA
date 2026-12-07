@@ -1,0 +1,10 @@
+# José Nuno Monsanto (@jnmonsanto); 2026-12-07T02:55:50.329947+00:00; read-only explanation scope checkpoint, not a watcher.
+# Coverage: four consulted source files, completed report and daily log/index only. Other files outside this targeted checkpoint; final bounded logging append follows sampling.
+path	bytes	sha256
+laia_flights/training/compact_data.py	7820	a34fa1a588b8a1c6d28761b2bb7e016fce8e96c496f1f11f71ac5edd966d0ba9
+laia_flights/training/compact.py	18132	9b477b97458ffec465224d2c9d1eafc9ae057ad358e0a71a0ae9050ead36ef88
+laia_flights/training/__init__.py	44393	e8f2ebdf1300d8842f534f248c225bfb2e6e9a35d048e18d21727266e89e6f4f
+scripts/training/local_finalists.py	33331	024d28f2a58cd971ff036f4bd9f79c186c62bae42285da729a9e53e18af52efc
+docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md	15814	06864e64736f15abbe50441e48dfe848f37af60f9e88eaa932a6d76da8fac1d4
+docs/memory/interactions/2026-12-07.md	58153	f557f52cd50f99725b992eb8e785d4d7e22bdd6fbe312a2d61e7ea1760039b65
+docs/memory/interactions/INDEX.md	69826	a1913775182a315473aae6216ed1f808b79504c275b699631636fbc7d3ede307

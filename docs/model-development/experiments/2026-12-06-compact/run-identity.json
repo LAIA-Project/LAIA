@@ -1,0 +1,844 @@
+{
+  "representation": "Archive paths made repository-relative; original checkpoint identity remains authoritative.",
+  "identity": {
+    "archives": [
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_10.zip",
+        "sha256": "4133e6e526a038cebeadb7858a5dc3711e859801ba78aacd0c51d2c0da14715e"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_11.zip",
+        "sha256": "3a4343f5a2e59d000a9e69bda1888fbc0be6ab18d48076d20b44fb15b1895499"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_12.zip",
+        "sha256": "93ef0f6ede001547b748ca3b20cabc26d7360d728fa73c32242a385a80688bd1"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_1.zip",
+        "sha256": "ca1ae860eaa54f1f5dca6764ae594359bd13bee5a98a9e1d39082733e2fffeeb"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_2.zip",
+        "sha256": "e9124a0af49f69fdf3354de28c929ed03ddf3e685b86820d08bff5230e786b8b"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_3.zip",
+        "sha256": "90ed43e200ba70e19c9817c7e08125245518fd083815b348ec0799aff0fd00c5"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_4.zip",
+        "sha256": "a6ebfb5e37929860fcb447a24b516972585bc922e459f9cb0c12b40ff1e22b60"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_5.zip",
+        "sha256": "cf67d5b1da3fbdcea72a969ff3276a9eda8db6d03089e7704be1747ed8dce054"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_6.zip",
+        "sha256": "c92a18dc11037422eab8131029e3f45c63509f1d491a0bc0d1212ab298b85265"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_7.zip",
+        "sha256": "edcdae5b306b609ea0b821389e293ae04f3ff9d99fecee623b88e111ce4e9f1a"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_8.zip",
+        "sha256": "e8903c63285608c34578805a33c66b96215d191ec3c350be4f4dc019d94c5b3e"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_9.zip",
+        "sha256": "f158ff276b75d42e4e81a95a27ac7a452bf736269fd7012d3d2736bfb8954810"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip",
+        "sha256": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip",
+        "sha256": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_3.zip",
+        "sha256": "1a61dce7c50e5c4f074ebff69a833840f4c6be4e71d4a4707be540ace9e6d58b"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_4.zip",
+        "sha256": "adf3ecf6e3763a55c2acfc1fcf1c0ee0ac5a7ca079cb16cf15be5e39b921f7b4"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_5.zip",
+        "sha256": "aec2e926b11e55f88dd0ac48b649492048b4eba0983f1a564e746546568185b4"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_6.zip",
+        "sha256": "67dc6b993ba2e7c2175a874da7a8fbf12081c23c87523c0a5cd7d2f3e50450a1"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_7.zip",
+        "sha256": "b1b73635dcb2add363bb001d95c3f951e0ce4fc32130cbc76b565a531ced2146"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_8.zip",
+        "sha256": "d374aa3ec2b844d47c675d17cf71f2ade0af07b20670f9b8a2c6c1f5fe5d57bd"
+      },
+      {
+        "path": "data/raw/bts/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_9.zip",
+        "sha256": "4e7bc3f76857accd1d4e493f03fb5ba2c1f68e82496cf16fd61addf4d8464cfa"
+      }
+    ],
+    "baseline_catalog_sha256": "cff2d2c28ebb5ec6783a67805184793f47df9180dec865f9163a511115931f1c",
+    "execution": {
+      "devices": {
+        "forest": "cpu",
+        "lightgbm": "cpu",
+        "xgboost": "cpu"
+      },
+      "threads": 1
+    },
+    "experiment": {
+      "compact_search": {
+        "final_train_limit": 50000,
+        "imbalance_policies": [
+          "natural",
+          "class_weighted",
+          "class_balanced"
+        ],
+        "parameter_grids": {
+          "forest": {
+            "max_depth": [
+              8,
+              14
+            ],
+            "max_features": [
+              "sqrt",
+              0.5
+            ],
+            "min_samples_leaf": [
+              5,
+              20
+            ]
+          },
+          "lightgbm": {
+            "min_child_samples": [
+              20,
+              50
+            ],
+            "num_leaves": [
+              15,
+              31
+            ],
+            "reg_lambda": [
+              1.0,
+              5.0
+            ]
+          },
+          "xgboost": {
+            "max_depth": [
+              3,
+              5
+            ],
+            "min_child_weight": [
+              1,
+              5
+            ],
+            "reg_lambda": [
+              1.0,
+              5.0
+            ]
+          }
+        },
+        "sampling_seed": 42,
+        "search_seed": 42,
+        "shortlist": 2,
+        "window_train_limit": 10000,
+        "window_validation_limit": 5000,
+        "windows": [
+          {
+            "train_end": "2022-07-16",
+            "train_start": "2022-04-01",
+            "validation_end": "2022-08-01",
+            "validation_start": "2022-07-16"
+          },
+          {
+            "train_end": "2022-10-16",
+            "train_start": "2022-07-01",
+            "validation_end": "2022-11-01",
+            "validation_start": "2022-10-16"
+          }
+        ]
+      },
+      "export_models": true,
+      "feature_selection": {
+        "enabled": false
+      },
+      "features": {
+        "clock_encodings": [
+          "numeric",
+          "categorical",
+          "cyclic"
+        ],
+        "date_encodings": [
+          "numeric",
+          "categorical",
+          "cyclic"
+        ],
+        "drop_sources": [],
+        "numeric_scalers": [
+          "robust"
+        ]
+      },
+      "models": [
+        {
+          "name": "forest",
+          "parameters": {}
+        },
+        {
+          "name": "xgboost",
+          "parameters": {}
+        },
+        {
+          "name": "lightgbm",
+          "parameters": {}
+        }
+      ],
+      "representations": [
+        {
+          "kind": "none",
+          "scope": "numeric"
+        }
+      ],
+      "resources": {
+        "cache": {
+          "enabled": true,
+          "max_bytes": 134217728,
+          "max_entries": 256
+        },
+        "checkpoint": {
+          "enabled": true
+        },
+        "execution": {
+          "accelerator": "cpu",
+          "cpu_budget": 8,
+          "enabled": true,
+          "gpu_device": 0,
+          "lightgbm_gpu_backend": "cuda",
+          "max_workers": 8,
+          "memory_budget_bytes": 12884901888,
+          "parent_memory_bytes": 2147483648,
+          "threads_per_worker": 1,
+          "worker_memory_bytes": 1073741824
+        },
+        "max_dense_bytes": 268435456,
+        "max_fits": 975,
+        "max_runs": 495
+      },
+      "selection": {
+        "metric": "macro_f1",
+        "minimum": {},
+        "seed_policy": "best_validation"
+      },
+      "validation": {
+        "folds": 2,
+        "inner_folds": 3,
+        "max_per_split": 10000,
+        "period": "2022_only",
+        "search_protocol": "compact",
+        "seeds": [
+          42,
+          43,
+          44,
+          45,
+          46
+        ]
+      },
+      "version": 1
+    },
+    "extra_libraries": {
+      "jsonschema": "4.26.0",
+      "lightgbm": "4.6.0",
+      "xgboost": "unavailable",
+      "xgboost-cpu": "3.1.2"
+    },
+    "features": {
+      "active_profile": "categorical_robust",
+      "classes": [
+        "on_time",
+        "moderate_delay",
+        "severe_delay"
+      ],
+      "extra_fields": "ignore",
+      "fields": {
+        "ARR_DELAY": {
+          "aliases": [
+            "ArrDelay"
+          ],
+          "availability": "after_arrival",
+          "reason": "Target supervision only; never a predictor.",
+          "type": "number"
+        },
+        "CANCELLED": {
+          "aliases": [
+            "Cancelled"
+          ],
+          "availability": "outcome",
+          "maximum": 1,
+          "minimum": 0,
+          "reason": "Eligibility only, never a predictor.",
+          "type": "number"
+        },
+        "CRS_ARR_TIME": {
+          "aliases": [
+            "CRSArrTime"
+          ],
+          "availability": "before_scheduled_departure",
+          "reason": "Scheduled destination-local clock; not an actual arrival outcome.",
+          "type": "hhmm"
+        },
+        "CRS_DEP_TIME": {
+          "aliases": [
+            "CRSDepTime"
+          ],
+          "availability": "before_scheduled_departure",
+          "reason": "Scheduled local departure clock, not actual departure.",
+          "type": "hhmm"
+        },
+        "CRS_ELAPSED_TIME": {
+          "aliases": [
+            "CRSElapsedTime"
+          ],
+          "availability": "before_scheduled_departure",
+          "minimum": 1e-06,
+          "reason": "Scheduled duration in minutes, avoiding subtraction of local airport clocks.",
+          "type": "number"
+        },
+        "DEST": {
+          "aliases": [
+            "Dest"
+          ],
+          "availability": "before_scheduled_departure",
+          "pattern": "[A-Z]{3}",
+          "reason": "Scheduled destination, known before departure.",
+          "type": "string"
+        },
+        "DISTANCE": {
+          "aliases": [
+            "Distance"
+          ],
+          "availability": "before_scheduled_departure",
+          "minimum": 0,
+          "reason": "Route distance in miles, independent of actual operations.",
+          "type": "number"
+        },
+        "DIVERTED": {
+          "aliases": [
+            "Diverted"
+          ],
+          "availability": "outcome",
+          "maximum": 1,
+          "minimum": 0,
+          "reason": "Eligibility only, never a predictor.",
+          "type": "number"
+        },
+        "FLIGHTS": {
+          "aliases": [
+            "Flights"
+          ],
+          "availability": "audit_only",
+          "minimum": 0,
+          "reason": "BTS number-of-flights measure; not aircraft lifetime utilization. Profile after acquisition.",
+          "type": "number"
+        },
+        "FL_DATE": {
+          "aliases": [
+            "FlightDate"
+          ],
+          "availability": "before_scheduled_departure",
+          "reason": "Published flight date; calendar derivations use this source.",
+          "type": "date"
+        },
+        "OP_UNIQUE_CARRIER": {
+          "aliases": [
+            "Reporting_Airline"
+          ],
+          "availability": "before_scheduled_departure",
+          "pattern": "[A-Z0-9()]+",
+          "reason": "Scheduled reporting/operating carrier; verify evaluator identity semantics.",
+          "type": "string"
+        },
+        "ORIGIN": {
+          "aliases": [
+            "Origin"
+          ],
+          "availability": "before_scheduled_departure",
+          "pattern": "[A-Z]{3}",
+          "reason": "Scheduled origin, also a required monitoring group.",
+          "type": "string"
+        },
+        "TAIL_NUM": {
+          "aliases": [
+            "Tail_Number"
+          ],
+          "availability": "unverified_as_of_scheduled_departure",
+          "reason": "Reported actual aircraft may reflect a late swap. Retained for audit; not permitted in model profiles.",
+          "type": "string"
+        }
+      },
+      "max_batch_size": 1000,
+      "max_request_bytes": 2000000,
+      "profiles": {
+        "categorical_robust": [
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "carrier",
+            "source": "OP_UNIQUE_CARRIER"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "origin",
+            "source": "ORIGIN"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "destination",
+            "source": "DEST"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "scheduled_duration",
+            "source": "CRS_ELAPSED_TIME"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "distance",
+            "source": "DISTANCE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "month",
+            "name": "month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "day",
+            "name": "day_of_month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "weekday",
+            "name": "day_of_week",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "hour",
+            "name": "departure_hour",
+            "source": "CRS_DEP_TIME"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "minute",
+            "name": "departure_minute",
+            "source": "CRS_DEP_TIME"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "hour",
+            "name": "arrival_hour",
+            "source": "CRS_ARR_TIME"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "minute",
+            "name": "arrival_minute",
+            "source": "CRS_ARR_TIME"
+          }
+        ],
+        "cyclical": [
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "carrier",
+            "source": "OP_UNIQUE_CARRIER"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "origin",
+            "source": "ORIGIN"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "destination",
+            "source": "DEST"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "scheduled_duration",
+            "source": "CRS_ELAPSED_TIME"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "distance",
+            "source": "DISTANCE"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "year",
+            "name": "year",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "month",
+            "name": "month",
+            "offset": 1,
+            "period": 12,
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "day",
+            "name": "day_of_month",
+            "offset": 1,
+            "period": "days_in_month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "weekday",
+            "name": "day_of_week",
+            "offset": 1,
+            "period": 7,
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "minutes_since_midnight",
+            "name": "departure_time",
+            "offset": 0,
+            "period": 1440,
+            "source": "CRS_DEP_TIME"
+          }
+        ],
+        "cyclical_with_arrival": [
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "carrier",
+            "source": "OP_UNIQUE_CARRIER"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "origin",
+            "source": "ORIGIN"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "destination",
+            "source": "DEST"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "scheduled_duration",
+            "source": "CRS_ELAPSED_TIME"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "distance",
+            "source": "DISTANCE"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "year",
+            "name": "year",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "month",
+            "name": "month",
+            "offset": 1,
+            "period": 12,
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "day",
+            "name": "day_of_month",
+            "offset": 1,
+            "period": "days_in_month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "weekday",
+            "name": "day_of_week",
+            "offset": 1,
+            "period": 7,
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "minutes_since_midnight",
+            "name": "departure_time",
+            "offset": 0,
+            "period": 1440,
+            "source": "CRS_DEP_TIME"
+          },
+          {
+            "encoding": "cyclic",
+            "extract": "minutes_since_midnight",
+            "name": "arrival_time",
+            "offset": 0,
+            "period": 1440,
+            "source": "CRS_ARR_TIME"
+          }
+        ],
+        "numeric": [
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "carrier",
+            "source": "OP_UNIQUE_CARRIER"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "origin",
+            "source": "ORIGIN"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "destination",
+            "source": "DEST"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "scheduled_duration",
+            "source": "CRS_ELAPSED_TIME"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "distance",
+            "source": "DISTANCE"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "year",
+            "name": "year",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "month",
+            "name": "month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "day",
+            "name": "day_of_month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "weekday",
+            "name": "day_of_week",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "hour",
+            "name": "departure_hour",
+            "source": "CRS_DEP_TIME"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "minute",
+            "name": "departure_minute",
+            "source": "CRS_DEP_TIME"
+          }
+        ],
+        "textual": [
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "carrier",
+            "source": "OP_UNIQUE_CARRIER"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "origin",
+            "source": "ORIGIN"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "identity",
+            "name": "destination",
+            "source": "DEST"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "scheduled_duration",
+            "source": "CRS_ELAPSED_TIME"
+          },
+          {
+            "encoding": "numeric",
+            "extract": "identity",
+            "name": "distance",
+            "source": "DISTANCE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "year",
+            "name": "year",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "month_name",
+            "name": "month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "day",
+            "name": "day_of_month",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "weekday_name",
+            "name": "day_of_week",
+            "source": "FL_DATE"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "hour",
+            "name": "departure_hour",
+            "source": "CRS_DEP_TIME"
+          },
+          {
+            "encoding": "categorical",
+            "extract": "minute",
+            "name": "departure_minute",
+            "source": "CRS_DEP_TIME"
+          }
+        ]
+      },
+      "splits": {
+        "test": {
+          "end": "2024-01-01",
+          "start": "2023-10-01"
+        },
+        "train": {
+          "end": "2023-01-01",
+          "start": "2022-01-01"
+        },
+        "validation": {
+          "end": "2023-10-01",
+          "start": "2023-01-01"
+        }
+      },
+      "time_conventions": {
+        "clock": "JSON number, integral HHMM; 0000–2359 only; 2400 quarantined pending source/evaluator rollover clarification",
+        "cyclic": "sin/cos(2*pi*(value-offset)/period); day-of-month uses actual month length",
+        "date": "YYYY-MM-DD",
+        "timezone": "airport-local scheduled clocks; no UTC timestamp without timezone/DST/rollover metadata",
+        "weekday": "ISO Monday=1, Sunday=7"
+      },
+      "version": 1
+    },
+    "runtime": {
+      "libraries": {
+        "joblib": "1.6.0",
+        "numpy": "2.2.6",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.15.3"
+      },
+      "protocol": 1,
+      "python": [
+        3,
+        10,
+        20
+      ],
+      "sources": {
+        "cache.py": "0419d8e6ee4d30180f151c91e61f97801f8ba2461564360061cc0da7268c2234",
+        "features/__init__.py": "c80dab99c5bf7af6462e64fecd38e16e8353c7ac127a257803add3974a8f10a5",
+        "models/predictor.py": "0d93923f3ca0749406999884951f4b460a3c96aa612cb3bb3c5ef775836e9a84",
+        "training/configuration.py": "505634b7217be265f8d315bb1f4efc57026fd7aaf9f7fb8b506a2aa1f05a3674",
+        "training/representations.py": "a2e80ee9f1d765c45ff1ec0f7f1fa3c384c5eecbf5e5dc0ad6d7760e8e4f678b"
+      }
+    },
+    "sources": {
+      "laia_flights/__init__.py": "4a5ab0f90f3441791464435b88f83d21879d7aae6da1a1f7627a31feda72551d",
+      "laia_flights/cache.py": "0419d8e6ee4d30180f151c91e61f97801f8ba2461564360061cc0da7268c2234",
+      "laia_flights/checkpoint.py": "4c29a259d3a20f544909e47d7e6cee7f5f676ea1080bed62d0844e80bfffe4ec",
+      "laia_flights/data/__init__.py": "ba1f634fe0678641aeddc087f502c15fa0b88dfcf687543d8eae3ec2ff19df3c",
+      "laia_flights/experiments.py": "9786cb74d243191c00291a3b436dd11823179ac3089b0f937eb76848260f7f6c",
+      "laia_flights/features/__init__.py": "c80dab99c5bf7af6462e64fecd38e16e8353c7ac127a257803add3974a8f10a5",
+      "laia_flights/features/ablation.py": "b1496c3df392bb093c64bb467f8b5509603bc3817b1580537faa07317a2bf9ae",
+      "laia_flights/features/plots.py": "64075010b270810f9b3edd1e83ca058707ef41b793d63ea445511ad229d7efe4",
+      "laia_flights/features/selection.py": "b6917e176d6993c0646bdda185b4c4dbb47fca887fec5875bf4cfea13f80c433",
+      "laia_flights/features/study.py": "054e0b8fbe446ce80e9be7d6e46f19d33b0f83d5621432ffda3a3a4a8d34647e",
+      "laia_flights/model.py": "a8e84ca13c5b0d2e4f0c011dd9557f676bd35bd266b017d1b44b6a1397476f09",
+      "laia_flights/models/__init__.py": "ae17762425e858570fb12506992cd17b87b1c654106c4ad592ca25e4bba768ae",
+      "laia_flights/models/predictor.py": "0d93923f3ca0749406999884951f4b460a3c96aa612cb3bb3c5ef775836e9a84",
+      "laia_flights/models/registry.py": "47ea263844de1e2c01380e5aff1d3c6b1f189b44e091bd5c8a9dc437f8cd94fe",
+      "laia_flights/monitoring/__init__.py": "ae17762425e858570fb12506992cd17b87b1c654106c4ad592ca25e4bba768ae",
+      "laia_flights/monitoring/identity.py": "15604ca0e9803c7175eed2f63539525637a71929a0d6723f06afb63350888f6c",
+      "laia_flights/monitoring/report.py": "ee82aa2290a71045d239a4963e4b45be7883db169abed9e3bb87a23d75e831b8",
+      "laia_flights/monitoring/service.py": "582ea73f6d047a4277e8d49a6eab202fad4a7837c0d2956192279b95d4ddb9ac",
+      "laia_flights/monitoring/sink.py": "befab124db10e98350b3244bf9f7e12981ef06327932f87edfc52cdca905a46b",
+      "laia_flights/monitoring/store.py": "2c9d9abc3070648b0bb11f4cf19629f73d3e946c237400c607cb6de6e9ab82dd",
+      "laia_flights/monitoring/transport.py": "72a03f183e7b5d4f5cc7666a8bfde33a325485bef3aedd72e7fdb78323b110c3",
+      "laia_flights/research.py": "a68d9569f52ff1835e1ba95c67d57f2f6202bee9427aca7878c7d83d3dbca96f",
+      "laia_flights/research_models.py": "bf408cd4808f5b75b7a295201e009cc528bc6554b661f42b5cdae8657255539a",
+      "laia_flights/serving/__init__.py": "ae17762425e858570fb12506992cd17b87b1c654106c4ad592ca25e4bba768ae",
+      "laia_flights/serving/api.py": "e0434f8f8dabecf4a4dd9c3b3d951d5fb603701bbad45bdf2a6593c7f59740cf",
+      "laia_flights/serving/contract.py": "9d7472a1e0aa362c94933d4c9ade20068c7ec66cdd0f9a87d6859d3fec9ec704",
+      "laia_flights/training/__init__.py": "e8f2ebdf1300d8842f534f248c225bfb2e6e9a35d048e18d21727266e89e6f4f",
+      "laia_flights/training/baselines.py": "4e6814b8874eb48f92f247f6dc5555c8068479a3ea701aecd288249709e35590",
+      "laia_flights/training/compact.py": "942e8c419833f99a9bcbd9d2abb6f4aaa9f9295db1150691b86d3d9750515b58",
+      "laia_flights/training/compact_data.py": "a8901e606208f8e5a19e64e129ed8fa9aa41ad0436ff8da8da18a98cc961deca",
+      "laia_flights/training/configuration.py": "505634b7217be265f8d315bb1f4efc57026fd7aaf9f7fb8b506a2aa1f05a3674",
+      "laia_flights/training/evaluation.py": "7c5836c3d8c1b9bb50522c71f8daad35acccbe0e4f3b134cd4d38b1611db5211",
+      "laia_flights/training/execution.py": "4d018b9024a07bb935048bb4574c01bea8f350c1393d8deba42d731ac01843e2",
+      "laia_flights/training/parallel.py": "e38819065f9abe42992ec62a47343fa4a58c97ad9d28ef50b58df45f28ec44a9",
+      "laia_flights/training/q4.py": "68c156c74506735be62821386b6b73ef3477a96ff54f5fa4ee490bc17a237596",
+      "laia_flights/training/representations.py": "a2e80ee9f1d765c45ff1ec0f7f1fa3c384c5eecbf5e5dc0ad6d7760e8e4f678b",
+      "laia_flights/training/staged.py": "31c6b866fb28f56339f46a623f3d558ebbead37d9334a4d68fb7c3bfaebf5c45",
+      "scripts/training/__init__.py": "ae17762425e858570fb12506992cd17b87b1c654106c4ad592ca25e4bba768ae",
+      "scripts/training/delivery.py": "b198e1a4b8299d189eb2584beb3f45f19c674a4076c1c8ffc8facd21bd7c6484",
+      "scripts/training/finalist_contract.py": "a4e2ee57fe76539c371ef4d4b788c290ec61876914db1dba53edbd5c9a0efb4e",
+      "scripts/training/frozen_delivery.py": "7e1538642e2f210a9f12ba3648eb1e0c92cbc10a1f3e6235905034b0f727f59b",
+      "scripts/training/local_finalists.py": "9b44ef79ba4be0479cd60568c22a99e4b113a2749bbac8379923c7bfece349ff",
+      "scripts/training/run_experiments.py": "46cb2bc1239ebdde55d1f1c367ab9fb62b7afc4f19ff10ad9466de4d5239bfca",
+      "scripts/training/seed_policy.py": "064dc4fe530bd5bc0162611efe9a0f41efbb1f14e3b77461fd4f1d9a7afe9780",
+      "scripts/training/train_candidates.py": "1568c1fab2c0fd9bd0a76bde343c01d034b8863e34a9728a91cb0c07e8792996",
+      "scripts/training/train_flights.py": "af982090b9388ddd9f9cb82e21efb2f61af2ec042a198824ca6ff78e69baf882",
+      "scripts/training/vm_bundle.py": "5c8d1d7983266282338418c955303804457ccb9ab6912bcc38c3f12d666c1348"
+    },
+    "version": 1
+  }
+}

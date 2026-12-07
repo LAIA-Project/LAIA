@@ -1,5 +1,102 @@
 # Chronological interaction index
 
+- 2026-12-07T02:08:57.273+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T020857Z-three-size-run-confirmation`:
+  [December 7 log](2026-12-07.md); confirmed requested50k/100k/200kstudy
+  already active:10finalfits/validations complete,1fit running. Explained
+  intermediate10k-window search versus three-size finalphase; no newrun.
+
+- 2026-12-07T02:05:17.591+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T020517Z-preliminary-results`:
+  [December 7 log](2026-12-07.md); extracted selected four-window2022means;
+  final2023validation absent. Explicitly no direct comparison/gain claim
+  against prior2023results. Read-only results inspection and state refresh.
+
+- 2026-12-07T02:00:59.428+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T020059Z-screen-tuning-complete`:
+  [December 7 log](2026-12-07.md); all2,016screen/tuningfolds evaluated,
+  frozen selection journaled; resume process active, final curve tasks pending.
+  Read-only status and project-state refresh; no mutation of the run.
+
+- 2026-12-07T01:47:24.646+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T014724Z-resume-status`:
+  [December 7 log](2026-12-07.md); new resume invocation active since01:45:59,
+  1,257completedfold checkpoints retained, no new fold completions yet.
+  Read-only status; no assistant-launched run or mutation.
+
+- 2026-12-07T01:44:11.740+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T014411Z-terminal-close-resume`:
+  [December 7 log](2026-12-07.md); terminal closure stopped process;
+  1,257completed/8unfinishedfoldrecords, no active writer. Supplied explicit
+  resume command; no assistant-launched continuation or run mutation.
+
+- 2026-12-07T01:42:09.910+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T014209Z-active-fit-progress`:
+  [December 7 log](2026-12-07.md); user-run study now actively fitting:
+  1,224 evaluated folds, eight busy workers, no final curve/validation tasks
+  yet. Read-only inspection; current project state refreshed.
+
+- 2026-12-07T01:25:23.797+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T012523Z-progress-recheck`:
+  [December 7 log](2026-12-07.md); matching run process active at~9m20s,
+  CPU100%ofonecore, no journaled tasks yet. Specific archive not established.
+  Read-only status inspection; no process/run mutation.
+
+- 2026-12-07T01:19:25.883+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T011925Z-progress-inspection`:
+  [December 7 log](2026-12-07.md); read-only user-run checkpoint inspection
+  found zero task rows at inspection; provided SQLite live monitor and
+  distinguished lifecycle JSON from per-task progress. No run mutation.
+
+- 2026-12-07T01:11:16.588+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T011116Z-user-run-complete-study`:
+  [December 7 log](2026-12-07.md); requested complete study/training/validation,
+  clarified that he will execute it himself; verified unused output and
+  supplied end-to-end command. No assistant-launched run or source change.
+
+- 2026-12-07T01:08:36.768+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T010836Z-temporal-window-clarification`:
+  [December 7 log](2026-12-07.md); verified guide/code agree and explained
+  internal 2022 search holdouts versus unchanged 2022 training, Jan–Sep2023
+  validation and Q4 VM boundaries. Read-only explanation; no experiment.
+
+- 2026-12-07T00:10:06.944+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T001006Z-larger-sample-study`:
+  [December 7 log](2026-12-07.md); implementation requested, then expressly
+  confirmed all-policy 50k/100k/200k study with 200k prespecified export.
+  Source/config/tests delegated to one coding agent; additive README/study
+  documentation handled by parent. Validation/completion recorded in daily log.
+
+- 2026-12-07T00:02:03.491+00:00 — José Nuno Monsanto —
+  `20261207T000203Z-fit-runtime-estimate`:
+  [December 6 log](2026-12-06.md); estimated ~879–909 fits for a controlled,
+  fixed-policy study, or ~2,031–2,061 if all imbalance policies are repeated,
+  with runtime ranges anchored to the observed 975-fit compact run. Planning only.
+
+- 2026-12-06T23:55:00.046+00:00 — José Nuno Monsanto —
+  `20261206T235500Z-next-study-recommendations`:
+  [December 6 log](2026-12-06.md); recommended temporal paired encoding ×
+  hyperparameter evaluation, followed by a controlled data-size/calibration
+  study; no new run or implementation.
+
+- 2026-12-06T23:45:20.172+00:00 — José Nuno Monsanto —
+  `20261206T234520Z-config-training-overview`:
+  [December 6 log](2026-12-06.md); described current/legacy training presets,
+  compact training/validation, and compute/leakage-safe optimization from live
+  docs/config/source. No experiments, tests or code/config changes.
+
+- 2026-12-06T23:30Z (recording time unavailable; observed at 23:37+00:00) —
+  José Nuno Monsanto (requester per handoff) — concurrent Copilot project-analysis
+  record: [December 6 log](2026-12-06.md); read-only inventory/analysis, no code,
+  tests, training, remote operations, commit or push.
+
+- 2026-12-06T23:26:23.065+00:00 — José Nuno Monsanto —
+  `20261206T232623Z-jnm-copilot-handoff`:
+  [December 6 log](2026-12-06.md); followed the mandatory reading route, verified
+  the current branch/worktree and compact implementation/report, summarized open
+  model-quality decisions, and created a read-only checkpoint. No code,
+  configuration, experiment, test, remote, VM or MLflow operation.
+
 - 2026-11-08T22:50:01+00:00 — jnmonsanto — f65471d6-feature-selection-log-225001:
   [November8](2026-11-08.md); recorded the failed context-match patch attempt
   (no change), subsequent tail/index reads, and successful final log reconciliation.
@@ -518,3 +615,98 @@ strict chronological order. Original source times govern this reconciliation.
 - 2026-12-03T22:27:43+00:00 — José Nuno Monsanto — [current-state complete-read review](2026-12-03.md): reused same-day verified coverage, checked the live local Git boundary, refreshed the memory status/inventory/index, and recorded remaining exclusions. No source changes or remote operations.
 - 2026-12-06T13:44:30.633+00:00 — jnmonsanto — [sync and task branch](2026-12-06.md): fetched origin, fast-forwarded local main and created a branch from fetched develop while preserving local records; no incoming interaction files.
 - 2026-12-06T13:52:19.237+00:00 — jnmonsanto — [commit preparation](2026-12-06.md): review of 13 memory paths and proposed commit; no push authorized.
+- 2026-12-06 (recorded 2026-12-06T13:59:33.830780+00:00) — José Nuno Monsanto — [EXCHANGE-20261206-CODEX-COPILOT-SYNC](2026-12-06.md): latest Copilot records reconciled; local approved commit `1f698fa` verified; cutoff reply gap disclosed; file/Git checkpoints refreshed. No new fetch/source/commit/push.
+
+- 2026-12-06T14:50:56.603453+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-IMPLEMENT-DERIVED-ABLATIONS](2026-12-06.md): authorized derived-feature exhaustive search implemented; atomic/conflicting encoding units, bounded counts, opt-in notebook/config,31focusedpass and combined786pass/22skip validation; no real-data training/commit/push.
+
+- 2026-12-06T15:08:29.268018+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-ADD-CYCLIC-CLOCK-PARTS](2026-12-06.md):4automatic cyclic hour/minute candidates,28total/591871subsets; exclusion/oracle/extraction tests36pass/1skip; docs/memory updated, no fulltraining/commit/push.
+
+- 2026-12-06T15:26:50.636420+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-ADD-PROJECTIONS](2026-12-06.md):PCA/LDA numeric/all enabled beside none in opt-in experiment;91unique focusedpass/1skip; updated workload upper2885371320fits; no fulltraining/commit/push.
+
+- 2026-12-06T15:54:17.823761+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-IMPLEMENT-JOINT-SEARCH](2026-12-06.md):jointfixedcandidate protocol implemented;allsubsets/PCA/LDA/5seeds retained,887806515upperfits;full809pass/22skip+updatedjoint11pass;README/docs/config/memory updated,no fulltraining/commit/push.
+
+- 2026-12-06T16:15:10.503464+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-IMPLEMENT-TRAINING-CACHE](2026-12-06.md):run-scoped bounded extraction/base/projection/held-out caches;invalidation/isolation/export tests;full832pass/22skip;README/docs/config/memory updated,no realtraining/commit/push.
+
+- 2026-12-06T16:33:31.776594+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-IMPLEMENT-RESUMABILITY](2026-12-06.md): local joint fold/refit/validation checkpointing, strict identities/verification/locks, explicit CLI/notebook continuation; tests/README/docs/config/memory updated; final full-suite evidence follows.
+
+- 2026-12-06T16:49:34.104971+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-PARALLEL-GPU](2026-12-06.md): bounded spawned workers/private caches/parent journal, GPU capability fallback and fit budgets, CPU portability; tests/README/docs/config/memory updated; final validation follows.
+
+- 2026-12-06T17:07:51.412519+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-BENCHMARK](2026-12-06.md): authorized4seasonBTSdownload,10000flightbenchmark,9cases330fits;8×1recommendation,8–14yearscenarios,criticaleagerRAM/reportstoragebarriers; docs/memoryupdated,nofullsearch/sourcechange/commit/push.
+
+- 2026-12-06T17:16:20.937666+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-STAGED-SEARCH](2026-12-06.md): proposed stagedsearch assessment, primarypapers/baselines, fixedbaseline interaction risks, adaptivebudgets and1/3/5seed recommendation; proposalrecorded,noimplementation.
+
+- 2026-12-06T17:28:48.460768+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-ALL-MODELS-COUNTS](2026-12-06.md):14baselinefamilies/logisticexcluded, parameterlessskip, proposed4350current3/17650all13fitcaps; noimplementation/training.
+
+- 2026-12-06T17:35:11.376395+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-LOGISTIC-SELECTABILITY](2026-12-06.md): logistic remains selectable, current experiment selects forest/XGBoost/LightGBM; corrected proposal/memory only.
+
+- 2026-12-06T18:05:29.072205+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-IMPLEMENT-STAGED](2026-12-06.md):14familybaselines/3selected,bounded4350fitcap/fivefinalseeds,cache-resume-safecompactstages;868fullpass/14finalstagedpass,447fitpilot4min,31minprojection/45–90minallowance;docs/README/memoryupdated,nofullstudy/commit/push.
+
+- 2026-12-06T18:17:14.549829+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-PIPELINE-HANDOFF-REVIEW](2026-12-06.md):pilotdidtrain15butno2023validation/VM/MLflow;recommendonevalidation-selectedartifact/familywithall-seedaudit andexplicitQ4selection-biaslimits;currentall15meanpolicyunchanged.
+
+- 2026-12-06T18:43:08.245344+00:00 — José Nuno Monsanto — [EXCHANGE-20261206-IMPLEMENT-VALIDATION-SEED-HANDOFF](2026-12-06.md):version3best-validationseedselection/all5localruns/3-weightVMbundle,exactVMwinner/MLflowmetadata,878pass22skip,docs/README/memoryupdated;noactualVMtransfer/registration/commit/push.
+
+- 2026-12-06 — José Nuno Monsanto — staged-full intake/preparation/run/verification: [daily record](2026-12-06.md). Removed notebooktopk, retained descriptive evidence, downloaded21developmentarchives, completed4200fit stagedrun/15validationevaluations and3candidate localhandoff. Originalintaketimestampsunavailable; launchrecordtimestampretained; no remoteoperation.
+
+- 2026-12-06 — José Nuno Monsanto — delay-performance analysis: [daily interaction](2026-12-06.md). Exact deterministic sample reconstruction and frozen inference; overfitting/imbalance/two-axis projection/screening support quantified. Proposed changes only; no retraining or transfer.
+
+- 2026-12-06 — José Nuno Monsanto — encoding-only search and balancing discussion: [daily interaction](2026-12-06.md). Design recommendations recorded, implementation pending.
+
+- 2026-12-06 — José Nuno Monsanto — exhaustive encoding feasibility: [daily interaction](2026-12-06.md). Exact2700recipes/fitcounts and qualified runtime extrapolation, no training or implementation.
+
+- 2026-12-06 — José Nuno Monsanto — compact encoding-search budget: [daily interaction](2026-12-06.md).399fitsonepolicy/975threepolicies, proposedsmallwindows/grid/finalseedstudy; no run/implementation.
+
+- 2026-12-06 — José Nuno Monsanto — implement-compact-pipeline: [daily interaction](2026-12-06.md).48encodings×3imbalancepolicies/twopastwindows/eight-settinggrid/fivefinalseeds;975CPUfitcap,15auditedlocalartifacts/3VMcandidates;906tests/22skip;READMEfullstudyhistory,notebookprojectiondiagnostics andmemoryupdated. No actualBTSrunorremoteoperation.
+
+- 2026-12-06 — José Nuno Monsanto — compact manual run instructions: [daily interaction](2026-12-06.md).21inputsverified, metrics/checkpoint/resume pathsprovided;waitingforusercompletionnoticebeforecomparison/documentationupdate. No run started.
+
+- 2026-12-06 — José Nuno Monsanto — verified-compact-completion-comparison: [daily interaction](2026-12-06.md). Final975fitruncomplete22:49:44,sharedvalidationprovenance,mean/selectedmacroF1+severerecallgains andprecisiontrade-offs quantified;README/docs/memoryupdated. Previousprematurecompletioncorrected; no training/VMwrites.
+
+- 2026-12-06 — José Nuno Monsanto — VS Code Copilot continuation handoff: [daily interaction](2026-12-06.md). Exactpromptincludescurrentimplementation/results/references/pendingqualityissueandrepositoryauthorizationrules; no codechange.
+
+- 2026-12-07 — José Nuno Monsanto (@jnmonsanto) — [daily interaction](2026-12-07.md):
+  resumed handoff, configurations/process explanation, next-study analysis and
+  estimates, explicitly approved all-policy 50k/100k/200k implementation,
+  additive documentation and verification (920 passed/22 skipped), then
+  user-launched/resumed study and attributed progress checks. No remote writes.
+- 2026-12-07T02:23:28.667+00:00 — José Nuno Monsanto — finalization failure:
+  all 45 fits/evaluations saved but exact aggregate verifier failed.
+  [Failure and repair record](2026-12-07.md); no premature completion claim.
+- 2026-12-07T02:25:15.602+00:00 — José Nuno Monsanto — explicit local-repair
+  approval, backfilled from exact session tool evidence; canonical aggregation
+  fix and saved-result postprocessing completed at 02:35:23.529825Z without
+  retraining. Both bundles/index verified, originals/provenance preserved,
+  historical 66 files unchanged. No VM transfer/publication/commit/push.
+
+- 2026-12-07T02:43:21+00:00 — José Nuno Monsanto — requested features/windows/
+  record-count report; [daily record](2026-12-07.md). Added the
+  [completed protocol report](../../model-development/experiments/2026-12-07-temporal-large/REPORT.md)
+  from actual source/winner/population evidence; reconciled all counts and
+  clarified unused Q4, overlapping search and repeated validation. No new run.
+
+- 2026-12-07T02:53:49.128+00:00 — José Nuno Monsanto — [window/final-fit explanation](2026-12-07.md):
+  fresh per-window fits, independently sampled expanding periods, mean fold
+  ranking, frozen recipe and nested final rows with five classifier seeds.
+  No warm-start, larger-size retuning, code changes or experiment.
+
+- 2026-12-07T03:01:21.702+00:00 — José Nuno Monsanto — [documentation completeness](2026-12-07.md):
+  main protocol documented, latest fresh-fit/nonnested-window/mean-score/
+  frozen-larger-grid clarifications not fully explicit. Assessment only,
+  README/guide/report edits not inferred from a question.
+
+- 2026-12-07T03:03:08.218+00:00 — José Nuno Monsanto —
+  [incorporating clarification](2026-12-07.md): explicitly authorized README/
+  guide/report additions; fresh fits, nonnested search versus nested final
+  samples, fold-score mean and no final-size retuning now explicit. Preserved
+  existing history and source/config hashes; documentation checks passed.
+
+- 2026-12-07T03:07:23.777+00:00 — José Nuno Monsanto —
+  [frozen pipeline readiness](2026-12-07.md): core frozen/Q4/MLflow path supports
+  verified three-candidate temporal bundle, but local Delivery/CI still use old
+  release/default experiment and need reviewed adoption/wiring. Read-only
+  assessment; no transfer, publication, workflow edits or actual Q4 run.
+
+- 2026-12-07T14:49:22.470+00:00 — José Nuno Monsanto —
+  [Conventional Commit preparation](2026-12-07.md): approved all-related study
+  scope,182safe paths, with explicit removal of coauthor trailer. Local-only
+  commit pending;13unrelated files preserved. Successful post-cutoff actions/
+  results and final reply require backfill; no push authorized.

@@ -1,0 +1,12 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T15:08:53.403000+00:00; comparison to derived-ablations-files.tsv. No continuous watcher; metadata-only paths not content-compared.
+path	status
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/OPEN_FINDINGS.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/REPOSITORY_STATE.md	modified
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/DERIVED_FEATURE_ABLATIONS.md	modified
+laia_flights/features/ablation.py	modified
+tests/training/test_derived_ablations.py	modified

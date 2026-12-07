@@ -1,0 +1,18 @@
+# José Nuno Monsanto (@jnmonsanto); 2026-12-07T03:04:17.355981+00:00; authorized process documentation boundary.
+# Targeted coverage: README/guide/report and five source/config files. Final memory/log writes follow sampling; not a watcher.
+
+path	bytes	sha256
+README.md	56906	325ddfca02cdb4e70d051d0144c24e3a8709b3c37700e8e05a4637f9f7b93fa6
+docs/model-development/TEMPORAL_LARGE_SEARCH.md	21535	3a3400a5a64bfc09d4ce52e36e21ad67ee58950e4a844831fcb3a3c9c2bc483a
+docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md	17343	d03d8df6e45db4cba30c16dc1031414ce5336dc7976e7adae73454b911ba751a
+laia_flights/training/compact.py	18132	9b477b97458ffec465224d2c9d1eafc9ae057ad358e0a71a0ae9050ead36ef88
+laia_flights/training/compact_data.py	7820	a34fa1a588b8a1c6d28761b2bb7e016fce8e96c496f1f11f71ac5edd966d0ba9
+laia_flights/training/__init__.py	44393	e8f2ebdf1300d8842f534f248c225bfb2e6e9a35d048e18d21727266e89e6f4f
+scripts/training/local_finalists.py	33331	024d28f2a58cd971ff036f4bd9f79c186c62bae42285da729a9e53e18af52efc
+configs/training/temporal-large.json	3497	7b95538ed0ed797978a56c0447b35784d2b526bf5ae9792001a8be9c313e8944
+$ git branch --show-current
+feat/model-training-configuration
+$ git rev-parse HEAD
+1f698fa3d81104e873f05bff70f0c7fc65ffc73a
+$ git diff --cached --name-only
+

@@ -1,0 +1,2745 @@
+[
+  {
+    "requested_workers": 1,
+    "threads_per_worker": 1,
+    "sample_size": 10000,
+    "repeat": 1,
+    "wall_training_seconds": 66.53084282699274,
+    "fits": 30,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        7
+      ],
+      "maximum_in_flight": 1,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 1062,
+        "extraction_atoms_misses": 9375,
+        "prepared_misses": 30,
+        "base_misses": 40,
+        "base_matrix_misses": 723,
+        "transformed_misses": 1062,
+        "extraction_hits": 1032,
+        "transformed_hits": 1032,
+        "evictions": 12036,
+        "base_matrix_hits": 15,
+        "extraction_atoms_hits": 6
+      },
+      "elapsed_seconds": 66.43140865099849
+    },
+    "cpu_seconds": 65.574018,
+    "specs": [
+      {
+        "name": "forest/none-numeric/broad/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "forest/pca-all/broad/-1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/pca-numeric/medium/0",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "xgboost/lda-all/broad/-1",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "lightgbm/lda-numeric/medium/0",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "lightgbm/none-numeric/narrow/-1",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "cyclic_departure_time"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 67.22734304895857,
+    "peak_tree_rss_bytes": 852750336,
+    "peak_tree_pss_bytes": 786018304,
+    "peak_processes": 3,
+    "poll_seconds": 0.2,
+    "poll_samples": 322,
+    "case": "w1-t1-n10000-r1",
+    "workload": "stratified6",
+    "checkpoint_completed_records": 30,
+    "checkpoint_payload_bytes": 70488881,
+    "checkpoint_mean_payload_bytes": 2349629.3666666667,
+    "conditional_full_years": 62.39016455649899,
+    "conditional_full_payload_TB": 2086.01622431755
+  },
+  {
+    "requested_workers": 2,
+    "threads_per_worker": 1,
+    "sample_size": 10000,
+    "repeat": 1,
+    "wall_training_seconds": 35.63476407201961,
+    "fits": 30,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        8,
+        12
+      ],
+      "maximum_in_flight": 2,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 1062,
+        "extraction_atoms_misses": 9379,
+        "prepared_misses": 30,
+        "base_misses": 40,
+        "base_matrix_misses": 723,
+        "transformed_misses": 1062,
+        "extraction_hits": 1032,
+        "transformed_hits": 1032,
+        "evictions": 11784,
+        "base_matrix_hits": 15,
+        "extraction_atoms_hits": 2
+      },
+      "elapsed_seconds": 35.544127310975455
+    },
+    "cpu_seconds": 68.823187,
+    "specs": [
+      {
+        "name": "forest/none-numeric/broad/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "forest/pca-all/broad/-1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/pca-numeric/medium/0",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "xgboost/lda-all/broad/-1",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "lightgbm/lda-numeric/medium/0",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "lightgbm/none-numeric/narrow/-1",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "cyclic_departure_time"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 36.43081745895324,
+    "peak_tree_rss_bytes": 1061953536,
+    "peak_tree_pss_bytes": 928859136,
+    "peak_processes": 4,
+    "poll_seconds": 0.2,
+    "poll_samples": 172,
+    "case": "w2-t1-n10000-r1",
+    "workload": "stratified6",
+    "checkpoint_completed_records": 30,
+    "checkpoint_payload_bytes": 70488881,
+    "checkpoint_mean_payload_bytes": 2349629.3666666667,
+    "conditional_full_years": 33.41696422164226,
+    "conditional_full_payload_TB": 2086.01622431755
+  },
+  {
+    "requested_workers": 2,
+    "threads_per_worker": 2,
+    "sample_size": 10000,
+    "repeat": 1,
+    "wall_training_seconds": 31.54750890599098,
+    "fits": 30,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        53,
+        59
+      ],
+      "maximum_in_flight": 2,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 1062,
+        "extraction_atoms_misses": 9379,
+        "prepared_misses": 30,
+        "base_misses": 40,
+        "base_matrix_misses": 723,
+        "transformed_misses": 1062,
+        "extraction_hits": 1032,
+        "transformed_hits": 1032,
+        "evictions": 11784,
+        "base_matrix_hits": 15,
+        "extraction_atoms_hits": 2
+      },
+      "elapsed_seconds": 31.462647144973744
+    },
+    "cpu_seconds": 84.204831,
+    "specs": [
+      {
+        "name": "forest/none-numeric/broad/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "forest/pca-all/broad/-1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/pca-numeric/medium/0",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "xgboost/lda-all/broad/-1",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "lightgbm/lda-numeric/medium/0",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "lightgbm/none-numeric/narrow/-1",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "cyclic_departure_time"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 32.3243649629876,
+    "peak_tree_rss_bytes": 1076035584,
+    "peak_tree_pss_bytes": 941742080,
+    "peak_processes": 4,
+    "poll_seconds": 0.2,
+    "poll_samples": 152,
+    "case": "w2-t2-n10000-r1",
+    "workload": "stratified6",
+    "checkpoint_completed_records": 30,
+    "checkpoint_payload_bytes": 70489437,
+    "checkpoint_mean_payload_bytes": 2349647.9,
+    "conditional_full_years": 29.584087445136632,
+    "conditional_full_payload_TB": 2086.03267833135
+  },
+  {
+    "requested_workers": 4,
+    "threads_per_worker": 1,
+    "sample_size": 10000,
+    "repeat": 1,
+    "wall_training_seconds": 19.818471384001896,
+    "fits": 30,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        17,
+        21,
+        23,
+        25
+      ],
+      "maximum_in_flight": 4,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 1062,
+        "extraction_atoms_misses": 9340,
+        "prepared_misses": 30,
+        "base_misses": 40,
+        "base_matrix_misses": 723,
+        "transformed_misses": 1062,
+        "extraction_hits": 1032,
+        "transformed_hits": 1032,
+        "evictions": 11233,
+        "base_matrix_hits": 15,
+        "extraction_atoms_hits": 41
+      },
+      "elapsed_seconds": 19.736636805988383
+    },
+    "cpu_seconds": 72.668549,
+    "specs": [
+      {
+        "name": "forest/none-numeric/broad/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "forest/pca-all/broad/-1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/pca-numeric/medium/0",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "xgboost/lda-all/broad/-1",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "lightgbm/lda-numeric/medium/0",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "lightgbm/none-numeric/narrow/-1",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "cyclic_departure_time"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 20.480087997973897,
+    "peak_tree_rss_bytes": 1536999424,
+    "peak_tree_pss_bytes": 1280621568,
+    "peak_processes": 6,
+    "poll_seconds": 0.2,
+    "poll_samples": 94,
+    "case": "w4-t1-n10000-r1",
+    "workload": "stratified6",
+    "checkpoint_completed_records": 30,
+    "checkpoint_payload_bytes": 70488881,
+    "checkpoint_mean_payload_bytes": 2349629.3666666667,
+    "conditional_full_years": 18.58502971503742,
+    "conditional_full_payload_TB": 2086.01622431755
+  },
+  {
+    "requested_workers": 4,
+    "threads_per_worker": 1,
+    "sample_size": 10000,
+    "repeat": 2,
+    "wall_training_seconds": 26.630703807983082,
+    "fits": 60,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        9,
+        13,
+        15,
+        17
+      ],
+      "maximum_in_flight": 4,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 2124,
+        "extraction_atoms_misses": 16458,
+        "prepared_misses": 60,
+        "base_misses": 85,
+        "base_matrix_misses": 1274,
+        "transformed_misses": 2124,
+        "extraction_hits": 2064,
+        "transformed_hits": 2064,
+        "evictions": 21101,
+        "base_matrix_hits": 20,
+        "extraction_atoms_hits": 3
+      },
+      "elapsed_seconds": 26.379876399994828
+    },
+    "cpu_seconds": 114.53541799999999,
+    "specs": [
+      {
+        "name": "forest/uniform-73053/none-numeric/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "categorical_day_of_week",
+          "cyclic_arrival_time",
+          "destination",
+          "distance",
+          "numeric_departure_hour",
+          "numeric_month",
+          "origin"
+        ]
+      },
+      {
+        "name": "forest/uniform-284368/pca-numeric/1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "categorical_arrival_hour",
+          "categorical_arrival_minute",
+          "cyclic_departure_minute",
+          "numeric_day_of_month",
+          "numeric_day_of_week",
+          "numeric_departure_hour",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "forest/uniform-333494/pca-all/2",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_hour",
+          "distance",
+          "numeric_arrival_hour",
+          "numeric_departure_minute",
+          "origin",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "forest/uniform-570948/lda-numeric/3",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_arrival_hour",
+          "categorical_day_of_month",
+          "categorical_departure_hour",
+          "cyclic_arrival_minute",
+          "distance",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-365155/lda-all/4",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_minute",
+          "cyclic_month",
+          "distance",
+          "numeric_arrival_hour",
+          "numeric_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-406929/none-numeric/5",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "carrier",
+          "cyclic_arrival_minute",
+          "cyclic_day_of_week",
+          "numeric_arrival_hour",
+          "numeric_day_of_month",
+          "numeric_month",
+          "origin"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-257116/pca-numeric/6",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "categorical_arrival_hour",
+          "categorical_day_of_month",
+          "cyclic_departure_minute",
+          "destination",
+          "distance",
+          "numeric_arrival_minute",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-24544/pca-all/7",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "cyclic_day_of_week",
+          "cyclic_departure_hour",
+          "cyclic_departure_minute",
+          "cyclic_month",
+          "numeric_arrival_minute",
+          "numeric_day_of_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-476333/lda-numeric/8",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_arrival_minute",
+          "categorical_departure_hour",
+          "cyclic_month",
+          "destination",
+          "distance",
+          "numeric_day_of_month",
+          "numeric_day_of_week",
+          "origin"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-323092/lda-all/9",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "cyclic_day_of_month",
+          "distance",
+          "numeric_arrival_minute",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-61681/none-numeric/10",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "categorical_departure_minute",
+          "categorical_month",
+          "cyclic_day_of_month",
+          "numeric_arrival_hour",
+          "numeric_arrival_minute",
+          "numeric_departure_hour",
+          "origin"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-488912/pca-numeric/11",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_arrival_minute",
+          "cyclic_departure_minute",
+          "numeric_arrival_hour",
+          "numeric_day_of_week",
+          "numeric_departure_hour",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 43.09413756598951,
+    "peak_tree_rss_bytes": 991719424,
+    "peak_tree_pss_bytes": 711495680,
+    "peak_processes": 6,
+    "poll_seconds": 0.2,
+    "poll_samples": 204,
+    "case": "w4-t1-n10000-r2",
+    "workload": "uniform12",
+    "checkpoint_completed_records": 60,
+    "checkpoint_payload_bytes": 7005431,
+    "checkpoint_mean_payload_bytes": 116757.18333333333,
+    "conditional_full_years": 12.48664470669648,
+    "conditional_full_payload_TB": 103.657786285025
+  },
+  {
+    "requested_workers": 4,
+    "threads_per_worker": 2,
+    "sample_size": 10000,
+    "repeat": 1,
+    "wall_training_seconds": 19.273631221964024,
+    "fits": 30,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        122,
+        128,
+        137,
+        146
+      ],
+      "maximum_in_flight": 4,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 1062,
+        "extraction_atoms_misses": 9305,
+        "prepared_misses": 30,
+        "base_misses": 40,
+        "base_matrix_misses": 723,
+        "transformed_misses": 1062,
+        "extraction_hits": 1032,
+        "transformed_hits": 1032,
+        "evictions": 11198,
+        "base_matrix_hits": 15,
+        "extraction_atoms_hits": 76
+      },
+      "elapsed_seconds": 19.1901232629898
+    },
+    "cpu_seconds": 95.01302999999999,
+    "specs": [
+      {
+        "name": "forest/none-numeric/broad/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "forest/pca-all/broad/-1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/pca-numeric/medium/0",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "xgboost/lda-all/broad/-1",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "lightgbm/lda-numeric/medium/0",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "lightgbm/none-numeric/narrow/-1",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "cyclic_departure_time"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 19.971961659030057,
+    "peak_tree_rss_bytes": 1703477248,
+    "peak_tree_pss_bytes": 1435870208,
+    "peak_processes": 6,
+    "poll_seconds": 0.2,
+    "poll_samples": 91,
+    "case": "w4-t2-n10000-r1",
+    "workload": "stratified6",
+    "checkpoint_completed_records": 30,
+    "checkpoint_payload_bytes": 70489437,
+    "checkpoint_mean_payload_bytes": 2349647.9,
+    "conditional_full_years": 18.074098755468384,
+    "conditional_full_payload_TB": 2086.03267833135
+  },
+  {
+    "requested_workers": 8,
+    "threads_per_worker": 1,
+    "sample_size": 10000,
+    "repeat": 1,
+    "wall_training_seconds": 15.01990047696745,
+    "fits": 30,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        30,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46
+      ],
+      "maximum_in_flight": 8,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 1062,
+        "extraction_atoms_misses": 9369,
+        "prepared_misses": 30,
+        "base_misses": 40,
+        "base_matrix_misses": 723,
+        "transformed_misses": 1062,
+        "extraction_hits": 1032,
+        "transformed_hits": 1032,
+        "evictions": 10238,
+        "base_matrix_hits": 15,
+        "extraction_atoms_hits": 12
+      },
+      "elapsed_seconds": 14.940823941025883
+    },
+    "cpu_seconds": 85.74349300000002,
+    "specs": [
+      {
+        "name": "forest/none-numeric/broad/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "forest/pca-all/broad/-1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/pca-numeric/medium/0",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "xgboost/lda-all/broad/-1",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "lightgbm/lda-numeric/medium/0",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "lightgbm/none-numeric/narrow/-1",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "cyclic_departure_time"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 15.780295711010695,
+    "peak_tree_rss_bytes": 2290982912,
+    "peak_tree_pss_bytes": 1787692032,
+    "peak_processes": 10,
+    "poll_seconds": 0.2,
+    "poll_samples": 69,
+    "case": "w8-t1-n10000-r1",
+    "workload": "stratified6",
+    "checkpoint_completed_records": 30,
+    "checkpoint_payload_bytes": 70488881,
+    "checkpoint_mean_payload_bytes": 2349629.3666666667,
+    "conditional_full_years": 14.085107336112705,
+    "conditional_full_payload_TB": 2086.01622431755
+  },
+  {
+    "requested_workers": 8,
+    "threads_per_worker": 1,
+    "sample_size": 10000,
+    "repeat": 2,
+    "wall_training_seconds": 14.772700413013808,
+    "fits": 30,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        22,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38
+      ],
+      "maximum_in_flight": 8,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 1062,
+        "extraction_atoms_misses": 9378,
+        "prepared_misses": 30,
+        "base_misses": 40,
+        "base_matrix_misses": 722,
+        "transformed_misses": 1062,
+        "extraction_hits": 1032,
+        "transformed_hits": 1032,
+        "evictions": 10246,
+        "base_matrix_hits": 16,
+        "extraction_atoms_hits": 3
+      },
+      "elapsed_seconds": 14.694392770004924
+    },
+    "cpu_seconds": 85.932151,
+    "specs": [
+      {
+        "name": "forest/none-numeric/broad/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "forest/pca-all/broad/-1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/pca-numeric/medium/0",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "xgboost/lda-all/broad/-1",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "destination",
+          "carrier",
+          "categorical_month",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "categorical_arrival_hour",
+          "categorical_arrival_minute"
+        ]
+      },
+      {
+        "name": "lightgbm/lda-numeric/medium/0",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "origin",
+          "carrier",
+          "cyclic_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_time"
+        ]
+      },
+      {
+        "name": "lightgbm/none-numeric/narrow/-1",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "distance",
+          "scheduled_duration",
+          "cyclic_departure_time"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 15.506440282042604,
+    "peak_tree_rss_bytes": 2166587392,
+    "peak_tree_pss_bytes": 1659324416,
+    "peak_processes": 10,
+    "poll_seconds": 0.2,
+    "poll_samples": 68,
+    "case": "w8-t1-n10000-r2",
+    "workload": "stratified6",
+    "checkpoint_completed_records": 30,
+    "checkpoint_payload_bytes": 70488881,
+    "checkpoint_mean_payload_bytes": 2349629.3666666667,
+    "conditional_full_years": 13.853292255871644,
+    "conditional_full_payload_TB": 2086.01622431755
+  },
+  {
+    "requested_workers": 8,
+    "threads_per_worker": 1,
+    "sample_size": 10000,
+    "repeat": 3,
+    "wall_training_seconds": 17.237015024002176,
+    "fits": 60,
+    "failed": [],
+    "execution": {
+      "worker_pids": [
+        6,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22
+      ],
+      "maximum_in_flight": 8,
+      "worker_cache_counter_deltas": {
+        "extraction_misses": 2124,
+        "extraction_atoms_misses": 16460,
+        "prepared_misses": 60,
+        "base_misses": 85,
+        "base_matrix_misses": 1274,
+        "transformed_misses": 2124,
+        "extraction_hits": 2064,
+        "transformed_hits": 2064,
+        "evictions": 20079,
+        "base_matrix_hits": 20,
+        "extraction_atoms_hits": 1
+      },
+      "elapsed_seconds": 17.13307524099946
+    },
+    "cpu_seconds": 127.782154,
+    "specs": [
+      {
+        "name": "forest/uniform-73053/none-numeric/0",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "categorical_day_of_week",
+          "cyclic_arrival_time",
+          "destination",
+          "distance",
+          "numeric_departure_hour",
+          "numeric_month",
+          "origin"
+        ]
+      },
+      {
+        "name": "forest/uniform-284368/pca-numeric/1",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 8,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "categorical_arrival_hour",
+          "categorical_arrival_minute",
+          "cyclic_departure_minute",
+          "numeric_day_of_month",
+          "numeric_day_of_week",
+          "numeric_departure_hour",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "forest/uniform-333494/pca-all/2",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 5,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_month",
+          "cyclic_day_of_week",
+          "cyclic_departure_hour",
+          "distance",
+          "numeric_arrival_hour",
+          "numeric_departure_minute",
+          "origin",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "forest/uniform-570948/lda-numeric/3",
+        "model": {
+          "name": "forest",
+          "parameters": {
+            "class_weight": null,
+            "max_depth": 12,
+            "max_features": "sqrt",
+            "min_samples_leaf": 20,
+            "n_estimators": 64,
+            "n_jobs": 1
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_arrival_hour",
+          "categorical_day_of_month",
+          "categorical_departure_hour",
+          "cyclic_arrival_minute",
+          "distance",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-365155/lda-all/4",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_day_of_month",
+          "categorical_day_of_week",
+          "categorical_departure_minute",
+          "cyclic_month",
+          "distance",
+          "numeric_arrival_hour",
+          "numeric_arrival_minute"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-406929/none-numeric/5",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 3,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "carrier",
+          "cyclic_arrival_minute",
+          "cyclic_day_of_week",
+          "numeric_arrival_hour",
+          "numeric_day_of_month",
+          "numeric_month",
+          "origin"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-257116/pca-numeric/6",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 1,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "categorical_arrival_hour",
+          "categorical_day_of_month",
+          "cyclic_departure_minute",
+          "destination",
+          "distance",
+          "numeric_arrival_minute",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "xgboost/uniform-24544/pca-all/7",
+        "model": {
+          "name": "xgboost",
+          "parameters": {
+            "device": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_weight": 5,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "reg_lambda": 1.0,
+            "tree_method": "hist"
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "all",
+          "components": 0.95
+        },
+        "derived_features": [
+          "cyclic_day_of_week",
+          "cyclic_departure_hour",
+          "cyclic_departure_minute",
+          "cyclic_month",
+          "numeric_arrival_minute",
+          "numeric_day_of_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-476333/lda-numeric/8",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "numeric",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_arrival_minute",
+          "categorical_departure_hour",
+          "cyclic_month",
+          "destination",
+          "distance",
+          "numeric_day_of_month",
+          "numeric_day_of_week",
+          "origin"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-323092/lda-all/9",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 20,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "lda",
+          "scope": "all",
+          "components": 2
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_departure_hour",
+          "categorical_departure_minute",
+          "cyclic_day_of_month",
+          "distance",
+          "numeric_arrival_minute",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-61681/none-numeric/10",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 15,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "none",
+          "scope": "numeric"
+        },
+        "derived_features": [
+          "categorical_departure_minute",
+          "categorical_month",
+          "cyclic_day_of_month",
+          "numeric_arrival_hour",
+          "numeric_arrival_minute",
+          "numeric_departure_hour",
+          "origin"
+        ]
+      },
+      {
+        "name": "lightgbm/uniform-488912/pca-numeric/11",
+        "model": {
+          "name": "lightgbm",
+          "parameters": {
+            "class_weight": null,
+            "device_type": "cpu",
+            "learning_rate": 0.1,
+            "max_depth": 6,
+            "min_child_samples": 50,
+            "n_estimators": 64,
+            "n_jobs": 1,
+            "num_leaves": 31,
+            "reg_lambda": 1.0
+          },
+          "search": {
+            "enabled": false,
+            "param_grid": {}
+          }
+        },
+        "representation": {
+          "kind": "pca",
+          "scope": "numeric",
+          "components": 0.95
+        },
+        "derived_features": [
+          "carrier",
+          "categorical_arrival_minute",
+          "cyclic_departure_minute",
+          "numeric_arrival_hour",
+          "numeric_day_of_week",
+          "numeric_departure_hour",
+          "numeric_month",
+          "scheduled_duration"
+        ]
+      }
+    ],
+    "exit_code": 0,
+    "wall_process_seconds": 33.19139677204657,
+    "peak_tree_rss_bytes": 1705316352,
+    "peak_tree_pss_bytes": 1145563136,
+    "peak_processes": 10,
+    "poll_seconds": 0.2,
+    "poll_samples": 154,
+    "case": "w8-t1-n10000-r3",
+    "workload": "uniform12",
+    "checkpoint_completed_records": 60,
+    "checkpoint_payload_bytes": 7005431,
+    "checkpoint_mean_payload_bytes": 116757.18333333333,
+    "conditional_full_years": 8.08211769244282,
+    "conditional_full_payload_TB": 103.657786285025
+  }
+]

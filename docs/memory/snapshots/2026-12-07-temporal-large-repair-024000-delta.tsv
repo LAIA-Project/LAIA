@@ -1,0 +1,13 @@
+# José Nuno Monsanto (@jnmonsanto); recorded 2026-12-07T02:40:08.786033+00:00; postprocessing work-boundary snapshot, not a watcher.
+# Git tracked/nonignored files incl hidden; excludes snapshot folder, symlinks, Git internals and ignored runtime/data/dependencies. Secret-bearing files metadata only. Final log/state append follows sampling.
+change	path
+modified	README.md
+modified	docs/memory/HANDOFF_HISTORY.md
+modified	docs/memory/INVENTORY.md
+modified	docs/memory/OPEN_FINDINGS.md
+modified	docs/memory/PROJECT_STATE.md
+modified	docs/memory/interactions/2026-12-07.md
+modified	docs/memory/interactions/INDEX.md
+modified	docs/model-development/TEMPORAL_LARGE_SEARCH.md
+modified	scripts/training/local_finalists.py
+modified	tests/training/test_temporal_large.py

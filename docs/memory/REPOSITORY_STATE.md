@@ -1,5 +1,140 @@
 # Repository and monitoring snapshot
 
+## Model-study commit preparation boundary — 7 December — José Nuno Monsanto
+
+Precutoff live verification15:03:40Z: task branchfeat/model-training-configuration,
+HEAD1f698fa3d81104e873f05bff70f0c7fc65ffc73a,29tracked changes/166untracked,
+nothing staged and no special flags observed. Exact182-file proposal reviewed
+and approved; non-transcript diff-check passed. Existing transcript whitespace
+preserved. Thirteenexcluded untracked paths remain; no clean-checkout promise.
+Approved [exact path list](snapshots/2026-12-07-model-study-commit-scope.txt)
+is the scoped file inventory; no full content-hash snapshot newly claimed.
+Local commit pending; no push. Successful cutoff results deferred to next turn.
+
+Latest explanation-only boundary:
+[targeted files](snapshots/2026-12-07-window-explanation-025349-files.tsv),
+[delta](snapshots/2026-12-07-window-explanation-025349-delta.tsv),
+[Git/recent commits](snapshots/2026-12-07-window-explanation-025349-git.txt).
+Four consulted source files/completed report unchanged; scope changes only
+daily log/index. Seven-file targeted coverage, not a full-tree checkpoint.
+Memory overview/inventory and final bounded log append follow sampling.
+
+## Completed-study report boundary — 7 December 2026 — José Nuno Monsanto
+
+Added the requested detailed protocol/report; documentation and memory only.
+[Files](snapshots/2026-12-07-temporal-large-report-024700-files.tsv),
+[delta](snapshots/2026-12-07-temporal-large-report-024700-delta.tsv) and
+[Git snapshot](snapshots/2026-12-07-temporal-large-report-024700-git.txt):
+331 covered files, one added report/six modified documentation-memory paths,
+no removed files versus the prior repair checkpoint. Source/config/artifact
+changes are absent from this boundary delta. Same task branch/HEAD, no staging;
+final memory/log writes follow sampling. Run report hashes remained unchanged.
+
+## Temporal-large saved-result repair — 7 December 2026 — José Nuno Monsanto
+
+Live task branch and HEAD unchanged:
+`feat/model-training-configuration`, `1f698fa3d81104e873f05bff70f0c7fc65ffc73a`.
+No staged changes or special index flags; extensive existing dirty work retained.
+The authorized canonical-mean fix and aggregate-only postprocessing now pass
+49 targeted tests, Ruff, mypy66 and both actual full/selected-only contracts.
+All 45 predictor hashes/per-seed results and original checkpoint/state preserved.
+All 66 historical staged/compact files unchanged. No retraining or remote writes.
+
+Work-boundary [file snapshot](snapshots/2026-12-07-temporal-large-repair-024000-files.tsv),
+[delta](snapshots/2026-12-07-temporal-large-repair-024000-delta.tsv) and
+[Git/recent-commit snapshot](snapshots/2026-12-07-temporal-large-repair-024000-git.txt)
+cover 330 tracked/nonignored files, ten actual content changes since the
+implementation checkpoint, no additions/removals in that coverage. Secret/
+environment files are metadata-only and unchanged; snapshots/runtime/data/
+dependencies are excluded. Final summary/log writes follow the snapshot.
+This is checkpoint monitoring, not continuous observation or a new deployment.
+
+## Temporal-large implementation complete — 7 December 2026 — José Nuno Monsanto
+
+Live branch remains `feat/model-training-configuration`, HEAD
+`1f698fa3d81104e873f05bff70f0c7fc65ffc73a`. Existing dirty work and flags were
+preserved; nothing staged, committed, pushed, transferred or published.
+New opt-in temporal-large config/source/tests and additive README/guides are
+verified:920passed/22skipped, Ruff, mypy66files,10config admission checks,
+exact2061fit dry-run, historical release and both completed full/thin contracts.
+All66files in staged/compact completed runs match the preservation checkpoint.
+No real-flight experiment or new quality claim.
+
+See [final manifest](snapshots/2026-12-07-temporal-large-final-010224-files.tsv),
+[delta](snapshots/2026-12-07-temporal-large-final-010224-delta.tsv),
+[Git snapshot](snapshots/2026-12-07-temporal-large-final-010224-git.txt) and
+[attributed worklog](interactions/2026-12-07.md). Snapshots exclude their own
+folder, Git internals, ignored runtime/data/dependencies and secret contents;
+the stable sampling boundary precedes the final log append. This is checkpoint
+monitoring, not a watcher.
+
+## Model-study fit/time estimate — 2026-12-07T00:04:36+00:00 — José Nuno Monsanto
+
+Planning-only estimate based on the completed compact run's report and search
+guide: 975 classifier fits (960 screen/grid plus 15 final refits), 646.03 seconds
+of timed search calls and 27m46s journal elapsed. Proposed next study arithmetic
+is approximately 879 core fits with each model family’s current imbalance policy
+fixed, or 2,031 if all three policies are rescreened; optional learning-curve
+work adds 30 fits. Runtime ranges are estimates, not measured results. No
+experiment, implementation, test, remote operation, VM transfer or publication
+was started.
+
+Live local Git state: branch `feat/model-training-configuration`, HEAD
+`1f698fa3d81104e873f05bff70f0c7fc65ffc73a`, 29 modified tracked paths, 141
+untracked paths, no staged changes and no nonstandard index flags. Existing work
+preserved. See [interaction record](interactions/2026-12-06.md),
+[checkpoint manifest](snapshots/2026-12-07-fit-runtime-estimate-000436-files.tsv),
+[delta](snapshots/2026-12-07-fit-runtime-estimate-000436-delta.tsv) and
+[Git snapshot](snapshots/2026-12-07-fit-runtime-estimate-000436-git.txt).
+
+## Late interaction-log append recheck — 2026-12-06T23:37:22+00:00 — José Nuno Monsanto
+
+A later-read tail contained a concurrently appended 23:30Z read-only project
+analysis entry that was absent from the earlier log-tail read. Git still showed
+branch `feat/model-training-configuration` at `1f698fa3d81104e873f05bff70f0c7fc65ffc73a`,
+29 modified tracked paths, 129 untracked paths, no staged changes and no
+nonstandard index flags. The append-only log was preserved; an index reconciliation
+and chronological correction were added rather than moving or deleting existing
+text. See the [interaction log](interactions/2026-12-06.md), [updated index](interactions/INDEX.md),
+and [latest checkpoint](snapshots/2026-12-06-copilot-handoff-233722-git.txt).
+
+## Live Copilot handoff checkpoint — 2026-12-06T23:29:10+00:00 — José Nuno Monsanto
+
+Read-only local observation: branch `feat/model-training-configuration`, HEAD
+`1f698fa3d81104e873f05bff70f0c7fc65ffc73a`, latest commit
+`docs(memory): record December repository review`. At the check there were 29
+modified tracked paths and 123 untracked paths, no staged changes, and no
+nonstandard skip-worktree/assume-unchanged flags. The staged and compact full-run
+artifact directories both exist; each had 27 regular files at depth two. No model
+or data contents were opened or deserialized. No source/config changes, tests,
+experiments, Git remote operations, VM transfer or MLflow publication occurred
+during this interaction. The additional memory-only checkpoint files are recorded
+in the [current Git snapshot](snapshots/2026-12-06-copilot-handoff-233208-git.txt);
+the file/hash manifest and delta are in the same folder.
+
+## Copilot reconciliation — 2026-12-06 — José Nuno Monsanto
+
+Verified local branch `feat/model-training-configuration` at
+`1f698fa3d81104e873f05bff70f0c7fc65ffc73a`, the approved local commit
+`docs(memory): record December repository review` (13 memory files, no trailer).
+Copilot's December 6 record documents an origin fetch, local main fast-forward to
+`b341b4c`, and task branch creation from `origin/develop` `2993b54`.
+The checkout was clean at this exchange's intake. This sync adds uncommitted
+memory updates. Nothing staged; no special index flags. No new fetch, commit,
+push, source changes, tests or deployment checks during this sync.
+
+Next requested work in Copilot's record: first configure selected training
+models, then develop a probability/mean-based feature step by step. Neither is
+implemented by the recorded December work; model choices and feature design
+remain to be specified. Existing flight implementation remains as previously read.
+Prior cutoff outcome is now Git-verified; Copilot's exact post-cutoff final reply
+and original verification output are unavailable, explicitly recorded as a gap.
+Local refs are saved observations, not live remote/publication evidence.
+See [daily reconciliation](interactions/2026-12-06.md),
+[file checkpoint](snapshots/2026-12-06-copilot-sync-files.tsv),
+[delta](snapshots/2026-12-06-copilot-sync-delta.tsv) and
+[Git checkpoint](snapshots/2026-12-06-copilot-sync-git.txt).
+
 ## Sync checkpoint — 2026-12-06T13:51:18+00:00 — jnmonsanto
 
 Fetched `origin`; local `main` fast-forwarded from `223b1a7` to `b341b4c`.
@@ -907,3 +1042,314 @@ Local main/origin-main snapshot HEAD223b1a7b63f4698f396ca0635a7a8435ce70c7e2 unc
 ## 2026-12-03T22:31:21+00:00 live checkout recheck — José Nuno Monsanto
 
 Read-only status: local `main` at `223b1a7b63f4698f396ca0635a7a8435ce70c7e2`, tracking `origin/main`; status reports no divergence. The five-entry local log ends at the PR #39 merge. Four tracked modified paths are memory documents (`INVENTORY.md`, `OPEN_FINDINGS.md`, `PROJECT_STATE.md`, `REPOSITORY_STATE.md`); seven untracked paths are the current daily log and 2026-12-03 memory snapshots. No paths are staged. All 392 tracked index entries report `H`; no special flags were listed. No fetch or remote verification was performed. No source paths are changed. This checkpoint does not verify live deployments or remote state.
+
+
+## Derived-feature ablation implementation — 2026-12-06 — José Nuno Monsanto
+
+Implemented exhaustive nonempty compatible derived-feature subsets in
+`laia_flights/features/ablation.py`, training configuration/schema expansion and
+notebook finalist planning/export. Calendar representations of the same quantity
+are mutually exclusive, aliases normalized, cyclic pairs/categorical vocabularies
+atomic; whole-clock cyclic representations exclude overlapping hour/minute units.
+Month and weekday can vary independently despite sharing FL_DATE. Rankings remain
+exploratory and never prune this mode. Exact selected definitions travel in frozen
+predictor/manifest and are checked by the existing release contract.
+
+Notebook now supports LAIA_NOTEBOOK_EXPERIMENT; default release config/bundle
+unchanged. New opt-in `configs/training/ablations/exhaustive.json` has no logistic
+and proposes forest/XGBoost/LightGBM,4grid combinations each, all numeric/categorical/
+cyclic alternatives.24candidates yield204799valid subsets,3071985seed/recipe runs
+and199679220maximumfits. Existing135/676caps intentionally reject it before
+subset expansion. No real-data training, publication or deployment occurred.
+
+Validation:31focused pass/1optional skip; full suite766pass/22skip/20socket failures
+in sandbox, then all20failed tests passed outside sandbox (combined786pass/22skip,
+3existing QDA warnings). Whole-tree Ruff, mypy56sourcefiles, training schema/JSON
+validation, dependency compatibility, original finalist contract and notebook
+compile/output-preservation checks pass. Only synthetic test-owned predictors
+were fitted/loaded. Test dependencies installed under /tmp, no repo dependencies
+changed. See [guide](../model-development/DERIVED_FEATURE_ABLATIONS.md), new tests,
+[interaction](interactions/2026-12-06.md) and derived-ablation boundary snapshots.
+Changes are local/uncommitted; existing memory work preserved; no staged paths.
+
+
+## Cyclic clock-component catalog extension — 2026-12-06 — José Nuno Monsanto
+
+Explicitly requested follow-up implemented: automatic derived-ablation catalog
+now includes cyclic_departure_hour/cyclic_arrival_hour (period24) and
+cyclic_departure_minute/cyclic_arrival_minute (period60), with zero offsets.
+Only added when cyclic clock encoding is declared; explicit custom catalogs and
+legacy study recipes unchanged. Same-component encodings remain exclusive; hour
+and minute may coexist; whole-clock cyclic excludes all separate components.
+Catalog now28candidates/591871compatible nonempty subsets, superseding prior24/204799
+counts. Opt-in3model grid requires8878065seed/recipe runs and577074420upper-bound
+fits; existing135/676caps still reject before expansion. No real-data training.
+
+Verification:36focusedtests passed/1optionalMLflow skipped in15.05s, independent
+per-clock brute-force oracles and actual extraction of all four new candidates
+(including midnight/2359 and separate hour/minute invariance); full tree Ruff,
+mypy56sourcefiles, original finalist contract and scoped whitespace pass. Default
+notebook.json/current frozen models unchanged. Docs/guide updated. Existing work
+preserved; uncommitted, nothing staged; no commit/push/deployment. See today's
+ADD-CYCLIC-CLOCK-PARTS interaction and cyclic-clock-parts checkpoint snapshots.
+
+
+## PCA/LDA alternatives added — 2026-12-06 — José Nuno Monsanto
+
+Opt-in configs/training/ablations/exhaustive.json now compares five representation
+arms for every compatible subset: none; PCA numeric/all (95%training variance);
+LDA numeric/all (up to2dimensions). Existing fold-local projection implementation
+is reused; robust scaling retained. Numeric-only scopes retain categorical columns;
+all scopes project the complete encoded matrix. No fitted transforms/labels from
+validation or Q4 enter fitting. Invalid no-numeric candidates fail explicitly,
+not silently replaced. Active release config/frozen artifacts unchanged.
+
+591871subsets remain unchanged. Five representation arms increase upper bound to
+44390325seed/recipe runs and2885371320classifier fits (2885371125outer/search+195
+final); transform fitting is additional.135/676caps unchanged and verified to
+reject before enumeration. No full-realdata training or protocol redesign.
+
+Validation:89focusedpass/1optionalMLflow skip in41.63s plus2new inapplicable-scope
+tests passed in0.67s (91unique focused pass/1skip). Tests cover exact per-subset
+arm expansion,95%PCA/2dimLDA settings, no inference-time refit of projections/
+scalers/vocabularies, trusted synthetic artifact serialization/API inference,
+and logged failure for numeric-only projections on categorical-only subsets.
+Whole-tree Ruff,mypy56sourcefiles,example schema and original finalist contract
+pass. Guide updated; no commit/push/deployment. See ADD-PROJECTIONS daily entry
+and pca-lda checkpoint snapshots.
+
+
+## Joint chronological search implemented — 2026-12-06 — José Nuno Monsanto
+
+Explicit validation.search_protocol joint is enabled in the opt-in exhaustive
+experiment. It expands all feature/projection/model/grid combinations into fixed
+candidates, evaluates5whole-date2022folds for each of5seeds and selects one complete
+candidate per family by equal-fold/equal-seed CV. Fixed selectedparameters are
+refitted for everyseed (15finalfits for3families),withoutinner/finalretuning.
+January–September2023 remains frozen validation; Q4 isVM-only. CVscores are
+selection evidence. Originalnestedprotocol is the omitted/default behavior for
+legacyconfigs/bundles; active releaseconfig and frozenbytes unchanged.
+
+Notebook andCLI sharefinalistexport; jointCLI rejects localtracking before network
+setup and preservesoriginalexperimentJSON inmanifest. Sharedplanning counts
+expandedfixedcandidates,0inner/0finalsearch and per-family/seedrefits; directlegacy
+run_training rejectsjoint. Earlyfullgridguard counts591871subsets*5arms*12model/
+parameterchoices*5seeds=177561300runs;887806500foldfits+15final=887806515upperfits.
+Caps135/676notraised. All28candidates,encodingexclusions,PCA/LDA alternatives and
+fiveseeds retained. Caching,resume,parallelworkers remain futurestages.
+
+Evidence:fullsuite809passed/22skipped/3knownQDAwarnings in130.44s; afteradditional
+VM-inference-only assertion/CLItracking/inactiveinnerfold checks,jointmodule
+11passed in4.49s. Synthetictraining observesexact255fits withfixedparams across
+seeds,2022onlyfits,2023validation andfullmanifest/API/syntheticQ4roundtripwithout
+VM-sidefits. Whole-treeRuff,mypy56files,trainingJSON/schema,originalfrozencontract,
+notebookcompile/outputpreservation and8Markdownfileslocallinks pass. README,
+notebookguidance,usage0/1/2,modeldevelopment0/ablationguide,Delivery7/commissioning8
+updated; historicalevidence retained. No actualBTSrun,remote/VMwrite,commit/push.
+See IMPLEMENT-JOINT-SEARCH dailyentry and joint-search checkpointfiles.
+
+
+## Leakage-safe training caching implemented — 2026-12-06 — José Nuno Monsanto
+
+Added laia_flights/cache.py with a bounded, run-scoped LRU of internally produced
+serialized payloads. Each read returns isolated state. Deterministic extraction
+is reused by batch and atomic derived feature across subsets, after retaining
+full-profile validation. Equivalent fold-fitted encoding/scaling is reused
+across PCA/LDA alternatives; exact subset/fold projections and prepared matrices
+are reused across models/parameter settings. Held-out transforms are keyed to
+the fitted-state fingerprint and input contents; no held-out fitting occurs.
+
+Preparation keys bind ordered raw training records, labels, seed, feature
+contract, transform settings and source/Python/library identity. LDA binds the
+labels actually supplied; caller mutations cannot poison another candidate.
+Separate chunked-training/prediction extraction identities retain batch limits.
+Cached and uncached predictions/probabilities agree in synthetic tests; exported
+predictors work outside the cache context and contain no cache object/path.
+
+Opt-in exhaustive JSON enables resources.cache:128MiB payloads/256entries. Omitted
+or disabled cache preserves uncached behavior. Successful local exports write
+cache.json counters; standalone summaries also include them. LRU eviction and
+oversize bypass preserve execution. Payload budget is not total RSS. Caching
+lasts one run and reads no disk-cache files; resume/parallel workers remain
+pending. All feature combinations/arms/seeds and887806515classifier-fit upper
+bound remain unchanged;135/676caps still block full training.
+
+Final full suite832passed/22skipped/3knownQDAwarnings in126.19s. Focused cache/joint/
+model suite97passed during development, plus final base-label-key check1passed.
+Whole-tree Ruff,mypy57sourcefiles,training JSON/schema,originalfrozencontract,
+scopedwhitespace and7Markdownlocallink checks pass. Updated README/currentguides,
+new tests/training/test_training_cache.py and joint-export cache-report assertion.
+No actual BTS experiment/speedup benchmark, dependencies, release model changes,
+remote/VMwrites,commit/push. See IMPLEMENT-TRAINING-CACHE daily entry and cache
+checkpoint files.
+
+## Verified joint-search resumability — 6 December 2026
+
+Requested by José Nuno Monsanto; implementation local/uncommitted on
+`feat/model-training-configuration`. Opt-in exhaustive JSON enables
+`resources.checkpoint.enabled`; only local joint export supports it. CLI
+`--resume` or notebook `LAIA_NOTEBOOK_RESUME=1` plus original explicit output
+continues an owned directory. SQLite WAL/FULL stores checksummed JSON fold,
+refit and validation outcomes; atomic content-addressed model publication and
+SHA checks precede any model load. OS locks reject concurrent writers and die
+with the process. Strict config/features/input-path+bytes/source/runtime and
+sampled-population/fold identities reject incompatible continuation. Unfinished
+or corrupt task/artifact work is recomputed; complete valid work is reused.
+Failed/inapplicable folds stay terminal and cannot win. Memory cache restarts
+empty, so no fitted PCA/LDA transform crosses folds. Full planned-workload caps,
+all591871subsets/projectionarms/fiveseeds and887806515fitupperbound unchanged.
+Task attempts, completed records and invocation classifier attempts are distinct;
+hard termination can leave incomplete session counters/staging evidence.
+See [resumption protocol](../model-development/DERIVED_FEATURE_ABLATIONS.md#resuming-interrupted-joint-training)
+and daily `EXCHANGE-20261206-IMPLEMENT-RESUMABILITY`. No full BTS run, distributed
+workers, exhaustive-scale storage/runtime benchmark, commit, push or remote/VM
+write. Focused interruption/recovery tests12pass; final full-suite evidence follows.
+
+Final resumability validation (2026-12-06T16:34:02.199797+00:00, José Nuno Monsanto): full843passed/22skipped/3knownwarnings; all12focusedresume tests passed including extraCLIcase after fullcollection. Ruff, configuredmypy58files,7experiment+featureschemas, frozenbundlecontract and scopedwhitespace checks passed. Notebook training cells compile. No actual BTS training/commit/push. Final checkpoint: `snapshots/2026-12-06-training-resume-{files.tsv,delta.tsv,git.txt}`.
+
+## Bounded parallel execution and optional GPUs — 6 December 2026
+
+José Nuno Monsanto authorized local implementation; dirty work preserved on
+`feat/model-training-configuration`, HEAD1f698fa, nothing staged. Added
+`training/execution.py` and `training/parallel.py`: spawned per-seed fold pools,
+CPU/thread and parent/worker RAM admission, cgroup-v2/affinity detection, bounded
+outstanding jobs, private caches, parent-only checkpoint writes, deterministic
+aggregation and interruption settlement. Workers monitor parent sentinel. Shared
+GPU semaphore allows one active accelerator fit. Optional auto mode probes
+XGBoost/LightGBM GPU builds and falls back to CPU; forest/extraction/PCA/LDA stay
+CPU. Physical fallback attempts consume budget, separately from diagnostic
+probes. CPU-portable exported settings retain no pool/journal/cache/lock.
+Resolved backend/thread identity binds resume; current available workers may
+shrink without changing declared policy. RAM reservation is admission, not a
+hard RSS/VRAM cap; GPU contexts and parent candidate/report catalog still cost
+memory. No exhaustive-scale resource/speedup benchmark exists.
+
+Exhaustive config requests2workers/1thread,CPUbudget2,total4GiB,parent/worker1GiB,
+autoGPU,LightGBMCUDAdevice0. All591871subsets,5projectionarms,5seeds and model
+grids retained; base887806515fits plus591871010possibleCPUretries give
+1479677525auto-attempt upper bound. Existing caps not raised; default release
+config/frozen bundle unchanged. Docs/README/notebook/tests updated. Installed
+booster capability probes selected CPU; actual GPU training/artifact transfer
+and speedups require hardware verification. No dependencies installed, actual
+BTS training, remote/VMwrites, commits or pushes. See ablation guide and daily
+`EXCHANGE-20261206-PARALLEL-GPU`. Firstfull854pass/22skip; final regression follows.
+
+Final parallel/GPU evidence (2026-12-06T16:51:43.433769+00:00, José Nuno Monsanto): full856passed/22skipped/3knownwarnings in160.73s; focusedparallel12pass; Ruff/mypy60files/7experiment+featureschemas/frozenbundlecontract/notebookcompile+outputpreservation/8guideslinkcheck/scopedwhitespace pass. No realGPU/BTSrun or dependencies/remote/VMwrites/commit/push. Snapshot `snapshots/2026-12-06-parallel-gpu-{files.tsv,delta.tsv,git.txt}` compares training-resume boundary; active memory sampled before final log.
+
+## Real BTS benchmark — 6 December 2026 — José Nuno Monsanto
+
+Downloaded verified2022-01/04/07/10 official archives (112808091compressedbytes,
+109columns), reservoir10000seed42 from2194683eligible-valid/2261648raw rows.
+No2023/Q4testdata. Machine i9-9900K8physical/16logicalCPU,~62.7GiBtotalRAM.
+Ninecases330foldfits/no failures; productioncache/journal/worker flow. Recommend
+8workers×1thread dedicated boundedruns or4×1lighter; portable2×1default unchanged.
+Fixed30fold workload66.53s1×1,19.82s4×1,15.02s8×1(repeat14.77s),peakRSS2.13GiB.
+Uniform12validsubsets across12family/gridentries/5arms,60folds:26.63s4×1,
+17.24s8×1; all60checksums match. All30stressresults match1vs8workers too.
+
+Conditionalbase887806515fit estimates8.08years uniform8×1 vs~14yearsstress8×1;
+scenario8–14years,NOTconfidencebounds/guarantee. Currenteagerfullcatalog/report
+retention also infeasible:1000candidateallocation24.49MB implies~810GiBcatalog;
+uniformfoldpayloadmean116.8kB implies~104TBrawJSON;stresssample~2.09PB.
+These are limitedsampleextrapolations; memory/diskbarriers stand evenbeforelong
+fitrun. Needstreamedcandidate/aggregate state andcompact/deduplicatediagnostics,
+preservingvalidcombinations; notimplementedbythisbenchmark. GPUunusablefrom
+currentenvironment; noGPUbenchmark/install/driverchange. CPU profilebudget12GiB,
+parent2GiB,worker1GiB is forboundedstudies, notfulleagercatalog.
+
+Evidence: [benchmark report](../model-development/benchmarks/2026-12-06/REPORT.md),
+rawresults/protocol/verificationJSON and machineexecutionfragment alongside.
+Ignoreddata/raw/bts partialmanifest andartifacts/benchmark-2026-12-06 retainlocal
+ZIPs/population/journals/harness/logs. Not a complete21monthrelease snapshot.
+README/currentguides/memoryupdated; source/config/testhashes unchanged from
+parallelGPUboundary. No fullsearch/finalexport/newsoftwaretestclaim, remote/VM
+write,dependencyinstall,commit/push. See EXCHANGE-20261206-BENCHMARK dailyrecord.
+
+## Staged search implemented — 6 December 2026 — José Nuno Monsanto
+
+Newconfigs/training/ablations/staged.json selectsforest/XGBoost/LightGBM;
+all14families includinglogistic remainselectable via versioned sourcedcatalog
+configs/training/policies/model-baselines.json. Newtraining/baselines.py and
+training/staged.py:500sampledpairs/model,50promotions,5survivors,40uniqueparameter
+trials in10trialbatches(30trialfloor/3stalebatches/0.002cumulativegain),10local
+featurechecks,3recipes×5folds×3seedconfirmation,5finalrefits/model. No fullcatalog
+materialization. CompactmetricsomitGaussianmatrices/subgroupduplication.
+Existingparentjournal/privatecaches/boundedworkers reused;scopedpopulations,
+baselinehash andselection.json-boundmanifest protectresume/export. Validationdates
+requiredpreflight,2023labels sampledonlyafterfreeze. Fivefinalclassifiersshareone
+2022trainingreservoir, varyingclassifierseeds. Data caps2000screen/10000later,
+NOTallrawBTSrows; treeiterationsbounded,search-batchplateauonly. Legacy/default
+releaseconfigs/frozenbytes preserved.
+
+CPUplan2442seededcandidateevaluations,4350fitcap(1500screen/450promote/1800tune/
+450recheck/135confirm/15final),plus15heldoutinferenceevaluations. OptionalautoGPU
+needs7250cap;configuredCPU8workers×1thread,12GiBadmission,parent2GiB/worker1GiB,
+128MiBprivatecaches. Actualrunsmaylowerthroughpruning/duplicates/checkpoints.
+
+Fullsuite868pass/22skip/3knownQDAwarnings170.53s;final14stagedtests14.29s after
+missing-validation-datepreflight;targetedworkflow19pass. Ruff/mypy62files,
+8experimentschemas/oldfrozencontract/notebookcompile+outputpreservation/11guide
+locallinks/scopedwhitespacepass. NewCIglobvalidatesablationJSON. Pilot447attempts
+including15refits241.63s,0failedfoldrecords,peakRSS1.87GiB/PSS1.43GiB,
+meanfoldJSON1774bytes. Stageweighted4350budgetpredicts31.39minsearch/refits;
+allow45–90minendtoendafterinputsavailable,withunmeasured21archiveIO/validation
+andselection-widthuncertainty. Downloadsadditional. Notafullconfiguredrun or
+releasevalidation/GPU/allrawdatasetbenchmark.
+
+See [implemented protocol](../model-development/STAGED_SEARCH.md) and
+[staged pilot](../model-development/benchmarks/2026-12-06-staged/REPORT.md), plus
+EXCHANGE-20261206-IMPLEMENT-STAGED. README/notebook/currentguides/memoryupdated.
+No dependencyinstall,remote/VMwrite,commit/push. Localuncommittedchanges remain
+onfeat/model-training-configuration,HEAD1f698fa;priorworkpreserved.
+
+## Validation-seed handoff implemented — 6 December 2026 — José Nuno Monsanto
+
+Staged experimentselection.seed_policy=best_validation. Localrunretains5weights/
+scores/configurations per family,mean/std andselectedseed/hashpointer. Ranking
+validationmacroF1,delayprecision,severerecall,lowestseed beforeQ4. All5evaluatedon
+same2023population; feature/parameterchoicesremain2022only. Newversion3manifest
+all_membersfullscope plusimmutablevm-candidates/<id> selected_onlyscope:3weights,
+all5auditmembermetadata/family,selection/validationJSON. CLIs/notebookprintthe
+transferpath; transferonlythatdirectory,archivefullrun. Verifierrecomputeswinner/
+summary/hash/configlegalitywithoutloadingmodels;oldversion2bundlesunchanged.
+
+VMtestsonechosenartifact/family,neverretrains/switchesseedafterQ4,deploysactual
+winningseed/hash/config. MLflowcodelogsq4_selected,eachcandidate'sseed/hash,
+all5validationmetrics+mean/std/fullJSON,registersexactwinnerthrougholdgates.
+NoactualMLflow/VMwriteperformed. Explicitreviewed--experiment supportedbyVM/
+verifier;oldreviewedreleaseconfigandfrozenbytespreservedpendingnewbundleadoption.
+Journaledselectionevidence/canonicalatomicJSONkeepresumebundleidentitystable;
+missingthinweightsrepairfromfullrunwithoutnewfits. Caching/workerlimitsretained.
+
+Fullsuite878passed/22skipped/3knownQDAwarnings197.90s. Focusedpolicy/staged/resume
+33pass46.75s;newCLIcaseincludedinfullrun. Ruff,mypy64files,8experimentschemas,
+oldfrozencontract,notebookcompile/outputpreservation,10guidelinks/workflowYAML/
+scopedwhitespacepassed. 4350CPUfitcap/2442evaluations/15validationevaluations
+unchanged;VMcandidateartifacts3. No realtraining/VMtransfer/MLflowregistration,
+commit/push. Syntheticfixture/faketrackingvalidationonly. Q4winnerselectionremains
+selectionevidence;noindependent-final-testclaim. Seeimplemented
+../model-development/VALIDATION_SEED_HANDOFF.md andIMPLEMENT-VALIDATION-SEED-HANDOFF
+interaction. Allchangeslocaluncommittedonfeat/model-training-configuration,
+HEAD1f698fa;priorworkpreserved.
+
+## Full staged run checkpoint — 6 December 2026 — José Nuno Monsanto
+
+Local branch `feat/model-training-configuration`, HEAD `1f698fa`; prior dirty work preserved, nothing staged and no special index flags. Checkpoint `snapshots/2026-12-06-staged-full-run-{files.tsv,delta.tsv,git.txt}` covers 309 files, with 16 changed paths versus validation-seed-handoff (6 additions, 10 modifications). No removals. Hidden files included; credentials metadata only; ignored data/model artifacts and snapshot files excluded. This is a work-boundary checkpoint, not a continuous watcher. Active memory sampled before final recording. Full experiment completed and bundles verified; see ../model-development/experiments/2026-12-06-staged/REPORT.md.
+
+Delay-analysis checkpoint — 6 December 2026 — José Nuno Monsanto: snapshots/2026-12-06-delay-performance-analysis-{files.tsv,delta.tsv,git.txt}; 312 covered files, 11 changes (3 additions, 8 modifications) versus staged-full-run, no removals, no staged files or special flags. Branch feat/model-training-configuration, HEAD1f698fa. Prior work retained; ignored artifacts excluded, credentials metadata-only. No continuous watcher. Active memory sampled before final recording.
+
+Encoding-design checkpoint — 6 December 2026 — José Nuno Monsanto: snapshots/2026-12-06-encoding-design-{files.tsv,delta.tsv,git.txt};313coveredfiles/8changes(1addition,7modifications)/0removals versusdelay-performance-analysis. No stagedfiles/specialflags;branchfeat/model-training-configuration,HEAD1f698fa. Narrative design/memory only, no source/config/model changes. Secretsmetadataonly,ignoredartifacts excluded; checkpoint notcontinuouswatcher. Active memory sampled before final recording.
+
+Encoding-feasibility checkpoint — 6 December 2026 — José Nuno Monsanto: snapshots/2026-12-06-encoding-feasibility-{files.tsv,delta.tsv,git.txt};313files/7modifiedpaths/0additions/0removals versusencoding-design. No stagedfiles/specialflags;branchfeat/model-training-configuration,HEAD1f698fa. Analysis/doc/memoryonly;ignoreddata/artifacts excluded,credentials metadata-only,active memory sampled before final recording. No continuouswatcher.
+
+Compact-encoding-budget checkpoint — 6 December 2026 — José Nuno Monsanto: snapshots/2026-12-06-compact-encoding-budget-{files.tsv,delta.tsv,git.txt};313coveredfiles/8modified/0added/0removed versusencoding-feasibility. No stagedfiles/specialflags;branchfeat/model-training-configuration,HEAD1f698fa. Narrative proposals/memory only, no source/config/model changes. Secretsmetadataonly,ignoredartifacts excluded; checkpoint notcontinuouswatcher,active memory sampled before final recording.
+
+## Compact implementation checkpoint — 6 December 2026 — José Nuno Monsanto
+
+Local branch `feat/model-training-configuration`, HEAD `1f698fa`; existing dirty work preserved, nothing staged and no special index flags. Checkpoint `snapshots/2026-12-06-compact-implementation-{files.tsv,delta.tsv,git.txt}` covers319files/38changes versuscompact-encoding-budget (6additions,32modifications,no removals). Five additions are this implementation; empty `.editorconfig` is an unrelated newly detected file of unknown provenance, preserved unchanged. Hidden source included; credentials metadata-only; ignored datasets/model artifacts/dependencies and snapshots excluded. No continuous watcher. Active memory sampled before final recording. Final906passed/22skipped, lint/types/configs/notebook/frozencontract checks passed. No realcompactrunorremoteoperation.
+
+Compact run-guide checkpoint — 6 December 2026 — José Nuno Monsanto: snapshots/2026-12-06-compact-user-run-guide-{files.tsv,delta.tsv,git.txt};319files/6modified/0added/0removed againstcompact-implementation. Source/config/data unchanged; onlymemory/handoff work. Branchfeat/model-training-configuration,HEAD1f698fa,0staged/0specialflags. No actualrunlaunched; suggestedoutputunused. Credentialsmetadataonly/ignoredartifacts excluded;active memory sampled beforefinalappend,notcontinuousmonitoring.
+
+## Completed compact comparison checkpoint — 6 December 2026 — José Nuno Monsanto
+
+`snapshots/2026-12-06-compact-comparison-{files.tsv,delta.tsv,git.txt}`:326coveredfiles/25changedpaths(7newreport/evidencefiles,18modified),no removals versuscompact-user-run-guide. EverychangedpathisREADME/docs/memory; trainingcode/config unchanged. Branchfeat/model-training-configuration,HEAD1f698fa,nostagedfiles/specialflags;prioruncommittedworkpreserved. Credentialsmetadata-only;ignoredrawdata/modelartifacts excluded;theircompletion/hashverificationrecordedseparately. Active memory sampled before final recording, no continuous watcher.

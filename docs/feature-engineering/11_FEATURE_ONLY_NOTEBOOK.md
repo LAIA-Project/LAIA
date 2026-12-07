@@ -1,5 +1,8 @@
 # Feature-only notebook and training handoff
 
+> Current local training: [compact encoding/imbalance search](../model-development/COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
+
+
 Requester **jnmonsanto**, Stage 5 approved 8 November 2026. This is a local
 software/documentation change, not a new real BTS experiment or deployment.
 
@@ -21,11 +24,10 @@ It includes:
   status and sparse expected-cell diagnostics.
 - Numeric Spearman correlations, including undefined constant correlations.
 - Training monthly/carrier/origin observed class proportions with support.
-- Evidence JSON/CSV/PNG exports, an automatic versioned feature-selection policy
-  artifact with exploratory rankings/provenance, and an optional manually
-  reviewed raw shortlist.
+- Descriptive evidence JSON/CSV/PNG exports. Model feature selection belongs to
+  the staged pipeline; the notebook does not export top-k rankings or a raw shortlist.
 
-It does **not** fit a classifier, scaler, PCA or LDA; compute univariate model AUC;
+The descriptive study does **not** fit a classifier, scaler, PCA or LDA; compute univariate model AUC;
 run feature/scaler/model tournaments, hyperparameter grids or predictive
 validation; register an MLflow model or change any deployed configuration.
 Distributions are assumption diagnostics, not a Gaussian test for every classifier.
@@ -79,7 +81,7 @@ from the repository root or notebook directory. Explicit controls:
 | `LAIA_NOTEBOOK_OUTPUT_DIR` | Optional fresh output directory; existing directory fails rather than overwriting evidence |
 
 Without a named output directory, execution creates an ignored
-`artifacts/feature-evidence-<UTC timestamp>/`. Keep source outputs empty. Execution
+`artifacts/feature-evidence-<UTC timestamp>/`. Existing saved outputs are historical evidence. Execution
 does not modify the notebook, runtime JSON or any model.
 
 Outputs include `feature-evidence.json`, `training-feature-summary.csv`,
@@ -89,19 +91,10 @@ configuration/base hashes, source/input SHA-256, sample/seed/scope, population
 counts, training date/class support, association/subgroup results and limitations.
 Input identities in local artifacts can be machine-specific absolute paths;
 shared documentation remains repository-relative. No raw flight rows exported.
-The notebook also writes `feature-selection-policy.json` automatically. It
-contains the versioned η²H/Cramér's-V scoring policy, configuration/input/source
-provenance and exploratory rankings/subsets for all twelve date/clock recipes.
-It is a policy/provenance artifact, not an automatic feature choice.
+The obsolete top-k policy export and manual raw shortlist have been removed.
+The evidence does not filter staged feature candidates.
 
-Default review state is **unreviewed**. To export
-`reviewed-feature-shortlist.json`, fill `REVIEWER` and `FEATURE_DECISIONS` in the
-last code cell. Every cleared raw source needs `consider` or `exclude` plus a
-nonempty evidence-based rationale. `consider` means a candidate for controlled
-evaluation, not proven best. The shortlist links the evidence/config hashes.
-It is intentionally **not a model configuration or automatic import into training**.
-
-## What to configure outside the notebook
+## Historical configuration notes (superseded by the staged search guide)
 
 Use explicit files in [`configs/training/`](../../configs/training/) and the
 [shared training guide](../model-development/0_CONFIGURABLE_TRAINING.md):
@@ -169,3 +162,17 @@ groups,15 figures, required CSV/JSON exports and output-free source identity.
 Five review-branch tests additionally verified exact shortlist/evidence hashes
 and explicit failures for missing reviewer/source/decision/rationale.
 No real BTS notebook run or new best-feature/model claim occurred.
+
+### Notebook feature study update — 2026-12-06
+
+The notebook now defaults to `configs/training/ablations/staged.json`. Its descriptive study retains distributions/violin plots, Kruskal–Wallis H tests, Cramér’s V, Spearman correlation, encoding diagnostics and temporal/subgroup analysis for raw and derived features. The obsolete top-k scoring/policy export and manual raw-feature shortlist interface have been removed. These statistics do not filter the staged search. Legacy selection-policy code/configuration remains for compatibility with earlier experiments. Full staged execution retains five final seeds for XGBoost, LightGBM and random forest and exports one validation-selected artifact per family.
+
+## Current compact study — 6 December 2026
+
+The notebook now defaults to `configs/training/compact.json` and `search_protocol: "compact"`. It keeps all predictor quantities, omits year/PCA/LDA from predictors and compares48 grouped encoding recipes ×three training imbalance policies on two fixed2022 chronological windows. The top2 encoding/policy pairs per family get eight regularization settings, followed by five final seed refits per selected family. CPU cap975fits(864screen+96grid+15final),495candidate/fidelity evaluations,15natural2023validation inference evaluations. Search fits up to10kactualtraining rows/window; final cap50k(49998ifexactthreeclassbalance). Allfive runs and per-class reports/counts are retained; only one validation-selected artifact per family goes into the verifiedthree-candidate VM bundle. A compact BTS experiment has now completed; no VM transfer has occurred (see completed results below).
+
+Natural/weighted training shares rows; weights use only training labels. Balanced class reservoirs draw unique eligible flights within each training window; holdouts and2023 stay natural. PCA/LDA remain exploratory training-only notebook diagnostics. Cache/resume/source-identity/parent-only journal and bounded CPU/GPU retry controls remain active; autoGPU mode needs an explicit1625fit allowance. Historical baseline/exhaustive/staged sections below or above retain their original scope; they are not current notebook defaults. [Current protocol, precise windows/grids and limitations](../model-development/COMPACT_SEARCH.md).
+
+## Completed compact run — 6 December 2026
+
+The full local experiment completed: 975 classifier fits, 15 final validation evaluations, 27min46s journal elapsed; 15 local model artifacts and three selected-only VM candidates verified. Five-seed mean macro-F1 changed RF0.339887→0.370414 / XGB0.336346→0.379397 / LGB0.337046→0.374122. Mean severe recall changed 4.03%→49.22% / 3.58%→40.66% / 3.71%→39.07%, respectively. Selected seeds are RF43/ XGB42/ LGB42. The same natural 10k 2023 validation sampling provenance/support is verified; multiple training interventions changed together, so this is not isolated causal evidence. Severe precision remains ~12%, with many false alerts and lower overall accuracy. No new in-sample training evaluation or calibrated operating point was established. [Measured results, per-seed scores, hashes, runtime scope and limitations](../model-development/experiments/2026-12-06-compact/REPORT.md). No VM transfer, Q4 evaluation or MLflow publication was performed. Earlier pending-run statements record implementation/proposal time and are superseded by this observed completion.

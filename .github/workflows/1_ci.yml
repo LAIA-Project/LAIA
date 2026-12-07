@@ -48,7 +48,7 @@ jobs:
       - name: Validate feature configuration schema
         run: |
           python -m check_jsonschema --schemafile configs/flight_features.schema.json configs/flight_features.json
-          for config in configs/training/*.json; do
+          for config in configs/training/*.json configs/training/ablations/*.json; do
             if [ "$config" != configs/training/schema.json ]; then
               python -m check_jsonschema --schemafile configs/training/schema.json "$config"
             fi

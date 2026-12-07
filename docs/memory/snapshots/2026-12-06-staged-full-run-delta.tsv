@@ -1,0 +1,18 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T19:30:22.903757+00:00; compared to validation-seed-handoff-files.tsv. Metadata-only paths not content-compared. No continuous watcher.
+path	status
+README.md	modified
+docs/feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md	modified
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/OPEN_FINDINGS.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/STAGED_SEARCH.md	modified
+docs/model-development/experiments/2026-12-06-staged/REPORT.md	added
+docs/model-development/experiments/2026-12-06-staged/development-inputs.json	added
+docs/model-development/experiments/2026-12-06-staged/results.json	added
+docs/model-development/experiments/2026-12-06-staged/run-identity.json	added
+docs/model-development/experiments/2026-12-06-staged/selection-summary.json	added
+notebooks/01_flight_feature_analysis.ipynb	modified
+tests/features/test_notebook_study.py	added

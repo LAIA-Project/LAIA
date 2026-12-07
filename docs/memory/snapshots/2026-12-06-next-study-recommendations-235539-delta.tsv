@@ -1,0 +1,5 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T23:56:00+00:00; compared with config-training-overview-234604-files.tsv. Sensitive contents metadata-only.
+path	status	old_bytes	new_bytes	old_sha256	new_sha256
+docs/memory/INVENTORY.md	modified	84250	84936	ff23354560e847c9a66698cb6790e40458f670c23a5a3930a59eab52e9708b86	25e4b905cb74bef756fe94a2fd083c873c33147889cd8ababee29992b6b32428
+docs/memory/interactions/2026-12-06.md	modified	347359	361998	9bb5914a9ab832c91bf7d63b044bcdf1b681a3f5bb41481cb7764b3980258f2d	cb71c5affa5b7dfbf3194817be13da4e668da94099aafd4303e44bd4fb025267
+docs/memory/interactions/INDEX.md	modified	63643	63943	1a7780d07cc184f376ad8838cead63ace47e0896197a60e0d564fef86677d909	92ed10234121f71dc2f6e6db929eac784fce405bf2f11cf987de4c742e2f5f16

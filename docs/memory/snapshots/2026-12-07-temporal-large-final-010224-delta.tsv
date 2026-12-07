@@ -1,0 +1,25 @@
+# José Nuno Monsanto; recorded 2026-12-07T01:03:56.814989+00:00; final source-frozen implementation checkpoint, not a watcher.
+# Coverage: Git tracked/nonignored regular files incl hidden; excludes snapshot folder, symlinks, Git internals and ignored caches/data/dependencies. Credentials/env metadata only. Final log append after sampling excluded.
+# Compared with 2026-12-07-temporal-large-intake-001723-files.tsv; attribution from action log, not mtime.
+path	status
+README.md	modified
+configs/training/schema.json	modified
+configs/training/temporal-large.json	modified
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/OPEN_FINDINGS.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/REPOSITORY_STATE.md	modified
+docs/memory/interactions/2026-12-07.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/0_CONFIGURABLE_TRAINING.md	modified
+docs/model-development/TEMPORAL_LARGE_SEARCH.md	modified
+docs/model-development/VALIDATION_SEED_HANDOFF.md	modified
+docs/usage/1_CONFIGURATION.md	modified
+laia_flights/cache.py	modified
+laia_flights/training/compact.py	modified
+laia_flights/training/configuration.py	modified
+scripts/training/finalist_contract.py	modified
+scripts/training/local_finalists.py	modified
+scripts/training/vm_bundle.py	modified
+tests/training/test_temporal_large.py	added

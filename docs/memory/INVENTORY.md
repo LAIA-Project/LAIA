@@ -1,5 +1,103 @@
 # Repository and documentation inventory
 
+## Temporal-large implementation verified — 7 December 2026 — José Nuno Monsanto
+
+New authorized opt-in configuration
+[`temporal-large.json`](../../configs/training/temporal-large.json) and
+[study rationale/runbook](../model-development/TEMPORAL_LARGE_SEARCH.md).
+README study-history step 6 and compact/usage guides preserve earlier history.
+All-policy 50k/100k/200k scope was confirmed by the requester; 200k export is
+prespecified. Source/schema/tests implemented by one coding agent; parent handled
+documentation, logging and source-frozen integration verification.
+Final suite920passed/22skipped; Ruff/mypy66sourcefiles,10configs,
+historical release and both completed full/thin bundle contracts passed.
+66 preserved run files unchanged. No full BTS run or remote operation.
+
+Final [manifest](snapshots/2026-12-07-temporal-large-final-010224-files.tsv),
+[delta](snapshots/2026-12-07-temporal-large-final-010224-delta.tsv) and
+[Git snapshot](snapshots/2026-12-07-temporal-large-final-010224-git.txt)
+supersede the intake boundary below; record coverage and final counts in the
+daily interaction log. No source/default/deployment claims derive solely from
+these snapshots.
+
+Intake [manifest](snapshots/2026-12-07-temporal-large-intake-001723-files.tsv),
+[delta](snapshots/2026-12-07-temporal-large-intake-001723-delta.tsv) and
+[Git checkpoint](snapshots/2026-12-07-temporal-large-intake-001723-git.txt)
+cover 329 files during implementation; 11 changes versus the previous fit
+estimate boundary, including agent source changes already in progress.
+29 tracked modifications/147 untracked at that check, nothing staged or
+specially flagged; branch/HEAD unchanged. The in-progress boundary is retained.
+
+## Fit/time estimate checkpoint — 2026-12-07T00:04:36+00:00 — José Nuno Monsanto
+
+Planning-only response estimated a four-fold paired encoding-by-small-grid study:
+~879 fits with current per-family imbalance policies held fixed, ~909 including
+two larger-sample learning-curve sizes; repeating all three policies would be
+~2,031–2,061 fits. Runtime estimates are explicitly uncertain and derived from
+the measured compact run. The report confirms 975 total classifier fits
+(960 screen/grid, 15 final refits), 646.03 seconds of timed search calls and
+27m46s total journal elapsed; peak RSS was not externally measured. No
+implementation/run/test initiated. Live Git checkpoint: branch
+`feat/model-training-configuration`, HEAD `1f698fa3d81104e873f05bff70f0c7fc65ffc73a`,
+29 modified tracked paths, 141 untracked paths, zero staged entries, zero
+nonstandard index flags. Snapshot set:
+[manifest](snapshots/2026-12-07-fit-runtime-estimate-000436-files.tsv),
+[delta](snapshots/2026-12-07-fit-runtime-estimate-000436-delta.tsv) and
+[Git status](snapshots/2026-12-07-fit-runtime-estimate-000436-git.txt).
+
+## Next-study recommendation checkpoint — 2026-12-06T23:55:39+00:00 — José Nuno Monsanto
+
+Read-only recommendations recorded in the daily interaction log: broader
+forward-chaining evidence and matched encoding/hyperparameter evaluation before
+expanding the grid; separate learning-curve and calibration/decision-policy work;
+no experiment or implementation initiated. Snapshot set:
+[manifest](snapshots/2026-12-06-next-study-recommendations-235539-files.tsv),
+[delta](snapshots/2026-12-06-next-study-recommendations-235539-delta.tsv) and
+[Git status](snapshots/2026-12-06-next-study-recommendations-235539-git.txt).
+Sensitive and ignored paths retain their documented exclusions.
+
+## Configuration/training overview checkpoint — 2026-12-06T23:46:04+00:00 — José Nuno Monsanto
+
+Read-only explanation of preset purposes and current compact process, grounded in
+live configs, notebook default, CLI routing and usage/model-development docs.
+Snapshot files:
+[manifest](snapshots/2026-12-06-config-training-overview-234604-files.tsv),
+[delta](snapshots/2026-12-06-config-training-overview-234604-delta.tsv) and
+[Git status](snapshots/2026-12-06-config-training-overview-234604-git.txt).
+Credential and example environment contents are metadata-only; ignored data,
+artifacts, caches and dependencies are excluded. Point-in-time checkpoint only.
+
+## Concurrent interaction reconciliation — 2026-12-06T23:37:22+00:00 — José Nuno Monsanto
+
+Observed the late 23:30Z project-analysis entry after the earlier handoff tail
+read; retained it and the earlier memory content, and added a chronological
+index entry plus a correction at the current log tail. The prior `233208`
+snapshot predates this appended log section. New file/hash, delta and Git
+snapshots are recorded as
+[manifest](snapshots/2026-12-06-copilot-handoff-233722-files.tsv),
+[delta](snapshots/2026-12-06-copilot-handoff-233722-delta.tsv) and
+[Git state](snapshots/2026-12-06-copilot-handoff-233722-git.txt).
+
+## Copilot handoff checkpoint — 2026-12-06T23:32:08+00:00 — José Nuno Monsanto
+
+Added [file/hash manifest](snapshots/2026-12-06-copilot-handoff-233208-files.tsv),
+[delta from the compact-comparison checkpoint](snapshots/2026-12-06-copilot-handoff-233208-delta.tsv)
+and [Git snapshot](snapshots/2026-12-06-copilot-handoff-233208-git.txt). The
+manifest excludes Git internals, ignored data/artifacts/caches/dependencies,
+symlinks, snapshot files and credential contents. The daily log is covered by this
+external snapshot at the checkpoint boundary; its later final-reply append is not
+part of that hash. `docs/vm/vm-pws.txt` and `deploy/monitoring/.env.example` are
+metadata-only. This point-in-time check is not a continuous watcher.
+
+The earlier `233008` attempt is retained as a superseded checkpoint: its delta
+compared unlike coverage for the daily log and `.env.example`. The corrected
+checkpoint uses the same content-hash coverage as the prior compact-comparison
+snapshot and records those two paths metadata-only.
+
+## Copilot sync inventory — 2026-12-06 — José Nuno Monsanto
+
+Added file/hash, covered-path delta and Git checkpoints under `snapshots/2026-12-06-copilot-sync-*`. Refreshed current state, handoff, open-findings context and daily/index records. Historical records retained. Credential path metadata only; snapshot/caches and Git internals excluded.
+
 ## Commit-preparation inventory — 2026-11-09T01:46:00+00:00 — jnmonsanto
 
 Added [commit-prep snapshot](snapshots/2026-11-09-commit-prep-files.tsv) (63
@@ -625,3 +723,151 @@ Earlier outside-docs-reading.tsv retains its original partial-binary classificat
 ## 2026-12-03 current-state review continuation — José Nuno Monsanto
 
 Reused the verified same-day full-read records for current memory and documentation and the 180-file outside-docs project-text coverage; see `interactions/2026-12-03.md` and the dated coverage manifests. The live checkout recheck at 22:31Z found only memory documents/snapshots modified or untracked, no staged paths, and no special index flags. No new project-content coverage claim is made for historical Git revisions, which were explicitly out of scope. Current Git details are in `REPOSITORY_STATE.md`; this continuation and its precise evidence boundary are in the daily interaction log.
+
+
+## Derived-feature ablation inventory — 2026-12-06 — José Nuno Monsanto
+
+New implementation: `laia_flights/features/ablation.py`; tests:
+`tests/training/test_derived_ablations.py`; opt-in config:
+`configs/training/ablations/exhaustive.json`; guide:
+`docs/model-development/DERIVED_FEATURE_ABLATIONS.md`. Modified training schema,
+configuration expansion, local_finalists and notebook cells1/16. Added
+`docs/memory/snapshots/2026-12-06-derived-ablations-{files.tsv,delta.tsv,git.txt}`.
+Prior files/history preserved; detailed outcomes in today's interaction record.
+
+
+## Cyclic clock parts — 2026-12-06 — José Nuno Monsanto
+
+Updated features/ablation.py automatic catalog, tests/training/test_derived_ablations.py
+and docs/model-development/DERIVED_FEATURE_ABLATIONS.md. Added cyclic-clock-parts
+file/hash/delta/Git checkpoints. Four new logical feature candidates, no new
+implementation paths. Historical checkpoints preserved.
+
+
+## Projection alternatives — 2026-12-06 — José Nuno Monsanto
+
+Updated opt-in configs/training/ablations/exhaustive.json, derived-ablation tests
+and guide. No new classifier/transform implementation files; existing PCA/LDA
+engine reused. Added pca-lda file/hash,delta,Git checkpoints. Prior history retained.
+
+
+## Joint protocol inventory — 2026-12-06 — José Nuno Monsanto
+
+New tests/training/test_joint_search.py. Updated trainingconfiguration/plan/schema,
+localfinalist/CLI integration,opt-inexhaustiveJSON,notebookguidance,README and
+currentusage/model-development/cicd documentation. Addedjoint-searchfile/hash,
+delta,Gitcheckpointset. No new runtime dependency or release model artifact.
+
+
+## Training-cache inventory — 2026-12-06 — José Nuno Monsanto
+
+Added laia_flights/cache.py and tests/training/test_training_cache.py. Updated
+ResearchRepresentation,baseFeatureRepresentation,predictor feature extraction,
+localfinalist/standalone run contexts,cache resource schema/opt-in config and
+joint-export stats assertion. README/current model/usage/cicd guides updated.
+Added training-cache file/hash,delta,Git checkpoints. No cache payload files are
+committed or loaded from disk; successful generated runs emit cache.json metrics.
+
+Resumability additions (José Nuno Monsanto, 2026-12-06): `laia_flights/checkpoint.py`, `tests/training/test_training_resume.py`; checkpoint schema/config, joint fold/export driver, CLI, notebook and current guides updated. Expected run-only SQLite/lock/state/staging files are outside source inventory. See DERIVED_FEATURE_ABLATIONS resumption section.
+
+Resumability checkpoint set: `snapshots/2026-12-06-training-resume-files.tsv`, `-delta.tsv`, `-git.txt`; comparison to training-cache checkpoint; credential paths metadata-only and snapshots excluded from recursive hashes.
+
+2026-12-06 José Nuno Monsanto — additions `laia_flights/training/execution.py`, `laia_flights/training/parallel.py`, `tests/training/test_parallel_execution.py`; checkpoint/export/budget/adapter/schema/exhaustive config and current docs updated. Runtime-only `execution.json` is operational evidence, not source or deployment dependency.
+
+Parallel/GPU checkpoint set: `snapshots/2026-12-06-parallel-gpu-files.tsv`, `-delta.tsv`, `-git.txt`; comparison to training-resume; hidden files included, credentials metadata-only. Full856pass/22skip; no real GPU/BTS benchmark.
+
+Benchmark evidence6files under `docs/model-development/benchmarks/2026-12-06/`: REPORT.md,protocol.json,results.json,candidate-memory.json,validation.json,recommended-execution.json. Localdata/artifacts ignored and summarized by hashes/counts only. Checkpoint `snapshots/2026-12-06-benchmark-{files.tsv,delta.tsv,git.txt}` follows parallelGPUboundary. Requester José Nuno Monsanto.
+
+Added `docs/model-development/STAGED_SEARCH_PROPOSAL.md` — research-backed unimplemented design discussion for José Nuno Monsanto,2026-12-06. Baseline sources, shortlist/halving/searchplateau/seedpolicy and limitations.
+
+Updated STAGED_SEARCH_PROPOSAL.md with all-model baseline coverage and exact worked counting budget. Checkpoint `snapshots/2026-12-06-all-models-staged-counts-{files.tsv,delta.tsv,git.txt}` follows staged-search-proposal boundary. Requester José Nuno Monsanto,2026-12-06.
+
+2026-12-06 José Nuno Monsanto — new staged.py/baselines.py, baselinepolicyJSON, stagedexperimentJSON, test_staged_search.py, STAGED_SEARCH.md, stagedbenchmark REPORT/resultsJSON; schema/export/planner/CLI/contract/checkpoint/foldguard/CIglob/notebook/currentdocs updated. Snapshot snapshots/2026-12-06-staged-implementation-{files.tsv,delta.tsv,git.txt} follows logistic-selectability. Runtime pilot/input/model files remain ignored local artifacts, summarized by hashes.
+
+Added docs/model-development/VALIDATION_SEED_HANDOFF.md — José Nuno Monsanto,2026-12-06:actualpilotclarification,seedvalidationdefinition,scientificselection-biaslimitsandproposed3artifactVMhandoff;notimplemented.
+
+2026-12-06 José Nuno Monsanto: added scripts/training/seed_policy.py,vm_bundle.py andtests/training/test_validation_seed_handoff.py; updatedseedpolicy/schema/stagedconfig/export/contract/VM/CLI/checkpoint/stagedplan/notebook/README/currentguides. Immutabletransferbundlesandfullrunareoutputartifacts,notchecked-inreleaseadoption. Checkpoint snapshots/2026-12-06-validation-seed-handoff-{files.tsv,delta.tsv,git.txt} followsseed-handoff-review.
+
+2026-12-06 — José Nuno Monsanto: notebook top-k export/manual shortlist removed; descriptive evidence preserved. All21 development archives verified; full configured staged run started at artifacts/staged-full-2026-12-06 (results pending). See ../model-development/experiments/2026-12-06-staged/REPORT.md.
+
+2026-12-06 — José Nuno Monsanto: full staged run **complete**, superseding pending launch entry above.4200fits(4185search+15refits),15validationevaluations,31min10.21s,peakRSS2.815GiB/PSS2.354GiB;15localweights retained,3selected-onlybundle verified. Seedsforest44/xgboost42/lightgbm42;selectedmacroF1.341692/.336346/.337046,severerecall3.6–4.1%(weak). Full21devinputsverified;Q4untouched. Notebookdescriptivestudypreserved/topkremoved;newtestpassed,relatedsuite293pass/1skip. Evidence/report5files under ../model-development/experiments/2026-12-06-staged/ (REPORT.md,results.json,selection-summary.json,development-inputs.json,run-identity.json); tests/features/test_notebook_study.py added. NoVMtransfer/MLflowpublication/commit/push.
+
+Full-run checkpoint: snapshots/2026-12-06-staged-full-run-files.tsv, -delta.tsv, -git.txt; 309 files, 16 changed paths, six additions, no removals. Requester José Nuno Monsanto.
+
+2026-12-06 — José Nuno Monsanto: added ANALYSIS.md, diagnostics.json and search-diagnostics.json under docs/model-development/experiments/2026-12-06-staged; report links follow-up. Analysis-only evidence, no source/config/model edits.
+
+2026-12-06 — José Nuno Monsanto: added ../model-development/ENCODING_ONLY_SEARCH_PROPOSAL.md, discussion/design only; fixed predictor information/encoding alternatives/year/PCA-LDA scope and safe imbalance sampling comparison.
+
+2026-12-06 — José Nuno Monsanto: encoding-only proposal expanded with verified2700recipe enumeration, exactfitbudgets and qualified runtime guidance. Checkpoint snapshots/2026-12-06-encoding-feasibility-{files.tsv,delta.tsv,git.txt}. No implementation.
+
+2026-12-06 — José Nuno Monsanto: encoding-only proposal now includes compact48recipe/399fit design and975fit three-policy alternative; timingranges are unmeasured planning only. Checkpoint snapshots/2026-12-06-compact-encoding-budget-{files.tsv,delta.tsv,git.txt}.
+
+2026-12-06 — José Nuno Monsanto: added configs/training/compact.json, laia_flights/training/compact.py, compact_data.py, tests/training/test_compact_search.py and docs/model-development/COMPACT_SEARCH.md. Updated schema/sharedfold+weightedfit/boosterretry/export/checkpoint/CLI/verifier/notebook andtests/features/test_notebook_study.py/tests/training/test_delivery.py. READMEfullstudyhistoryand10affectedguidesupdated;earlierproposalmarkedhistoricalimplementedvariant. Final906pass/22skip;no realcompactrun.
+
+Compactimplementation checkpoint: snapshots/2026-12-06-compact-implementation-files.tsv, -delta.tsv, -git.txt;319files/38changes/6additions/0removals. Empty.editorconfigdetectedwithunknownprovenance,preservedandnotclaimedasanimplementationcontribution. Requester José Nuno Monsanto.
+
+Compact manualrun guide checkpoint: snapshots/2026-12-06-compact-user-run-guide-{files.tsv,delta.tsv,git.txt}, requesterJosé Nuno Monsanto; no newsource/docs/modelartifacts, usercompletionpending.
+
+2026-12-06 — José Nuno Monsanto: added7filesunder docs/model-development/experiments/2026-12-06-compact/: REPORT.md,results.json,comparison.json,comparison.csv,per-seed.csv,selection-summary.json,run-identity.json. Read-onlyverification/aggregateevidence foruser-runcompactstudy; no rawflightrecords/modelblobs copied. README+10guidesandmemorycompleted-resultsupdated.
+
+Completedcompactcomparison checkpoint snapshots/2026-12-06-compact-comparison-{files.tsv,delta.tsv,git.txt};326files/25changes/7additions/18modifications/0removals. README/documentation/memoryonly;no source/config changes. Requester José Nuno Monsanto.
+
+2026-12-07 — José Nuno Monsanto: temporal-large all-policy preset, compact
+sampling/search/export extensions, focused tests and additive guide/README
+implemented (see daily worklog). User-run output now retains three-size
+learning_curve.json, all 45 per-seed results/predictors, 15 export blobs and
+three selected-only local candidates. The authorized aggregate-only repair
+adds postprocessing/canonical-mean-2026-12-07/ with original reports/state/DB,
+trained_identity.json and repair.json. These are local output evidence, not
+a checked-in or deployed release. Source fix is limited to two canonical mean
+calls and focused regression. Historical staged/compact outputs unchanged.
+
+Repair work-boundary snapshot:
+snapshots/2026-12-07-temporal-large-repair-024000-{files.tsv,delta.tsv,git.txt}.
+330 tracked/nonignored files, ten content modifications since implementation,
+no covered additions/removals; original credential/environment metadata unchanged.
+Ignored run outputs have separate receipt/model-hash preservation coverage.
+Final memory/log appends follow snapshot sampling.
+
+2026-12-07T02:47+00:00 — José Nuno Monsanto requested a detailed completed-study
+report. Added ../model-development/experiments/2026-12-07-temporal-large/REPORT.md
+and linked it from the study guide. Includes eight raw sources, actual winning
+encodings/parameters, pre-one-hot dimensions, reconciled archive exclusions,
+four holdout supports, actual nested three-size populations, shared validation,
+workload, results and repair/test limits. Report SHA-256 at validation:
+06864e64736f15abbe50441e48dfe848f37af60f9e88eaa932a6d76da8fac1d4.
+Documentation only; no experiment/model/config changes.
+
+Report-boundary snapshots:
+snapshots/2026-12-07-temporal-large-report-024700-{files.tsv,delta.tsv,git.txt};
+331 covered files, one new report/six documentation-memory modifications,
+no removals. Final log/state writes follow sampling.
+
+2026-12-07 window explanation checkpoint:
+snapshots/2026-12-07-window-explanation-025349-{files.tsv,delta.tsv,git.txt}.
+Targeted seven-file coverage: four consulted sources and completed report
+unchanged; only daily log/index changed. No application edits or experiment.
+
+Documentation-completeness checkpoint:
+snapshots/2026-12-07-documentation-completeness-030121.txt. README, temporal
+guide and report hashes unchanged; targeted assessment/Git evidence only.
+
+2026-12-07T03:03:08.218+00:00 — José Nuno Monsanto authorized incorporating
+process clarifications into README, temporal guide and completed report.
+Targeted eight-file hash/Git checkpoint:
+snapshots/2026-12-07-process-documentation-030308.txt. Three narrative files
+changed, five source/config files unchanged; no new application work/run.
+Memory/log writes follow checkpoint sampling.
+
+Frozen-pipeline readiness checkpoint:
+snapshots/2026-12-07-frozen-pipeline-readiness-030723.txt. Ten consulted workflow/
+source/config/runtime hashes and actual temporal thin-manifest hash unchanged;
+read-only inspection, no artifact adoption/VM operation.
+
+Approved commit scope:
+snapshots/2026-12-07-model-study-commit-scope.txt lists182exact paths including
+that record. Requester approved all related study implementation/tests/config/
+notebook/docs/aggregate evidence/memory; no credentials or weights/data/cache.
+Excluded .editorconfig and12unrelated copilot-handoff/copilot-sync snapshots.
+Local commit only, explicit no Co-authored-by trailer; result pending cutoff
+verification and deferred backfill, not claimed completed in this inventory.

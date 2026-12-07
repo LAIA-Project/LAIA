@@ -1,0 +1,13 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T20:15:30.236083+00:00; compared to staged-full-run-files.tsv. Metadata-only paths not content-compared. No continuous watcher.
+path	status
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/OPEN_FINDINGS.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/REPOSITORY_STATE.md	modified
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/experiments/2026-12-06-staged/ANALYSIS.md	added
+docs/model-development/experiments/2026-12-06-staged/REPORT.md	modified
+docs/model-development/experiments/2026-12-06-staged/diagnostics.json	added
+docs/model-development/experiments/2026-12-06-staged/search-diagnostics.json	added
