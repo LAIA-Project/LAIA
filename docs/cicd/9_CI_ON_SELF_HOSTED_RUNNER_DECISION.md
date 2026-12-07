@@ -14,7 +14,7 @@ The team wants to run CI as many times as it can. GitHub-hosted runners consume 
 
 ## Consequences accepted with the decision
 
-- The CI `test` job needs Docker, Docker Compose, `sudo` and a Python 3.10 toolchain on VM1. The first PR run confirmed it works there.
+- The CI `test` job needs Docker, Docker Compose and a Python 3.10 toolchain on VM1. The runner user has no passwordless `sudo` (PRs 45/47 failed on it), so CI must not use `sudo`; the monitoring secret group change runs in a throwaway container instead.
 - A CI run queues behind any running job on `flight-training`, including long training runs.
 - PR code now runs on a private VM. This is acceptable only while the repository stays private with no outside forks.
 - Tests that previously required `ubuntu-latest` now require `[self-hosted, flight-training]`:
