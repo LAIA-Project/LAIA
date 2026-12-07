@@ -1,0 +1,12 @@
+# José Nuno Monsanto (@jnmonsanto); 2026-12-07T03:02:18.834394+00:00; documentation completeness read-only checkpoint.
+Coverage: three inspected documentation files only; not continuous/full-tree monitoring.
+path	bytes	sha256
+README.md	55143	c4faaff6e9488f90f3c248a4ec3a0792d67f6bd852d636b8a648fc0770210e54
+docs/model-development/TEMPORAL_LARGE_SEARCH.md	18971	e9d294f181c6f10a9b5e5c0582e3d201e2f2ad87e3efe456e1f23006bc6afeaf
+docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md	15814	06864e64736f15abbe50441e48dfe848f37af60f9e88eaa932a6d76da8fac1d4
+$ git rev-parse HEAD
+1f698fa3d81104e873f05bff70f0c7fc65ffc73a
+$ git branch --show-current
+feat/model-training-configuration
+$ git diff --cached --name-only
+

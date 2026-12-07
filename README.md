@@ -12,14 +12,28 @@ Artificial Intelligence Laboratory 2026-2027.
 
 ## Notebook training and VM testing
 
-The notebook selects features per model on 2022 flights and validates each finalist on January-September 2023. The release carries a frozen predictor and its effective feature configuration for every model and seed. Only the development VM reads the real October-December 2023 (Q4) test population. MLflow records every finalist and registers the winning predictor. The staging and production services use the same image digest.
+The notebook selects encoding and imbalance recipes per model on 2022 flights and validates each finalist on January-September 2023. The release carries a frozen predictor and its effective feature configuration for every model and seed. Only the development VM reads the real October-December 2023 (Q4) test population. MLflow records every finalist and registers the winning predictor. The staging and production services use the same image digest.
 
-Start with [the experiment configuration](configs/training/notebook.json), [the notebook](notebooks/01_flight_feature_analysis.ipynb) and [the configuration guide below](#configuring-models-features-and-seeds).
+Start with [the compact experiment](configs/training/compact.json), [the notebook](notebooks/01_flight_feature_analysis.ipynb) and [the compact-search guide](docs/model-development/COMPACT_SEARCH.md). The current local study keeps all predictor quantities, compares **48 encoding recipes × three imbalance policies** for forest, XGBoost and LightGBM on two chronological 2022 windows, then searches a small grid for the best two pairs per family. Its CPU cap is **975 fits**, including five final seed refits per model. The notebook keeps descriptive feature statistics and training-only PCA/LDA diagnostics; projections do not enter these predictors. Frozen release files are unchanged until a matching export is reviewed.
+
+**Next opt-in study (7 December):** [temporal-large.json](configs/training/temporal-large.json)
+extends the compact protocol to four expanding 2022 windows, all three policies
+and three encoding-diverse finalists per family. It adds five-seed learning
+curves at **50k/100k/200k** nominal training rows; **200k is designated for export
+in advance**. CPU bound: **2,061 fits**, plus 45 validation evaluations.
+See [the rationale, safeguards and run instructions](docs/model-development/TEMPORAL_LARGE_SEARCH.md).
+The user-run study now has verified local results: all 45 final fits/evaluations
+are saved and both bundles pass verification after an authorized aggregate-only
+export repair, without retraining. See [results and repair provenance](docs/model-development/TEMPORAL_LARGE_SEARCH.md#completed-local-results-and-export-repair).
+The notebook default and both historical runs remain unchanged.
 
 ## Contents
 
 - [Production access for evaluation](#production-access-for-evaluation)
 - [Project baseline](#project-baseline)
+- [How the study evolved](#how-the-feature-and-model-study-evolved)
+- [Completed compact study](#completed-compact-study--6-december-2026)
+- [Next temporal and larger-sample study](#next-temporal-and-larger-sample-study--7-december-2026)
 - [Infrastructure and deployment](#infrastructure-and-deployment)
 - [Python execution flow](#python-execution-flow)
 - [Docker images and deployed artifacts](#docker-images-and-deployed-artifacts)
@@ -81,7 +95,139 @@ completed at 16:09 UTC. Later training runs are not evidence of a newer deployme
 
 ## Project baseline
 
-The checked-in experiment compares logistic regression and a decision tree. Each family gets three raw-feature subsets crossed with two date encodings and two clock encodings. The five seeds 42-46 yield 120 recipe/seed evaluations. Five chronological folds per evaluation and ten final fits give 610 fits for the default experiment. Real model scores come from a specific run and dataset.
+The historical release configuration in `configs/training/notebook.json` compares logistic regression and a decision tree: 24 complete recipes × five seeds × five chronological folds, plus ten final fits, gives **610 fits**. It remains available for compatibility with the earlier frozen release; the current local experiment selects forest, XGBoost and LightGBM. Source and configuration changes do not replace deployed artifacts automatically.
+
+## How the feature and model study evolved
+
+1. **Flight baseline and exploratory notebook.** We established the three arrival-delay labels, pre-departure input contract, chronological 2022 development / January–September 2023 validation / Q4 VM boundary, and a categorical/robust baseline. Earlier notebooks compared date/clock encodings and representations: the documented October study had 72 configurations; November studies used 36 encoding/scaling candidates, chronological folds, conditional ablations and a later 10,000-row/five-seed repeat. Small margins and large fold variability prevented treating the exploratory ranking as proof of the best recipe. The [baseline study](docs/feature-engineering/7_BASELINE_FEATURE_STUDY.md) and [five-seed report](docs/feature-engineering/8_FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md) retain their actual results and limitations. Some historical Q4 analysis predates this study; those observations are not a pristine encoding-selection dataset.
+
+2. **Ranked top-k source selection and the larger ablation ambition.** The old method ranked eight raw-source groups using fold-local association/stability evidence and tested ranked prefixes, top-1 through top-8, jointly with model settings. It could miss useful interactions between individually weak variables. Eight prefixes alone are not computationally infeasible; the expensive part was multiplying recipes, folds, seeds and inner parameter searches. The subsequent attempt to cover all derived-feature combinations was much larger: 28 encoding candidates yielded **591,871 compatible nonempty subsets**, crossed with none/PCA/LDA alternatives, model settings and seeds. The [joint-search design](docs/model-development/DERIVED_FEATURE_ABLATIONS.md) removed repeated nested grids; caching, resumability and bounded parallel/GPU support followed. Even then, conditional measured-throughput extrapolations put the complete study in years, with excessive report/catalog memory. We did not run that full exhaustive study. Top-k scoring was retired from the notebook; violin plots, Kruskal–Wallis H, Cramér’s V, Spearman correlation, encoding and subgroup analysis remain descriptive evidence.
+
+3. **Bounded derived-feature/PCA/LDA study.** The [staged implementation](docs/model-development/STAGED_SEARCH.md) sampled 500 subset/projection pairs per family, screened on 2,000 rows, promoted survivors to three chronological folds on a 10,000-row reservoir, tuned parameters, tried local changes and confirmed candidates before five final seeds. The completed [21-archive run](docs/model-development/experiments/2026-12-06-staged/REPORT.md) made **4,200 fits in 31m 10s**, with peak summed RSS **2.81 GiB**. It retained 15 models and exported three local VM candidates; it was not exhaustive over all subsets or trained on all raw flights.
+
+4. **Why those candidates were held locally.** [Exact frozen-model diagnostics](docs/model-development/experiments/2026-12-06-staged/ANALYSIS.md) reproduced selected validation macro-F1 of **0.3417 / 0.3363 / 0.3370** for RF/XGBoost/LightGBM, with severe recall only **4.11% / 3.58% / 3.71%**. Training macro-F1 was **0.9998 / 0.6825 / 0.7157**, showing end-to-end overfitting. All winners used LDA-all, reducing **680 / 353 / 394 encoded columns to two axes**. No unprojected recipe survived initial promotion; all 15 tuning parents were LDA-all. A few late unprojected rechecks inherited parameters tuned under LDA, so they were not a fair separately tuned comparison. The initial screen actually fitted only 996 flights, including **69 severe examples**; final training had only **733 severe examples** and no class weighting. About 88–89% of severe validation flights were called on time. Small minority support, unweighted learning, high capacity and representation/search concentration are plausible contributors; the measurements do **not** isolate imbalance as the sole cause or prove that PCA/LDA are intrinsically unsuitable.
+
+5. **Current compact design: retain information, compare encodings and imbalance policies.** We now retain carrier, origin, destination, duration, distance, calendar components and both scheduled clocks in every candidate. We compare **48 grouped encoding recipes** (three calendar styles × four departure-clock styles × four arrival-clock styles), with **natural/unweighted, natural/class-weighted and unique class-balanced/unweighted** training. Two fixed 2022 seasonal windows fit up to **10,000 actual training rows each**, with natural holdouts. The top two encoding/policy pairs per family get eight regularization settings. One winner per family is refitted for seeds 42–46 on at most **50,000** eligible 2022 records (49,998 for exact three-class balance), then evaluated on one natural 2023 validation sample. Total cap: **975 CPU fits**, plus 15 validation inference evaluations. This trades mixed-encoding/seasonal coverage for speed; it is not an exhaustive or globally optimal search.
+
+6. **Broader temporal evidence and a larger-sample learning curve.** Following
+   the completed compact results, José Nuno Monsanto authorized the
+   [all-policy temporal-large study](docs/model-development/TEMPORAL_LARGE_SEARCH.md).
+   Four expanding 2022 windows replace two seasonal windows only in this new
+   opt-in preset; per-window caps remain 10k training/5k natural holdout.
+   Three distinct encoding recipes per family advance with their screened
+   policies to eight-setting grids; screened baselines remain eligible.
+   Freeze recipes on 2022 scores, then compare 50k/100k/200k nominal training
+   sizes with five seeds each. This tests temporal robustness, bounded
+   encoding–parameter interactions and data-growth sensitivity separately from
+   choosing an operating threshold. It does not prove optimal encodings, remove
+   overfitting or guarantee improved severe precision.
+
+**Why year and projections are excluded now.** Year is constant in 2022 training, so it cannot learn a predictive year effect for 2023; it was already absent from the active derived-ablation catalog, although legacy profiles include it. Its removal is justified by the training domain, not by an isolated measured score gain. We retain `FL_DATE` for chronology and derivation. PCA/LDA are removed from the current training search to preserve the original encoded information and avoid the observed early concentration/two-axis bottleneck. PCA did not win the previous study; that is not proof that it is always harmful. Both remain notebook-only, training-period diagnostics for the current study. Class-balanced and weighted fits are evaluated empirically rather than assumed to cure overfitting; validation/test retain real prevalence, and actual supports, matrices and probability metrics are saved.
+
+The compact implementation is locally testable and resumable; **the first full compact BTS run has now completed (results below)**. The earlier 45–90 minute three-policy allowance was a planning estimate; the observed completed journal interval was 27m46s. Existing baseline, exhaustive and staged configurations/results are historical references, not the current notebook default. See [the executable protocol, grid values, fit accounting and handoff](docs/model-development/COMPACT_SEARCH.md).
+
+## Completed compact study — 6 December 2026
+
+The user-run compact experiment completed and both the full and selected-only bundles passed contract/hash verification. These are **means over five final seeds on the same naturally imbalanced 10,000-flight 2023 validation sample** (7,793 on-time, 1,452 moderate, 755 severe):
+
+| Model | Staged → compact macro-F1 | Absolute gain | Staged → compact severe recall | Gain (percentage points) |
+| --- | ---: | ---: | ---: | ---: |
+| forest | 0.3399 → 0.3704 | +0.0305 | 4.03% → 49.22% | +45.19 |
+| xgboost | 0.3363 → 0.3794 | +0.0431 | 3.58% → 40.66% | +37.09 |
+| lightgbm | 0.3370 → 0.3741 | +0.0371 | 3.71% → 39.07% | +35.36 |
+
+**Actual selected candidates:** RF seed 43 scores 0.371433 macro-F1 / 49.01% severe recall; XGBoost seed 42 scores 0.379397 / 40.66%; LightGBM seed 42 scores 0.374122 / 39.07%. RF uses unique class-balanced training (49,998 rows, 16,666/class); the boosters use fold-local class weighting on 50,000 natural rows (3,464 severe). All predictor quantities are retained without PCA/LDA. XGBoost leads macro-F1; RF leads severe recall. All 15 artifacts are retained locally and exactly three frozen candidates are available for VM review.
+
+**The trade-off matters:** selected severe precision remains 11.69–12.06%, so approximately 88% of severe alerts are not severe. Overall accuracy fell from 73.04–74.38% to 50.77–52.72%; any-delay recall rose to 62.89–67.65% while any-delay precision stayed near 29–30%. Severe average precision improved from ~0.094–0.099 to ~0.132 (prevalence 0.0755), showing some ranking improvement, but discrimination/calibration are still limited. This is improved minority detection, not an approved production operating point or proof that overfitting is eliminated.
+
+The ledger records **975 fits**, 15 validation inference evaluations and **27m46s journal elapsed**, versus 4,200 fits and 31m08s previous journal elapsed (old external wall monitor 31m10s). Thus fit count fell 76.8% but observed journal time only 10.8%; archive scanning, larger final samples and other overhead remain. No compact peak-RSS measurement was collected. The earlier 45–90min allowance was a planning estimate, not the measured result.
+
+Archive contents, validation sampler/seed/cap, feature contract and library versions match. Predictor sets, projections, training populations, weighting, windows and regularization changed together, so gains cannot be attributed to removing LDA or handling imbalance alone. Five-seed SD reflects classifier randomness, not data/temporal uncertainty; the boosters' identical seed scores do not establish zero uncertainty. Validation has been inspected repeatedly and selects seed artifacts; Q4 was not evaluated in this comparison. No VM transfer, MLflow publication, commit or push occurred.
+
+See the [completed report and both comparison bases](docs/model-development/experiments/2026-12-06-compact/REPORT.md), [machine-readable comparison](docs/model-development/experiments/2026-12-06-compact/comparison.json) and [all seed scores](docs/model-development/experiments/2026-12-06-compact/per-seed.csv). Source artifacts remain under `artifacts/compact-full-2026-12-06`; the verified transfer directory is `vm-candidates/db48515ba8d48e36d6824b0881114ad6c3756530a6161883a5fbd91e64a0a67f/` within that run. It has not been transferred.
+
+## Next temporal and larger-sample study — 7 December 2026
+
+The completed study's severe precision of about 12%, modest severe average
+precision and limited two-window coverage motivate a better-controlled
+investigation—not merely a larger grid. The new
+[preset](configs/training/temporal-large.json) screens all 48 encodings and
+three policies on four expanding windows, tunes three encoding-diverse
+finalists/family, then freezes one recipe/family before reading 2023 outcomes.
+It keeps the eight-setting regularization grid rather than multiplying many
+new dimensions before temporal evidence justifies them.
+
+Fit accounting: **1,728 screening + 288 tuning + 45 final fits = 2,061**.
+The 45 fits are three families × five seeds × three nominal training sizes
+(50k/100k/200k; balanced maxima 49,998/99,999/199,998).
+The same natural 10k 2023 validation sample evaluates every size. The 200k
+size is prespecified for export: fifteen full seed artifacts and three selected
+VM candidates; smaller-size models/results remain local diagnostics.
+2023 does not choose the training size, encoding or hyperparameters.
+
+### How search differs from final training
+
+**Search chooses the recipe; final training measures that frozen recipe at
+larger sample sizes.** For each encoding/policy/parameter candidate, fit four
+fresh pipelines: Jan 1–Apr 15 → Apr 16–30, Jan 1–Jul 15 → Jul 16–31,
+Jan 1–Oct 15 → Oct 16–31, and Jan 1–Dec 15 → Dec 16–31, all in 2022.
+Each fit uses 10,000 natural training rows (9,999 for balanced training) and
+5,000 natural holdout rows. Preprocessing and weights learn only from that
+fit's training rows. Rank candidates by the **arithmetic mean of the four
+holdout macro-F1 scores**, not pooled predictions over the 20,000 holdout rows.
+
+The date ranges expand, but independently sampled search populations are
+**not guaranteed to be nested**. Models do not continue from an earlier window.
+An earlier holdout date may become eligible training data in a later window;
+each fit still trains strictly before its own holdout.
+
+After freezing one recipe per family, use samples from **all of 2022**,
+including earlier search-holdout dates. Final rows are nested within policy:
+**50k is contained in 100k, which is contained in 200k**. Fit five fresh
+pipelines at each size with seeds 42–46, keeping rows fixed across those seeds;
+evaluate all 45 on the same natural 10k Jan–Sep 2023 sample. There is no
+warm-start from 50k to 100k to 200k, and **no repeat grid search at larger
+sizes**. Encodings/policy/parameters remain frozen, so this is a learning
+curve for the selected recipe, not proof it is optimal at every size.
+See the [step-by-step guide](docs/model-development/TEMPORAL_LARGE_SEARCH.md#how-the-search-fits-run)
+and [actual populations and results](docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md).
+
+Four overlapping temporal folds and five classifier seeds do not provide an
+independent final test. The 2023 validation has already informed study redesign;
+Q4 remains outside local tuning. This larger-sample study does not introduce
+calibration, alert-threshold tuning or new predictors. Any measured comparison
+must report severe precision/recall, AP, probability metrics and support as well
+as macro-F1, and avoid single-factor causal claims.
+
+Reserve approximately **1–2 hours**, potentially longer, on the previously
+benchmarked local CPU setup. This remains an extrapolation from the 27m46s
+compact journal, not a measured new runtime; larger refits and shared-machine
+resource contention can dominate.
+
+**Measured follow-up:** the user-run output
+[temporal-large-2026-12-07](artifacts/temporal-large-2026-12-07) contains all
+three sizes and verified full/selected-only bundles. Five-seed 200k macro-F1
+is **0.3735 RF / 0.3773 XGBoost / 0.3863 LightGBM**; severe precision remains
+**11.66% / 11.96% / 12.67%**. XGBoost's 100k score (0.3801) exceeds its 200k
+score, so larger training samples are not uniformly better. Export remains
+the predesignated 200k size, not the validation-best size.
+See [all sizes and the transparent export repair](docs/model-development/TEMPORAL_LARGE_SEARCH.md#completed-local-results-and-export-repair).
+The earlier runtime estimate above is retained as planning history.
+
+```bash
+. .venv/bin/activate
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json --dry-run
+export LAIA_NOTEBOOK_EXPERIMENT=configs/training/temporal-large.json
+export LAIA_NOTEBOOK_OUTPUT_DIR=artifacts/temporal-large-study
+```
+
+Then run the notebook training/export cells with the complete verified
+development-only manifest, or follow the
+[explicit-input CLI and resume instructions](docs/model-development/TEMPORAL_LARGE_SEARCH.md#run-commands).
+Use a new output directory; preserve both earlier completed runs.
+Implementation/test evidence is not evidence that this real-flight experiment
+has completed or that any candidate is approved for release.
 
 ## Infrastructure and deployment
 
@@ -101,7 +247,7 @@ was VM2 API readiness; other service details rely on the linked operational reco
 flowchart LR
     Local[Notebook: train and validate] --> Bundle[Manifest and frozen pipelines]
     Bundle --> CI[PR to develop: verify configurations and hashes]
-    CI -->|review and merge| VM1[VM1 Delivery: Q4 inference for every seed]
+    CI -->|review and merge| VM1[VM1 Delivery: Q4 inference for frozen candidates]
     VM1 --> MLflow[MLflow: model runs and winner version]
     VM1 --> GHCR[GHCR: immutable serving image]
     GHCR --> Stage[VM1 Staging: verify and serve winner]
@@ -202,7 +348,11 @@ unverified aircraft assignment.
 | `CRS_ELAPSED_TIME` | Scheduled duration in minutes |
 | `DISTANCE` | Route miles |
 
-List the raw inputs for each model comparison in `features.source_sets`. Each fitted pipeline carries the features derived from its own included sources.
+For legacy source-group comparisons, list raw inputs in `features.source_sets`.
+For exhaustive feature-level ablations, use `features.derived_ablation` with no
+source sets or raw exclusions. Candidate features are derived first; compatible
+subsets keep at most one encoding of each quantity. Each fitted pipeline carries
+its exact selected feature definitions and learned transformations.
 
 To compare candidates fairly, development sampling and Q4 evaluation use a
 shared population with valid inputs for all eight groups. Flights with missing
@@ -235,43 +385,161 @@ Install the development dependencies, acquire the 21 development months and run 
 | `finalists/validation.json` | Selected recipe and local validation scores per family and seed |
 | `finalists/manifest.json` | Full experiment, data and feature-contract fingerprints, fitted configurations and hashes of all finalists |
 | `finalists/blobs/<sha256>` | One frozen predictor per model and seed, including the fitted feature transforms |
+| `finalists/checkpoint.sqlite3`, `run_state.json`, `run.lock`, `staging/` | Local joint-search continuation journal, invocation status, writer lock and temporary refits; preserve SQLite companion files with the run |
+| `finalists/vm-candidates/index.json`, `vm-candidates/<bundle-id>/` | Selected-only transfer manifest, three candidate weights and all-seed audit metadata; the full run retains all fifteen weights |
+| `finalists/execution.json` | Admitted resources, device choices, worker concurrency and cache counter deltas for bounded execution |
+| `finalists/cache.json` | Cache hit/miss/eviction and payload-size counters when run-scoped caching is enabled |
+| `finalists/learning_curve.json`, `finalists/diagnostics/learning_curve/models/` | Temporal-large only: all-size metrics/provenance and thirty smaller-size diagnostic model members; only the fifteen 200k members enter the main frozen bundle |
 
-Place the exported manifest and its matching `blobs/` under `configs/finalists/` in the release PR. Commit the blobs as ordinary Git files: the CI and Delivery checkouts do not fetch Git LFS objects (`lfs: false`), and a notebook bundle is well under 1 MB. Review their origin: only trusted model bundles may be loaded by the VM. A change to the experiment requires a fresh matching export.
+Adopt a trusted exported bundle through a release PR. The default reviewed
+manifest is `configs/finalists/manifest.json`; repository variable
+**`LAIA_FINALIST_MANIFEST`** can select another repository-relative manifest
+in the tested checkout. CI and Delivery use the same input and its embedded
+experiment: no fixed family list, seed or notebook preset is imposed.
+Commit the bundle as ordinary Git files, not Git LFS pointers (`lfs: false`).
+Larger tree/booster bundles are not necessarily small; verify ordinary-Git file
+limits before adopting one.
+
+Keep the manifest, `blobs/` and required audit files together. Prefer the
+exporter's selected-only directory for compact/staged/temporal studies:
+`validation.json` and `selection.json` retain every seed's audit while only the
+selected weights travel. A full temporal bundle additionally needs its
+`learning_curve.json` and referenced diagnostic artifacts for verification.
+Delivery validates the complete source before staging only selected candidates;
+legacy bundles keep their all-seed behavior. It copies exact bytes and writes
+the matching runtime `experiment.json`, without refitting. Missing, altered,
+incompatible or symlinked inputs fail before Q4 acquisition. See
+[reviewed-bundle adoption](docs/cicd/7_CONFIGURABLE_DELIVERY.md#reviewed-frozen-bundle-input--7-december-2026).
+This capability does not itself adopt local results or authorize publication.
+
+The small-bundle estimate above is historical, not a guarantee for the 200k
+temporal-large forest/booster exports. Measure the new artifacts and review
+release storage/transfer constraints separately; smaller-size diagnostic weights
+do not belong in the release bundle.
 
 ## Configuring models, features and seeds
 
-Edit [notebook.json](configs/training/notebook.json). [schema.json](configs/training/schema.json) defines accepted values. This same JSON travels inside the manifest. PR CI and VM1 compare it with the file in the checked-out commit and verify each recipe, hyperparameter set, seed, effective feature contract and predictor checksum.
+Choose the local experiment, such as [compact.json](configs/training/compact.json)
+or [temporal-large.json](configs/training/temporal-large.json);
+[notebook.json](configs/training/notebook.json) remains the historical release
+example. [schema.json](configs/training/schema.json) defines accepted values.
+The exact experiment travels inside the reviewed manifest. CI and VM1 validate
+it against the current schema/catalog and verify each recipe, hyperparameter
+set, seed, effective feature contract and predictor checksum. The explicit
+experiment argument on the lower-level verifier remains available for checking
+against a separately selected preset.
 
 | JSON setting | What to change |
 | --- | --- |
-| `models` | List the model families to compare. Each accepts `name`, `parameters` and optional `search.param_grid` for internal tuning. |
+| `models` | Compact/staged experiments select family names with empty `parameters`, using the sourced baseline catalog. Joint/nested experiments retain fixed parameters and optional grids. |
 | `features.source_sets` | Each inner list is one complete set of **included** raw fields. For example, `[["DISTANCE"], ["DISTANCE", "CRS_ELAPSED_TIME"]]` compares distance alone with distance plus scheduled flight duration. Every family sees the same declared alternatives. |
-| `features.date_encodings`, `clock_encodings`, `numeric_scalers`, `representations` | Cross the raw subsets with the selected transformations. Use empty `features.drop_sources` and disabled automatic feature selection with explicit source sets. |
-| `validation.seeds` | List at least five distinct integers. Non-consecutive values work. The same ordered list controls sampling, stochastic fitting, local validation and the frozen pipelines tested on VM1. The first seed supplies the deployment artifact of the winning family. |
+| `features.derived_ablation` | `{"enabled": true}` enumerates all compatible nonempty derived-feature subsets, optionally from an explicit `candidates` catalog. Do not combine with `source_sets`, raw exclusions or ranked selection. |
+| `validation.search_protocol` | `compact` runs the 48-recipe/three-policy two-window study and small grid. `staged` runs bounded screening/tuning/recheck/confirmation before five final seeds. `joint` evaluates its declared complete candidate grid; omitted/`nested` retains inner tuning. |
+| `features.date_encodings`, `clock_encodings`, `numeric_scalers`, `representations` | In derived-ablation mode, date/clock encodings define candidate alternatives; cross compatible feature subsets with scalers/projections. Legacy mode crosses source sets with whole-recipe encodings. |
+| `validation.seeds` | Compact/staged search retains five classifier seeds on fixed training/validation populations. Each is trained and validated; `selection.seed_policy` determines which artifacts reach VM1. |
 | `validation.max_per_split`, `resources`, `selection.minimum` | Set sample caps for local development, fit/resource limits and optional minimum validation scores. The notebook displays the fit budget before training. |
+| `selection.seed_policy` | `best_validation` selects one validated seed artifact per family and exports a selected-only VM bundle. Omitted/`all_seeds_mean` preserves legacy cross-seed Q4 comparison. |
+| `compact_search` | Window bounds, actual training/holdout/final sample limits, three policies, shortlist and per-model small grids. The temporal-large preset adds encoding-diverse promotion and a prespecified multi-size learning curve; see its guide. |
+| `temporal_study` | Opt-in compact extension with the fixed 50k/100k/200k sizes, seeds 42–46, 200k export size and 10k shared natural validation sample. |
+| `staged_search` | Historical bounded screening, promotion, parameter batches, feature rechecks, confirmation seeds and sample limits; see the staged experiment. |
+| `resources.execution` | Bounded local training workers, thread/CPU and memory reservations, `accelerator: "cpu"` or `"auto"`; requires checkpointing. |
+| `resources.checkpoint` | Set `enabled: true` for durable local training tasks; continue the same run explicitly with `--resume`. |
+| `resources.cache` | Enable bounded run-scoped reuse of extraction, fold-fitted encoding/scaling/PCA/LDA and transformed matrices. Set `max_bytes` (serialized payload budget) and `max_entries`. |
 
 Validate edits from the repository root:
 
 ```bash
-python -m check_jsonschema --schemafile configs/training/schema.json configs/training/notebook.json
+python -m check_jsonschema --schemafile configs/training/schema.json configs/training/compact.json
 ```
 
-The other training JSONs document historical or standalone experiments. The active Delivery workflow uses the committed notebook configuration.
+The notebook defaults to compact mode; select it explicitly with
+`LAIA_NOTEBOOK_EXPERIMENT=configs/training/compact.json`. Historical experiments remain opt-in. The same
+compact protocol is available through `scripts.training.run_experiments`; its
+`--dry-run` rejects over-budget work before data loading. Joint training exports
+frozen local finalists; VM Delivery owns Q4 evaluation and MLflow tracking.
+The active Delivery workflow derives the matching experiment from the reviewed
+manifest selected by `LAIA_FINALIST_MANIFEST`. An opt-in export still requires
+reviewed bundle adoption before publication; changing a local preset alone does
+not change the release.
 
 ## Training, ranking and one final model
 
 | Stage | Period and population | Decision |
 | --- | --- | --- |
-| Local training | 2022, expanding whole-date folds on the sample of each seed | Fit feature transforms inside each training fold. Choose one complete recipe per family by mean macro-F1 across folds and seeds. Optional hyperparameter searches use inner folds. |
-| Local validation | January-September 2023, sample for each original seed | Evaluate the selected recipe fitted on 2022 for each seed. Apply configured validation minima and freeze the exact bytes. |
-| VM1 test | All eligible flights in October-December 2023, one common population for every finalist | Run inference for each model/seed. Rank families by mean Q4 macro-F1, then delay precision, severe recall and model name. |
+| Local training | Two 2022 chronological windows; then a fixed larger all-2022 sample | Compact mode compares encoding/policy pairs at sourced baselines, tunes the best two pairs per family, then freezes one recipe and refits five classifier seeds. Historical joint/staged/nested behavior remains reproducible. |
+| Local validation | One shared natural January–September 2023 sample | Evaluate all five frozen seed artifacts per family; keep full class/probability reports and select one seed artifact. No encoding or parameter changes based on these scores. |
+| VM1 test | All eligible flights in October-December 2023, one common population | New compact/staged bundles test one validation-selected artifact per family. Legacy bundles compare family means across seeds. |
 
-The first configured seed is fixed before Q4. No model, transform or threshold is fitted on VM1. Q4 selects the winning family, so its reported scores are selection evidence.
+For compact/staged experiments, validation selects one seed artifact per family before Q4; legacy bundles use the first configured deployment seed. No model, transform or threshold is fitted on VM1. Q4 selects the winning family, so its reported scores are selection evidence.
+
+Joint CV scores are configuration-selection scores. January–September 2023
+evaluates the frozen selections separately; using those results to redesign the
+experiment also makes that period selection data.
+
+The exhaustive example enables a run-scoped cache with a 128 MiB serialized
+payload budget and 256 entries. Derived-feature computations can be shared across
+subsets; equivalent encoding/scaling fits can be shared across projection arms;
+each exact subset/fold projection can be shared across models and parameter
+settings. Keys bind ordered training rows, labels, seed, feature contract,
+transformation settings and code/library identity. Held-out rows are transformed
+without fitting; changed training inputs invalidate reuse. LRU eviction and
+oversized-entry bypass bound stored payloads, not total process RSS. Exported
+predictors remain self-contained and inference works with caching disabled.
+This cache lasts for one run and reads no cache files from disk. Successful
+exports include `cache.json` counters; classifier fit counts and experiment
+coverage are unchanged. The exhaustive example also enables
+`resources.checkpoint.enabled`. Start a new local joint run normally; repeat its
+CLI command with `--resume` and the same output directory to continue it.
+Verified completed folds, final refits and validation results are reused;
+unfinished or corrupt tasks are recomputed. Identity checks bind exact inputs,
+configuration, training source and runtime. An exclusive OS lock prevents two
+writers. The in-memory preprocessing cache is rebuilt after interruption.
+
+Notebook continuation uses `LAIA_NOTEBOOK_RESUME=1` plus the original explicit
+`LAIA_NOTEBOOK_OUTPUT_DIR`. Preserve the entire run directory, including SQLite
+companions. `run_state.json` reports status/counters; checkpoints are local
+operational files, separate from the frozen release contract. Full workload caps
+still apply. See [resume instructions and limitations](docs/model-development/DERIVED_FEATURE_ABLATIONS.md#resuming-interrupted-joint-training).
+The exhaustive example now requests up to two spawned fold workers with one
+thread each, capped by CPU and memory admission. Caches are private to each
+worker; only the parent writes checkpoints. `accelerator: "auto"` probes
+XGBoost/LightGBM GPU support, falls back to CPU and serializes GPU fits.
+Forest, feature processing and PCA/LDA stay on CPU. The default Linux XGBoost
+package is CPU-only; GPU training needs a separate compatible environment.
+See [execution budgets, GPU setup and limitations](docs/model-development/DERIVED_FEATURE_ABLATIONS.md#bounded-parallel-execution-and-optional-gpus).
+Memory reservations are admission controls, not hard RSS/VRAM limits. Auto mode
+also admits possible CPU retries; the full example remains blocked by its caps.
+
+A [local BTS benchmark](docs/model-development/benchmarks/2026-12-06/REPORT.md)
+on this i9-9900K machine recommends **8 workers × 1 thread** for bounded dedicated
+runs, or **4×1** for lighter use. The repeated 30-fold workload took about15s
+at8×1 versus66.5s at1×1, peaking at about2.1GiB summed process-tree RSS.
+The portable checked-in default remains2×1. The historical exhaustive search is **not currently
+feasible**: conditional throughput extrapolations are8–14years, and eager
+candidate/report storage exceeds local RAM/disk. Streaming and compact diagnostic
+storage are required before considering a full run; no combinations were removed.
+
+The [new staged timing pilot](docs/model-development/benchmarks/2026-12-06-staged/REPORT.md)
+completed 447 attempts including 15 final refits in about four minutes, peaking at
+1.87GiB summed RSS. Stage-weighting projects about31minutes for the configured
+4,350-attempt budget. Allow45–90minutes end to end once archives are available;
+this was a preliminary planning allowance; the subsequent complete staged run is recorded above. It applies to
+the declared 2,000/10,000-row limits, not all raw BTS flights.
+
+Compact and historical staged experiments use `selection.seed_policy: "best_validation"`:
+keep all five trained artifacts and validation scores locally, then export only
+one validation-selected predictor per family under `vm-candidates/<bundle-id>/`.
+The VM tests those three exact candidates; MLflow records their own selected
+seeds/hashes, all-seed validation evidence and the exact Q4 winner. Transfer the
+selected-only directory returned by the CLI, preserving the full local run for
+inspection. See [selection, verification and handoff](docs/model-development/VALIDATION_SEED_HANDOFF.md).
+The compact cap is 975 CPU fits (historical staged cap 4,350); both retain 15 local validation evaluations. VM inference
+now evaluates three artifacts. Existing default release bundles keep their policy.
 
 ## Pipeline, configurations, variables and data splits
 
-1. **PR targeting develop:** hosted CI runs the software tests on fixtures and checks `configs/finalists/manifest.json` against the declared experiment and artifact hashes. The contract job reads JSON and hashes the bytes; it does not deserialize predictors or fetch BTS data.
-2. **Reviewed merge to develop:** successful push CI triggers Delivery on the self-hosted VM1 runner. It downloads only the three Q4 archives, checks the manifest again and evaluates every frozen pipeline. Missing or inconsistent configuration or artifacts stop the release.
+1. **PR targeting develop:** hosted CI runs fixture tests and verifies the reviewed manifest selected by `LAIA_FINALIST_MANIFEST` (default `configs/finalists/manifest.json`), its embedded experiment and artifact/audit hashes. The contract job reads JSON and hashes bytes; it does not deserialize predictors or fetch BTS data.
+2. **Reviewed merge to develop:** successful push CI triggers Delivery on the self-hosted VM1 runner. Before acquiring the three Q4 archives it verifies that same bundle in the pinned environment and stages exact candidates, matching experiment and audits read-only. Q4 evaluates one selected seed per family for new-policy bundles, all seeds for legacy. Missing or inconsistent configuration/artifacts stop the release.
 3. **Staging:** the service on VM1 loads the published image by digest. Staging verifies the predictor and feature hashes, performs smoke and readiness checks, and approves the registered MLflow version.
 4. **Reviewed merge to main:** production finds the successful staged release with the same source tree and deploys its digest to VM2.
 
@@ -356,7 +624,7 @@ cleanup only your own container/image/context. See [serving](docs/usage/3_SERVIN
 
 Search the configured experiment by release ID. Each tested family has its own run with the model name, selected recipe, deployment seed and winner tag. The metrics `q4_seed_<seed>.<metric>` and `q4_mean.<metric>` expose individual and aggregate results. The `q4/<model>-q4.json` artifact contains the effective model and feature configurations, seed-specific results, population counts and subgroup metrics. All families must finish logging before the winner is registered.
 
-The registered version refers to the exact predictor for the first declared seed of the winning family. Its model artifacts include the predictor, feature JSON and release report. The winner's `test.macro_f1` records that single deployable predictor's score for comparisons with production. Staging and production use the registered version and the matching image digest.
+The registered version refers to the exact validation-selected artifact of the Q4-winning family for the staged policy (the first configured seed for legacy bundles). Its model artifacts include the predictor, feature JSON and release report. The winner's `test.macro_f1` records that single deployable predictor's score for comparisons with production. Staging and production use the registered version and the matching image digest.
 
 ## Monitoring
 
@@ -458,3 +726,9 @@ service or an intrinsic memory shared by every AI provider. It depends on the
 assistant loading the project context and on contributors sharing updated records.
 AI models support development; the group remains responsible for reviewing their
 work, validating results and understanding the complete project.
+
+### Notebook feature study update — 2026-12-06
+
+The notebook now defaults to `configs/training/compact.json`; the earlier staged default is historical. Its descriptive study retains distributions/violin plots, Kruskal–Wallis H tests, Cramér’s V, Spearman correlation, encoding diagnostics and temporal/subgroup analysis for raw and derived features. The obsolete top-k scoring/policy export and manual raw-feature shortlist interface have been removed. These statistics do not filter the staged search. Legacy selection-policy code/configuration remains for compatibility with earlier experiments. Full staged execution retains five final seeds for XGBoost, LightGBM and random forest and exports one validation-selected artifact per family.
+
+Full configured run completed on 6 December 2026: **4,200 classifier fits**, **31min10s**, peak**2.81GiBRSS**, all 21 development archives, five final seeds per model, three verified validation-selected VM candidates. Selected seeds: forest 44, XGBoost 42, LightGBM 42. Selected validation macro-F1:0.341692/0.336346/0.337046 respectively; severe-delay recall remains low(3.6–4.1%). Full features, parameters, per-seed scores, hashes and limitations: [experiment report](docs/model-development/experiments/2026-12-06-staged/REPORT.md). No VM transfer/publication performed.

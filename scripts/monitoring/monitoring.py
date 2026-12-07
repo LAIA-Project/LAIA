@@ -1,9 +1,11 @@
 """Operate flight monitoring locally or in an isolated production service."""
 import argparse
 import csv
-from contextlib import nullcontext
-from datetime import datetime, timezone
+from contextlib import ExitStack, nullcontext
+from datetime import datetime, timedelta, timezone
+import gzip
 import hashlib
+import io
 from itertools import chain
 import json
 import os
@@ -15,6 +17,7 @@ import time
 from laia_flights.monitoring.service import MODEL_WINDOW_SECONDS, REPORT_INTERVAL_SECONDS, SANDBOX_WINDOW_SECONDS
 from laia_flights.monitoring.service import SERVICE_WINDOW_SECONDS, create_monitoring_app, report_for
 from laia_flights.monitoring.store import LIVE_RETENTION_SECONDS, MODES, SANDBOX_RETENTION_SECONDS
+from laia_flights.monitoring.store import SCHEMA_VERSION, utc_timestamp
 from laia_flights.monitoring.store import MonitoringStore, ReinitializationRequired, backup_database, retention_cutoffs
 from laia_flights.monitoring.transport import MAX_REQUEST_BYTES, TransportError
 
@@ -195,6 +198,77 @@ def demo(output):
             "reports": ["pending.json", "evaluated.json"]}
 
 
+EXPORT_MODES = ("live", "manual")
+EXPORT_FIELDS = ("prediction_id", "request_id", "source_request_id", "row_index", "mode", "occurred_at",
+                 "model_version", "config_sha256", "predicted_class", "label", "label_available_at",
+                 "flight_key", "OP_CARRIER_FL_NUM", "outcome_json")
+# The slowest live label seen on VM3 took about 10.5 h. Waiting 12 h after a day ends means every
+# row of that day is labelled, so the exported file never changes afterwards.
+LABEL_WAIT = timedelta(hours=12)
+
+
+def export_labelled(store, output, *, start=None, end=None, as_of=None, modes=EXPORT_MODES, day=None):
+    """Write the labelled, non-fallback predictions of a window as one deterministic file.
+
+    `day` (YYYY-MM-DD, UTC) selects one complete day and refuses to run until its labels have had
+    time to arrive, so consecutive days never overlap and a day is exported only once. Only labels
+    already available at `as_of` are exported. Rows are ordered by request time, request and row
+    position, so the same window and `as_of` always give identical bytes. An output name ending
+    in `.gz` is written as deterministic gzip. A `<output>.meta.json` file records the window and
+    the file hash; both are meant to be versioned with DVC, because the ledger prunes live rows
+    after 30 days.
+    """
+    destination = Path(output)
+    metadata_path = destination.with_name(destination.name + ".meta.json")
+    if destination.exists() or metadata_path.exists():
+        raise ValueError("Export output already exists")
+    if day is not None:
+        if start is not None or end is not None:
+            raise ValueError("--day replaces --start and --end")
+        first = datetime.fromisoformat(day).replace(tzinfo=timezone.utc)
+        start, end = first, first + timedelta(days=1)
+    as_of = utc_timestamp(as_of if as_of is not None else datetime.now(timezone.utc))
+    if day is not None:
+        ready = end + LABEL_WAIT
+        if datetime.fromisoformat(as_of.replace("Z", "+00:00")) < ready:
+            raise ValueError(f"Labels for {day} may still be arriving; export with as-of at or after "
+                             f"{utc_timestamp(ready)}")
+    rows = []
+    for mode in modes:
+        snapshot = store.snapshot(start=start, end=end, as_of=as_of, mode=mode)
+        rows.extend(row for row in snapshot["predictions"] if row["label"] is not None and not row["fallback"])
+    rows.sort(key=lambda row: (row["occurred_at"], row["request_id"], row["row_index"]))
+    features = sorted({name for row in rows for name in row["features"]})
+    columns = [*EXPORT_FIELDS, *features]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    compressed = destination.suffix == ".gz"
+    with ExitStack() as stack:
+        raw = stack.enter_context(destination.open("xb"))
+        # mtime=0 and no stored file name keep the gzip bytes identical between runs.
+        binary = (stack.enter_context(gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0))
+                  if compressed else raw)
+        stream = stack.enter_context(io.TextIOWrapper(binary, encoding="utf-8", newline=""))
+        writer = csv.DictWriter(stream, fieldnames=columns, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            identity = row.get("flight_identity") or {}
+            writer.writerow({
+                **{field: row.get(field) for field in EXPORT_FIELDS
+                   if field not in ("outcome_json", "OP_CARRIER_FL_NUM")},
+                "OP_CARRIER_FL_NUM": identity.get("OP_CARRIER_FL_NUM"),
+                "outcome_json": json.dumps(row["outcome"], sort_keys=True, separators=(",", ":"))
+                if row.get("outcome") is not None else "",
+                **row["features"]})
+    metadata = {"schema_version": SCHEMA_VERSION, "modes": list(modes), "day": day,
+                "start": utc_timestamp(start) if start is not None else None,
+                "end": utc_timestamp(end) if end is not None else None, "as_of": as_of,
+                "rows": len(rows), "requests": len({row["request_id"] for row in rows}),
+                "columns": columns, "compressed": compressed,
+                "sha256": hashlib.sha256(destination.read_bytes()).hexdigest()}
+    _output(metadata, metadata_path)
+    return metadata
+
+
 def _serve(app, host, port):
     # Waitress is installed by requirements-monitoring.txt, including in the
     # production image. Flask's development server is never the default here.
@@ -262,6 +336,17 @@ def _parser():
     backup = commands.add_parser("backup")
     backup.add_argument("--db", type=Path, required=True)
     backup.add_argument("--output", type=Path, required=True)
+    export = commands.add_parser("export-labelled",
+                                 help="Labelled live predictions of a window as CSV plus metadata, for DVC")
+    export.add_argument("--db", type=Path, required=True, help="Use a backup copy, not the live ledger")
+    export.add_argument("--output", type=Path, required=True,
+                        help="New file path (.csv.gz for gzip); <path>.meta.json is also written")
+    export.add_argument("--day", help="One complete UTC day, YYYY-MM-DD; needs --as-of 12 h after it ends")
+    export.add_argument("--start", help="Inclusive UTC window start (ISO with offset)")
+    export.add_argument("--end", help="Exclusive UTC window end (ISO with offset)")
+    export.add_argument("--as-of", help="Only labels available by this time; default now")
+    export.add_argument("--mode", action="append", choices=MODES, dest="modes",
+                        help="Repeatable; default live and manual (sandbox rows are pruned after 24 h)")
     sink = commands.add_parser("sink", help="Local/private Alertmanager test receiver")
     sink.add_argument("--output", type=Path, required=True)
     sink.add_argument("--token-file", type=Path)
@@ -298,6 +383,9 @@ def main(argv=None):
         store = MonitoringStore(args.db)
         if args.command == "report":
             _output(report_for(store, mode=args.mode, **_options(args)), args.output)
+        elif args.command == "export-labelled":
+            _output(export_labelled(store, args.output, start=args.start, end=args.end, as_of=args.as_of,
+                                    modes=tuple(args.modes) if args.modes else EXPORT_MODES, day=args.day))
         elif args.command == "labels":
             if args.match_flight:
                 try:

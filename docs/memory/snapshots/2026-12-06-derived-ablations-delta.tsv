@@ -1,0 +1,17 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T14:51:27.780740+00:00; comparison against copilot-sync-files. Metadata-only paths excluded from content comparison; no continuous watcher.
+path	status
+configs/training/ablations/exhaustive.json	added since prior checkpoint
+configs/training/schema.json	modified since prior checkpoint
+docs/memory/HANDOFF_HISTORY.md	modified since prior checkpoint
+docs/memory/INVENTORY.md	modified since prior checkpoint
+docs/memory/OPEN_FINDINGS.md	modified since prior checkpoint
+docs/memory/PROJECT_STATE.md	modified since prior checkpoint
+docs/memory/REPOSITORY_STATE.md	modified since prior checkpoint
+docs/memory/interactions/2026-12-06.md	modified since prior checkpoint
+docs/memory/interactions/INDEX.md	modified since prior checkpoint
+docs/model-development/DERIVED_FEATURE_ABLATIONS.md	added since prior checkpoint
+laia_flights/features/ablation.py	added since prior checkpoint
+laia_flights/training/configuration.py	modified since prior checkpoint
+notebooks/01_flight_feature_analysis.ipynb	modified since prior checkpoint
+scripts/training/local_finalists.py	modified since prior checkpoint
+tests/training/test_derived_ablations.py	added since prior checkpoint

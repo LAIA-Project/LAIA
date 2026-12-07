@@ -2,9 +2,9 @@
 from collections import Counter
 
 
-def chronological_folds(rows, labels, classes, n_splits=5):
+def chronological_folds(rows, labels, classes, n_splits=5, *, allow_single=False):
     """Expanding windows over whole dates, never splitting a day across sides."""
-    if type(n_splits) is not int or n_splits < 2:
+    if type(n_splits) is not int or n_splits < (1 if allow_single else 2):
         raise ValueError('At least two chronological folds are required')
     if not rows or len(rows) != len(labels):
         raise ValueError('Aligned nonempty records and labels are required')

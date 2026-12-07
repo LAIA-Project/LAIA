@@ -1,0 +1,6 @@
+outs:
+- md5: 07b7308cb761bfa7bf01ac4ed174d5fd.dir
+  size: 85855288
+  nfiles: 4
+  hash: md5
+  path: bts_q4

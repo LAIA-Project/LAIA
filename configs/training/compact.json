@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "forest",
+      "parameters": {}
+    },
+    {
+      "name": "xgboost",
+      "parameters": {}
+    },
+    {
+      "name": "lightgbm",
+      "parameters": {}
+    }
+  ],
+  "features": {
+    "date_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "clock_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "numeric_scalers": [
+      "robust"
+    ],
+    "drop_sources": []
+  },
+  "representations": [
+    {
+      "kind": "none",
+      "scope": "numeric"
+    }
+  ],
+  "validation": {
+    "period": "2022_only",
+    "search_protocol": "compact",
+    "folds": 2,
+    "inner_folds": 3,
+    "max_per_split": 10000,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "selection": {
+    "metric": "macro_f1",
+    "minimum": {},
+    "seed_policy": "best_validation"
+  },
+  "resources": {
+    "checkpoint": {
+      "enabled": true
+    },
+    "cache": {
+      "enabled": true,
+      "max_bytes": 134217728,
+      "max_entries": 256
+    },
+    "max_dense_bytes": 268435456,
+    "max_runs": 495,
+    "max_fits": 975,
+    "execution": {
+      "enabled": true,
+      "max_workers": 8,
+      "threads_per_worker": 1,
+      "cpu_budget": 8,
+      "memory_budget_bytes": 12884901888,
+      "worker_memory_bytes": 1073741824,
+      "parent_memory_bytes": 2147483648,
+      "accelerator": "cpu",
+      "lightgbm_gpu_backend": "cuda",
+      "gpu_device": 0
+    }
+  },
+  "feature_selection": {
+    "enabled": false
+  },
+  "export_models": true,
+  "compact_search": {
+    "windows": [
+      {
+        "train_start": "2022-04-01",
+        "train_end": "2022-07-16",
+        "validation_start": "2022-07-16",
+        "validation_end": "2022-08-01"
+      },
+      {
+        "train_start": "2022-07-01",
+        "train_end": "2022-10-16",
+        "validation_start": "2022-10-16",
+        "validation_end": "2022-11-01"
+      }
+    ],
+    "sampling_seed": 42,
+    "search_seed": 42,
+    "shortlist": 2,
+    "window_train_limit": 10000,
+    "window_validation_limit": 5000,
+    "final_train_limit": 50000,
+    "imbalance_policies": [
+      "natural",
+      "class_weighted",
+      "class_balanced"
+    ],
+    "parameter_grids": {
+      "forest": {
+        "max_depth": [
+          8,
+          14
+        ],
+        "min_samples_leaf": [
+          5,
+          20
+        ],
+        "max_features": [
+          "sqrt",
+          0.5
+        ]
+      },
+      "xgboost": {
+        "max_depth": [
+          3,
+          5
+        ],
+        "min_child_weight": [
+          1,
+          5
+        ],
+        "reg_lambda": [
+          1.0,
+          5.0
+        ]
+      },
+      "lightgbm": {
+        "num_leaves": [
+          15,
+          31
+        ],
+        "min_child_samples": [
+          20,
+          50
+        ],
+        "reg_lambda": [
+          1.0,
+          5.0
+        ]
+      }
+    }
+  }
+}

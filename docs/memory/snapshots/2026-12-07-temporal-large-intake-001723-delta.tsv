@@ -1,0 +1,15 @@
+# José Nuno Monsanto; recorded 2026-12-07T00:17:23.693765+00:00; checkpoint only, not a watcher. Agent implementation in progress.
+# Coverage: Git tracked/nonignored regular files incl hidden; excludes snapshot folder, symlinks, Git internals and ignored caches/data/dependencies. Credentials/env metadata only; final log append after sampling excluded.
+# Compared with 2026-12-07-fit-runtime-estimate-000436-files.tsv; authorship from action history, not mtime.
+path	status
+README.md	modified
+configs/training/schema.json	modified
+configs/training/temporal-large.json	added
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/2026-12-07.md	added
+docs/model-development/COMPACT_SEARCH.md	modified
+docs/model-development/TEMPORAL_LARGE_SEARCH.md	added
+docs/usage/1_CONFIGURATION.md	modified
+docs/usage/2_FEATURES_AND_TRAINING.md	modified
+laia_flights/training/compact.py	modified
+laia_flights/training/compact_data.py	modified

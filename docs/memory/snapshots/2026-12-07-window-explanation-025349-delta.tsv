@@ -1,0 +1,5 @@
+# José Nuno Monsanto (@jnmonsanto); 2026-12-07T02:55:50.329947+00:00; read-only explanation scope checkpoint, not a watcher.
+# Coverage: four consulted source files, completed report and daily log/index only. Other files outside this targeted checkpoint; final bounded logging append follows sampling.
+change	path
+modified	docs/memory/interactions/2026-12-07.md
+modified	docs/memory/interactions/INDEX.md

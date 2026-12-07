@@ -48,7 +48,7 @@ jobs:
       - name: Validate feature configuration schema
         run: |
           python -m check_jsonschema --schemafile configs/flight_features.schema.json configs/flight_features.json
-          for config in configs/training/*.json; do
+          for config in configs/training/*.json configs/training/ablations/*.json; do
             if [ "$config" != configs/training/schema.json ]; then
               python -m check_jsonschema --schemafile configs/training/schema.json "$config"
             fi
@@ -148,6 +148,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      FINALIST_MANIFEST: ${{ vars.LAIA_FINALIST_MANIFEST || 'configs/finalists/manifest.json' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -159,4 +161,6 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements-experiments.txt
       - name: Validate declared configurations and artifact checksums
-        run: python -m scripts.training.finalist_contract
+        run: |
+          git ls-files --error-unmatch -- "$FINALIST_MANIFEST"
+          python -m scripts.training.prepare_frozen_bundle --manifest "$FINALIST_MANIFEST" --check

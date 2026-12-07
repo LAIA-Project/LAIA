@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "forest",
+      "parameters": {
+        "n_estimators": 64,
+        "max_features": "sqrt",
+        "class_weight": null,
+        "n_jobs": 1
+      },
+      "search": {
+        "enabled": true,
+        "param_grid": {
+          "max_depth": [
+            8,
+            12
+          ],
+          "min_samples_leaf": [
+            5,
+            20
+          ]
+        }
+      }
+    },
+    {
+      "name": "xgboost",
+      "parameters": {
+        "n_estimators": 64,
+        "learning_rate": 0.1,
+        "reg_lambda": 1.0,
+        "tree_method": "hist",
+        "device": "cpu",
+        "n_jobs": 1
+      },
+      "search": {
+        "enabled": true,
+        "param_grid": {
+          "max_depth": [
+            3,
+            6
+          ],
+          "min_child_weight": [
+            1,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "lightgbm",
+      "parameters": {
+        "n_estimators": 64,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "reg_lambda": 1.0,
+        "class_weight": null,
+        "device_type": "cpu",
+        "n_jobs": 1
+      },
+      "search": {
+        "enabled": true,
+        "param_grid": {
+          "num_leaves": [
+            15,
+            31
+          ],
+          "min_child_samples": [
+            20,
+            50
+          ]
+        }
+      }
+    }
+  ],
+  "features": {
+    "date_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "clock_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "numeric_scalers": [
+      "robust"
+    ],
+    "drop_sources": [],
+    "derived_ablation": {
+      "enabled": true
+    }
+  },
+  "representations": [
+    {
+      "kind": "none",
+      "scope": "numeric"
+    },
+    {
+      "kind": "pca",
+      "scope": "numeric",
+      "components": 0.95
+    },
+    {
+      "kind": "pca",
+      "scope": "all",
+      "components": 0.95
+    },
+    {
+      "kind": "lda",
+      "scope": "numeric",
+      "components": 2
+    },
+    {
+      "kind": "lda",
+      "scope": "all",
+      "components": 2
+    }
+  ],
+  "validation": {
+    "period": "2022_only",
+    "search_protocol": "joint",
+    "folds": 5,
+    "inner_folds": 3,
+    "max_per_split": 10000,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "selection": {
+    "metric": "macro_f1",
+    "minimum": {}
+  },
+  "resources": {
+    "checkpoint": {
+      "enabled": true
+    },
+    "cache": {
+      "enabled": true,
+      "max_bytes": 134217728,
+      "max_entries": 256
+    },
+    "max_dense_bytes": 268435456,
+    "max_runs": 135,
+    "max_fits": 676,
+    "execution": {
+      "enabled": true,
+      "max_workers": 2,
+      "threads_per_worker": 1,
+      "cpu_budget": 2,
+      "memory_budget_bytes": 4294967296,
+      "worker_memory_bytes": 1073741824,
+      "parent_memory_bytes": 1073741824,
+      "accelerator": "auto",
+      "lightgbm_gpu_backend": "cuda",
+      "gpu_device": 0
+    }
+  },
+  "feature_selection": {
+    "enabled": false
+  },
+  "export_models": true
+}

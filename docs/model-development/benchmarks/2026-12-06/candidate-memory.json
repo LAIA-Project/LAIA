@@ -1,0 +1,9 @@
+{
+  "candidates": 1000,
+  "allocated_bytes": 24489034,
+  "peak_traced_bytes": 24534259,
+  "bytes_per_candidate": 24489.034,
+  "seconds": 0.9593953849980608,
+  "scope": "first1000 actual exhaustive candidates; temporary admitted metadata only; no fits",
+  "full_candidate_count": 35512260
+}

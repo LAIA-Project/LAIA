@@ -1,0 +1,12 @@
+# Requester José Nuno Monsanto; recorded 2026-12-06T15:27:21.465993+00:00; comparison to cyclic-clock-parts-files.tsv. Metadata-only paths not content-compared. No continuous watcher.
+path	status
+configs/training/ablations/exhaustive.json	modified
+docs/memory/HANDOFF_HISTORY.md	modified
+docs/memory/INVENTORY.md	modified
+docs/memory/OPEN_FINDINGS.md	modified
+docs/memory/PROJECT_STATE.md	modified
+docs/memory/REPOSITORY_STATE.md	modified
+docs/memory/interactions/2026-12-06.md	modified
+docs/memory/interactions/INDEX.md	modified
+docs/model-development/DERIVED_FEATURE_ABLATIONS.md	modified
+tests/training/test_derived_ablations.py	modified

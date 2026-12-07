@@ -1,0 +1,376 @@
+{
+  "protocol": "compact",
+  "policy": {
+    "final_train_limit": 50000,
+    "imbalance_policies": [
+      "natural",
+      "class_weighted",
+      "class_balanced"
+    ],
+    "parameter_grids": {
+      "forest": {
+        "max_depth": [
+          8,
+          14
+        ],
+        "max_features": [
+          "sqrt",
+          0.5
+        ],
+        "min_samples_leaf": [
+          5,
+          20
+        ]
+      },
+      "lightgbm": {
+        "min_child_samples": [
+          20,
+          50
+        ],
+        "num_leaves": [
+          15,
+          31
+        ],
+        "reg_lambda": [
+          1.0,
+          5.0
+        ]
+      },
+      "xgboost": {
+        "max_depth": [
+          3,
+          5
+        ],
+        "min_child_weight": [
+          1,
+          5
+        ],
+        "reg_lambda": [
+          1.0,
+          5.0
+        ]
+      }
+    },
+    "sampling_seed": 42,
+    "search_seed": 42,
+    "shortlist": 2,
+    "window_train_limit": 10000,
+    "window_validation_limit": 5000,
+    "windows": [
+      {
+        "train_end": "2022-07-16",
+        "train_start": "2022-04-01",
+        "validation_end": "2022-08-01",
+        "validation_start": "2022-07-16"
+      },
+      {
+        "train_end": "2022-10-16",
+        "train_start": "2022-07-01",
+        "validation_end": "2022-11-01",
+        "validation_start": "2022-10-16"
+      }
+    ]
+  },
+  "counts": {
+    "cancelled": 181286,
+    "diverted": 15826,
+    "eligible_training_rows": 6532003,
+    "invalid_arr_delay": 1,
+    "invalid_predictor": 9,
+    "raw": 11843885,
+    "withheld_validation_rows": 5114760
+  },
+  "windows": [
+    {
+      "balanced": {
+        "class_counts": {
+          "moderate_delay": 3333,
+          "on_time": 3333,
+          "severe_delay": 3333
+        },
+        "end": "2022-07-15",
+        "n": 9999,
+        "sha256": "9b9b54f8ceac732b656956a58e00024809c764b3f50e303727dae5126f29ce6b",
+        "start": "2022-04-01"
+      },
+      "balanced_class_quota": 3333,
+      "holdout": {
+        "class_counts": {
+          "moderate_delay": 840,
+          "on_time": 3660,
+          "severe_delay": 500
+        },
+        "end": "2022-07-31",
+        "n": 5000,
+        "sha256": "3d8cd115aa7a56a6fa1ecf3bfcdc4f1d351794c54c245f548bd9ada9098bb751",
+        "start": "2022-07-16"
+      },
+      "natural": {
+        "class_counts": {
+          "moderate_delay": 1480,
+          "on_time": 7791,
+          "severe_delay": 729
+        },
+        "end": "2022-07-15",
+        "n": 10000,
+        "sha256": "b30802c7a754bc369058492855b7291fd99be3a308762565f2f36b790ddbf3f1",
+        "start": "2022-04-01"
+      }
+    },
+    {
+      "balanced": {
+        "class_counts": {
+          "moderate_delay": 3333,
+          "on_time": 3333,
+          "severe_delay": 3333
+        },
+        "end": "2022-10-15",
+        "n": 9999,
+        "sha256": "cd9e2dcb6c7d9c9c2d432ce0a8e023d7537ff316022963c8cb6f198404705637",
+        "start": "2022-07-01"
+      },
+      "balanced_class_quota": 3333,
+      "holdout": {
+        "class_counts": {
+          "moderate_delay": 573,
+          "on_time": 4207,
+          "severe_delay": 220
+        },
+        "end": "2022-10-31",
+        "n": 5000,
+        "sha256": "977443d19ae75711c9d8ad9fddfed2b570df69c249c2d0b854e047e3621f927e",
+        "start": "2022-10-16"
+      },
+      "natural": {
+        "class_counts": {
+          "moderate_delay": 1315,
+          "on_time": 7985,
+          "severe_delay": 700
+        },
+        "end": "2022-10-15",
+        "n": 10000,
+        "sha256": "98fee6e4f3e43b662f0bdcbe62d25ad57cd9c77e79cc957ff971829417cdeb47",
+        "start": "2022-07-01"
+      }
+    }
+  ],
+  "final_populations": {
+    "balanced": {
+      "class_counts": {
+        "moderate_delay": 16666,
+        "on_time": 16666,
+        "severe_delay": 16666
+      },
+      "end": "2022-12-31",
+      "n": 49998,
+      "sha256": "9fdb69c73e29cbc0ca76350420fc8da84fa8fc6a4183306bed1d21959c160ee5",
+      "start": "2022-01-01"
+    },
+    "natural": {
+      "class_counts": {
+        "moderate_delay": 7025,
+        "on_time": 39511,
+        "severe_delay": 3464
+      },
+      "end": "2022-12-31",
+      "n": 50000,
+      "sha256": "b89786b12c546295347662753d9fbcbf18e463e88b2bb46c9dbdcfbda959b1d6",
+      "start": "2022-01-01"
+    }
+  },
+  "timings": [
+    {
+      "candidates": 144,
+      "elapsed_seconds": 182.19844399398426,
+      "fit_attempts": 288,
+      "policy": "natural",
+      "stage": "screen"
+    },
+    {
+      "candidates": 144,
+      "elapsed_seconds": 189.31243260699557,
+      "fit_attempts": 288,
+      "policy": "class_weighted",
+      "stage": "screen"
+    },
+    {
+      "candidates": 144,
+      "elapsed_seconds": 224.4920908230124,
+      "fit_attempts": 288,
+      "policy": "class_balanced",
+      "stage": "screen"
+    },
+    {
+      "candidates": 32,
+      "elapsed_seconds": 15.257997263979632,
+      "fit_attempts": 64,
+      "policy": "class_weighted",
+      "stage": "tune"
+    },
+    {
+      "candidates": 16,
+      "elapsed_seconds": 34.76481712097302,
+      "fit_attempts": 32,
+      "policy": "class_balanced",
+      "stage": "tune"
+    }
+  ],
+  "held_out_validation_used": false,
+  "selection_period": "2022_only",
+  "baseline_catalog_sha256": "03663ef74f2ba4cce82dac1eb2d0255dc01fd6272e5734e44f5505788a28dc7d",
+  "winners": [
+    {
+      "classifier_seed": 42,
+      "clock_encoding": "per_feature",
+      "date_encoding": "per_feature",
+      "derived_features": [
+        "carrier",
+        "cyclic_day_of_month",
+        "cyclic_day_of_week",
+        "cyclic_month",
+        "destination",
+        "distance",
+        "numeric_arrival_hour",
+        "numeric_arrival_minute",
+        "numeric_departure_hour",
+        "numeric_departure_minute",
+        "origin",
+        "scheduled_duration"
+      ],
+      "diagnostics": "compact",
+      "encoding_recipe": {
+        "arrival": "numeric",
+        "calendar": "cyclic",
+        "departure": "numeric"
+      },
+      "final_refit_seed": 42,
+      "imbalance_policy": "class_balanced",
+      "max_dense_bytes": 268435456,
+      "model": {
+        "name": "forest",
+        "parameters": {
+          "bootstrap": true,
+          "max_depth": 14,
+          "max_features": "sqrt",
+          "min_samples_leaf": 5,
+          "n_estimators": 200,
+          "n_jobs": 1
+        },
+        "search": {
+          "enabled": false,
+          "param_grid": {}
+        }
+      },
+      "name": "forest/compact/0ff7a3a63eb4ec301b1acb1c0e250577e3c82300af93d83c4687b7dc30f82b0b",
+      "numeric_scaling": "robust",
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "search_protocol": "compact"
+    },
+    {
+      "classifier_seed": 42,
+      "clock_encoding": "per_feature",
+      "date_encoding": "per_feature",
+      "derived_features": [
+        "carrier",
+        "cyclic_arrival_time",
+        "cyclic_departure_time",
+        "destination",
+        "distance",
+        "numeric_day_of_month",
+        "numeric_day_of_week",
+        "numeric_month",
+        "origin",
+        "scheduled_duration"
+      ],
+      "diagnostics": "compact",
+      "encoding_recipe": {
+        "arrival": "time_of_day",
+        "calendar": "numeric",
+        "departure": "time_of_day"
+      },
+      "final_refit_seed": 42,
+      "imbalance_policy": "class_weighted",
+      "max_dense_bytes": 268435456,
+      "model": {
+        "name": "xgboost",
+        "parameters": {
+          "colsample_bytree": 1.0,
+          "device": "cpu",
+          "learning_rate": 0.1,
+          "max_depth": 5,
+          "min_child_weight": 5,
+          "n_estimators": 100,
+          "n_jobs": 1,
+          "reg_lambda": 5.0,
+          "tree_method": "hist"
+        },
+        "search": {
+          "enabled": false,
+          "param_grid": {}
+        }
+      },
+      "name": "xgboost/compact/9c9102accc8bffdd3403391195cb68abad83547ac53de82ebf9d378ab30cd697",
+      "numeric_scaling": "robust",
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "search_protocol": "compact"
+    },
+    {
+      "classifier_seed": 42,
+      "clock_encoding": "per_feature",
+      "date_encoding": "per_feature",
+      "derived_features": [
+        "carrier",
+        "categorical_departure_hour",
+        "categorical_departure_minute",
+        "cyclic_arrival_time",
+        "destination",
+        "distance",
+        "numeric_day_of_month",
+        "numeric_day_of_week",
+        "numeric_month",
+        "origin",
+        "scheduled_duration"
+      ],
+      "diagnostics": "compact",
+      "encoding_recipe": {
+        "arrival": "time_of_day",
+        "calendar": "numeric",
+        "departure": "categorical"
+      },
+      "final_refit_seed": 42,
+      "imbalance_policy": "class_weighted",
+      "max_dense_bytes": 268435456,
+      "model": {
+        "name": "lightgbm",
+        "parameters": {
+          "device_type": "cpu",
+          "learning_rate": 0.1,
+          "max_depth": -1,
+          "min_child_samples": 20,
+          "min_child_weight": 1.0,
+          "n_estimators": 100,
+          "n_jobs": 1,
+          "num_leaves": 15,
+          "reg_lambda": 1.0
+        },
+        "search": {
+          "enabled": false,
+          "param_grid": {}
+        }
+      },
+      "name": "lightgbm/compact/915a98703a6df8ce7fe56672ae5e0c90a74f5d184ef81e5ccd31a040f8d9ac21",
+      "numeric_scaling": "robust",
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "search_protocol": "compact"
+    }
+  ]
+}
