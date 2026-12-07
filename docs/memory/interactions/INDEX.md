@@ -710,3 +710,11 @@ strict chronological order. Original source times govern this reconciliation.
   scope,182safe paths, with explicit removal of coauthor trailer. Local-only
   commit pending;13unrelated files preserved. Successful post-cutoff actions/
   results and final reply require backfill; no push authorized.
+
+- 2026-12-07T15:04:48+00:00 — José Nuno Monsanto — approveda9f498dcommit
+  verified completed,182paths,no trailer/no assistant push; deferred outcomes/
+  exact reply backfilled at next interaction in [daily log](2026-12-07.md).
+- 2026-12-07T15:12:31.619+00:00 — José Nuno Monsanto — pull error diagnosis:
+  currentae02d2dtask branch diverges3/6from fetchedorigin/develop; merge/rebase
+  policy missing, no actual merge conflict yet. Explicit merge recommendation;
+  mandatory logging now dirty, preserve it. No sync/config/commit operation.

@@ -1,5 +1,17 @@
 # Repository and monitoring snapshot
 
+## Pull-divergence inspection — 7 December 2026 — José Nuno Monsanto
+
+Read-only status15:16:36Z: feat/model-training-configuration at
+ae02d2d866a3f836e88642651f87bc3a83594b12, upstreamorigin/feat/model-training-configuration,
+clean before mandatory logs; no special index flags. Approveda9f498dcommit
+exists, no assistant push. User committed13excluded files afterward.
+Cachedorigin/develop at53e966bhas six commits absent fromHEAD;HEADhas three
+absent fromorigin/develop. User pull fetched then stopped without merge:
+reconciliation policy missing. No assistant fetch/merge/rebase/config write.
+Current memory updates intentionally dirty; snapshot here is observational,
+not a clean-state promise after logging or a live remote verification.
+
 ## Model-study commit preparation boundary — 7 December — José Nuno Monsanto
 
 Precutoff live verification15:03:40Z: task branchfeat/model-training-configuration,

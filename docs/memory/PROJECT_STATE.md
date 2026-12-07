@@ -47,6 +47,16 @@ was authorized or executed by the readiness question.
 
 ## Approved model-study commit — 7 December 2026 — José Nuno Monsanto
 
+Update verified at15:16:36Z: approved commit actually completed as
+a9f498dc39507d472dd84636cc512d62e8ee0cef at15:04:48Z,182paths,no coauthor,
+no assistant push. User subsequently committed13previous exclusions as
+ae02d2d866a3f836e88642651f87bc3a83594b12. Current task branch atae02d2d,
+clean before new mandatory logging. Its fetchedorigin/develop diverges3/6;
+pull stopped requesting reconciliation policy. Recommend explicit merge,
+not rewrite history. No assistant merge/rebase/fetch/push performed.
+Successful cutoff actions/reply backfilled in daily log; original pending
+entry below retained as preparation history.
+
 Requester approved the exact182-file model-study scope on the existing task
 branch, explicitly removing the Co-authored-by trailer. Local commit only,
 no push. Message: feat(training): add resumable staged and temporal model studies.
