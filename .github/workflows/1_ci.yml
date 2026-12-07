@@ -99,10 +99,13 @@ jobs:
           python -m scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture
           # Compose file secrets preserve host permissions. The fixed container
           # group may read these three fresh files; no values enter CI output.
-          sudo chgrp 10001 \
-            "$RUNNER_TEMP/monitoring-runtime/secrets/ingest_token" \
-            "$RUNNER_TEMP/monitoring-runtime/secrets/read_token" \
-            "$RUNNER_TEMP/monitoring-runtime/secrets/grafana_password"
+          # The runner has no sudo: a throwaway container without network or
+          # most capabilities changes the group (image already used above).
+          docker run --rm --network none --user 0:0 --cap-drop ALL \
+            --cap-add CHOWN --cap-add DAC_OVERRIDE --security-opt no-new-privileges \
+            -v "$RUNNER_TEMP/monitoring-runtime/secrets:/secrets" -w /secrets \
+            --entrypoint /bin/chgrp prom/prometheus:v3.5.0 \
+            10001 ingest_token read_token grafana_password
           chmod 0640 \
             "$RUNNER_TEMP/monitoring-runtime/secrets/ingest_token" \
             "$RUNNER_TEMP/monitoring-runtime/secrets/read_token" \
