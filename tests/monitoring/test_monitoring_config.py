@@ -230,7 +230,8 @@ def test_monitoring_ci_uses_the_fresh_fixture_and_validates_the_actual_stack():
     steps = {step["name"]: step for step in _ci_workflow()["jobs"]["test"]["steps"]}
     initialize = steps["Initialize isolated monitoring CI runtime"]["run"]
     assert 'scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture' in initialize
-    assert "sudo chgrp 10001" in initialize and "chmod 0640" in initialize
+    assert "--entrypoint /bin/chgrp" in initialize and "10001 ingest_token read_token grafana_password" in initialize
+    assert "chmod 0640" in initialize
     start = steps["Build and start isolated monitoring stack"]["run"]
     assert start.count('--env-file "$RUNNER_TEMP/monitoring-runtime/.env"') == 2
     assert start.count("-f deploy/monitoring/compose.yaml -f deploy/monitoring/compose.local.yaml") == 2
