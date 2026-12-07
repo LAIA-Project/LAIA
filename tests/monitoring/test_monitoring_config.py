@@ -211,7 +211,7 @@ def _ci_workflow():
     return yaml.load((ROOT / ".github/workflows/1_ci.yml").read_text(), Loader=yaml.BaseLoader)
 
 
-def test_monitoring_ci_remains_hosted_read_only_with_a_unique_compose_project():
+def test_monitoring_ci_runs_on_the_ci_runner_read_only_with_a_unique_compose_project():
     workflow = _ci_workflow()
     assert workflow["name"] == "CI"
     assert workflow["on"] == {
@@ -219,7 +219,7 @@ def test_monitoring_ci_remains_hosted_read_only_with_a_unique_compose_project():
         "push": {"branches": ["develop"]}, "workflow_dispatch": ""}
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["test"]
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == ["self-hosted", "flight-training"]
     assert job["env"]["COMPOSE_PROJECT_NAME"] == "monitoring-ci-${{ github.run_id }}-${{ github.run_attempt }}"
     text = (ROOT / ".github/workflows/1_ci.yml").read_text()
     assert all(forbidden not in text for forbidden in (

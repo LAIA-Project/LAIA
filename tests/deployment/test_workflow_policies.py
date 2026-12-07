@@ -16,11 +16,11 @@ def workflow(name):
     return yaml.load((ROOT / ".github/workflows" / name).read_text(), Loader=yaml.BaseLoader)
 
 
-def test_pr_checks_are_hosted_and_cannot_publish():
+def test_pr_checks_use_the_ci_runner_and_cannot_publish():
     ci = workflow("1_ci.yml")
     assert "pull_request" in ci["on"]
     assert ci["permissions"] == {"contents": "read"}
-    assert all(job["runs-on"] == "ubuntu-latest" for job in ci["jobs"].values())
+    assert all(job["runs-on"] == ["self-hosted", "flight-training"] for job in ci["jobs"].values())
     text = (ROOT / ".github/workflows/1_ci.yml").read_text()
     for forbidden in ("docker push", "docker/login-action", "packages: write", "pull_request_target"):
         assert forbidden not in text
@@ -70,7 +70,7 @@ def test_pr_checks_configuration_without_q4_or_deserialization():
     commands = ' '.join(step.get('run', '') for step in ci['steps'])
     assert 'scripts.training.prepare_frozen_bundle' in commands and '--check' in commands
     assert 'download_bts' not in commands and 'frozen_delivery' not in commands
-    assert ci['runs-on'] == 'ubuntu-latest'
+    assert ci['runs-on'] == ['self-hosted', 'flight-training']
 
 
 def test_delivery_and_ci_use_the_same_reviewed_bundle_and_verified_experiment():
