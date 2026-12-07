@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: [ self-hosted, flight-training ]
     timeout-minutes: 20
     env:
       CONTAINER: ci-${{ github.run_id }}-${{ github.run_attempt }}
@@ -145,7 +145,7 @@ jobs:
 
   finalist-contract:
     if: github.event_name == 'pull_request' && github.base_ref == 'develop'
-    runs-on: ubuntu-latest
+    runs-on: [ self-hosted, flight-training ]
     permissions:
       contents: read
     env:
