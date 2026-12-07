@@ -55,6 +55,16 @@ def test_delivery_uses_frozen_finalists_and_only_q4():
     assert 'test "$ACTUAL_CONFIG" = "$FEATURE_CONFIG_SHA256"' in staging
 
 
+def test_delivery_pulls_versioned_q4_through_dvc_and_fails_closed():
+    text = (ROOT / ".github/workflows/2_delivery.yml").read_text()
+    assert 'dvc pull data/raw/bts_q4.dvc' in text
+    assert 'test "$(dvc --version)" = "3.67.1"' in text
+    assert 'LAIA_DATA_VERSION' in text and '-e LAIA_DATA_VERSION' in text
+    # No silent fallback: a missing DVC store must stop the release rather than use unversioned data.
+    assert 'download_bts' not in text
+    assert (ROOT / "data/raw/bts_q4.dvc").is_file() and (ROOT / ".dvc/config").is_file()
+
+
 def test_pr_checks_configuration_without_q4_or_deserialization():
     ci = workflow('1_ci.yml')['jobs']['finalist-contract']
     commands = ' '.join(step.get('run', '') for step in ci['steps'])

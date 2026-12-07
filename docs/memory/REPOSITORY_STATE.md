@@ -1,5 +1,19 @@
 # Repository and monitoring snapshot
 
+## Uncommitted develop merge — 7 December 2026 — José Nuno Monsanto
+
+Current task branchHEAD04c8160a788130bca6fbfb814722173f17f336ee;
+MERGE_HEAD53e966b304935c7f8201dba954a6b75032209adc after approvedfetch/merge.
+No conflict entries or special flags;19incoming paths initially staged.
+Incoming changes are DVC config/pointers,Delivery Q4 acquisition/data-version
+tags and monitoring daily exports/tests/docs. No incoming docs/memory records
+to reconcile; both contributor commit histories retained.
+41targetedtests,Ruff/mypy66and actual thin-bundle verification passed.
+Whitespace check flags only upstream DVC generated CRLF ignore files, retained
+unchanged. Memory logging now additionally modified; final24-path proposal
+includes19incoming paths plus five mandatory memory records. Merge uncommitted;
+no push or remote infrastructure writes.
+
 ## Pull-divergence inspection — 7 December 2026 — José Nuno Monsanto
 
 Read-only status15:16:36Z: feat/model-training-configuration at

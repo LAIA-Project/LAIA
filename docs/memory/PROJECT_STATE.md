@@ -47,6 +47,14 @@ was authorized or executed by the readiness question.
 
 ## Approved model-study commit — 7 December 2026 — José Nuno Monsanto
 
+Merge preparation update: approved prerequisite memory commit completed as
+04c8160a788130bca6fbfb814722173f17f336ee (no trailer/no push).
+Fetchedorigin/develop53e966b and merged into current task branch with
+--no-ff --no-commit; no conflicts,19incoming DVC/monitoring/workflow paths.
+41targeted tests/Ruff/mypy66passed; actual temporal thin bundle still verifies.
+Final merge commit pending explicit proposal approval. No retraining, DVC pull,
+VM or registry operation; old frozen release defaults still not adopted anew.
+
 Update verified at15:16:36Z: approved commit actually completed as
 a9f498dc39507d472dd84636cc512d62e8ee0cef at15:04:48Z,182paths,no coauthor,
 no assistant push. User subsequently committed13previous exclusions as
