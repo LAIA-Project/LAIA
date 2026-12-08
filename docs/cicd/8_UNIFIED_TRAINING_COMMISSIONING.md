@@ -1,5 +1,15 @@
 # Unified flight training: evidence and commissioning plan
 
+> **Current CI-grounded architecture, 8 December 2026:** see
+> [the implemented workflow map](2_CICD_SUMMARY.md) and
+> [frozen-bundle Delivery](7_CONFIGURABLE_DELIVERY.md). The Stage 7 evidence and
+> VM-fitting workload estimates below remain dated history. Current VM1
+> Delivery performs frozen inference only (480-minute workflow,
+> 4 CPU/`4g`/256-PID containers); it does not execute those training plans.
+> Completed local BTS studies and historical monitoring commissioning have
+> their own evidence; this old checklist is not proof of their current absence
+> or of a new release. No new commissioning was run for this revision.
+
 > Current local training: [compact encoding/imbalance search](../model-development/COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
 
 

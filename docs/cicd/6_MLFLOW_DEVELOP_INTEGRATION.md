@@ -1,5 +1,15 @@
 # MLflow integration for develop Delivery and Staging
 
+> **Superseding architecture, 8 December 2026:**
+> [implemented CI/CD](2_CICD_SUMMARY.md) and
+> [reviewed frozen-bundle admission](7_CONFIGURABLE_DELIVERY.md) describe the
+> current workflow. `LAIA_FINALIST_MANIFEST` selects the embedded experiment;
+> `LAIA_TRAINING_CONFIG` and VM refitting instructions below are historical.
+> Delivery evaluates trusted frozen artifacts on DVC Q4, registers the exact
+> winner and packages it by digest. Staging approval gates artifact publication;
+> production alias update is best-effort after rollout/forwarding checks.
+> Historical IPs and original claims below are not current configuration advice.
+
 Requester: jnmonsanto. Local implementation on `codex/mlflow-actions`; no commit,
 push, GitHub settings change, workflow dispatch or VM change performed.
 

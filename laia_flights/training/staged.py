@@ -12,7 +12,7 @@ from laia_flights.training.execution import fallback_multiplier
 
 def plan(config, features):
     policy = config['staged_search']
-    catalog = load_baselines()
+    catalog = load_baselines(config)
     stages = dict(screen=0, promote=0, tune=0, recheck=0, confirm=0, final=0)
     runs = 0
     retries = 0
@@ -51,6 +51,7 @@ def plan(config, features):
 
 
 def make_spec(config, features, family, selected, representation, parameters):
+    from laia_flights.training.configuration import model_metadata
     selected = sorted(deepcopy(selected), key=lambda value: value['name'])
     settings = dict(model=dict(name=family, parameters=deepcopy(parameters), search=dict(enabled=False, param_grid={})),
         date_encoding='per_feature', clock_encoding='per_feature', numeric_scaling=config['features']['numeric_scalers'][0],
@@ -58,12 +59,13 @@ def make_spec(config, features, family, selected, representation, parameters):
         classifier_seed=config['staged_search']['screen_seed'], final_refit_seed=config['validation']['seeds'][0],
         derived_features=[value['name'] for value in selected], configuration=subset_config(features, selected),
         search_protocol='staged', diagnostics='compact')
+    settings.update(model_metadata(family, parameters))
     settings['name'] = family + '/staged/' + digest([settings['derived_features'], representation, parameters])
     return settings
 
 
 def verify_spec(spec, config, features, baselines=None):
-    baselines = baselines or load_baselines()
+    baselines = baselines or load_baselines(config)
     family = spec['model']['name']
     if family not in {model['name'] for model in config['models']}:
         raise ValueError('Staged model was not selected')
@@ -112,7 +114,7 @@ def select(rows, labels, config, features, journal, budget, execution, devices):
     from laia_flights.training import evaluate_procedure, mean_scores
     from laia_flights.training.parallel import evaluate_seed
     policy = config['staged_search']
-    baselines = load_baselines()
+    baselines = load_baselines(config)
     catalog = candidate_features(config['features'], features)
     pairs = sample_feature_pairs(catalog, config['representations'], policy['screen_candidates'], random.Random(policy['sampling_seed']))
     order = random.Random(policy['sampling_seed']).sample(range(len(rows)), len(rows))

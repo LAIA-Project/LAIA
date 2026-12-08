@@ -1,0 +1,4319 @@
+{
+  "actual_fit_backends": [
+    {
+      "count": 960,
+      "device": "cpu",
+      "stage": "fold"
+    },
+    {
+      "count": 660,
+      "device": "cuda",
+      "stage": "fold"
+    },
+    {
+      "count": 672,
+      "device": "gpu",
+      "stage": "fold"
+    },
+    {
+      "count": 30,
+      "device": "cpu",
+      "stage": "learning_curve_refit"
+    },
+    {
+      "count": 15,
+      "device": "cuda",
+      "stage": "learning_curve_refit"
+    },
+    {
+      "count": 15,
+      "device": "gpu",
+      "stage": "learning_curve_refit"
+    }
+  ],
+  "aggregates": [
+    {
+      "actual_training_n": 50000,
+      "mean_scores": {
+        "accuracy": 0.5163,
+        "delay_f0_5": 0.3387860555913654,
+        "delay_precision": 0.3016146903758472,
+        "delay_recall": 0.6682374263706389,
+        "macro_f1": 0.3744313067160948,
+        "severe_precision": 0.11977259500551171,
+        "severe_recall": 0.4627814569536424
+      },
+      "model": "balanced_forest",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0507494657192955,
+          "seed_sample_sd": 0.001079280491482797
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6418362221301311,
+          "seed_sample_sd": 0.001254850845239068
+        },
+        "severe_ap": {
+          "mean": 0.1274616594466395,
+          "seed_sample_sd": 0.0017585462059907147
+        }
+      },
+      "requested_training_n": 50000,
+      "seed_sd_scores": {
+        "accuracy": 0.004727049819919362,
+        "delay_f0_5": 0.0017076718675072737,
+        "delay_precision": 0.00165655207026072,
+        "delay_recall": 0.006956286462356269,
+        "macro_f1": 0.0032887664955373757,
+        "severe_precision": 0.002701466957947749,
+        "severe_recall": 0.00752756145079884
+      },
+      "training_class_counts": {
+        "moderate_delay": 7171,
+        "on_time": 39274,
+        "severe_delay": 3555
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 7171,
+          "on_time": 39274,
+          "severe_delay": 3555
+        },
+        "end": "2022-12-31",
+        "n": 50000,
+        "population_policy": "natural",
+        "population_sha256": "41024ba07ad59026e559feced6779aecb03724d731d8bffd737b3d3a05b33ac7",
+        "requested_cap": 50000,
+        "sha256": "d102f7b6c30feb05127eb65ccf9dfff81d120df332b09f3291363da75f81baa6",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 49998,
+      "mean_scores": {
+        "accuracy": 0.5175599999999999,
+        "delay_f0_5": 0.3370174983992447,
+        "delay_precision": 0.30041850954271376,
+        "delay_recall": 0.6573629361123697,
+        "macro_f1": 0.37225110583136556,
+        "severe_precision": 0.11751666319345347,
+        "severe_recall": 0.4580132450331126
+      },
+      "model": "catboost",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0370357552052607,
+          "seed_sample_sd": 0.0020122733529846226
+        },
+        "macro_ovr_auc": {
+          "mean": 0.641857816502106,
+          "seed_sample_sd": 0.0009575150360580651
+        },
+        "severe_ap": {
+          "mean": 0.12858476519710071,
+          "seed_sample_sd": 0.0016427330838674756
+        }
+      },
+      "requested_training_n": 50000,
+      "seed_sd_scores": {
+        "accuracy": 0.0015709869509324642,
+        "delay_f0_5": 0.0023967308224925052,
+        "delay_precision": 0.002056750250937834,
+        "delay_recall": 0.0069710274970320426,
+        "macro_f1": 0.0019387054582134685,
+        "severe_precision": 0.0009073439247483064,
+        "severe_recall": 0.012855189995815555
+      },
+      "training_class_counts": {
+        "moderate_delay": 16666,
+        "on_time": 16666,
+        "severe_delay": 16666
+      },
+      "training_population": {
+        "balanced_class_quota": 16666,
+        "class_counts": {
+          "moderate_delay": 16666,
+          "on_time": 16666,
+          "severe_delay": 16666
+        },
+        "end": "2022-12-31",
+        "n": 49998,
+        "population_policy": "class_balanced",
+        "population_sha256": "01783c5fef97bc0d2edfda42ec13112b520e9863eac605aae2ecbaf311848f01",
+        "requested_cap": 50000,
+        "sha256": "c63d511c77a2dcd6c8553e3813f5b04db949fd9d1569f3b1a41a0af0eea47c43",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 50000,
+      "mean_scores": {
+        "accuracy": 0.5496800000000001,
+        "delay_f0_5": 0.3383641037183193,
+        "delay_precision": 0.3049071843787926,
+        "delay_recall": 0.6030811055731763,
+        "macro_f1": 0.38458999662568816,
+        "severe_precision": 0.12340381491243402,
+        "severe_recall": 0.3814569536423841
+      },
+      "model": "extra_trees",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 0.9934256433116981,
+          "seed_sample_sd": 0.0007252057834818948
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6320367969174985,
+          "seed_sample_sd": 0.0009479262709832823
+        },
+        "severe_ap": {
+          "mean": 0.11878644040556627,
+          "seed_sample_sd": 0.0006253128418692391
+        }
+      },
+      "requested_training_n": 50000,
+      "seed_sd_scores": {
+        "accuracy": 0.0038166739446801193,
+        "delay_f0_5": 0.0016546133757456424,
+        "delay_precision": 0.0017191270413648317,
+        "delay_recall": 0.0029538751269608888,
+        "macro_f1": 0.0036730827595031256,
+        "severe_precision": 0.0035039387848063183,
+        "severe_recall": 0.012773047365553588
+      },
+      "training_class_counts": {
+        "moderate_delay": 7171,
+        "on_time": 39274,
+        "severe_delay": 3555
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 7171,
+          "on_time": 39274,
+          "severe_delay": 3555
+        },
+        "end": "2022-12-31",
+        "n": 50000,
+        "population_policy": "natural",
+        "population_sha256": "41024ba07ad59026e559feced6779aecb03724d731d8bffd737b3d3a05b33ac7",
+        "requested_cap": 50000,
+        "sha256": "d102f7b6c30feb05127eb65ccf9dfff81d120df332b09f3291363da75f81baa6",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 50000,
+      "mean_scores": {
+        "accuracy": 0.54358,
+        "delay_f0_5": 0.3345266299523653,
+        "delay_precision": 0.30092007084743855,
+        "delay_recall": 0.6046216583597644,
+        "macro_f1": 0.38024990436037787,
+        "severe_precision": 0.12172387898313686,
+        "severe_recall": 0.3494039735099338
+      },
+      "model": "lightgbm",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0041250673948714,
+          "seed_sample_sd": 1.2059688249285337e-05
+        },
+        "macro_ovr_auc": {
+          "mean": 0.62409447999417,
+          "seed_sample_sd": 1.0871695596065534e-05
+        },
+        "severe_ap": {
+          "mean": 0.11835884160603859,
+          "seed_sample_sd": 0.00015159211423838447
+        }
+      },
+      "requested_training_n": 50000,
+      "seed_sd_scores": {
+        "accuracy": 4.472135954999087e-05,
+        "delay_f0_5": 0.00010055961085171654,
+        "delay_precision": 8.634416783835194e-05,
+        "delay_recall": 0.0002481751506593564,
+        "macro_f1": 0.00010418034907095684,
+        "severe_precision": 0.00020156597002753994,
+        "severe_recall": 0.0005923358880794126
+      },
+      "training_class_counts": {
+        "moderate_delay": 7171,
+        "on_time": 39274,
+        "severe_delay": 3555
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 7171,
+          "on_time": 39274,
+          "severe_delay": 3555
+        },
+        "end": "2022-12-31",
+        "n": 50000,
+        "population_policy": "natural",
+        "population_sha256": "41024ba07ad59026e559feced6779aecb03724d731d8bffd737b3d3a05b33ac7",
+        "requested_cap": 50000,
+        "sha256": "d102f7b6c30feb05127eb65ccf9dfff81d120df332b09f3291363da75f81baa6",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 100000,
+      "mean_scores": {
+        "accuracy": 0.5165599999999999,
+        "delay_f0_5": 0.33999115503399696,
+        "delay_precision": 0.3025338074981826,
+        "delay_recall": 0.6736746714997734,
+        "macro_f1": 0.37672604796903275,
+        "severe_precision": 0.12054727819658535,
+        "severe_recall": 0.4712582781456954
+      },
+      "model": "balanced_forest",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0508474160313908,
+          "seed_sample_sd": 0.0005772689280627729
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6445256409133711,
+          "seed_sample_sd": 0.0017713361843007182
+        },
+        "severe_ap": {
+          "mean": 0.12719608751929795,
+          "seed_sample_sd": 0.0014388022338013425
+        }
+      },
+      "requested_training_n": 100000,
+      "seed_sd_scores": {
+        "accuracy": 0.0038630298989264828,
+        "delay_f0_5": 0.0016118731250746017,
+        "delay_precision": 0.001542408947013387,
+        "delay_recall": 0.008587481823639106,
+        "macro_f1": 0.00105843047713239,
+        "severe_precision": 0.0005374083119468272,
+        "severe_recall": 0.010104493310071872
+      },
+      "training_class_counts": {
+        "moderate_delay": 14118,
+        "on_time": 78784,
+        "severe_delay": 7098
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 14118,
+          "on_time": 78784,
+          "severe_delay": 7098
+        },
+        "end": "2022-12-31",
+        "n": 100000,
+        "population_policy": "natural",
+        "population_sha256": "480c8366e1bd6f992084845d778b4a5b7839edd51a9b1497319cdff6510664a9",
+        "requested_cap": 100000,
+        "sha256": "a9766a175b047b963571a0213af844b74a6f0910e03767a67443823a75ee894e",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 99999,
+      "mean_scores": {
+        "accuracy": 0.5149800000000001,
+        "delay_f0_5": 0.3352452703407856,
+        "delay_precision": 0.298414498631968,
+        "delay_recall": 0.6621658359764386,
+        "macro_f1": 0.3749829668791214,
+        "severe_precision": 0.11874688573694123,
+        "severe_recall": 0.46331125827814573
+      },
+      "model": "catboost",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.037246278989694,
+          "seed_sample_sd": 0.0025940734587785908
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6441863458995246,
+          "seed_sample_sd": 0.0005429081913738865
+        },
+        "severe_ap": {
+          "mean": 0.12813161944707221,
+          "seed_sample_sd": 0.0017866914451769593
+        }
+      },
+      "requested_training_n": 100000,
+      "seed_sd_scores": {
+        "accuracy": 0.001986705816169069,
+        "delay_f0_5": 0.0008165818616931508,
+        "delay_precision": 0.0006232483064308714,
+        "delay_recall": 0.0062423163024176095,
+        "macro_f1": 0.0012040880463297036,
+        "severe_precision": 0.0014340648978117823,
+        "severe_recall": 0.012225674976650946
+      },
+      "training_class_counts": {
+        "moderate_delay": 33333,
+        "on_time": 33333,
+        "severe_delay": 33333
+      },
+      "training_population": {
+        "balanced_class_quota": 33333,
+        "class_counts": {
+          "moderate_delay": 33333,
+          "on_time": 33333,
+          "severe_delay": 33333
+        },
+        "end": "2022-12-31",
+        "n": 99999,
+        "population_policy": "class_balanced",
+        "population_sha256": "af7f2d890e443f1ea110dd1d753b72d22bc0836935fdd634426765a53465c45d",
+        "requested_cap": 100000,
+        "sha256": "fe9d7f0c9664b5218b9f48369c2080d529bb8051f97b3329f8c1a32387f4818e",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 100000,
+      "mean_scores": {
+        "accuracy": 0.5447,
+        "delay_f0_5": 0.34250652031090684,
+        "delay_precision": 0.30771432874269755,
+        "delay_recall": 0.625373810602628,
+        "macro_f1": 0.3860736646320854,
+        "severe_precision": 0.12473579331396192,
+        "severe_recall": 0.42701986754966886
+      },
+      "model": "extra_trees",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0047256040176413,
+          "seed_sample_sd": 0.000500508026939446
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6384179813619175,
+          "seed_sample_sd": 0.0009381139261804948
+        },
+        "severe_ap": {
+          "mean": 0.12616165974437663,
+          "seed_sample_sd": 0.0006600545854311777
+        }
+      },
+      "requested_training_n": 100000,
+      "seed_sd_scores": {
+        "accuracy": 0.004119465984809217,
+        "delay_f0_5": 0.0022175098254048503,
+        "delay_precision": 0.002325021090206082,
+        "delay_recall": 0.003741879985874498,
+        "macro_f1": 0.0018711274018051744,
+        "severe_precision": 0.0003688956091148074,
+        "severe_recall": 0.00925258235580025
+      },
+      "training_class_counts": {
+        "moderate_delay": 14118,
+        "on_time": 78784,
+        "severe_delay": 7098
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 14118,
+          "on_time": 78784,
+          "severe_delay": 7098
+        },
+        "end": "2022-12-31",
+        "n": 100000,
+        "population_policy": "natural",
+        "population_sha256": "480c8366e1bd6f992084845d778b4a5b7839edd51a9b1497319cdff6510664a9",
+        "requested_cap": 100000,
+        "sha256": "a9766a175b047b963571a0213af844b74a6f0910e03767a67443823a75ee894e",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 100000,
+      "mean_scores": {
+        "accuracy": 0.5389000000000002,
+        "delay_f0_5": 0.3374007257399774,
+        "delay_precision": 0.3027126980742317,
+        "delay_recall": 0.6229270502945174,
+        "macro_f1": 0.38167808440146533,
+        "severe_precision": 0.12067813932883706,
+        "severe_recall": 0.3827814569536424
+      },
+      "model": "lightgbm",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.012618992307569,
+          "seed_sample_sd": 2.102157742663316e-05
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6344155439444912,
+          "seed_sample_sd": 1.4565861964379918e-05
+        },
+        "severe_ap": {
+          "mean": 0.12424700162645073,
+          "seed_sample_sd": 2.1186895634920995e-05
+        }
+      },
+      "requested_training_n": 100000,
+      "seed_sd_scores": {
+        "accuracy": 7.071067811868621e-05,
+        "delay_f0_5": 9.212552264659533e-05,
+        "delay_precision": 8.141275411944697e-05,
+        "delay_recall": 0.0002026341619845878,
+        "macro_f1": 8.856589364656655e-05,
+        "severe_precision": 2.2541518915495602e-05,
+        "severe_recall": 0.0
+      },
+      "training_class_counts": {
+        "moderate_delay": 14118,
+        "on_time": 78784,
+        "severe_delay": 7098
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 14118,
+          "on_time": 78784,
+          "severe_delay": 7098
+        },
+        "end": "2022-12-31",
+        "n": 100000,
+        "population_policy": "natural",
+        "population_sha256": "480c8366e1bd6f992084845d778b4a5b7839edd51a9b1497319cdff6510664a9",
+        "requested_cap": 100000,
+        "sha256": "a9766a175b047b963571a0213af844b74a6f0910e03767a67443823a75ee894e",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 200000,
+      "mean_scores": {
+        "accuracy": 0.518,
+        "delay_f0_5": 0.33975004408509824,
+        "delay_precision": 0.3024952340923804,
+        "delay_recall": 0.6697779791572269,
+        "macro_f1": 0.37725784984840816,
+        "severe_precision": 0.122216350614796,
+        "severe_recall": 0.4863576158940397
+      },
+      "model": "balanced_forest",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0513807482017252,
+          "seed_sample_sd": 0.000856405577255614
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6465279953455285,
+          "seed_sample_sd": 0.0008953761245427856
+        },
+        "severe_ap": {
+          "mean": 0.12991534941094673,
+          "seed_sample_sd": 0.0007498139213737706
+        }
+      },
+      "requested_training_n": 200000,
+      "seed_sd_scores": {
+        "accuracy": 0.0055915114235777115,
+        "delay_f0_5": 0.0012325826660665583,
+        "delay_precision": 0.0015458943876682776,
+        "delay_recall": 0.008664832005782646,
+        "macro_f1": 0.0021242601841485196,
+        "severe_precision": 0.001016591008461871,
+        "severe_recall": 0.007095679595220585
+      },
+      "training_class_counts": {
+        "moderate_delay": 28344,
+        "on_time": 157639,
+        "severe_delay": 14017
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 28344,
+          "on_time": 157639,
+          "severe_delay": 14017
+        },
+        "end": "2022-12-31",
+        "n": 200000,
+        "population_policy": "natural",
+        "population_sha256": "ef3a32b75cef7e64c803b30ae3f5f9a05ccfd758081c4116e9446ab9e37278fa",
+        "requested_cap": 200000,
+        "sha256": "d3f3d4f935b9cba5ff8152d079e4a045e288b712d18d05e4c051ecda17ebe9a6",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 199998,
+      "mean_scores": {
+        "accuracy": 0.51952,
+        "delay_f0_5": 0.33869760568312013,
+        "delay_precision": 0.30158868318364407,
+        "delay_recall": 0.6670593565926597,
+        "macro_f1": 0.3796464347433547,
+        "severe_precision": 0.12335481133487743,
+        "severe_recall": 0.4720529801324503
+      },
+      "model": "catboost",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0350391175140357,
+          "seed_sample_sd": 0.0036237891923030473
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6475371337272618,
+          "seed_sample_sd": 0.0006771047924076692
+        },
+        "severe_ap": {
+          "mean": 0.1303411673641007,
+          "seed_sample_sd": 0.0013352607075364916
+        }
+      },
+      "requested_training_n": 200000,
+      "seed_sd_scores": {
+        "accuracy": 0.004395110920102007,
+        "delay_f0_5": 0.0004637202268377211,
+        "delay_precision": 0.0007294162584968786,
+        "delay_recall": 0.008114226881084659,
+        "macro_f1": 0.0017239255888023394,
+        "severe_precision": 0.0018653886069975021,
+        "severe_recall": 0.00704605884941477
+      },
+      "training_class_counts": {
+        "moderate_delay": 66666,
+        "on_time": 66666,
+        "severe_delay": 66666
+      },
+      "training_population": {
+        "balanced_class_quota": 66666,
+        "class_counts": {
+          "moderate_delay": 66666,
+          "on_time": 66666,
+          "severe_delay": 66666
+        },
+        "end": "2022-12-31",
+        "n": 199998,
+        "population_policy": "class_balanced",
+        "population_sha256": "5f8bcabb7d446b666137f382f55ff2ba49e96fcc12d1273d1e76ecf2f71d7a91",
+        "requested_cap": 200000,
+        "sha256": "fd8adacb612568f91c4891b6bc4c898a7b761065bcf1e078d0e69bf3fe9177fc",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 200000,
+      "mean_scores": {
+        "accuracy": 0.53996,
+        "delay_f0_5": 0.340429616193343,
+        "delay_precision": 0.3054240307867732,
+        "delay_recall": 0.6286361576801087,
+        "macro_f1": 0.3847958641037038,
+        "severe_precision": 0.12361901505598807,
+        "severe_recall": 0.4532450331125827
+      },
+      "model": "extra_trees",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0107190766856087,
+          "seed_sample_sd": 0.0003296492950741381
+        },
+        "macro_ovr_auc": {
+          "mean": 0.6419377081944632,
+          "seed_sample_sd": 0.0008295159830263951
+        },
+        "severe_ap": {
+          "mean": 0.13056209235731234,
+          "seed_sample_sd": 0.0010959560019473068
+        }
+      },
+      "requested_training_n": 200000,
+      "seed_sd_scores": {
+        "accuracy": 0.002640643860879372,
+        "delay_f0_5": 0.0019378041785548955,
+        "delay_precision": 0.0018276318020615057,
+        "delay_recall": 0.003414851596088219,
+        "macro_f1": 0.0021903231124447494,
+        "severe_precision": 0.000997280644137961,
+        "severe_recall": 0.005248109339379848
+      },
+      "training_class_counts": {
+        "moderate_delay": 28344,
+        "on_time": 157639,
+        "severe_delay": 14017
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 28344,
+          "on_time": 157639,
+          "severe_delay": 14017
+        },
+        "end": "2022-12-31",
+        "n": 200000,
+        "population_policy": "natural",
+        "population_sha256": "ef3a32b75cef7e64c803b30ae3f5f9a05ccfd758081c4116e9446ab9e37278fa",
+        "requested_cap": 200000,
+        "sha256": "d3f3d4f935b9cba5ff8152d079e4a045e288b712d18d05e4c051ecda17ebe9a6",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "actual_training_n": 200000,
+      "mean_scores": {
+        "accuracy": 0.5374,
+        "delay_f0_5": 0.34034670832669495,
+        "delay_precision": 0.3047158352008634,
+        "delay_recall": 0.6394200271862257,
+        "macro_f1": 0.38631471280736523,
+        "severe_precision": 0.1266953926868935,
+        "severe_recall": 0.41324503311258276
+      },
+      "model": "lightgbm",
+      "probability_metrics": {
+        "log_loss": {
+          "mean": 1.0199048030665883,
+          "seed_sample_sd": 2.3658593348590377e-05
+        },
+        "macro_ovr_auc": {
+          "mean": 0.640122877422853,
+          "seed_sample_sd": 1.4876238474883015e-05
+        },
+        "severe_ap": {
+          "mean": 0.12948331684481956,
+          "seed_sample_sd": 6.131678479675329e-06
+        }
+      },
+      "requested_training_n": 200000,
+      "seed_sd_scores": {
+        "accuracy": 0.0,
+        "delay_f0_5": 7.848083248499603e-05,
+        "delay_precision": 6.713168341334823e-05,
+        "delay_recall": 0.00020263416198453815,
+        "macro_f1": 3.1818134103851894e-06,
+        "severe_precision": 6.897407332022013e-05,
+        "severe_recall": 0.0
+      },
+      "training_class_counts": {
+        "moderate_delay": 28344,
+        "on_time": 157639,
+        "severe_delay": 14017
+      },
+      "training_population": {
+        "balanced_class_quota": null,
+        "class_counts": {
+          "moderate_delay": 28344,
+          "on_time": 157639,
+          "severe_delay": 14017
+        },
+        "end": "2022-12-31",
+        "n": 200000,
+        "population_policy": "natural",
+        "population_sha256": "ef3a32b75cef7e64c803b30ae3f5f9a05ccfd758081c4116e9446ab9e37278fa",
+        "requested_cap": 200000,
+        "sha256": "d3f3d4f935b9cba5ff8152d079e4a045e288b712d18d05e4c051ecda17ebe9a6",
+        "start": "2022-01-01"
+      }
+    }
+  ],
+  "archives": [
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_10.zip",
+      "sha256": "4133e6e526a038cebeadb7858a5dc3711e859801ba78aacd0c51d2c0da14715e"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_11.zip",
+      "sha256": "3a4343f5a2e59d000a9e69bda1888fbc0be6ab18d48076d20b44fb15b1895499"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_12.zip",
+      "sha256": "93ef0f6ede001547b748ca3b20cabc26d7360d728fa73c32242a385a80688bd1"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_1.zip",
+      "sha256": "ca1ae860eaa54f1f5dca6764ae594359bd13bee5a98a9e1d39082733e2fffeeb"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_2.zip",
+      "sha256": "e9124a0af49f69fdf3354de28c929ed03ddf3e685b86820d08bff5230e786b8b"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_3.zip",
+      "sha256": "90ed43e200ba70e19c9817c7e08125245518fd083815b348ec0799aff0fd00c5"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_4.zip",
+      "sha256": "a6ebfb5e37929860fcb447a24b516972585bc922e459f9cb0c12b40ff1e22b60"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_5.zip",
+      "sha256": "cf67d5b1da3fbdcea72a969ff3276a9eda8db6d03089e7704be1747ed8dce054"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_6.zip",
+      "sha256": "c92a18dc11037422eab8131029e3f45c63509f1d491a0bc0d1212ab298b85265"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_7.zip",
+      "sha256": "edcdae5b306b609ea0b821389e293ae04f3ff9d99fecee623b88e111ce4e9f1a"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_8.zip",
+      "sha256": "e8903c63285608c34578805a33c66b96215d191ec3c350be4f4dc019d94c5b3e"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_9.zip",
+      "sha256": "f158ff276b75d42e4e81a95a27ac7a452bf736269fd7012d3d2736bfb8954810"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip",
+      "sha256": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip",
+      "sha256": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_3.zip",
+      "sha256": "1a61dce7c50e5c4f074ebff69a833840f4c6be4e71d4a4707be540ace9e6d58b"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_4.zip",
+      "sha256": "adf3ecf6e3763a55c2acfc1fcf1c0ee0ac5a7ca079cb16cf15be5e39b921f7b4"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_5.zip",
+      "sha256": "aec2e926b11e55f88dd0ac48b649492048b4eba0983f1a564e746546568185b4"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_6.zip",
+      "sha256": "67dc6b993ba2e7c2175a874da7a8fbf12081c23c87523c0a5cd7d2f3e50450a1"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_7.zip",
+      "sha256": "b1b73635dcb2add363bb001d95c3f951e0ce4fc32130cbc76b565a531ced2146"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_8.zip",
+      "sha256": "d374aa3ec2b844d47c675d17cf71f2ade0af07b20670f9b8a2c6c1f5fe5d57bd"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_9.zip",
+      "sha256": "4e7bc3f76857accd1d4e493f03fb5ba2c1f68e82496cf16fd61addf4d8464cfa"
+    }
+  ],
+  "execution": {
+    "cache_scope": "process-local; new pool per seed",
+    "devices": {
+      "balanced_forest": {
+        "device": "cpu",
+        "reason": "CPU-only model"
+      },
+      "catboost": {
+        "device": "cuda",
+        "reason": "Capability fit succeeded"
+      },
+      "extra_trees": {
+        "device": "cpu",
+        "reason": "CPU-only model"
+      },
+      "lightgbm": {
+        "device": "gpu",
+        "reason": "Capability fit succeeded"
+      }
+    },
+    "gpu_fit_slots": 1,
+    "memory_limit_kind": "admission reservations, not a hard RSS/VRAM cap",
+    "plan": {
+      "accelerator": "auto",
+      "admitted_cpu_budget": 8,
+      "admitted_memory_bytes": 12884901888,
+      "cpu_budget": 8,
+      "enabled": true,
+      "gpu_device": 0,
+      "lightgbm_gpu_backend": "gpu",
+      "max_workers": 8,
+      "memory_budget_bytes": 12884901888,
+      "memory_detection_available": true,
+      "parent_memory_bytes": 2147483648,
+      "threads_per_worker": 1,
+      "worker_memory_bytes": 1073741824,
+      "workers": 8
+    },
+    "seeds": [
+      {
+        "elapsed_seconds": 351.40106866299175,
+        "maximum_in_flight": 8,
+        "policy": "natural",
+        "stage": "screen",
+        "worker_cache_counter_deltas": {
+          "base_matrix_misses": 3456,
+          "base_misses": 768,
+          "evictions": 29799,
+          "extraction_atoms_hits": 34585,
+          "extraction_atoms_misses": 18407,
+          "extraction_hits": 3840,
+          "extraction_misses": 4608,
+          "prepared_misses": 768,
+          "transformed_hits": 3840,
+          "transformed_misses": 3840
+        },
+        "worker_pids": [
+          2076987,
+          2076993,
+          2076996,
+          2077006,
+          2077008,
+          2077010,
+          2077012,
+          2077014
+        ]
+      },
+      {
+        "elapsed_seconds": 303.47032737894915,
+        "maximum_in_flight": 8,
+        "policy": "class_weighted",
+        "stage": "screen",
+        "worker_cache_counter_deltas": {
+          "base_matrix_misses": 2304,
+          "base_misses": 576,
+          "evictions": 19779,
+          "extraction_atoms_hits": 27709,
+          "extraction_atoms_misses": 12035,
+          "extraction_hits": 2880,
+          "extraction_misses": 3456,
+          "prepared_misses": 576,
+          "transformed_hits": 2880,
+          "transformed_misses": 2880
+        },
+        "worker_pids": [
+          2082584,
+          2082588,
+          2082591,
+          2082601,
+          2082612,
+          2082623,
+          2082634,
+          2082645
+        ]
+      },
+      {
+        "elapsed_seconds": 306.31038363301195,
+        "maximum_in_flight": 8,
+        "policy": "class_balanced",
+        "stage": "screen",
+        "worker_cache_counter_deltas": {
+          "base_matrix_misses": 2304,
+          "base_misses": 576,
+          "evictions": 17652,
+          "extraction_atoms_hits": 29836,
+          "extraction_atoms_misses": 9908,
+          "extraction_hits": 2880,
+          "extraction_misses": 3456,
+          "prepared_misses": 576,
+          "transformed_hits": 2880,
+          "transformed_misses": 2880
+        },
+        "worker_pids": [
+          2088357,
+          2088396,
+          2088402,
+          2088425,
+          2088467,
+          2088490,
+          2088519,
+          2088555
+        ]
+      },
+      {
+        "elapsed_seconds": 31.913283110945486,
+        "maximum_in_flight": 8,
+        "policy": "natural",
+        "stage": "tune",
+        "worker_cache_counter_deltas": {
+          "base_matrix_misses": 354,
+          "base_misses": 59,
+          "evictions": 2454,
+          "extraction_atoms_hits": 633,
+          "extraction_atoms_misses": 3381,
+          "extraction_hits": 702,
+          "extraction_misses": 354,
+          "prepared_hits": 37,
+          "prepared_misses": 59,
+          "transformed_hits": 665,
+          "transformed_misses": 295
+        },
+        "worker_pids": [
+          2094974,
+          2094978,
+          2094988,
+          2094990,
+          2094995,
+          2094998,
+          2095001,
+          2095004
+        ]
+      },
+      {
+        "elapsed_seconds": 77.16348625789396,
+        "maximum_in_flight": 8,
+        "policy": "class_weighted",
+        "stage": "tune",
+        "worker_cache_counter_deltas": {
+          "base_matrix_misses": 372,
+          "base_misses": 62,
+          "evictions": 2736,
+          "extraction_atoms_hits": 810,
+          "extraction_atoms_misses": 3606,
+          "extraction_hits": 1036,
+          "extraction_misses": 372,
+          "prepared_hits": 66,
+          "prepared_misses": 62,
+          "transformed_hits": 970,
+          "transformed_misses": 310
+        },
+        "worker_pids": [
+          2095025,
+          2095029,
+          2095031,
+          2095041,
+          2095052,
+          2095063,
+          2095082,
+          2095097
+        ]
+      },
+      {
+        "elapsed_seconds": 71.29511485702824,
+        "maximum_in_flight": 8,
+        "policy": "class_balanced",
+        "stage": "tune",
+        "worker_cache_counter_deltas": {
+          "base_matrix_misses": 270,
+          "base_misses": 106,
+          "evictions": 5170,
+          "extraction_atoms_hits": 1834,
+          "extraction_atoms_misses": 5570,
+          "extraction_hits": 992,
+          "extraction_misses": 636,
+          "prepared_hits": 42,
+          "prepared_misses": 106,
+          "transformed_hits": 950,
+          "transformed_misses": 530
+        },
+        "worker_pids": [
+          2095989,
+          2095997,
+          2096024,
+          2096062,
+          2096100,
+          2096138,
+          2096190,
+          2096251
+        ]
+      }
+    ]
+  },
+  "feature_contract_sha256": "e0d813a43a7029942eff436695efe65ce0b17ccb9e9dceeb555604127117ab2d",
+  "final_populations": {
+    "balanced": {
+      "class_counts": {
+        "moderate_delay": 66666,
+        "on_time": 66666,
+        "severe_delay": 66666
+      },
+      "end": "2022-12-31",
+      "n": 199998,
+      "sha256": "37db720b835c86daa51385cdcfea580ce092092767a636cd467d6c6424eaa419",
+      "start": "2022-01-01"
+    },
+    "natural": {
+      "class_counts": {
+        "moderate_delay": 28344,
+        "on_time": 157639,
+        "severe_delay": 14017
+      },
+      "end": "2022-12-31",
+      "n": 200000,
+      "sha256": "413483d6cc25bdf3b3251e6cfbfbf032d451ebf17c79f34de5a14595c572dbd8",
+      "start": "2022-01-01"
+    }
+  },
+  "full_export_blob_bytes": 591398388,
+  "input_mode": "explicit local archives; no DVC provenance",
+  "journal_elapsed_seconds": 4940.679239,
+  "prior_temporal_comparison": {
+    "archives_equal": true,
+    "feature_contract_equal": true,
+    "prior_200k_mean_scores": {
+      "forest": {
+        "accuracy": 0.5129999999999999,
+        "delay_f0_5": 0.33854007912672274,
+        "delay_precision": 0.3012389536017149,
+        "delay_recall": 0.6708654281830538,
+        "macro_f1": 0.3735004817036925,
+        "severe_precision": 0.11660806349573524,
+        "severe_recall": 0.5237086092715232
+      },
+      "lightgbm": {
+        "accuracy": 0.5374,
+        "delay_f0_5": 0.3403116106314215,
+        "delay_precision": 0.3046858129993522,
+        "delay_recall": 0.6393294064340734,
+        "macro_f1": 0.38631328985714974,
+        "severe_precision": 0.12672623883021933,
+        "severe_recall": 0.41324503311258276
+      },
+      "xgboost": {
+        "accuracy": 0.5159,
+        "delay_f0_5": 0.335375611540396,
+        "delay_precision": 0.298413344182262,
+        "delay_recall": 0.6647032170367014,
+        "macro_f1": 0.3772844260862487,
+        "severe_precision": 0.11961206896551724,
+        "severe_recall": 0.4410596026490066
+      }
+    },
+    "source_directory": "artifacts/temporal-large-2026-12-07",
+    "validation_population_equal": true
+  },
+  "requester": "@jnmonsanto",
+  "run_state": {
+    "classifier_fits_started": 2352,
+    "completed_task_records": 2413,
+    "computed_tasks": 2413,
+    "recorded_at": "2026-12-07T23:43:07.740126+00:00",
+    "reused_tasks": 12,
+    "run_identity": "603bd0653fd4f945e0b99d30ddbb51459070c792638f67d03ccff37e9da0e920",
+    "status": "complete",
+    "task_attempts_started": 2413
+  },
+  "search_counts": {
+    "cancelled": 181286,
+    "diverted": 15826,
+    "eligible_training_rows": 6532003,
+    "invalid_arr_delay": 1,
+    "invalid_predictor": 9,
+    "raw": 11843885,
+    "withheld_validation_rows": 5114760
+  },
+  "search_timings": [
+    {
+      "candidates": 192,
+      "elapsed_seconds": 351.40215752401855,
+      "fit_attempts": 768,
+      "policy": "natural",
+      "stage": "screen"
+    },
+    {
+      "candidates": 144,
+      "elapsed_seconds": 303.4709555800073,
+      "fit_attempts": 576,
+      "policy": "class_weighted",
+      "stage": "screen"
+    },
+    {
+      "candidates": 144,
+      "elapsed_seconds": 306.3110123950755,
+      "fit_attempts": 576,
+      "policy": "class_balanced",
+      "stage": "screen"
+    },
+    {
+      "candidates": 24,
+      "elapsed_seconds": 31.913716749986634,
+      "fit_attempts": 96,
+      "policy": "natural",
+      "stage": "tune"
+    },
+    {
+      "candidates": 32,
+      "elapsed_seconds": 77.16389624797739,
+      "fit_attempts": 128,
+      "policy": "class_weighted",
+      "stage": "tune"
+    },
+    {
+      "candidates": 40,
+      "elapsed_seconds": 71.29561952210497,
+      "fit_attempts": 148,
+      "policy": "class_balanced",
+      "stage": "tune"
+    }
+  ],
+  "search_windows": [
+    {
+      "balanced": {
+        "class_counts": {
+          "moderate_delay": 3333,
+          "on_time": 3333,
+          "severe_delay": 3333
+        },
+        "end": "2022-04-15",
+        "n": 9999,
+        "sha256": "c31aa7c1ac8bef3b508641b1e8e66de7521a185364e3295e0e327199bd3cd85c",
+        "start": "2022-01-01"
+      },
+      "balanced_class_quota": 3333,
+      "holdout": {
+        "class_counts": {
+          "moderate_delay": 609,
+          "on_time": 4118,
+          "severe_delay": 273
+        },
+        "end": "2022-04-30",
+        "n": 5000,
+        "sha256": "531365aa8bd5144712f4c305341dcd56709181d4cca26e432338306368d84763",
+        "start": "2022-04-16"
+      },
+      "natural": {
+        "class_counts": {
+          "moderate_delay": 1409,
+          "on_time": 7870,
+          "severe_delay": 721
+        },
+        "end": "2022-04-15",
+        "n": 10000,
+        "sha256": "c4fed4f82c9d78194921d5f9f35502cb5326132e42a2afec45a2a9aa588ada47",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "balanced": {
+        "class_counts": {
+          "moderate_delay": 3333,
+          "on_time": 3333,
+          "severe_delay": 3333
+        },
+        "end": "2022-07-15",
+        "n": 9999,
+        "sha256": "8a755aaf725abbc53b9f1ed20b38662bd883048a208cfe3218e6ecb967fdbc18",
+        "start": "2022-01-01"
+      },
+      "balanced_class_quota": 3333,
+      "holdout": {
+        "class_counts": {
+          "moderate_delay": 806,
+          "on_time": 3675,
+          "severe_delay": 519
+        },
+        "end": "2022-07-31",
+        "n": 5000,
+        "sha256": "fd42459bb39362593091db736ddc1d6d242b8a4e6e6b11a8f3bd13e70c7cf4d7",
+        "start": "2022-07-16"
+      },
+      "natural": {
+        "class_counts": {
+          "moderate_delay": 1436,
+          "on_time": 7851,
+          "severe_delay": 713
+        },
+        "end": "2022-07-15",
+        "n": 10000,
+        "sha256": "9e304e43caee96b76558f44909fcc36d0434b8091ca8646dc798f68729a109d2",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "balanced": {
+        "class_counts": {
+          "moderate_delay": 3333,
+          "on_time": 3333,
+          "severe_delay": 3333
+        },
+        "end": "2022-10-15",
+        "n": 9999,
+        "sha256": "5ff772291bb88e65482b5a8a0eaaea5f5f48cf0aa67d5a0adfc8b979cbdec612",
+        "start": "2022-01-01"
+      },
+      "balanced_class_quota": 3333,
+      "holdout": {
+        "class_counts": {
+          "moderate_delay": 547,
+          "on_time": 4255,
+          "severe_delay": 198
+        },
+        "end": "2022-10-31",
+        "n": 5000,
+        "sha256": "5f8de958ad41ff5b980aff22333a450579ce50ef6aa88ed81249bd2d4f5c687f",
+        "start": "2022-10-16"
+      },
+      "natural": {
+        "class_counts": {
+          "moderate_delay": 1373,
+          "on_time": 7912,
+          "severe_delay": 715
+        },
+        "end": "2022-10-15",
+        "n": 10000,
+        "sha256": "68aedb6a822ac12404061323e4bfb0d1196f593250bdb9727458f735a4aa9580",
+        "start": "2022-01-01"
+      }
+    },
+    {
+      "balanced": {
+        "class_counts": {
+          "moderate_delay": 3333,
+          "on_time": 3333,
+          "severe_delay": 3333
+        },
+        "end": "2022-12-15",
+        "n": 9999,
+        "sha256": "ba7389b66aca17621e8af923ff5a2effc552cc11ab78d4fb7212431dca835038",
+        "start": "2022-01-01"
+      },
+      "balanced_class_quota": 3333,
+      "holdout": {
+        "class_counts": {
+          "moderate_delay": 1010,
+          "on_time": 3235,
+          "severe_delay": 755
+        },
+        "end": "2022-12-31",
+        "n": 5000,
+        "sha256": "355013da349b692ce85d7c781b3dfcc82b47242100c808400cdb95f1aba984a8",
+        "start": "2022-12-16"
+      },
+      "natural": {
+        "class_counts": {
+          "moderate_delay": 1404,
+          "on_time": 7951,
+          "severe_delay": 645
+        },
+        "end": "2022-12-15",
+        "n": 10000,
+        "sha256": "bf6cf6528b59c78760538a6ed089e39727c4a142a484f6e0b21ef236e8d9f438",
+        "start": "2022-01-01"
+      }
+    }
+  ],
+  "selected_members": {
+    "balanced_forest": {
+      "blob_bytes": 77266349,
+      "configuration": {
+        "active_profile": "derived_ablation",
+        "classes": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "experiment": {
+          "classifier_seed": 46,
+          "clock_encoding": "per_feature",
+          "date_encoding": "per_feature",
+          "derived_features": [
+            "carrier",
+            "cyclic_arrival_hour",
+            "cyclic_arrival_minute",
+            "cyclic_departure_time",
+            "destination",
+            "distance",
+            "numeric_day_of_month",
+            "numeric_day_of_week",
+            "numeric_month",
+            "origin",
+            "scheduled_duration"
+          ],
+          "diagnostics": "compact",
+          "encoding_recipe": {
+            "arrival": "cyclic",
+            "calendar": "numeric",
+            "departure": "time_of_day"
+          },
+          "final_refit_seed": 46,
+          "imbalance_policy": "natural",
+          "intrinsic_balancing": "Per-tree balanced sampling with sampling_strategy='all', replacement=True, and bootstrap=False; each tree receives internally resampled classes.",
+          "max_dense_bytes": 268435456,
+          "model": {
+            "name": "balanced_forest",
+            "parameters": {
+              "bootstrap": false,
+              "max_depth": 12,
+              "max_features": "sqrt",
+              "min_samples_leaf": 2,
+              "n_estimators": 100,
+              "n_jobs": 1,
+              "random_state": 42,
+              "replacement": true,
+              "sampling_strategy": "all"
+            },
+            "search": {
+              "enabled": false,
+              "param_grid": {}
+            }
+          },
+          "name": "balanced_forest/compact/e11b6d62df1efee1f884a2f30c69c75897778e12799075866a651d12307e694a",
+          "numeric_scaling": "robust",
+          "representation": {
+            "kind": "none",
+            "scope": "numeric"
+          },
+          "search_protocol": "compact"
+        },
+        "extra_fields": "ignore",
+        "fields": {
+          "ARR_DELAY": {
+            "aliases": [
+              "ArrDelay"
+            ],
+            "availability": "after_arrival",
+            "reason": "Target supervision only; never a predictor.",
+            "type": "number"
+          },
+          "CANCELLED": {
+            "aliases": [
+              "Cancelled"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "CRS_ARR_TIME": {
+            "aliases": [
+              "CRSArrTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled destination-local clock; not an actual arrival outcome.",
+            "type": "hhmm"
+          },
+          "CRS_DEP_TIME": {
+            "aliases": [
+              "CRSDepTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled local departure clock, not actual departure.",
+            "type": "hhmm"
+          },
+          "CRS_ELAPSED_TIME": {
+            "aliases": [
+              "CRSElapsedTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 1e-06,
+            "reason": "Scheduled duration in minutes, avoiding subtraction of local airport clocks.",
+            "type": "number"
+          },
+          "DEST": {
+            "aliases": [
+              "Dest"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled destination, known before departure.",
+            "type": "string"
+          },
+          "DISTANCE": {
+            "aliases": [
+              "Distance"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 0,
+            "reason": "Route distance in miles, independent of actual operations.",
+            "type": "number"
+          },
+          "DIVERTED": {
+            "aliases": [
+              "Diverted"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "FLIGHTS": {
+            "aliases": [
+              "Flights"
+            ],
+            "availability": "audit_only",
+            "minimum": 0,
+            "reason": "BTS number-of-flights measure; not aircraft lifetime utilization. Profile after acquisition.",
+            "type": "number"
+          },
+          "FL_DATE": {
+            "aliases": [
+              "FlightDate"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Published flight date; calendar derivations use this source.",
+            "type": "date"
+          },
+          "OP_UNIQUE_CARRIER": {
+            "aliases": [
+              "Reporting_Airline"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z0-9()]+",
+            "reason": "Scheduled reporting/operating carrier; verify evaluator identity semantics.",
+            "type": "string"
+          },
+          "ORIGIN": {
+            "aliases": [
+              "Origin"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled origin, also a required monitoring group.",
+            "type": "string"
+          },
+          "TAIL_NUM": {
+            "aliases": [
+              "Tail_Number"
+            ],
+            "availability": "unverified_as_of_scheduled_departure",
+            "reason": "Reported actual aircraft may reflect a late swap. Retained for audit; not permitted in model profiles.",
+            "type": "string"
+          }
+        },
+        "max_batch_size": 1000,
+        "max_request_bytes": 2000000,
+        "profiles": {
+          "categorical_robust": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "arrival_hour",
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "arrival_minute",
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "cyclical": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "cyclical_with_arrival": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "arrival_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "derived_ablation": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "hour",
+              "name": "cyclic_arrival_hour",
+              "offset": 0,
+              "period": 24,
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minute",
+              "name": "cyclic_arrival_minute",
+              "offset": 0,
+              "period": 60,
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "cyclic_departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "day",
+              "name": "numeric_day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "weekday",
+              "name": "numeric_day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "month",
+              "name": "numeric_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            }
+          ],
+          "numeric": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "textual": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month_name",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday_name",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ]
+        },
+        "splits": {
+          "test": {
+            "end": "2024-01-01",
+            "start": "2023-10-01"
+          },
+          "train": {
+            "end": "2023-01-01",
+            "start": "2022-01-01"
+          },
+          "validation": {
+            "end": "2023-10-01",
+            "start": "2023-01-01"
+          }
+        },
+        "time_conventions": {
+          "clock": "JSON number, integral HHMM; 0000\u20132359 only; 2400 quarantined pending source/evaluator rollover clarification",
+          "cyclic": "sin/cos(2*pi*(value-offset)/period); day-of-month uses actual month length",
+          "date": "YYYY-MM-DD",
+          "timezone": "airport-local scheduled clocks; no UTC timestamp without timezone/DST/rollover metadata",
+          "weekday": "ISO Monday=1, Sunday=7"
+        },
+        "version": 1
+      },
+      "false_severe_alerts": 2570,
+      "missed_severe": 393,
+      "parameters": {
+        "bootstrap": false,
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 2,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "random_state": 42,
+        "replacement": true,
+        "sampling_strategy": "all"
+      },
+      "scores": {
+        "accuracy": 0.5224,
+        "delay_f0_5": 0.3396795913628976,
+        "delay_precision": 0.302773178807947,
+        "delay_recall": 0.6628908019936566,
+        "macro_f1": 0.38012183304961716,
+        "severe_precision": 0.12346521145975443,
+        "severe_recall": 0.4794701986754967
+      },
+      "seed": 46,
+      "severe_alerts": 2932,
+      "sha256": "d23be3ffbe611a95457c2ce5017cf136af0e77ab0f840051944cfbc63de98383",
+      "training_class_counts": {
+        "moderate_delay": 28344,
+        "on_time": 157639,
+        "severe_delay": 14017
+      },
+      "training_n": 200000,
+      "validation_metrics": {
+        "class_order": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "classification_report": {
+          "accuracy": 0.5224,
+          "macro avg": {
+            "f1-score": 0.38012183304961716,
+            "precision": 0.40334289298400483,
+            "recall": 0.4496040142869106,
+            "support": 10000.0
+          },
+          "moderate_delay": {
+            "f1-score": 0.2613365155131265,
+            "precision": 0.2305263157894737,
+            "recall": 0.30165289256198347,
+            "support": 1452.0
+          },
+          "on_time": {
+            "f1-score": 0.6826633747396035,
+            "precision": 0.8560371517027864,
+            "recall": 0.5676889516232516,
+            "support": 7793.0
+          },
+          "severe_delay": {
+            "f1-score": 0.1963656088961215,
+            "precision": 0.12346521145975443,
+            "recall": 0.4794701986754967,
+            "support": 755.0
+          },
+          "weighted avg": {
+            "f1-score": 0.584771233458736,
+            "precision": 0.7099037968398244,
+            "recall": 0.5224,
+            "support": 10000.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            4424,
+            1320,
+            2049
+          ],
+          [
+            493,
+            438,
+            521
+          ],
+          [
+            251,
+            142,
+            362
+          ]
+        ],
+        "log_loss": 1.0518587923170992,
+        "macro_ovr_auc": 0.6471805428343819,
+        "probability_metrics_status": "evaluated",
+        "severe_ap": 0.12960565179254432,
+        "support": {
+          "moderate_delay": 1452,
+          "on_time": 7793,
+          "severe_delay": 755
+        }
+      }
+    },
+    "catboost": {
+      "blob_bytes": 297997,
+      "configuration": {
+        "active_profile": "derived_ablation",
+        "classes": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "experiment": {
+          "classifier_seed": 44,
+          "clock_encoding": "per_feature",
+          "date_encoding": "per_feature",
+          "derived_features": [
+            "carrier",
+            "categorical_day_of_month",
+            "categorical_day_of_week",
+            "categorical_month",
+            "destination",
+            "distance",
+            "numeric_arrival_hour",
+            "numeric_arrival_minute",
+            "numeric_departure_hour",
+            "numeric_departure_minute",
+            "origin",
+            "scheduled_duration"
+          ],
+          "diagnostics": "compact",
+          "encoding_recipe": {
+            "arrival": "numeric",
+            "calendar": "categorical",
+            "departure": "numeric"
+          },
+          "final_refit_seed": 44,
+          "imbalance_policy": "class_balanced",
+          "input_backend": "native_categorical",
+          "max_dense_bytes": 268435456,
+          "model": {
+            "name": "catboost",
+            "parameters": {
+              "allow_writing_files": false,
+              "depth": 6,
+              "iterations": 100,
+              "l2_leaf_reg": 7.0,
+              "learning_rate": 0.1,
+              "loss_function": "MultiClass",
+              "random_seed": 42,
+              "save_snapshot": false,
+              "task_type": "CPU",
+              "thread_count": 1,
+              "verbose": false
+            },
+            "search": {
+              "enabled": false,
+              "param_grid": {}
+            }
+          },
+          "name": "catboost/compact/d48e0555af7c18e42e1cb9af9dacae769f14fd2054bbbbe0e854cd7f40294dc3",
+          "numeric_scaling": "robust",
+          "representation": {
+            "kind": "none",
+            "scope": "numeric"
+          },
+          "search_protocol": "compact"
+        },
+        "extra_fields": "ignore",
+        "fields": {
+          "ARR_DELAY": {
+            "aliases": [
+              "ArrDelay"
+            ],
+            "availability": "after_arrival",
+            "reason": "Target supervision only; never a predictor.",
+            "type": "number"
+          },
+          "CANCELLED": {
+            "aliases": [
+              "Cancelled"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "CRS_ARR_TIME": {
+            "aliases": [
+              "CRSArrTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled destination-local clock; not an actual arrival outcome.",
+            "type": "hhmm"
+          },
+          "CRS_DEP_TIME": {
+            "aliases": [
+              "CRSDepTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled local departure clock, not actual departure.",
+            "type": "hhmm"
+          },
+          "CRS_ELAPSED_TIME": {
+            "aliases": [
+              "CRSElapsedTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 1e-06,
+            "reason": "Scheduled duration in minutes, avoiding subtraction of local airport clocks.",
+            "type": "number"
+          },
+          "DEST": {
+            "aliases": [
+              "Dest"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled destination, known before departure.",
+            "type": "string"
+          },
+          "DISTANCE": {
+            "aliases": [
+              "Distance"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 0,
+            "reason": "Route distance in miles, independent of actual operations.",
+            "type": "number"
+          },
+          "DIVERTED": {
+            "aliases": [
+              "Diverted"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "FLIGHTS": {
+            "aliases": [
+              "Flights"
+            ],
+            "availability": "audit_only",
+            "minimum": 0,
+            "reason": "BTS number-of-flights measure; not aircraft lifetime utilization. Profile after acquisition.",
+            "type": "number"
+          },
+          "FL_DATE": {
+            "aliases": [
+              "FlightDate"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Published flight date; calendar derivations use this source.",
+            "type": "date"
+          },
+          "OP_UNIQUE_CARRIER": {
+            "aliases": [
+              "Reporting_Airline"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z0-9()]+",
+            "reason": "Scheduled reporting/operating carrier; verify evaluator identity semantics.",
+            "type": "string"
+          },
+          "ORIGIN": {
+            "aliases": [
+              "Origin"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled origin, also a required monitoring group.",
+            "type": "string"
+          },
+          "TAIL_NUM": {
+            "aliases": [
+              "Tail_Number"
+            ],
+            "availability": "unverified_as_of_scheduled_departure",
+            "reason": "Reported actual aircraft may reflect a late swap. Retained for audit; not permitted in model profiles.",
+            "type": "string"
+          }
+        },
+        "max_batch_size": 1000,
+        "max_request_bytes": 2000000,
+        "profiles": {
+          "categorical_robust": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "arrival_hour",
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "arrival_minute",
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "cyclical": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "cyclical_with_arrival": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "arrival_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "derived_ablation": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "categorical_day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday",
+              "name": "categorical_day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month",
+              "name": "categorical_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "numeric_arrival_hour",
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "numeric_arrival_minute",
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "numeric_departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "numeric_departure_minute",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            }
+          ],
+          "numeric": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "textual": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month_name",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday_name",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ]
+        },
+        "splits": {
+          "test": {
+            "end": "2024-01-01",
+            "start": "2023-10-01"
+          },
+          "train": {
+            "end": "2023-01-01",
+            "start": "2022-01-01"
+          },
+          "validation": {
+            "end": "2023-10-01",
+            "start": "2023-01-01"
+          }
+        },
+        "time_conventions": {
+          "clock": "JSON number, integral HHMM; 0000\u20132359 only; 2400 quarantined pending source/evaluator rollover clarification",
+          "cyclic": "sin/cos(2*pi*(value-offset)/period); day-of-month uses actual month length",
+          "date": "YYYY-MM-DD",
+          "timezone": "airport-local scheduled clocks; no UTC timestamp without timezone/DST/rollover metadata",
+          "weekday": "ISO Monday=1, Sunday=7"
+        },
+        "version": 1
+      },
+      "false_severe_alerts": 2449,
+      "missed_severe": 406,
+      "parameters": {
+        "allow_writing_files": false,
+        "depth": 6,
+        "iterations": 100,
+        "l2_leaf_reg": 7.0,
+        "learning_rate": 0.1,
+        "loss_function": "MultiClass",
+        "random_seed": 42,
+        "save_snapshot": false,
+        "task_type": "CPU",
+        "thread_count": 1,
+        "verbose": false
+      },
+      "scores": {
+        "accuracy": 0.5251,
+        "delay_f0_5": 0.3389711722655703,
+        "delay_precision": 0.30235465722025423,
+        "delay_recall": 0.657453556864522,
+        "macro_f1": 0.38177099553157023,
+        "severe_precision": 0.12473195139385275,
+        "severe_recall": 0.46225165562913906
+      },
+      "seed": 44,
+      "severe_alerts": 2798,
+      "sha256": "0fd84e119a1b14d50f7e552337ff06e985780268867aa8c146a852d496bf2c4a",
+      "training_class_counts": {
+        "moderate_delay": 66666,
+        "on_time": 66666,
+        "severe_delay": 66666
+      },
+      "training_n": 199998,
+      "validation_metrics": {
+        "class_order": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "classification_report": {
+          "accuracy": 0.5251,
+          "macro avg": {
+            "f1-score": 0.38177099553157023,
+            "precision": 0.4025870321033182,
+            "recall": 0.4491245417665321,
+            "support": 10000.0
+          },
+          "moderate_delay": {
+            "f1-score": 0.26469736461048365,
+            "precision": 0.2283858070964518,
+            "recall": 0.31473829201101927,
+            "support": 1452.0
+          },
+          "on_time": {
+            "f1-score": 0.684161920886563,
+            "precision": 0.8546433378196501,
+            "recall": 0.570383677659438,
+            "support": 7793.0
+          },
+          "severe_delay": {
+            "f1-score": 0.19645370109766394,
+            "precision": 0.12473195139385275,
+            "recall": 0.46225165562913906,
+            "support": 755.0
+          },
+          "weighted avg": {
+            "f1-score": 0.5864336967212145,
+            "precision": 0.708602434683494,
+            "recall": 0.5251,
+            "support": 10000.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            4445,
+            1388,
+            1960
+          ],
+          [
+            506,
+            457,
+            489
+          ],
+          [
+            250,
+            156,
+            349
+          ]
+        ],
+        "log_loss": 1.0313120279615673,
+        "macro_ovr_auc": 0.6465972233155725,
+        "probability_metrics_status": "evaluated",
+        "severe_ap": 0.12875916180388824,
+        "support": {
+          "moderate_delay": 1452,
+          "on_time": 7793,
+          "severe_delay": 755
+        }
+      }
+    },
+    "extra_trees": {
+      "blob_bytes": 39848161,
+      "configuration": {
+        "active_profile": "derived_ablation",
+        "classes": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "experiment": {
+          "classifier_seed": 45,
+          "clock_encoding": "per_feature",
+          "date_encoding": "per_feature",
+          "derived_features": [
+            "carrier",
+            "cyclic_arrival_hour",
+            "cyclic_arrival_minute",
+            "cyclic_day_of_month",
+            "cyclic_day_of_week",
+            "cyclic_month",
+            "destination",
+            "distance",
+            "numeric_departure_hour",
+            "numeric_departure_minute",
+            "origin",
+            "scheduled_duration"
+          ],
+          "diagnostics": "compact",
+          "encoding_recipe": {
+            "arrival": "cyclic",
+            "calendar": "cyclic",
+            "departure": "numeric"
+          },
+          "final_refit_seed": 45,
+          "imbalance_policy": "class_weighted",
+          "max_dense_bytes": 268435456,
+          "model": {
+            "name": "extra_trees",
+            "parameters": {
+              "max_depth": 14,
+              "max_features": 0.5,
+              "min_samples_leaf": 5,
+              "n_estimators": 100,
+              "n_jobs": 1,
+              "random_state": 42
+            },
+            "search": {
+              "enabled": false,
+              "param_grid": {}
+            }
+          },
+          "name": "extra_trees/compact/99c587740bd4eace985c05271fa740401d24a65426e03b45ca473c3473df1a0a",
+          "numeric_scaling": "robust",
+          "representation": {
+            "kind": "none",
+            "scope": "numeric"
+          },
+          "search_protocol": "compact"
+        },
+        "extra_fields": "ignore",
+        "fields": {
+          "ARR_DELAY": {
+            "aliases": [
+              "ArrDelay"
+            ],
+            "availability": "after_arrival",
+            "reason": "Target supervision only; never a predictor.",
+            "type": "number"
+          },
+          "CANCELLED": {
+            "aliases": [
+              "Cancelled"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "CRS_ARR_TIME": {
+            "aliases": [
+              "CRSArrTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled destination-local clock; not an actual arrival outcome.",
+            "type": "hhmm"
+          },
+          "CRS_DEP_TIME": {
+            "aliases": [
+              "CRSDepTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled local departure clock, not actual departure.",
+            "type": "hhmm"
+          },
+          "CRS_ELAPSED_TIME": {
+            "aliases": [
+              "CRSElapsedTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 1e-06,
+            "reason": "Scheduled duration in minutes, avoiding subtraction of local airport clocks.",
+            "type": "number"
+          },
+          "DEST": {
+            "aliases": [
+              "Dest"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled destination, known before departure.",
+            "type": "string"
+          },
+          "DISTANCE": {
+            "aliases": [
+              "Distance"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 0,
+            "reason": "Route distance in miles, independent of actual operations.",
+            "type": "number"
+          },
+          "DIVERTED": {
+            "aliases": [
+              "Diverted"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "FLIGHTS": {
+            "aliases": [
+              "Flights"
+            ],
+            "availability": "audit_only",
+            "minimum": 0,
+            "reason": "BTS number-of-flights measure; not aircraft lifetime utilization. Profile after acquisition.",
+            "type": "number"
+          },
+          "FL_DATE": {
+            "aliases": [
+              "FlightDate"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Published flight date; calendar derivations use this source.",
+            "type": "date"
+          },
+          "OP_UNIQUE_CARRIER": {
+            "aliases": [
+              "Reporting_Airline"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z0-9()]+",
+            "reason": "Scheduled reporting/operating carrier; verify evaluator identity semantics.",
+            "type": "string"
+          },
+          "ORIGIN": {
+            "aliases": [
+              "Origin"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled origin, also a required monitoring group.",
+            "type": "string"
+          },
+          "TAIL_NUM": {
+            "aliases": [
+              "Tail_Number"
+            ],
+            "availability": "unverified_as_of_scheduled_departure",
+            "reason": "Reported actual aircraft may reflect a late swap. Retained for audit; not permitted in model profiles.",
+            "type": "string"
+          }
+        },
+        "max_batch_size": 1000,
+        "max_request_bytes": 2000000,
+        "profiles": {
+          "categorical_robust": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "arrival_hour",
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "arrival_minute",
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "cyclical": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "cyclical_with_arrival": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "arrival_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "derived_ablation": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "hour",
+              "name": "cyclic_arrival_hour",
+              "offset": 0,
+              "period": 24,
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minute",
+              "name": "cyclic_arrival_minute",
+              "offset": 0,
+              "period": 60,
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "cyclic_day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "cyclic_day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "cyclic_month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "numeric_departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "numeric_departure_minute",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            }
+          ],
+          "numeric": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "textual": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month_name",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday_name",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ]
+        },
+        "splits": {
+          "test": {
+            "end": "2024-01-01",
+            "start": "2023-10-01"
+          },
+          "train": {
+            "end": "2023-01-01",
+            "start": "2022-01-01"
+          },
+          "validation": {
+            "end": "2023-10-01",
+            "start": "2023-01-01"
+          }
+        },
+        "time_conventions": {
+          "clock": "JSON number, integral HHMM; 0000\u20132359 only; 2400 quarantined pending source/evaluator rollover clarification",
+          "cyclic": "sin/cos(2*pi*(value-offset)/period); day-of-month uses actual month length",
+          "date": "YYYY-MM-DD",
+          "timezone": "airport-local scheduled clocks; no UTC timestamp without timezone/DST/rollover metadata",
+          "weekday": "ISO Monday=1, Sunday=7"
+        },
+        "version": 1
+      },
+      "false_severe_alerts": 2420,
+      "missed_severe": 413,
+      "parameters": {
+        "max_depth": 14,
+        "max_features": 0.5,
+        "min_samples_leaf": 5,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "random_state": 42
+      },
+      "scores": {
+        "accuracy": 0.5425,
+        "delay_f0_5": 0.34159806772810175,
+        "delay_precision": 0.3066371681415929,
+        "delay_recall": 0.628001812415043,
+        "macro_f1": 0.38689502022851036,
+        "severe_precision": 0.12382331643736423,
+        "severe_recall": 0.45298013245033114
+      },
+      "seed": 45,
+      "severe_alerts": 2762,
+      "sha256": "a3eba2c29b6a741227b310350e2fa45879ef3cdeebcc816db5d03bd88c9fab07",
+      "training_class_counts": {
+        "moderate_delay": 28344,
+        "on_time": 157639,
+        "severe_delay": 14017
+      },
+      "training_n": 200000,
+      "validation_metrics": {
+        "class_order": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "classification_report": {
+          "accuracy": 0.5425,
+          "macro avg": {
+            "f1-score": 0.38689502022851036,
+            "precision": 0.4050629869580194,
+            "recall": 0.44761179030170956,
+            "support": 10000.0
+          },
+          "moderate_delay": {
+            "f1-score": 0.2641744548286604,
+            "precision": 0.24118316268486917,
+            "recall": 0.29201101928374656,
+            "support": 1452.0
+          },
+          "on_time": {
+            "f1-score": 0.7020266706848489,
+            "precision": 0.8501824817518249,
+            "recall": 0.5978442191710509,
+            "support": 7793.0
+          },
+          "severe_delay": {
+            "f1-score": 0.19448393517202162,
+            "precision": 0.12382331643736423,
+            "recall": 0.45298013245033114,
+            "support": 755.0
+          },
+          "weighted avg": {
+            "f1-score": 0.6001310524113119,
+            "precision": 0.7069156636420612,
+            "recall": 0.5425,
+            "support": 10000.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            4659,
+            1200,
+            1934
+          ],
+          [
+            542,
+            424,
+            486
+          ],
+          [
+            279,
+            134,
+            342
+          ]
+        ],
+        "log_loss": 1.0105556631475214,
+        "macro_ovr_auc": 0.6423829885631246,
+        "probability_metrics_status": "evaluated",
+        "severe_ap": 0.13015105025122115,
+        "support": {
+          "moderate_delay": 1452,
+          "on_time": 7793,
+          "severe_delay": 755
+        }
+      }
+    },
+    "lightgbm": {
+      "blob_bytes": 1111390,
+      "configuration": {
+        "active_profile": "derived_ablation",
+        "classes": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "experiment": {
+          "classifier_seed": 42,
+          "clock_encoding": "per_feature",
+          "date_encoding": "per_feature",
+          "derived_features": [
+            "carrier",
+            "cyclic_arrival_hour",
+            "cyclic_arrival_minute",
+            "destination",
+            "distance",
+            "numeric_day_of_month",
+            "numeric_day_of_week",
+            "numeric_departure_hour",
+            "numeric_departure_minute",
+            "numeric_month",
+            "origin",
+            "scheduled_duration"
+          ],
+          "diagnostics": "compact",
+          "encoding_recipe": {
+            "arrival": "cyclic",
+            "calendar": "numeric",
+            "departure": "numeric"
+          },
+          "final_refit_seed": 42,
+          "imbalance_policy": "class_weighted",
+          "max_dense_bytes": 268435456,
+          "model": {
+            "name": "lightgbm",
+            "parameters": {
+              "device_type": "cpu",
+              "learning_rate": 0.1,
+              "max_depth": -1,
+              "min_child_weight": 1.0,
+              "n_estimators": 100,
+              "n_jobs": 1,
+              "num_leaves": 31
+            },
+            "search": {
+              "enabled": false,
+              "param_grid": {}
+            }
+          },
+          "name": "lightgbm/compact/c5c78fc110644b1f81f3f4f5d65498d177c829309a86c6a53ba86623167d1c6d",
+          "numeric_scaling": "robust",
+          "representation": {
+            "kind": "none",
+            "scope": "numeric"
+          },
+          "search_protocol": "compact"
+        },
+        "extra_fields": "ignore",
+        "fields": {
+          "ARR_DELAY": {
+            "aliases": [
+              "ArrDelay"
+            ],
+            "availability": "after_arrival",
+            "reason": "Target supervision only; never a predictor.",
+            "type": "number"
+          },
+          "CANCELLED": {
+            "aliases": [
+              "Cancelled"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "CRS_ARR_TIME": {
+            "aliases": [
+              "CRSArrTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled destination-local clock; not an actual arrival outcome.",
+            "type": "hhmm"
+          },
+          "CRS_DEP_TIME": {
+            "aliases": [
+              "CRSDepTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Scheduled local departure clock, not actual departure.",
+            "type": "hhmm"
+          },
+          "CRS_ELAPSED_TIME": {
+            "aliases": [
+              "CRSElapsedTime"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 1e-06,
+            "reason": "Scheduled duration in minutes, avoiding subtraction of local airport clocks.",
+            "type": "number"
+          },
+          "DEST": {
+            "aliases": [
+              "Dest"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled destination, known before departure.",
+            "type": "string"
+          },
+          "DISTANCE": {
+            "aliases": [
+              "Distance"
+            ],
+            "availability": "before_scheduled_departure",
+            "minimum": 0,
+            "reason": "Route distance in miles, independent of actual operations.",
+            "type": "number"
+          },
+          "DIVERTED": {
+            "aliases": [
+              "Diverted"
+            ],
+            "availability": "outcome",
+            "maximum": 1,
+            "minimum": 0,
+            "reason": "Eligibility only, never a predictor.",
+            "type": "number"
+          },
+          "FLIGHTS": {
+            "aliases": [
+              "Flights"
+            ],
+            "availability": "audit_only",
+            "minimum": 0,
+            "reason": "BTS number-of-flights measure; not aircraft lifetime utilization. Profile after acquisition.",
+            "type": "number"
+          },
+          "FL_DATE": {
+            "aliases": [
+              "FlightDate"
+            ],
+            "availability": "before_scheduled_departure",
+            "reason": "Published flight date; calendar derivations use this source.",
+            "type": "date"
+          },
+          "OP_UNIQUE_CARRIER": {
+            "aliases": [
+              "Reporting_Airline"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z0-9()]+",
+            "reason": "Scheduled reporting/operating carrier; verify evaluator identity semantics.",
+            "type": "string"
+          },
+          "ORIGIN": {
+            "aliases": [
+              "Origin"
+            ],
+            "availability": "before_scheduled_departure",
+            "pattern": "[A-Z]{3}",
+            "reason": "Scheduled origin, also a required monitoring group.",
+            "type": "string"
+          },
+          "TAIL_NUM": {
+            "aliases": [
+              "Tail_Number"
+            ],
+            "availability": "unverified_as_of_scheduled_departure",
+            "reason": "Reported actual aircraft may reflect a late swap. Retained for audit; not permitted in model profiles.",
+            "type": "string"
+          }
+        },
+        "max_batch_size": 1000,
+        "max_request_bytes": 2000000,
+        "profiles": {
+          "categorical_robust": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "arrival_hour",
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "arrival_minute",
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "cyclical": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "cyclical_with_arrival": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "month",
+              "name": "month",
+              "offset": 1,
+              "period": 12,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "day",
+              "name": "day_of_month",
+              "offset": 1,
+              "period": "days_in_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "offset": 1,
+              "period": 7,
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "departure_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minutes_since_midnight",
+              "name": "arrival_time",
+              "offset": 0,
+              "period": 1440,
+              "source": "CRS_ARR_TIME"
+            }
+          ],
+          "derived_ablation": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "hour",
+              "name": "cyclic_arrival_hour",
+              "offset": 0,
+              "period": 24,
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "cyclic",
+              "extract": "minute",
+              "name": "cyclic_arrival_minute",
+              "offset": 0,
+              "period": 60,
+              "source": "CRS_ARR_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "day",
+              "name": "numeric_day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "weekday",
+              "name": "numeric_day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "numeric_departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "numeric_departure_minute",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "month",
+              "name": "numeric_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            }
+          ],
+          "numeric": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "month",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "weekday",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ],
+          "textual": [
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "carrier",
+              "source": "OP_UNIQUE_CARRIER"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "origin",
+              "source": "ORIGIN"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "identity",
+              "name": "destination",
+              "source": "DEST"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "scheduled_duration",
+              "source": "CRS_ELAPSED_TIME"
+            },
+            {
+              "encoding": "numeric",
+              "extract": "identity",
+              "name": "distance",
+              "source": "DISTANCE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "year",
+              "name": "year",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "month_name",
+              "name": "month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "day",
+              "name": "day_of_month",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "weekday_name",
+              "name": "day_of_week",
+              "source": "FL_DATE"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "hour",
+              "name": "departure_hour",
+              "source": "CRS_DEP_TIME"
+            },
+            {
+              "encoding": "categorical",
+              "extract": "minute",
+              "name": "departure_minute",
+              "source": "CRS_DEP_TIME"
+            }
+          ]
+        },
+        "splits": {
+          "test": {
+            "end": "2024-01-01",
+            "start": "2023-10-01"
+          },
+          "train": {
+            "end": "2023-01-01",
+            "start": "2022-01-01"
+          },
+          "validation": {
+            "end": "2023-10-01",
+            "start": "2023-01-01"
+          }
+        },
+        "time_conventions": {
+          "clock": "JSON number, integral HHMM; 0000\u20132359 only; 2400 quarantined pending source/evaluator rollover clarification",
+          "cyclic": "sin/cos(2*pi*(value-offset)/period); day-of-month uses actual month length",
+          "date": "YYYY-MM-DD",
+          "timezone": "airport-local scheduled clocks; no UTC timestamp without timezone/DST/rollover metadata",
+          "weekday": "ISO Monday=1, Sunday=7"
+        },
+        "version": 1
+      },
+      "false_severe_alerts": 2153,
+      "missed_severe": 443,
+      "parameters": {
+        "device_type": "cpu",
+        "learning_rate": 0.1,
+        "max_depth": -1,
+        "min_child_weight": 1.0,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "num_leaves": 31
+      },
+      "scores": {
+        "accuracy": 0.5374,
+        "delay_f0_5": 0.34048709910778874,
+        "delay_precision": 0.30483592400690845,
+        "delay_recall": 0.6397825101948346,
+        "macro_f1": 0.3863204046082271,
+        "severe_precision": 0.12657200811359026,
+        "severe_recall": 0.41324503311258276
+      },
+      "seed": 42,
+      "severe_alerts": 2465,
+      "sha256": "645774e1d5242785199f3059a066ca23ed6008376ac4058d98b30eee043e65a1",
+      "training_class_counts": {
+        "moderate_delay": 28344,
+        "on_time": 157639,
+        "severe_delay": 14017
+      },
+      "training_n": 200000,
+      "validation_metrics": {
+        "class_order": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "classification_report": {
+          "accuracy": 0.5374,
+          "macro avg": {
+            "f1-score": 0.3863204046082271,
+            "precision": 0.4013765827615705,
+            "recall": 0.44561018902271526,
+            "support": 10000.0
+          },
+          "moderate_delay": {
+            "f1-score": 0.2702403978999724,
+            "precision": 0.22565759113982464,
+            "recall": 0.3367768595041322,
+            "support": 1452.0
+          },
+          "on_time": {
+            "f1-score": 0.6949319960489324,
+            "precision": 0.8519001490312966,
+            "recall": 0.5868086744514308,
+            "support": 7793.0
+          },
+          "severe_delay": {
+            "f1-score": 0.1937888198757764,
+            "precision": 0.12657200811359026,
+            "recall": 0.41324503311258276,
+            "support": 755.0
+          },
+          "weighted avg": {
+            "f1-score": 0.5954304661966302,
+            "precision": 0.7062074549861681,
+            "recall": 0.5374,
+            "support": 10000.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            4573,
+            1510,
+            1710
+          ],
+          [
+            520,
+            489,
+            443
+          ],
+          [
+            275,
+            168,
+            312
+          ]
+        ],
+        "log_loss": 1.0198720466030484,
+        "macro_ovr_auc": 0.6401411153363407,
+        "probability_metrics_status": "evaluated",
+        "severe_ap": 0.12949376194741286,
+        "support": {
+          "moderate_delay": 1452,
+          "on_time": 7793,
+          "severe_delay": 755
+        }
+      }
+    }
+  },
+  "sessions": [
+    {
+      "id": 1,
+      "started": "2026-12-07T22:20:47.060887+00:00",
+      "statistics": {
+        "classifier_fits_started": 2352,
+        "completed_task_records": 2413,
+        "computed_tasks": 2413,
+        "reused_tasks": 12,
+        "task_attempts_started": 2413
+      },
+      "status": "complete"
+    }
+  ],
+  "source_commit": "8458031dfd189669e749bbb1bb8dc88ff35d1853",
+  "source_directory": "artifacts/temporal-four-models-2026-12-07",
+  "source_dirty": true,
+  "source_json_sha256": {
+    "cache.json": "37cc94a86555bbbbfa082991f1e9539d44d28818cdaaaa3b616f251693fbad5e",
+    "execution.json": "62276fb1f1dd7869952e3b5555ffd5aed920a0cea62f41f6b48704539aa09409",
+    "learning_curve.json": "be19a7b352968143e981f5e7ae48a2671fadaa563293f46d28fa9630f2e5f9e3",
+    "manifest.json": "fa1488b78c7abd6de8de9ab90e0a341490b6cc76dfd08e965b1b770369d801cf",
+    "run_state.json": "3e573fa2cb5028538dbd04bd9cd5973dc73777f0a55142f911886bea137c7d47",
+    "selection.json": "37f547b90d9215239672d006f725ed2024defb982f311d9c4914d681bd6a90c3",
+    "training.json": "3c3cbdf7d475e01e85da1beb135372a8f95aefc8df4f67dbf65acc98cceba549",
+    "validation.json": "17f10bdb9e263b360cee13ffd83eea6402edc1e540c4b9156c9994bdd7f12030"
+  },
+  "study": "temporal-four-models-2026-12-07",
+  "tasks": [
+    {
+      "count": 2292,
+      "stage": "fold",
+      "status": "complete"
+    },
+    {
+      "count": 60,
+      "stage": "learning_curve_refit",
+      "status": "complete"
+    },
+    {
+      "count": 60,
+      "stage": "learning_curve_validation",
+      "status": "complete"
+    },
+    {
+      "count": 1,
+      "stage": "selection_evidence",
+      "status": "complete"
+    }
+  ],
+  "validation_population": {
+    "class_counts": {
+      "moderate_delay": 1452,
+      "on_time": 7793,
+      "severe_delay": 755
+    },
+    "end": "2023-09-30",
+    "n": 10000,
+    "population_sha256": "301c1fc4d7757d61fb8f12621edbdbb36c6a266361599e67341b43873ddfb3c5",
+    "sampling": {
+      "raw": 11843885,
+      "validation:cancelled": 82674,
+      "validation:diverted": 14039,
+      "validation:eligible_valid_predictor": 5018044,
+      "validation:invalid_arr_delay": 1,
+      "validation:invalid_predictor": 2,
+      "withheld_train_rows": 6729125
+    },
+    "sha256": "31b176ce93d3373280935bccaa725b5f0674214e8ce018f6adba99936a0dc436",
+    "start": "2023-01-01"
+  },
+  "vm_bundle_bytes": 120217425,
+  "vm_bundle_path": "vm-candidates/a096a1c453564ba25de6fbced842a6cdb60d8849f45f983fd0ada648f5997da1"
+}

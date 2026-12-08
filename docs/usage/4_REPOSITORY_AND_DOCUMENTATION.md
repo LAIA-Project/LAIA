@@ -25,6 +25,7 @@ remain historical evidence.** Use this guide and the rename map to navigate them
 | [deploy/training/](../../deploy/training/) | Isolated CPU training image |
 | [deploy/monitoring/](../../deploy/monitoring/) | Central/producer Compose and observability configuration |
 | [.github/workflows/](../../.github/workflows/) | CI -> Delivery -> Staging; separately reviewed main Deployment |
+| [.dvc/config](../../.dvc/config), [data/raw/bts.dvc](../../data/raw/bts.dvc), [data/raw/bts_q4.dvc](../../data/raw/bts_q4.dvc) | Shared DVC remote and separate development/Q4 data pointers; archive bytes stay outside Git |
 
 Root [flight_app.py](../../flight_app.py) is the serving CLI.
 Four narrow flat compatibility modules (`model`, `experiments`, `research`,
@@ -43,7 +44,7 @@ release model path; do not restore/load an Iris artifact merely to fill it.
 | [usage/](.) | Current how-to/config/training/serving/layout/operations instructions |
 | [assignment/](../assignment/) | Professor's original assignment/roster, unchanged |
 | [cicd/](../cicd/) | Automation designs, historical reports, current Delivery and commissioning |
-| [dvc/](../dvc/) | Reserved data-versioning/reproduction context; DVC unimplemented |
+| [dvc/](../dvc/) | Implemented data versioning, Delivery Q4 lineage, runner setup and manual evaluator-round versioning; commissioning limits are explicit |
 | [feature-engineering/](../feature-engineering/) | Data/leakage contract, EDA, historical studies/freeze/current notebook |
 | [meetings/](../meetings/) | Original minutes, chronological dates in filenames |
 | [model-development/](../model-development/) | Current shared engine semantics and model-development evidence |

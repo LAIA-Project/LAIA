@@ -8,7 +8,7 @@ import pytest
 from laia_flights import training
 from laia_flights.features import load_config
 from laia_flights.features.ablation import candidate_features, conflict, sample_feature_pairs
-from laia_flights.models.registry import MODEL_NAMES
+from laia_flights.models.registry import LEGACY_MODEL_NAMES
 from laia_flights.training.baselines import load_baselines, parameter_candidates, allowed_parameters
 from laia_flights.training.configuration import validate_experiment_config
 from laia_flights.training.staged import plan, make_spec, verify_spec, neighbors
@@ -37,7 +37,7 @@ def tiny(config):
 
 def test_all_baselines_have_provenance_and_legal_unique_parameter_trials():
     catalog = load_baselines()
-    assert set(catalog['models']) == MODEL_NAMES and 'logistic' in catalog['models']
+    assert set(catalog['models']) == LEGACY_MODEL_NAMES and 'logistic' in catalog['models']
     for name, entry in catalog['models'].items():
         assert entry['sources'] and entry['provenance']
         trials = parameter_candidates(entry, 40, random.Random(42))
@@ -129,7 +129,7 @@ def test_staged_interruption_resumes_and_preserves_verified_tasks(inputs, monkey
 
 def test_staged_rejects_bad_budgets_overrides_and_seed_changes(inputs):
     config=tiny(inputs[0])
-    for mutate in [lambda c:c['validation'].update(seeds=[42,43,44]),
+    for mutate in [lambda c:c['validation'].update(seeds=[42]),
                    lambda c:c['staged_search'].update(shortlist=20),
                    lambda c:c['models'][0].update(parameters={'max_depth':3})]:
         bad=deepcopy(config);mutate(bad)

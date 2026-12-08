@@ -14,6 +14,9 @@ from scripts.training.seed_policy import BEST_VALIDATION, LEGACY, RULE, policy, 
 def validate_bundle(manifest, blobs, experiment, features):
     if manifest.get('experiment') != experiment:
         raise ValueError('Manifest differs from the reviewed training configuration')
+    if 'data_provenance' in manifest:
+        from laia_flights.data.dvc_inputs import validate_provenance
+        validate_provenance(manifest['data_provenance'], manifest.get('archives'))
     config, specs, _ = local_plan(experiment, features)
     if config['validation'].get('search_protocol') in {'staged', 'compact'}:
         protocol = config['validation']['search_protocol']
@@ -27,7 +30,7 @@ def validate_bundle(manifest, blobs, experiment, features):
         if selection_path.is_symlink() or sha256(selection_path) != manifest.get('selection_sha256'):
             raise ValueError('Staged selection evidence checksum mismatch')
         selection = json.loads(selection_path.read_text())
-        baselines = load_baselines()
+        baselines = load_baselines(config)
         if (selection.get('protocol') != protocol or selection.get('policy') != config['compact_search' if protocol == 'compact' else 'staged_search'] or
                 selection.get('baseline_catalog_sha256') != digest(baselines) or
                 selection.get('held_out_validation_used') is not False):
@@ -39,24 +42,44 @@ def validate_bundle(manifest, blobs, experiment, features):
             verify_spec(spec, config, features, baselines)
             if selection['stages'][spec['model']['name']]['selected'] != spec['name']:
                 raise ValueError('Staged winner differs from selection evidence')
-        if config.get('temporal_study') is not None:
-            from laia_flights.training.compact import parameters as compact_parameters
+        fixed = config.get('compact_search', {}).get('fixed_encoding')
+        if config.get('temporal_study') is not None or fixed:
+            from laia_flights.training.compact import (
+                make_spec, parameters as compact_parameters, policies_for_model, recipes,
+            )
             for family in (model['name'] for model in config['models']):
                 trace = selection['stages'][family]
-                promoted = trace.get('promoted', [])
-                if (len(promoted) != 3 or
-                        len({digest(value['encoding_recipe']) for value in promoted}) != 3 or
+                if fixed:
+                    promoted = trace.get('retained_baselines', [])
+                    parents = [make_spec(config, features, family, recipes(config, features)[0],
+                                         imbalance, baselines['models'][family]['parameters'])
+                               for imbalance in policies_for_model(config, family)]
+                    parents = [dict(name=parent['name'], encoding_recipe=parent['encoding_recipe'],
+                                    imbalance_policy=parent['imbalance_policy'],
+                                    parameters=parent['model']['parameters']) for parent in parents]
+                    fields = ('name', 'encoding_recipe', 'imbalance_policy', 'parameters')
+                    if (trace.get('screen') != [] or 'promoted' in trace or
+                            len(promoted) != len(parents) or
+                            {digest({key: value[key] for key in fields}) for value in promoted} !=
+                            {digest({key: value[key] for key in fields}) for value in parents}):
+                        raise ValueError('Fixed encoding must retain every declared baseline without screening')
+                    count = len(parents)
+                else:
+                    promoted = trace.get('promoted', [])
+                    count = config['compact_search']['shortlist']
+                if not fixed and (len(promoted) != count or
+                        len({digest(value['encoding_recipe']) for value in promoted}) != count or
                         any(value.get('status') != 'evaluated' for value in promoted)):
-                    raise ValueError('Temporal finalists must be three evaluated, encoding-diverse recipes per family')
+                    raise ValueError('Temporal finalists must match the configured encoding-diverse shortlist')
                 tuning = trace.get('tuning', [])
-                if len(tuning) != 24:
-                    raise ValueError('Each temporal finalist must have all eight tuning settings')
+                expected = compact_parameters(config, family)
+                if len(tuning) != count * len(expected):
+                    raise ValueError('Each temporal finalist must have all configured tuning settings')
                 for parent in promoted:
                     trials = [value for value in tuning
                               if value['encoding_recipe'] == parent['encoding_recipe'] and
                               value['imbalance_policy'] == parent['imbalance_policy']]
-                    expected = compact_parameters(config, family)
-                    if (len(trials) != 8 or {digest(value['parameters']) for value in trials} !=
+                    if (len(trials) != len(expected) or {digest(value['parameters']) for value in trials} !=
                             {digest(value) for value in expected}):
                         raise ValueError('Temporal finalist tuning grid is incomplete or changed')
     allowed = {spec['name']: spec for spec in specs}
@@ -112,11 +135,11 @@ def validate_bundle(manifest, blobs, experiment, features):
                         if size == study['export_size'] and relative.parts[0] != 'blobs':
                             raise ValueError('Only the predesignated export size may enter the model bundle')
                         if size != study['export_size'] and relative.parts[0] != 'diagnostics':
-                            raise ValueError('Smaller-size models must remain in local diagnostics')
+                            raise ValueError('Non-export-size models must remain in local diagnostics')
                         if size == study['export_size']:
                             export_hashes.add(member['sha256'])
             if {path.name for path in blobs.iterdir()} != export_hashes:
-                raise ValueError('Full temporal bundle must contain exactly the 200,000-size model artifacts')
+                raise ValueError('Full temporal bundle must contain exactly the predesignated export-size artifacts')
         elif manifest.get('learning_curve_sha256') is not None:
             raise ValueError('Selected-only VM bundles must not claim local learning-curve diagnostics')
     if not selected and (manifest.get('version') != 2 or manifest.get('deployment_seed') != seeds[0] or

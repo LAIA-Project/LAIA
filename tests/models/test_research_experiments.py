@@ -13,7 +13,7 @@ from laia_flights.features import extract_rows
 from laia_flights.features import fingerprint, load_config
 from laia_flights.training.configuration import (configurations, fit_research, gaussian_diagnostics,
                                   load_experiment_config)
-from laia_flights.models.registry import MODEL_NAMES, dense_matrix, make_classifier
+from laia_flights.models.registry import LEGACY_MODEL_NAMES, MODEL_NAMES, dense_matrix, make_classifier
 from scripts.training.run_experiments import experiment_plan, run_experiments
 from tests.fixed_config import load_fixed_experiment_config
 
@@ -56,7 +56,7 @@ def test_every_model_fits_and_serializes_with_correct_class_order(name, projecti
     research_config['models'] = [{'name': name, 'parameters': {}}]
     # Continuous noncollinear inputs make Gaussian model fits well-defined.
     research_config['features']['drop_sources'] = ['OP_UNIQUE_CARRIER', 'ORIGIN', 'DEST', 'FL_DATE', 'CRS_DEP_TIME', 'CRS_ARR_TIME']
-    representation = {'kind': projection, 'scope': 'all' if projection != 'none' else 'numeric'}
+    representation = {'kind': projection, 'scope': 'all' if projection != 'none' and name != 'catboost' else 'numeric'}
     if projection != 'none':
         representation['components'] = 2
     settings = spec(research_config, representation=representation)
@@ -260,7 +260,7 @@ def test_runner_reports_failure_without_ranking_partial_success(research_config,
 def test_shipped_plans_are_prespecified_without_reading_data():
     config = load_fixed_experiment_config('configs/training/all_models.json')
     _, plan = experiment_plan(config, load_config())
-    assert set(model['name'] for model in config['models']) == MODEL_NAMES
+    assert set(model['name'] for model in config['models']) == LEGACY_MODEL_NAMES
     assert plan['seed_candidate_runs'] == 350
     assert plan['fold_fits'] == 1750
     grid = load_fixed_experiment_config('configs/training/logistic_feature_grid.json')

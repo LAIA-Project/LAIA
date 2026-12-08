@@ -35,19 +35,54 @@ def test_learning_curve_summary_uses_the_bundle_canonical_mean():
 
 def test_temporal_plan_has_exact_cpu_workload_and_requires_auto_retry_budget():
     raw = temporal_config()
+    assert local_plan(raw, load_config())[2] == 3738
+    raw['resources']['execution']['accelerator'] = 'cpu'
     config = validate_experiment_config(raw)
     _, plan = experiment_plan(config, load_config())
-    assert plan['stages'] == dict(screen=1728, tune=288, final=45)
-    assert plan['total_fits_upper_bound'] == config['resources']['max_fits'] == 2061
-    assert plan['seed_candidate_runs'] == 549
-    assert plan['final_validation_evaluations'] == 45
-    assert plan['full_export_models'] == 15 and plan['vm_candidate_models'] == 3
+    assert plan['stages'] == dict(screen=1920, tune=384, final=60)
+    assert plan['total_fits_upper_bound'] == 2364
+    assert plan['seed_candidate_runs'] == 636
+    assert plan['final_validation_evaluations'] == 60
+    assert plan['full_export_models'] == 20 and plan['vm_candidate_models'] == 4
 
     raw['resources']['execution']['accelerator'] = 'auto'
-    with pytest.raises(ValueError, match='3435 fits'):
+    raw['resources']['max_fits'] = 2364
+    with pytest.raises(ValueError, match='3738 fits'):
         local_plan(raw, load_config())
-    raw['resources']['max_fits'] = 3435
-    assert local_plan(raw, load_config())[2] == 3435
+    raw['resources']['max_fits'] = 3738
+    assert local_plan(raw, load_config())[2] == 3738
+
+
+def test_fixed_categorical_plan_uses_full_grids_without_feature_search():
+    from sklearn.model_selection import ParameterGrid
+    from laia_flights.training.compact import policies_for_model
+
+    raw = json.loads(Path('configs/training/temporal-categorical.json').read_text())
+    assert local_plan(raw, load_config())[2] == 3186
+    assert all(len(ParameterGrid(grid)) == 128
+               for grid in raw['compact_search']['parameter_grids'].values())
+    raw['resources']['execution']['accelerator'] = 'cpu'
+    config = validate_experiment_config(raw)
+    catalog = recipes(config, load_config())
+    assert len(catalog) == 1
+    assert all(f['encoding'] == 'categorical'
+               for f in catalog[0]['features'] if f['extract'] != 'identity')
+    assert {f['source'] for f in catalog[0]['features']} == {
+        'FL_DATE', 'OP_UNIQUE_CARRIER', 'ORIGIN', 'DEST', 'CRS_DEP_TIME',
+        'CRS_ARR_TIME', 'DISTANCE', 'CRS_ELAPSED_TIME'}
+    assert {name: policies_for_model(config, name) for name in
+            ('lightgbm', 'catboost', 'extra_trees', 'balanced_forest')} == {
+        'lightgbm': ['class_weighted'], 'catboost': ['class_balanced'],
+        'extra_trees': ['class_weighted'], 'balanced_forest': ['natural']}
+    _, plan = experiment_plan(config, load_config())
+    assert plan['stages'] == dict(screen=0, baseline=16, tune=2048, final=60)
+    assert plan['total_fits_upper_bound'] == 2124
+    assert plan['encoding_recipes'] == 1 and 'promoted_encoding_diverse_finalists' not in plan
+    assert plan['seed_candidate_runs'] == 576 and plan['final_validation_evaluations'] == 60
+    raw['resources']['execution']['accelerator'] = 'auto'
+    raw['resources']['max_fits'] = 3185
+    with pytest.raises(ValueError, match='3186 fits'):
+        local_plan(raw, load_config())
 
 
 @pytest.mark.parametrize('mutate', [
@@ -57,10 +92,10 @@ def test_temporal_plan_has_exact_cpu_workload_and_requires_auto_retry_budget():
     lambda c: c['validation'].update(max_per_split=9000),
     lambda c: c['validation'].update(folds=2),
     lambda c: c['validation'].update(search_protocol='staged'),
-    lambda c: c['compact_search']['windows'][0].update(train_end='2022-04-15'),
+    lambda c: c['compact_search']['windows'][0].update(train_end='2022-04-17'),
     lambda c: c['compact_search'].update(final_train_limit=100000),
 ])
-def test_temporal_protocol_rejects_changed_sizes_seeds_caps_or_windows(mutate):
+def test_temporal_protocol_rejects_inconsistent_sizes_seeds_caps_or_windows(mutate):
     config = temporal_config()
     mutate(config)
     with pytest.raises((ValueError, ValidationError)):
@@ -170,22 +205,31 @@ def test_validation_minimum_is_applied_only_to_predesignated_export_size():
         enforce_export_minimum({'macro_f1': .6}, 200000, 200000, minimum, 'forest')
 
 
-def test_temporal_export_fits_all_curves_and_resumes_verified_work(tmp_path, monkeypatch):
+@pytest.mark.parametrize('fixed', [False, True])
+def test_temporal_export_fits_all_curves_and_resumes_verified_work(tmp_path, monkeypatch, fixed):
     from copy import deepcopy
     from laia_flights import training
     from laia_flights.training import baselines
     from laia_flights.training import compact
+    from laia_flights.training import staged
     from laia_flights.training.evaluation import evaluate as actual_evaluate
     from scripts.training import local_finalists
     from scripts.training.finalist_contract import validate_bundle
 
     raw = temporal_config()
+    # Preserve the original three-family export/resume regression independently of the current preset.
+    legacy = json.loads(Path('configs/training/compact.json').read_text())
+    raw['models'] = legacy['models']
+    raw['baseline_catalog_version'] = 1
+    raw['compact_search']['parameter_grids'] = legacy['compact_search']['parameter_grids']
+    raw['compact_search'].pop('model_imbalance_policies')
     raw['resources']['execution']['enabled'] = False
     catalog = deepcopy(baselines.load_baselines())
     for family in ('forest', 'xgboost', 'lightgbm'):
         catalog['models'][family]['parameters']['n_estimators'] = 1
-    monkeypatch.setattr(baselines, 'load_baselines', lambda: catalog)
-    monkeypatch.setattr(compact, 'load_baselines', lambda: catalog)
+    monkeypatch.setattr(baselines, 'load_baselines', lambda config=None: catalog)
+    monkeypatch.setattr(compact, 'load_baselines', lambda config=None: catalog)
+    monkeypatch.setattr(staged, 'load_baselines', lambda config=None: catalog)
 
     path = tmp_path / 'flights.csv'
     fields = ['FL_DATE', 'OP_UNIQUE_CARRIER', 'ORIGIN', 'DEST', 'CRS_DEP_TIME',
@@ -218,6 +262,11 @@ def test_temporal_export_fits_all_curves_and_resumes_verified_work(tmp_path, mon
         writer.writerows(rows)
 
     policies = {'forest': 'class_weighted', 'xgboost': 'natural', 'lightgbm': 'class_balanced'}
+    if fixed:
+        raw['features'].update(date_encodings=['categorical'], clock_encodings=['categorical'])
+        raw['compact_search'].update(
+            fixed_encoding=dict.fromkeys(('calendar', 'departure', 'arrival'), 'categorical'),
+            shortlist=1, model_imbalance_policies={name: [policy] for name, policy in policies.items()})
     baseline_parameters = {family: entry['parameters'] for family, entry in catalog['models'].items()}
     def screened_score(rows, labels, spec, validation, budget, **options):
         policy = policies[spec['model']['name']]

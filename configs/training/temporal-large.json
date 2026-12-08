@@ -1,16 +1,21 @@
 {
   "version": 1,
+  "baseline_catalog_version": 2,
   "models": [
     {
-      "name": "forest",
-      "parameters": {}
-    },
-    {
-      "name": "xgboost",
-      "parameters": {}
-    },
-    {
       "name": "lightgbm",
+      "parameters": {}
+    },
+    {
+      "name": "catboost",
+      "parameters": {}
+    },
+    {
+      "name": "extra_trees",
+      "parameters": {}
+    },
+    {
+      "name": "balanced_forest",
       "parameters": {}
     }
   ],
@@ -65,8 +70,8 @@
       "max_entries": 256
     },
     "max_dense_bytes": 268435456,
-    "max_runs": 549,
-    "max_fits": 2061,
+    "max_runs": 636,
+    "max_fits": 3738,
     "execution": {
       "enabled": true,
       "max_workers": 8,
@@ -75,8 +80,8 @@
       "memory_budget_bytes": 12884901888,
       "worker_memory_bytes": 1073741824,
       "parent_memory_bytes": 2147483648,
-      "accelerator": "cpu",
-      "lightgbm_gpu_backend": "cuda",
+      "accelerator": "auto",
+      "lightgbm_gpu_backend": "gpu",
       "gpu_device": 0
     }
   },
@@ -122,8 +127,41 @@
       "class_weighted",
       "class_balanced"
     ],
+    "model_imbalance_policies": {
+      "balanced_forest": [
+        "natural"
+      ]
+    },
     "parameter_grids": {
-      "forest": {
+      "lightgbm": {
+        "num_leaves": [
+          15,
+          31
+        ],
+        "min_child_samples": [
+          20,
+          50
+        ],
+        "reg_lambda": [
+          1.0,
+          5.0
+        ]
+      },
+      "catboost": {
+        "depth": [
+          4,
+          6
+        ],
+        "l2_leaf_reg": [
+          3.0,
+          7.0
+        ],
+        "learning_rate": [
+          0.05,
+          0.1
+        ]
+      },
+      "extra_trees": {
         "max_depth": [
           8,
           14
@@ -137,32 +175,18 @@
           0.5
         ]
       },
-      "xgboost": {
+      "balanced_forest": {
         "max_depth": [
-          3,
-          5
+          8,
+          14
         ],
-        "min_child_weight": [
-          1,
-          5
+        "min_samples_leaf": [
+          5,
+          20
         ],
-        "reg_lambda": [
-          1.0,
-          5.0
-        ]
-      },
-      "lightgbm": {
-        "num_leaves": [
-          15,
-          31
-        ],
-        "min_child_samples": [
-          20,
-          50
-        ],
-        "reg_lambda": [
-          1.0,
-          5.0
+        "max_features": [
+          "sqrt",
+          0.5
         ]
       }
     }

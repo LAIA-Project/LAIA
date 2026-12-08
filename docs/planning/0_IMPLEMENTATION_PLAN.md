@@ -1,5 +1,18 @@
 # Flight delay severity prediction: engineering and delivery plan
 
+> **Current architecture reconciliation, 8 December 2026 — @jnmonsanto:**
+> [implemented CI/CD architecture](../cicd/2_CICD_SUMMARY.md) and
+> [README](../../README.md#infrastructure-and-deployment) supersede this plan's
+> proposed execution placement, workflow triggers and technology shortlist.
+> Search/training/validation run locally; optional DVC development inputs feed
+> reviewed frozen exports. VM1 self-hosted CI gates Q4 inference/MLflow/GHCR and
+> persistent staging; a separately reviewed main push deploys the same staged
+> tree/digest to VM2 with durable spooling and independent VM3 monitoring.
+> Serving is Flask, prediction storage SQLite, runtime Python 3.10; FastAPI,
+> Parquet/Pandera/Evidently and automatic CT below are proposals, not evidence
+> that those technologies or gates are implemented. Original dated planning
+> text is retained for rationale, not current operating commands.
+
 > **25 October 2026 feature implementation revision — jnmonsanto:** the first local flight adaptation uses full-column raw monthly archives, shared configured feature/API validation, and fixed disjoint 2022 train / January–September 2023 validation / October–December 2023 test periods. These replace the earlier compact acquisition/expanding-fold defaults for this iteration. See [feature contract](../feature-engineering/2_FEATURE_CONTRACT.md); other architecture recommendations below remain proposals unless independently verified.
 
 > Infrastructure authority, updated 16 October 2026: use [1_VM-configs.md](../vm/1_VM-configs.md) for actual VM resources/IPs and [0_THREE_VM_CONFIGURATION_SHEET.md](../vm/0_THREE_VM_CONFIGURATION_SHEET.md) for consolidated provisioning, security and per-VM setup. Older sizing hypotheses and generic hostnames below are planning history, not the selected allocation.
@@ -407,6 +420,11 @@ Expose liveness, readiness and Prometheus metrics separately. Readiness requires
 **Completion condition:** a container passes contract, parity, unknown-category, malformed-input and representative load tests before registration.
 
 ## 10. Step 8 — Separate CI, training, release and deployment
+
+**Historical proposed matrix:** the current four-workflow implementation is
+documented in the [CI/CD overview](../cicd/2_CICD_SUMMARY.md#workflow-triggers-resources-and-permissions).
+In particular there is no VM fitting stage or manual Deployment trigger,
+and Monitoring/CT are not additional Actions workflows.
 
 | Workflow | Trigger | Main work | Result |
 | --- | --- | --- | --- |

@@ -1,0 +1,102 @@
+Observed 2026-12-08T00:08:27.638907+00:00; requester @jnmonsanto; before final mutable-memory refresh.
+Read-only Git queries; no fetch/stage/commit/push/flag changes.
+
+$ git branch --show-current
+feat/model-training-configuration
+
+$ git rev-parse HEAD
+8458031dfd189669e749bbb1bb8dc88ff35d1853
+
+$ git status --porcelain --untracked-files=all
+ M .github/workflows/2_delivery.yml
+ M README.md
+ M configs/training/compact.json
+ M configs/training/schema.json
+ M configs/training/temporal-large.json
+ M docs/cicd/7_CONFIGURABLE_DELIVERY.md
+ M docs/dvc/0_SETUP_AND_USAGE.md
+ M docs/dvc/1_ROUNDS_VERSIONING_GUIDE.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-12-07.md
+ M docs/memory/interactions/INDEX.md
+ M docs/model-development/0_CONFIGURABLE_TRAINING.md
+ M docs/model-development/COMPACT_SEARCH.md
+ M docs/model-development/STAGED_SEARCH.md
+ M docs/model-development/TEMPORAL_LARGE_SEARCH.md
+ M docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md
+ M docs/monitoring/1_LOCAL_MONITORING.md
+ M docs/usage/2_FEATURES_AND_TRAINING.md
+ M docs/usage/4_REPOSITORY_AND_DOCUMENTATION.md
+ M docs/usage/5_OPERATIONS.md
+ M laia_flights/cache.py
+ M laia_flights/checkpoint.py
+ M laia_flights/models/registry.py
+ M laia_flights/training/baselines.py
+ M laia_flights/training/compact.py
+ M laia_flights/training/configuration.py
+ M laia_flights/training/execution.py
+ M laia_flights/training/representations.py
+ M laia_flights/training/staged.py
+ M notebooks/01_flight_feature_analysis.ipynb
+ M requirements-dvc.txt
+ M requirements.txt
+ M scripts/training/finalist_contract.py
+ M scripts/training/local_finalists.py
+ M scripts/training/run_experiments.py
+ M tests/deployment/test_training_runtime.py
+ M tests/features/test_notebook_study.py
+ M tests/models/test_research_experiments.py
+ M tests/training/test_compact_search.py
+ M tests/training/test_delivery.py
+ M tests/training/test_joint_search.py
+ M tests/training/test_notebook_finalists.py
+ M tests/training/test_parallel_execution.py
+ M tests/training/test_staged_search.py
+ M tests/training/test_temporal_large.py
+?? configs/training/generic-six-models.json
+?? configs/training/policies/model-baselines-v2.json
+?? docs/memory/interactions/2026-12-08.md
+?? docs/memory/snapshots/2026-12-07-dvc-default-gpu-first.tsv
+?? docs/memory/snapshots/2026-12-07-dvc-documentation.tsv
+?? docs/memory/snapshots/2026-12-07-dvc-local-inputs.tsv
+?? docs/memory/snapshots/2026-12-07-four-model-launch.tsv
+?? docs/memory/snapshots/2026-12-07-generic-protocols.tsv
+?? docs/memory/snapshots/2026-12-07-temporal-four-models.tsv
+?? docs/memory/snapshots/2026-12-08-four-model-documentation-delta.tsv
+?? docs/memory/snapshots/2026-12-08-four-model-documentation-git.txt
+?? docs/memory/snapshots/2026-12-08-four-model-documentation.tsv
+?? docs/model-development/GENERIC_PROTOCOLS.md
+?? docs/model-development/experiments/2026-12-07-four-models/REPORT.md
+?? docs/model-development/experiments/2026-12-07-four-models/experiment.json
+?? docs/model-development/experiments/2026-12-07-four-models/learning-curve.csv
+?? docs/model-development/experiments/2026-12-07-four-models/per-seed.csv
+?? docs/model-development/experiments/2026-12-07-four-models/results.json
+?? docs/model-development/experiments/2026-12-07-four-models/run-identity.json
+?? docs/model-development/experiments/2026-12-07-four-models/selection-summary.json
+?? laia_flights/data/dvc_inputs.py
+?? laia_flights/models/catboost.py
+?? tests/training/test_additional_models.py
+?? tests/training/test_dvc_inputs.py
+?? tests/training/test_generic_protocols.py
+
+$ git diff --cached --name-only
+
+$ git ls-files -v -- README.md docs/dvc/0_SETUP_AND_USAGE.md docs/model-development/TEMPORAL_LARGE_SEARCH.md docs/model-development/GENERIC_PROTOCOLS.md docs/model-development/0_CONFIGURABLE_TRAINING.md docs/usage/2_FEATURES_AND_TRAINING.md docs/model-development/COMPACT_SEARCH.md docs/cicd/7_CONFIGURABLE_DELIVERY.md docs/model-development/experiments/2026-12-07-four-models/experiment.json docs/model-development/experiments/2026-12-07-four-models/learning-curve.csv docs/model-development/experiments/2026-12-07-four-models/per-seed.csv docs/model-development/experiments/2026-12-07-four-models/REPORT.md docs/model-development/experiments/2026-12-07-four-models/results.json docs/model-development/experiments/2026-12-07-four-models/run-identity.json docs/model-development/experiments/2026-12-07-four-models/selection-summary.json
+H README.md
+H docs/cicd/7_CONFIGURABLE_DELIVERY.md
+H docs/dvc/0_SETUP_AND_USAGE.md
+H docs/model-development/0_CONFIGURABLE_TRAINING.md
+H docs/model-development/COMPACT_SEARCH.md
+H docs/model-development/TEMPORAL_LARGE_SEARCH.md
+H docs/usage/2_FEATURES_AND_TRAINING.md
+
+$ git --no-pager log -5 --format=%h %s
+8458031 feat(delivery): accept reviewed frozen training bundles
+c31cce1 chore(merge): sync develop into model-training branch
+04c8160 docs(memory): record commit outcome and merge preparation
+ae02d2d Committing memory and handoff files
+a9f498d feat(training): add resumable staged and temporal model studies

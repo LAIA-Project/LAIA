@@ -1,6 +1,6 @@
 # Configurable chronological flight-model training
 
-> Current local training: [compact encoding/imbalance search](COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
+> Notebook default: [compact search](COMPACT_SEARCH.md), 975 base fits/five final seeds. Latest completed study: [four-model temporal comparison](experiments/2026-12-07-four-models/REPORT.md), 2,352 actual fits/60 evaluations. DVC inputs are optional through explicit local overrides; supported boosters try GPU first. Local exports do not automatically replace reviewed release configuration.
 
 
 Requester: **jnmonsanto**. Stage 3 implemented locally, **8 November 2026**.
@@ -14,11 +14,26 @@ to this engine. Empty declared minima are allowed by explicit requester decision
 extension of compact training: four expanding 2022 windows, 48 complete
 encodings/all three training policies, three encoding-diverse finalists/family,
 eight-setting grids and a fixed five-seed 50k/100k/200k learning curve.
-CPU upper bound is 2,061 fits and 45 shared-natural-2023 evaluations.
-Only the prespecified 200k size enters the fifteen-member full export and
-three-candidate VM bundle. The compact default, historical protocols and
+The current four-model preset compares LightGBM/CatBoost/ExtraTrees/BalancedRF:
+2,364 base fits/3,738 maximum GPU/CPU attempts and 60 shared-natural-2023 evaluations.
+It completed 2,352 fits, with 12 equivalent tuning tasks reused, in 1h22m20.68s.
+Only the prespecified 200k size enters the 20-member main export and
+four-candidate VM bundle; 40 smaller-size members remain diagnostic.
+The original three-family temporal study's 2,061 fits/45 evaluations/15 members
+are historical evidence, not current four-model counts.
+The compact default, historical protocols and
 completed results are retained. See
 [rationale, sampling, evidence and commands](TEMPORAL_LARGE_SEARCH.md).
+
+The completed study used original local files explicitly, not DVC lineage.
+Omitting `--data` selects strict DVC development-input verification;
+`--dvc-pull` is the explicit-only restore option. Notebook inputs have the
+equivalent `LAIA_NOTEBOOK_INPUTS` override. This is input/lineage integration,
+not a `dvc.yaml` training DAG. See [DVC choices](../dvc/0_SETUP_AND_USAGE.md#local-searchtrainingvalidation-input-mode).
+The [generic guide](GENERIC_PROTOCOLS.md) covers the original fourteen registry
+families plus the three new adapters and their policy/category restrictions.
+The older stage descriptions below retain their historical protocol scope;
+the current notebook training cells use the shared local exporter.
 
 ## Entry points and ownership
 

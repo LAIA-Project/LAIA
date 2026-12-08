@@ -3,10 +3,9 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 import multiprocessing
 import os
 import time
-import threading
 
 from laia_flights.cache import cache_from_resources, training_cache
-from laia_flights.training.execution import execution_context, thread_environment
+from laia_flights.training.execution import execution_context, thread_environment, watch_parent
 
 _WORKER = None
 
@@ -14,13 +13,7 @@ _WORKER = None
 def _initialize(rows, labels, validation, resources, plan, devices, gpu_lock):
     global _WORKER
     # Exit even during native fits when a killed parent releases its writer lock.
-    parent = multiprocessing.parent_process()
-    if parent is not None:
-        def parent_exited():
-            from multiprocessing.connection import wait as wait_handle
-            wait_handle([parent.sentinel])
-            os._exit(1)
-        threading.Thread(target=parent_exited, daemon=True).start()
+    watch_parent()
     # No journal or journal connection is sent to children (spawn, never fork).
     _WORKER = (rows, labels, validation, resources, plan, devices, gpu_lock,
                cache_from_resources(resources))

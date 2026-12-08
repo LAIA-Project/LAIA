@@ -1,5 +1,559 @@
 # Current project state
 
+## PR #49 CI-fix commit/push approved - 8 December 2026 - @jnmonsanto
+
+User approved exact message `fix(ci): provide writable tmp for model runtime tests`
+without a coauthor trailer, for the one-line test fix plus six related memory
+files. Approved non-force push to origin/feat/model-training-configuration,
+updating existing open PR #49. Local image tests: 17 passed; Ruff/whitespace
+passed. This entry precedes execution: outcome is unknown. A successful
+post-cutoff result and exact final reply are deferred for backfill next
+interaction; no PR creation/edit or merge authorized.
+
+## PR #49 CI failure and local fix - 8 December 2026 - @jnmonsanto
+
+Live PR #49 targets develop from feat/model-training-configuration, head
+59e0133; test job failed on the LightGBM serving-image fixture while the
+finalist-contract job passed. User authorized the hardened writable /tmp tmpfs
+in the existing test. All 17 local image tests passed, including LightGBM;
+Ruff and whitespace checks passed. The change remains uncommitted at this
+preparation checkpoint and remote PR CI is not yet rerun.
+
+User requested commit/push to the same PR; exact commit scope/message must
+receive approval before execution. No new PR, merge or deployment authorized.
+
+## Pending records approved for commit and push - 8 December 2026 - @jnmonsanto
+
+Jose Nuno Monsanto explicitly approved
+`docs(memory): record release publication and PR handoff` for the five modified
+memory records on feat/model-training-configuration, pushed to its existing
+origin task branch, without a coauthor trailer. This includes the prior release
+publication backfill and complete supplied PR description.
+
+The user also explicitly approved a one-operation logging exception: all
+available records through approval are included; the actual resulting commit
+hash, push verification and final reply will be reported in chat only, with no
+deferred backfill obligation from this operation. This does not change ordinary
+logging for future work or authorize a PR/merge. Execution has not happened at
+the time of this record; do not infer success from this preparatory entry.
+
+## Mixed release published; PR description requested - 8 December 2026 - @jnmonsanto
+
+Verified release commit `1d6a3f53866318ce3e42f50c0b9ea6017d9e0560` was pushed to
+`origin/feat/model-training-configuration`; local and live remote hashes matched,
+ahead/behind was 0/0 and checkout was clean at successful publication.
+Post-cutoff outcome and exact reply are now backfilled in the
+[daily log](interactions/2026-12-08.md#release-publication-backfill-and-pr-message-request---jnmonsanto---2026-12-08t0424408870000).
+GitHub accepted the 73.69 MiB blob with a recommendation warning.
+
+At 04:24:40 UTC Jose Nuno Monsanto requested a thorough PR message, not PR
+creation or merge. Live GitHub compare reports develop base `658f893`, task
+head `1d6a3f5`, three commits ahead, none behind, 135 changed files.
+The description must cover accumulated generic training/DVC/GPU work,
+completed mixed/categorical studies and four-model mixed-release adoption.
+Remote CI/Delivery success is not established by this inspection. Mandatory
+backfill/description records make the local checkout dirty again; no new
+commit/push is authorized.
+
+## Mixed-feature default release prepared - 8 December 2026 - @jnmonsanto
+
+Userrequestedmixedstudyfrozenmodelsforcommit/push,thenuser-createdPRtodevelop.
+ClarifiednoconcurrentVMtransfer/noagentPRcreation. Rejectedpreservinglegacy
+modelsincurrentrelease:configs/finalistsnowcontainsexactlyLightGBM42,CatBoost44,
+ExtraTrees45,BalancedRF46from7Decembermixedstudy. No categoricalweights.
+Superseded10legacylogistic/treeblobsremovedfromcurrentcheckout,recoverablein
+Gitparent3f5c29c;completedlocalstudiesuntouched.
+
+Selected-onlybest_validationmanifest+matchingexperiment/selection/validation
+auditsretainall20members'evidence.118523897predictorbytes/113.03MiBtotal,
+largest77266349bytes,allbelow100MiB. ExactCIprepare_frozen_bundle--checkpassed,
+36targetedtestspassed/1MLflowskipped,Ruffpassed,174doclinkschecked;allfourtrusted
+modelsCPUpredictionsmokeononesyntheticnonQ4rowpassed. Nofitting/Q4evaluation.
+Legacycompatibilitytestnowbuildsownlegacyfixture;initialmissingfixturefeature
+configfailurefixed. No productioncode/workflow/GitHubvariablechanges.
+
+RepositoryvariablelistreturnednoLAIA_FINALIST_MANIFESToverride;remote taskhead
+observed3f5c29c,sameaslocalpreparationparent. Thisisremoteobservation,noclaimwe
+pushedpreviousmerge. Commit/pushproposalexplicitlyapproved;executionoutcomependingcutoffverification;
+PRlefttouser.
+Deliveryrequirespostmerge successfuldeveloppushCI,notjustfeaturepush/PRCI.
+
+## Approved develop integration, commit pending - 8 December 2026 - @jnmonsanto
+
+Backfilledverifiede739585commit/noCo-authored-by/nopush/cleansuccessfromprevious
+chat. Userrequestedpullfromdevelop. Fetchedorigin/develop658f893;branchdiverged
+1local/8incomingcommits. Userexplicitlyapprovedmerge(notrewritinghistory),
+documentationreconciliationandlocalcommit:
+`chore(merge): integrate origin/develop CI runner updates`,notrailer,nopush.
+
+Mergeconflictlimitedtodocs/cicd/2_CICD_SUMMARY.md: retaineddetailedflight/frozen
+architectureandincorporatedincomingVM1selfhostedCI/without-sudo decision.
+IncomingCIworkflow/testchangesretained,decisionrecordoriginalattributionunknown
+preserved. README/currentarchitecture/operations andhistoricalplanentrynotes
+aligned;originaldatedplanbodiesremainhistorical.48affectedworkflow/monitoring
+testspassed. Nobackgroundtraining/VMcommandsrun. Mergecommitoutcomepending;
+successfulresult/exactreplydeferredafterrecordcutofffornextbackfill.
+
+## Approved accumulated commit, outcome pending - 8 December 2026 - @jnmonsanto
+
+Userapprovedfull111file accumulatedscope andexactConventionalCommitmessage:
+`feat(training): generalize model studies with DVC and categorical support`.
+Branchfeat/model-training-configuration,precommitHEAD8458031. Includestraining/
+DVC/GPU/configs/tests/notebook/dependencies,Deliverypolicycopy,allcurrenttopic
+docs/reports/mandatorymemory andcommit-preparationrecords. NoCo-authored-by
+trailer,nostagingignoredmodels/data/credentials,nopush. Modelsremainlocal.
+Stagingappearedexternallyduringapproval;all111pathsmatchedapprovedscope,
+noactorinferred,nofilesdiscarded. Finalrecordcutoff/outcomesindailylog;
+successfulcommitverification/finalreplymustbebackfillednextinteraction.
+
+## Completed-study documentation and preserved bundles - 8 December 2026 - @jnmonsanto
+
+README andtemporalguide nowincludecompletedcategoricalresults,200kfive-seed
+comparisonagainstpreviousmixedsearch,learningcurvepattern,OOM/restartprovenance
+andpublicationlimits. [Dedicated report](../model-development/experiments/2026-12-08-categorical/REPORT.md)
+retains fullprecisionJSON,28metriccomparisonrows,12aggregate/60seedCSVrecords,
+winningfeature/parameters,embeddedexperiment andrunidentity.
+Same21archivebyteidentities andvalidationhashes verified.172editedtopiclinks/
+anchors andall60seedmetrics/sourceJSONhashes/deltas validated.
+
+Previousmixed20-member andselected4bundles verifiedagainwithoutmodelloading;
+newcategoricalfull/selectedalsoverified. Priorselected113.03MiBtotal/largest
+73.69MiB; newselected293.68MiBtotal/largest260.70MiB. Allunderignoredartifacts;
+trackedconfigs/finalists unchanged. Newlargest exceedsGitHub100MiBfilelimit;
+Deliverylfs:false meansLFSrequiresintegration,notblindadoption.
+No commit/push,staging,modelcopy,VM/MLflow orcode/configchange authorized here.
+
+## Categorical isolated run completed - 8 December 2026 - @jnmonsanto
+
+Supersedes in-progress status below. Detached run exited0; statecomplete at
+03:42:27.043157UTC,2112classifierfits,12reusedtasks,60finalvalidations.
+Full frozenbundle contract/hashverification passed using currentcategoricalpreset
+withoutmodeldeserialization. 200k five-seed meanmacroF1:LightGBM0.383178910,
+CatBoost0.372675770,ExtraTrees0.380618070,BalancedRF0.382532852.
+Selectedseeds44/44/44/46. Severeprecision11.89–12.41%; qualityissue persists.
+No independentfinaltest/VMtransfer/MLflowpublication. Detailed comparison and
+full selectedbundle verification remain separate; this entry records completion.
+
+## GPU-isolated categorical restart - 8 December 2026 - @jnmonsanto
+
+The first categorical attempt stopped at01:59:11UTC: nativeCatBoost CUDAOOM
+aborted a child andbroke theouterpool after1546completedfoldtasks.
+That interruptedoutput is preserved,notmigrated. José Nuno Monsanto expressly
+approved implementation/tests thenfreshoutput/rerun ratherthan checkpointreuse.
+
+Opt-in isolatedGPUprobe/fit subprocesses nowrelease theirCUDAcontexts before
+releasing thesingleGPUslot. Nativechilddeath triggers oneauditedCPUretry in the
+survivingouterworker, preservingweights/options/fitbudget; nonacceleratorerrors
+stillpropagate. Categoricalpreset usesCpuPinnedMemory andGPUfraction0.4.
+CPUinference/exportreceive estimatorinhostRAM; subprocessstartup/transport adds
+cost. Otherpresets omit theseflags andretainexistingexecution/search behavior.
+No guarantee thatpeakOOM cannot recur; no provedleak ormodelqualityclaim.
+
+Validation78regressiontests passed/1GPUtest initiallyskipped; explicitrealGPU
+testthenpassed(two10k-rowcategoricalCatBoostdepth6/200iterationsfits,
+LightGBMOpenCL andCPUprediction). Ruffpassed,mypy50sourcefilespassed,
+10top-levelpresetsvalidated;3186attemptbudget unchanged.
+
+Fresh detachedlocalrun started02:22UTC:
+`artifacts/temporal-categorical-isolated-2026-12-08`; console sibling `.console.log`.
+At02:23:02UTC parentPID2140728 alive,checkpointstatusrunning,initialsampling/
+no tasks yet. Original21developmentZIPoverride,notDVC,noQ4/noMLflow/VMrelease.
+Do not edit source/config duringrun; oldresumeidentityprotections retained.
+See [GPU recovery and progress](../model-development/TEMPORAL_LARGE_SEARCH.md#gpu-memory-recovery-and-fresh-restart).
+
+## Fixed categorical grid prepared, not run - 8 December 2026 - @jnmonsanto
+
+José Nuno Monsanto authorized backward-compatible implementation and explicitly
+selected128hyperparameter settings/model. Added the separate
+[temporal-categorical preset](../../configs/training/temporal-categorical.json)
+and optional `compact_search.fixed_encoding`. Without that key the existing
+compact48recipe search and temporal encoding-diverse promotion remain unchanged;
+both original presets are byte-identical to this request's before checkpoint.
+
+New preset: categorical calendar/departure/arrival hour-minute, numeric distance/
+duration; LightGBM/ExtraTrees class-weighted, CatBoost class-balanced,
+BalancedRF natural external/intrinsic balancing. All128settings and catalog
+baseline compete on the same four2022windows; no feature screening or policy
+shortlisting. Baselines retained if tuning regresses; failed baseline does not
+block valid grid trials. Same50k/100k/200k,five-seed learning curve and natural
+10k2023sample.128-grid choices are engineering ranges, not proven optima.
+
+Upperbounds2124basefits(0screen+16baseline+2048grid+60final),3186GPU-first
+attempts,576candidate/seedruns,60finalvalidationevaluations. ExistingGPU/
+fallback/cache/checkpoint/frozen-handoff guards reused; verifier checks fixed
+baselines and complete grids. Changed source/config identity requires a new
+output; never resume completed studies against changed code or overwrite them.
+See [protocol and data-comparability warning](../model-development/TEMPORAL_LARGE_SEARCH.md#fixed-categorical-hyperparameter-follow-up--8-december-2026).
+
+Validation:84passed/1skipped targeted regression tests, Ruff passed, mypy69files,
+12configs validated, old/new dry budgets correct, four existing frozen bundles
+verified without deserialization,153topic links/anchors passed. All fits were
+synthetic tests; **no new BTS study launched**, data restored, VM/MLflow release,
+commit or push. Prior original/DVC equivalence issue remains unresolved.
+
+## CI-grounded architecture reconciled - 8 December 2026 - @jnmonsanto
+
+At José Nuno Monsanto's request, traced all four current workflow definitions
+and their release/rollout/monitoring/tracking/frozen-evaluation helpers.
+[Implemented architecture](../cicd/2_CICD_SUMMARY.md) now supersedes the obsolete
+Iris overview; README and eight related guides/navigation sections are aligned.
+Original dated plans/commissioning records remain explicitly historical.
+
+Local search/train/validation exports reviewed frozen bundles. Hosted CI gates
+same-repository develop-push Delivery; VM1 verifies/infer-scores DVC Q4,
+registers the exact winner and publishes a digest. VM1 persistent Staging
+approves the exact version and tree artifact; separately reviewed main pushes
+automatically promote matching-tree bytes to VM2. VM3 is independent monitoring,
+not an automated retraining/promotion controller. No VM fitting occurs.
+
+Important boundaries: PR-only contract job, repeated Delivery verification,
+480-minute Delivery/4CPU/4g inference caps; warning-only model regression,
+best-effort production alias, and local-only forwarding verification. A failure
+after healthy rollout need not restore the previous API. The deployment record's
+rollout result is not the final job conclusion. Production defaults to
+all-interface8000 without explicit API CPU/RAM/PID limits in that call; this
+is documented, not changed. Default-branch publication and live VM state were
+not checked; inherited Delivery catalog-copy modification remains unpublished
+local evidence, not a confirmed remote fact.
+
+Validation:242local links/anchors, workflow/helper assertions and whitespace
+passed;126-path checkpoint shows only10authorized docs changed/116unchanged
+source/config/workflow/original-summary paths. No software/Docker/VM tests,
+remote mutation, training, configuration fix, commit or push.
+
+## Monitoring v4 documentation synchronized - 8 December 2026 - @jnmonsanto
+
+At Jose Nuno Monsanto's request, read and preserved
+[BrunoSuDu's supplied monitoring summary](../monitoring/6_MONITORING_WORK_SUMMARY_PT.md).
+README and monitoringarchitecture/operator/validation/VMrouting plus VMinventory
+now document v4,VM2spool→VM3TLS/ACK/dedup,labelcallbackmodes andforwarding,
+global/airline/origin metrics,previous-window drift,3day/1hour model windows,
+6hourservice(1hoursandbox),30day/24hourretention,13rules(ninenonhost/fourhost),
+calibration/hostmetrics/notification/image/recovery limits anddatedhistory.
+Historicalv3/11rule/17panel evidence remains labelledhistorical; backupcounts
+74requests/10050predictions do not establish rowsmigrated into freshv4.
+
+Latest reported November30addresses:VM1.155/VM2.162/VM3.152 on10.17.0/24.
+No new connectivity check. Checked-in monitoring Nginx/discovery/Grafana
+templates stilluse original .230/.166; flagged as a redeploymentrisk,notfixed
+under documentation-only authorization. Node targets empty; hostcoverage
+notcommissioned. Productionmonitoringimages remainmanual/pinned independently.
+See [deployment warning](../monitoring/3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning).
+
+Validation passed169local links/anchors,documentedconfiguration/rule/example
+checks and46before/afterhashes:onlysixauthorizeddocs changed;40scopefiles,
+including suppliedsummary,historicalrecords,source/config/workflows unchanged.
+No applicationtests/services/VM/network/deployment/retraining/commit/push.
+This supersedes outdatedmonitoringnavigation,not the completedmodelstudy.
+
+## Completed-study documentation and evidence - 8 December 2026 - @jnmonsanto
+
+The December7 request is documented in README, DVC setup, temporal/generic/
+configurable/compact model guides, training usage and Delivery admission.
+The [dedicated report](../model-development/experiments/2026-12-07-four-models/REPORT.md)
+and six generated evidence files preserve all60seed evaluations/12groups,
+exact experiment/active recipes/runtime identity, selected metrics/matrices,
+input/source hashes and actual mixed-device accounting.
+Source/config/raw results unchanged; no new model run, DVCrestore or release.
+
+Important comparison-basis correction: LightGBM leads the200k five-seed mean
+(.386315); ExtraTrees45 leads selected-single-seed macroF1(.386895).
+Other selected scores:LGB42 .386320,Cat44 .381771,Balanced46 .380122.
+Severe precision remains12.22-12.67%. New LGB result essentially replicates
+prior .386313; reused2023/seedselection are not an independent final test.
+Actual full-study backends:990CPU,675CatBoostCUDA,687LightGBMOpenCL fits;
+no recordedCPUfallback. Selectedbundle120217425bytes; not adopted/transferred.
+
+DVC is an optional input/lineage route despite CLI/notebook default.
+Explicit files bypass DVC; current completed study used original archives.
+No automaticpull/trainingDAG/modelupload. Original/remote2612byte directory
+difference unresolved; original ZIPs match their own manifest, not proof of
+remote equivalence. Future restoration/version choice remains deferred.
+Validation:60rows/12groups/fiveseeds/20export/40diagnostics/fourselected,
+all metrics/SDs/recipes/provenance,50sourcehashes,prior boundary hashes and
+231localdocumentationlinks/anchors passed; rounded report/README tables checked.
+See [checkpoint](snapshots/2026-12-08-four-model-documentation.tsv) and
+[attributed continuation](interactions/2026-12-08.md).
+
+## Four-model study complete and bundles verified - 7 December 2026 - @jnmonsanto
+
+User-launched original-data study completed23:43:07.740126UTC; observed23:44:20.
+Parent2075662exited;session/run_statecomplete.2292searchfoldfits+60finalrefits
+=2352actualclassifierfits;60finalvalidationevaluations. Journalelapsed4940.68s
+(1h22m20.68s). No interrupted/unfinished task at final checkpoint snapshot.
+Full20export-size-member bundle and selected4familybundle contract/hash checks
+passed without predictor deserialization.40smaller-size diagnostic members
+remain in learningcurve evidence. Output
+[temporal-four-models](../../artifacts/temporal-four-models-2026-12-07);
+selectedbundle vm-candidates/a096a1c453564ba25de6fbced842a6cdb60d8849f45f983fd0ada648f5997da1.
+
+200kfive-seedmeanmacroF1:LightGBM.386314713,ExtraTrees.384795864,
+CatBoost.379646435,BalancedRF.377257850. SelectedvalidationseedsLGB42/
+Cat44/Extra45/Balanced46. Meansevereprecision12.22-12.67%,recall41.32-48.64%;
+falsealertproblem remains. Reused2023validation,notindependentfinaltest.
+No new run/retraining/VMtransfer/MLflowpublication/commit/push performed here.
+Previous pending-status entries below are historical.
+
+## Selected feature recipes verified - 7 December 2026 - @jnmonsanto
+
+Actual running-study selection.json active profiles retain all predictor
+quantities, noyear/PCA/LDA. LightGBM calendar_numeric/departure_numeric/
+arrival_cyclic,class_weighted;CatBoost calendar_categorical/departure_numeric/
+arrival_numeric,class_balanced;ExtraTrees calendar_cyclic/departure_numeric/
+arrival_cyclic,class_weighted;BalancedRF calendar_numeric/departure_time_of_day/
+arrival_cyclic,naturalexternal/per-treebalanced. Robust numeric scaling all;
+CatBoost nativecategories, others sparseDictVectorizeronehot. Cyclicarrival
+meansseparatehour/minute sinecos pairs; BalancedRFdeparture is1440minperiod.
+Recipes frozen on2022selection before2023validation, not retuned per finalcap.
+
+## Partial validation results inspected - after23:18UTC - @jnmonsanto
+
+Read-only live checkpoint snapshot contained41completed final validations.
+On the shared natural10000-flight2023sample(755severe),200kfive-seedmeans:
+LightGBM macroF1.386314/accuracy.5374/severeprecision.126695/recall.413245;
+CatBoost.379646/.51952/.123355/.472053. ExtraTrees200kseed42only:
+.381094/.5358/.121951/.450331;not comparable five-seed aggregate yet.
+ExtraTrees100kfive-seedmeanmacroF1.386074. BalancedRFpending at observation.
+No completed-family severe-precision breakthrough;~87%predictedseverealerts
+false on this reusedvalidation. No independent-test/winner/bundle claim.
+Metrics read from JSON checkpoint results, never loaded serialized predictors.
+
+## Final stage40/60 - 2026-12-07T23:17:12+00:00 - @jnmonsanto
+
+Live PID2075662 active56m27s. Checkpoint2292completefolds,
+40completefinalrefits/40completevalidationtasks,1refitrunning.
+Latestcompletedrefit diagnostic100000/extra_trees-seed-46.joblib,CPU1attempt.
+Verified family-outer/size-inner exporter ordering:LightGBM/CatBoost15eachdone,
+ExtraTrees50k/100kdone,200kactive;BalancedRF15remainafterExtraTrees.
+Final reports/manifest not yet written.20fitsremainincludingactive.
+No wall-time ETA or completed bundle/quality claim. No source/data intervention.
+
+## Final fits advancing - 2026-12-07T23:03:18+00:00 - @jnmonsanto
+
+Live PID2075662 active42m34s. Read-only checkpoint:2292complete searchfolds,
+34completelearning_curve_refit and34completelearning_curve_validation,
+1refitrunning. Selection evidencecomplete; sessionrunning. Final phase34/60
+fit-validationpairscomplete(~57%),26remainincludingactivefit. execution.json
+exists; finalcurve/validation/manifest absent. Ten local releaseblobfiles,
+not proof complete20exportmembers because duplicates may share bytes.
+No completion ETA or final performance claim. No intervention/source/data edit.
+
+## Search completed; final-stage transition - 2026-12-07T22:49:30+00:00 - @jnmonsanto
+
+PID2075662 active28m46s. Live checkpoint2292completefoldtasks plus completed
+selection_evidence, no runningfoldtasks at observation. Selection file exists:
+screening1920attempts, tuning372attempts(384upperbound;12reusedfits).
+Metadata covers all screen/tune policies. Parent remainsactive; only resource
+tracker child, so worker search pools finished. Final learningcurve/validation/
+manifest not yet present; transitioning to final fits/validation, not complete.
+No completion ETA inferred from fit counts. No intervention/code/data changes.
+
+## Screening active - 2026-12-07T22:43:30+00:00 - @jnmonsanto
+
+Live PID2075662 elapsed22m45s. Read-only checkpoint reports1627complete fold
+tasks plus8running; metadata populations cover natural/weighted/balanced
+screening only, so still screening(1920logicalfoldtasks;about85%complete).
+Eight active worker children observed plus multiprocessing helper. No selection,
+execution, learning-curve or final manifest yet. Invocation run_state still
+shows initialzero counts and is not live fit progress. Next384tuningfits/
+60finalfits and validation, with variable per-stage cost; no reliable completion
+ETA inferred from screening count. No intervention/source/config/data edits.
+
+## User-launched four-model study active - 2026-12-07T22:22:29+00:00 - @jnmonsanto
+
+Live process2075662 runs the prepared temporal-four-models command with original
+21development archives, elapsed1m44s and104%CPU at observation. Output directory
+exists; journal invocation state running since22:20:47.063664UTC. Read-only
+checkpoint query found0tasks/0recordedpopulations: initial preparation, not
+completed model fits. No adjacent .log observed; process stdout capture not
+verified. Do not edit source/config/data while active. This status supersedes
+earlier no-study-started records. No intervention or background watcher started.
+
+## Four-model launch prepared on original data - 7 December 2026 - @jnmonsanto
+
+Requester explicitly deferred DVC for this run to preserve comparisons with
+original data. No restore or backup performed. Use explicit --data original
+21ZIP globs, not --dvc-pull; SHA256s/sizes match the original local manifest.
+Original DVC-directory mismatch remains; no false DVC provenance claimed.
+
+Actual tiny synthetic GPU checks now passed CatBoost CUDA and LightGBM OpenCL.
+Installed LightGBM lacks CUDA learner; active temporal preset changed only its
+GPU backend preference to"gpu" (OpenCL). A tiny native-categorical weighted
+CatBoost GPU fit and explicit CPU prediction/pickle roundtrip also passed.
+This verifies capability/portability, not full-flight throughput/memory.
+Resource admission8workers/1thread. Forests remain CPU-only.
+15temporaltests and exact explicit-data CLI dry-run passed; no new dependencies.
+Logical2364fits/60validationevaluations,3738retry-inclusive attemptcap.
+Original data/source artifacts unchanged; no real study started.
+
+User-run command will use existing /tmp/laia-ablation-venv/bin/python and new
+artifacts/temporal-four-models-2026-12-07, both run directory and adjacent .log
+confirmed unused. New [two-path checkpoint](snapshots/2026-12-07-four-model-launch.tsv)
+supersedes prior hashes only for preset/guide. No commit/push.
+
+## DVC defaults and GPU-first studies - 7 December 2026 - @jnmonsanto
+
+Requester chose DVC default with explicit non-DVC override and preservation
+of existing forest algorithms. CLI/no-input and notebook default paths now
+verify reviewed development DVC bytes and export lineage. CLI --data and
+notebook LAIA_NOTEBOOK_INPUTS explicitly opt out. No implicit pull, local Q4
+or silent mismatch fallback; legacy noncheckpointed CLI needs explicit --data.
+
+Active compact/temporal-large/generic-six-model presets acceleratorauto;
+XGBoost/LightGBM/CatBoost capability-fit GPU first. CatBoost shares existing
+single-GPU-slot, weighted retry and fit-budget accounting; CPU inference is
+explicit. ExtraTrees/Balanced RF stay CPU with unsupported-backend reason.
+Actual backend/probe/fallback reasons recorded; unrelated errors propagate.
+Logical fits975/2364/1758 remain unchanged; retry-inclusive caps1625/3738/2733.
+Saved artifacts/configurations and notebook outputs are preserved. No actual
+GPU throughput/success claim or new flight study. Source changes invalidate
+old resume identities intentionally.
+
+Verification135passed plus54passed/2opt-in-skipped in overlapping focused
+suites, Ruff/mypy50 clean,131guide links, actual three CLI dry-runs and
+notebook output/ID/count equality against HEAD passed.
+[Task checkpoint](snapshots/2026-12-07-dvc-default-gpu-first.tsv).
+Original development snapshot mismatch still blocks default real study;
+restore requires separate authorization. No training/data restore,
+dependency change, commit or push.
+
+## DVC remote download verified - 7 December 2026 - @jnmonsanto
+
+After requester verified/accepted VM1 host trust, isolated development-only
+`dvc pull data/raw/bts.dvc --jobs 2` succeeded from an empty temporary cache.
+Complete21archive-plus-manifest snapshot passed the strict input helper:
+587765209bytes, directory9e4ee93b31efb25dd0b67396f5d10f94.dir; total test146.70s.
+Approved project key mode0600, existing SSH agent and temporary agent-only
+configuration used; server-key verification retained. No private-key contents
+read/copied/hashed or passphrase requested. Temporary download/cache removed;
+original pointer/all22working files hash-identical before/after. Original local
+pointer mismatch remains; no working-data restore, Q4, training, upload or
+permanent DVC configuration change. Earlier no-remote-operation statements
+below describe their earlier boundaries, not this successful download test.
+
+## Local DVC input/lineage implemented — 7 December 2026 — @jnmonsanto
+
+Requester chose input_lineage, not a dvc.yaml output/reproduction pipeline.
+Local CLI now accepts mutually exclusive --dvc-data/--data plus explicit
+--dvc-pull. DVC mode requires checkpointed joint/staged/compact export, pinned
+client3.67.1 and exact development-only21archive snapshot. It validates
+pointer/manifest/files/directory identity, binds portable data_provenance into
+resume and export manifests, and preserves lineage through thin/prepared
+bundles. Dry-run performs no input/DVC/network work. No implicit fetching,
+Q4 admission, upload, auto-Git or MLflow operation.
+See [DVC local mode](../dvc/0_SETUP_AND_USAGE.md#local-searchtrainingvalidation-input-mode).
+
+Final verification73passed/1opt-in skipped, Ruff/mypy69,140local links and
+seven actual historical bundles passed. A real pinned-client temporary
+no-SCM DVC add/status fixture confirms directory hashing; prepared validation
+works with optional DVC/YAML imports blocked. DVC client installed only in
+existing temporary validation environment after missing-module failure.
+No serving dependency/workflow/config/model/data edits in this task.
+[Eleven-path checkpoint](snapshots/2026-12-07-dvc-local-inputs.tsv).
+
+**Before a real DVC-input study:** current local development directory failed
+pointer admission. Archive SHA256s match its local manifest, but total bytes
+587762597 differ from reviewed pointer587765209 and directory MD5 differs.
+No claim which individual file needs replacement without original object
+evidence. Dataset/pointer unchanged; do not silently re-add local bytes or
+weaken the guard. Review/explicitly restore the approved version first.
+No real experiment, remote pull/push, VM operation, MLflow, commit or push.
+
+## Four-model temporal preset configured — 7 December 2026 — @jnmonsanto
+
+Requester explicitly chose LightGBM + CatBoost + ExtraTrees + Balanced RF.
+[temporal-large.json](../../configs/training/temporal-large.json) now selects
+catalogv2, those four families and BalancedRF natural-only external input.
+Existing four windows,10k/5k search caps,top3/eight-setting grids,
+50k/100k/200k final caps,seeds42–46 and predesignated200k export remain.
+CLI/schema verify1920screen+384tune+60final=2364CPUfits,636candidate/seedruns,
+60validationevaluations,20exportmembers/fourVMcandidates.
+All four families will be searched/refitted; no saved incumbent substitution.
+
+32 focused temporal/generic tests and Ruff passed;127local documentation
+links/whitespace checked. Original saved temporal manifest experiment equals
+the original GitHEAD config and its full bundle still verifies read-only.
+New [checkpoint](snapshots/2026-12-07-temporal-four-models.tsv) covers six
+configuration/test/docs paths; inherited work preserved. README/current guide
+separate new plan from historical three-family results and pinned config.
+
+Estimate90–150minutes/reserve up to3hours on the prior eight-worker setup:
+unmeasured allowance, not a benchmark/deadline/proportional fit scaling.
+No new flight experiment or inference, dependency/workflow/engine edit,
+DVC/VM/MLflow operation, commit, push or PR mutation. Training not started.
+This supersedes the earlier paused-scope note, not the historical study evidence.
+
+## Merged DVC documentation synchronized — 7 December 2026 — @jnmonsanto
+
+Documentation-only request completed against the actual merged PR42 source:
+[README overview](../../README.md#dvc-data-versioning-and-pipeline-lineage),
+[DVC setup/evidence](../dvc/0_SETUP_AND_USAGE.md),
+[Delivery lineage](../cicd/7_CONFIGURABLE_DELIVERY.md#dvc-backed-q4-admission-and-lineage),
+rounds versioning, monitoring and current usage guides now agree.
+Git holds separate development/Q4 pointers; current Delivery restores Q4 with
+pinned DVC3.67.1 after frozen admission and logs directory identity to MLflow.
+Exports use a monitoring backup with explicit cutoff; cron/manual versioning
+are not automatic retraining. Twelve-hour admission is not label completeness.
+Pending runner/VM3 setup statements are inherited feature-handoff evidence,
+not fresh live verification.
+
+207 local Markdown links and topic-doc whitespace passed. Eight-file
+[documentation checkpoint](snapshots/2026-12-07-dvc-documentation.tsv);
+all31 prior generic-task paths checked, only README changed as expected.
+No new code/config/workflow change, experiment, VM/DVC operation, MLflow
+publication, commit or push. Existing dirty generic implementation preserved.
+Six-model study discussion is paused; the proposed3738-fit plan was calculated
+only, not configured or run.
+
+## Generic protocols and additional models — 7 December 2026 — @jnmonsanto
+
+Authorized local implementation complete, uncommitted on
+`feat/model-training-configuration`, HEAD `8458031`.
+[Generic protocol guide](../model-development/GENERIC_PROTOCOLS.md) and
+[six-model opt-in](../../configs/training/generic-six-models.json) document
+configured families/policies/windows/seeds/grids/curve caps. Added native
+CatBoost, ExtraTrees and internally balanced RF, bringing registry to17.
+Baseline catalogv1 bytes and all historical study presets/artifacts unchanged;
+v2 is explicit and bound into selection and checkpoint identity.
+
+Verification:546passed/23skipped, Ruff, mypy67 and compileall passed;
+nine root experiment plans and all seven legacy/full/thin frozen bundles verify.
+Synthetic native/BF multi-size export includes nonlargest predesignated export,
+full/thin contract verification and reviewed Delivery preparation. Opt-in
+container/extended tests remain skipped; no live VM commissioning implied.
+Six-model CPU plan1758fits/894runs/30validation evaluations, not a measured run.
+No new flight experiment, model adoption, transfer, MLflow publication, commit,
+push, PR modification or merge. Existing PR43 still contains only pushed work;
+this new implementation is not there until separately authorized commit/push.
+Scientific limitations and independent review requirements remain unchanged.
+
+## PR43 created — 7 December 2026 — José Nuno Monsanto (@jnmonsanto)
+
+[PR43](https://github.com/LAIA-Project/LAIA/pull/43) is open/non-draft:
+`feat(training): add temporal studies and frozen-bundle delivery`.
+Base develop53e966b, headfeaturebranch8458031. Thorough verified body covers
+full208-file branch, model-study protocols/results/limitations, execution/
+identity safeguards, canonical-mean repair, generic frozen-bundle Delivery,
+local validation and reviewer/rollout boundary. Hostedtest/finalist-contract
+checks currently IN_PROGRESS, no approving review verified; not merged.
+
+CLI installation/authentication was expressly approved after unavailable
+GitHub write tools. Authentication verifiedjnmonsanto/repository push access.
+Earlier unsupported auth flag corrected; no secret value handled or logged.
+No additional commit/push/source edit/model adoption/VM publication.
+Mandatory commit-outcome backfill and PR records remain uncommitted locally.
+Final snapshot:finalist-contractSUCCESS/testIN_PROGRESS; no reviewdecision,
+PR stillOPEN/notmerged. Source/doc hashes andHEAD unchanged;7memory records
+dirty/empty index/no untracked files. Concurrent side-chat history preserved.
+
+Verified commit/push backfill at2026-12-07T16:02:36.468+00:00, @jnmonsanto:
+8458031dfd189669e749bbb1bb8dc88ff35d1853 committed/pushed exact19approved
+paths, no trailer; remote matches, checkout was clean immediately afterward.
+Now authorized PR creation from featurebranch todevelop, not actual merge,
+extra commit/push or model adoption. Current base53e966b/head8458031;
+full208-file branch scope includes model studies plus generic Delivery.
+Mandatory backfill/PR records dirty checkout locally; do not auto-commit.
+
 Commit/push preparation at2026-12-07T15:56:10.401+00:00, @jnmonsanto:
 all19pending generic-Delivery/label/tests/docs/memory files proposed together,
 message `feat(delivery): accept reviewed frozen training bundles` plus default

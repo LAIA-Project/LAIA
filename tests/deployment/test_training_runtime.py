@@ -51,7 +51,7 @@ from laia_flights.models.registry import MODEL_NAMES, make_classifier
 from scripts.training.delivery import delivery_config
 from laia_flights.features import load_config
 config = delivery_config('configs/training/baseline_delivery.json', load_config())
-assert len(MODEL_NAMES) == 14
+assert len(MODEL_NAMES) == 17
 for name in MODEL_NAMES:
     make_classifier(name, {}, 42)
 print('all-model CPU training imports ready')

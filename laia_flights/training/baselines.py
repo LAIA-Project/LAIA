@@ -4,26 +4,41 @@ import json
 from pathlib import Path
 
 from sklearn.model_selection import ParameterGrid
-from laia_flights.models.registry import MODEL_NAMES, make_classifier
+from laia_flights.models.registry import LEGACY_MODEL_NAMES, MODEL_NAMES, make_classifier
 
 CATALOG = Path(__file__).resolve().parents[2] / 'configs/training/policies/model-baselines.json'
 
 
-def load_baselines():
-    value = json.loads(CATALOG.read_text())
-    if value.get('version') != 1 or set(value['models']) != MODEL_NAMES:
+def catalog_path(config=None):
+    version = (config or {}).get('baseline_catalog_version', 1)
+    if version not in {1, 2}:
+        raise ValueError('Unsupported baseline catalog version')
+    return CATALOG if version == 1 else CATALOG.with_name(f'model-baselines-v{version}.json')
+
+
+def load_baselines(config=None):
+    version = (config or {}).get('baseline_catalog_version', 1)
+    path = catalog_path(config)
+    value = json.loads(path.read_text())
+    expected = LEGACY_MODEL_NAMES if version == 1 else MODEL_NAMES
+    if value.get('version') != version or set(value['models']) != expected:
         raise ValueError('Baseline catalog must cover every selectable model exactly once')
+    selected = {model['name'] for model in (config or {}).get('models', [])}
+    if not selected <= set(value['models']):
+        raise ValueError('Selected models require baseline_catalog_version: 2')
     for name, entry in value['models'].items():
         if not entry.get('sources') or not entry.get('provenance'):
             raise ValueError('Baseline entries require sources and setting provenance')
         controls = entry['parameters']
-        if (controls.get('n_jobs', 1) != 1 or controls.get('probability', False) or
-                controls.get('device', 'cpu') != 'cpu' or controls.get('device_type', 'cpu') != 'cpu'):
+        if (controls.get('n_jobs', 1) != 1 or controls.get('thread_count', 1) != 1 or controls.get('probability', False) or
+                controls.get('device', 'cpu') != 'cpu' or controls.get('device_type', 'cpu') != 'cpu' or
+                controls.get('task_type', 'CPU') != 'CPU' or controls.get('allow_writing_files', False)):
             raise ValueError('Baselines require bounded CPU recipes without hidden probability calibration')
         make_classifier(name, controls, classifier_seed=42)
         for branch in entry['search_spaces']:
             for key, values in branch.items():
-                if key in {'n_jobs', 'random_state', 'device', 'device_type', 'probability'}:
+                if key in {'n_jobs', 'thread_count', 'random_state', 'random_seed', 'device', 'device_type',
+                           'task_type', 'allow_writing_files', 'probability', 'cat_features'}:
                     raise ValueError('Operational/seed/calibration controls cannot be searched')
                 for item in values:
                     make_classifier(name, dict(entry['parameters'], **{key: item}), classifier_seed=42)

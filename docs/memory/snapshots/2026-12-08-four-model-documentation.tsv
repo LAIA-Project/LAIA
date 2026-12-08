@@ -1,0 +1,19 @@
+# Observed 2026-12-08T00:08:27.638907+00:00; requester @jnmonsanto; documentation-only task.
+# Coverage:15 narrative/generated-evidence paths. Source/config/test/notebook prior-boundary hashes independently compared unchanged.
+# Excludes mutable memory/logs, .git, dependencies, caches, datasets/models and all secret paths.
+sha256	bytes	path
+54057559b545b161f7e27b4fbde62ea2b88807ff1400153fffe5ec9331c903b2	76647	README.md
+da185f0a2f6192131130b065b6effbdba09d08a40479d032ac520000fb1d046a	28354	docs/cicd/7_CONFIGURABLE_DELIVERY.md
+4a91ddfd4e1f3756d06aab6dd2319ca30ded3398e8f500f1554b1fa8aaffe67c	22454	docs/dvc/0_SETUP_AND_USAGE.md
+667b875e2fd798e8b794a036916fab868cb45d282ab46a54832a3635db9fcc94	27017	docs/model-development/0_CONFIGURABLE_TRAINING.md
+7040c5ea0c7a6acc3721f3ee3917c6e1c181f97efb2b16e1f307d33b6be2b6a8	14698	docs/model-development/COMPACT_SEARCH.md
+dffff9883ec206b0767718dbfd921f0c8ebda65d1f6c725cd19b349f7e4bfae4	9505	docs/model-development/GENERIC_PROTOCOLS.md
+523ce2f1f9541e3682df6bf327622200a96c1c92393189b8a09653788e36beae	30588	docs/model-development/TEMPORAL_LARGE_SEARCH.md
+8f159ef20532b6e07a253399b6343e0b5467773a18d9f437d82acf863a4e4528	27471	docs/model-development/experiments/2026-12-07-four-models/REPORT.md
+98c19960fd30e4bff3614da87f47b1303f111eba4c1e9f2d9f33b827a10f6eda	3935	docs/model-development/experiments/2026-12-07-four-models/experiment.json
+ef69197d5ca81c78d3d3fc87e8882ed74affae4f63d2ebc22f30ece1488a5685	2972	docs/model-development/experiments/2026-12-07-four-models/learning-curve.csv
+aeda28c97e858bd58f0a9c7d28ca57e280dd7e157126dd63e35b05980f0f905e	21126	docs/model-development/experiments/2026-12-07-four-models/per-seed.csv
+31818cf8e6b30e3eb7ed220f9d0985c310c9e074b8f8801381784a4eea7fb904	132284	docs/model-development/experiments/2026-12-07-four-models/results.json
+ea83dca6a3a83e5bd7b7df6b482dd61d39fa1508807eec69ce203e3071abe04f	29756	docs/model-development/experiments/2026-12-07-four-models/run-identity.json
+344fa59e9916aba50fdf8ff6b3c0a18082b8c0d0b84966d705a71e5f412ac4d2	14633	docs/model-development/experiments/2026-12-07-four-models/selection-summary.json
+754a0e2a5471e7104fb45033174ede860b7d8a06d33fd0d6d16fcca88664f765	28335	docs/usage/2_FEATURES_AND_TRAINING.md

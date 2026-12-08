@@ -1,0 +1,401 @@
+[
+  {
+    "active_features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_arrival_hour",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_arrival_minute",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "day",
+        "name": "categorical_day_of_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "weekday",
+        "name": "categorical_day_of_week",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_departure_hour",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_departure_minute",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "month",
+        "name": "categorical_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "encoding": {
+      "arrival": "categorical",
+      "calendar": "categorical",
+      "departure": "categorical"
+    },
+    "imbalance_policy": "class_weighted",
+    "model": {
+      "name": "lightgbm",
+      "parameters": {
+        "device_type": "cpu",
+        "learning_rate": 0.1,
+        "max_depth": -1,
+        "min_child_samples": 50,
+        "min_child_weight": 1.0,
+        "n_estimators": 200,
+        "n_jobs": 1,
+        "num_leaves": 31,
+        "reg_lambda": 10.0
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    }
+  },
+  {
+    "active_features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_arrival_hour",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_arrival_minute",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "day",
+        "name": "categorical_day_of_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "weekday",
+        "name": "categorical_day_of_week",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_departure_hour",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_departure_minute",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "month",
+        "name": "categorical_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "encoding": {
+      "arrival": "categorical",
+      "calendar": "categorical",
+      "departure": "categorical"
+    },
+    "imbalance_policy": "class_balanced",
+    "model": {
+      "name": "catboost",
+      "parameters": {
+        "allow_writing_files": false,
+        "depth": 3,
+        "iterations": 100,
+        "l2_leaf_reg": 1.0,
+        "learning_rate": 0.1,
+        "loss_function": "MultiClass",
+        "random_seed": 42,
+        "save_snapshot": false,
+        "task_type": "CPU",
+        "thread_count": 1,
+        "verbose": false
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    }
+  },
+  {
+    "active_features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_arrival_hour",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_arrival_minute",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "day",
+        "name": "categorical_day_of_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "weekday",
+        "name": "categorical_day_of_week",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_departure_hour",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_departure_minute",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "month",
+        "name": "categorical_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "encoding": {
+      "arrival": "categorical",
+      "calendar": "categorical",
+      "departure": "categorical"
+    },
+    "imbalance_policy": "class_weighted",
+    "model": {
+      "name": "extra_trees",
+      "parameters": {
+        "max_depth": 20,
+        "max_features": "sqrt",
+        "min_samples_leaf": 2,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "random_state": 42
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    }
+  },
+  {
+    "active_features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_arrival_hour",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_arrival_minute",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "day",
+        "name": "categorical_day_of_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "weekday",
+        "name": "categorical_day_of_week",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "hour",
+        "name": "categorical_departure_hour",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "minute",
+        "name": "categorical_departure_minute",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "month",
+        "name": "categorical_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "encoding": {
+      "arrival": "categorical",
+      "calendar": "categorical",
+      "departure": "categorical"
+    },
+    "imbalance_policy": "natural",
+    "model": {
+      "name": "balanced_forest",
+      "parameters": {
+        "bootstrap": false,
+        "max_depth": 20,
+        "max_features": 0.25,
+        "min_samples_leaf": 2,
+        "n_estimators": 200,
+        "n_jobs": 1,
+        "random_state": 42,
+        "replacement": true,
+        "sampling_strategy": "all"
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    }
+  }
+]

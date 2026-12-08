@@ -60,7 +60,10 @@ def test_catalog_keeps_all_information_with_48_distinct_grouped_encodings():
 
 
 def test_plan_counts_975_cpu_and_gpu_fallback_budget():
-    raw = configuration(); config = validate_experiment_config(raw)
+    raw = configuration()
+    assert local_finalists.local_plan(raw, load_config())[2] == 1625
+    raw['resources']['execution']['accelerator'] = 'cpu'
+    config = validate_experiment_config(raw)
     _, result = training.experiment_plan(config, load_config())
     assert result['stages'] == dict(screen=864, tune=96, final=15)
     assert result['total_fits_upper_bound'] == 975 and result['seed_candidate_runs'] == 495
@@ -73,12 +76,29 @@ def test_plan_counts_975_cpu_and_gpu_fallback_budget():
 
 
 @pytest.mark.parametrize('mutate', [
+    lambda c: c['compact_search']['fixed_encoding'].pop('arrival'),
+    lambda c: c['compact_search']['fixed_encoding'].update(calendar='year'),
+    lambda c: c['compact_search'].update(shortlist=2),
+    lambda c: c['features'].update(clock_encodings=['numeric']),
+])
+def test_fixed_encoding_rejects_incomplete_or_inconsistent_declarations(mutate):
+    config = configuration()
+    config['compact_search']['fixed_encoding'] = dict.fromkeys(
+        ('calendar', 'departure', 'arrival'), 'categorical')
+    config['compact_search']['shortlist'] = 1
+    config['features'].update(date_encodings=['categorical'], clock_encodings=['categorical'])
+    mutate(config)
+    with pytest.raises((ValueError, ValidationError)):
+        validate_experiment_config(config)
+
+
+@pytest.mark.parametrize('mutate', [
     lambda c: c['representations'].append(dict(kind='lda',scope='all',components=2)),
-    lambda c: c['compact_search']['imbalance_policies'].pop(),
+    lambda c: c['compact_search'].update(imbalance_policies=[]),
     lambda c: c['compact_search']['windows'][0].update(train_end='2022-08-01'),
     lambda c: c['compact_search']['windows'][0].update(validation_end='2023-02-01'),
     lambda c: c['compact_search']['parameter_grids']['forest'].update(class_weight=['balanced']),
-    lambda c: c['validation'].update(seeds=[42,43,44]),
+    lambda c: c['validation'].update(seeds=[42]),
     lambda c: c['features'].update(drop_sources=['DISTANCE']),
 ])
 def test_configuration_rejects_leakage_projection_and_policy_overrides(mutate):
@@ -118,9 +138,9 @@ def test_weights_use_only_supplied_training_labels(compact_inputs, monkeypatch):
     from sklearn.tree import DecisionTreeClassifier
     fit = DecisionTreeClassifier.fit
     captured=[]
-    def checked(self,X,y,**kwargs):
-        captured.append(kwargs.get('sample_weight'))
-        return fit(self,X,y,**kwargs)
+    def checked(self,X,y,sample_weight=None,**kwargs):
+        captured.append(sample_weight)
+        return fit(self,X,y,sample_weight=sample_weight,**kwargs)
     monkeypatch.setattr(DecisionTreeClassifier,'fit',checked)
     spec=compact.make_spec(config,load_config(),'tree',compact.recipes(config,load_config())[0],
                            'class_weighted',dict(max_depth=2))
@@ -172,6 +192,64 @@ def test_compact_export_freezes_before_validation_keeps_five_and_resumes(compact
     with pytest.raises(ValueError):validate_bundle(bad,out/'blobs',config,load_config())
 
 
+@pytest.mark.parametrize('baseline_fails', [False, True])
+def test_fixed_grid_skips_screening_and_preserves_audited_export_resume(
+        compact_inputs, monkeypatch, baseline_fails):
+    config, path, out = compact_inputs
+    config['features'].update(date_encodings=['categorical'], clock_encodings=['categorical'])
+    config['compact_search'].update(
+        fixed_encoding=dict.fromkeys(('calendar', 'departure', 'arrival'), 'categorical'),
+        shortlist=1, imbalance_policies=['class_weighted'])
+    original_evaluate = training.evaluate_procedure
+    baseline = compact.load_baselines(config)['models']['tree']['parameters']
+    calls = []
+
+    def evaluate(rows, labels, spec, validation, budget, **options):
+        calls.append(spec)
+        if spec['model']['parameters'] == baseline and baseline_fails:
+            return dict(status='failed', reason='synthetic baseline failure', folds=[])
+        result = original_evaluate(rows, labels, spec, validation, budget, **options)
+        result['scores']['macro_f1'] = .9 if spec['model']['parameters'] == baseline else .4
+        return result
+
+    monkeypatch.setattr(training, 'evaluate_procedure', evaluate)
+    manifest = local_finalists.export_finalists([path], out, config, load_config())
+    assert len(calls) == 3  # One baseline and the two grid settings, never 48 encodings.
+    assert all(value['encoding_recipe'] == config['compact_search']['fixed_encoding'] and
+               value['imbalance_policy'] == 'class_weighted' for value in calls)
+    trace = json.loads((out / 'selection.json').read_text())['stages']['tree']
+    assert trace['screen'] == [] and 'promoted' not in trace
+    assert len(trace['retained_baselines']) == 1 and len(trace['tuning']) == 2
+    winner = json.loads((out / 'selection.json').read_text())['winners'][0]
+    assert (winner['model']['parameters'] == baseline) is not baseline_fails
+    validate_bundle(manifest, out / 'blobs', config, load_config())
+    thin = out / manifest['vm_bundle_path']
+    validate_bundle(json.loads((thin / 'manifest.json').read_text()), thin / 'blobs', config, load_config())
+    monkeypatch.setattr(training, 'fit_research', lambda *a: pytest.fail('Repeated final fit'))
+    assert local_finalists.export_finalists([path], out, config, load_config(), resume=True) == manifest
+    changed = deepcopy(config)
+    changed['compact_search']['fixed_encoding']['arrival'] = 'numeric'
+    changed['features']['clock_encodings'] = ['categorical', 'numeric']
+    with pytest.raises(ValueError, match='Resume identity mismatch'):
+        local_finalists.export_finalists([path], out, changed, load_config(), resume=True)
+    selection = json.loads((out / 'selection.json').read_text())
+    for tamper in ('encoding', 'policy', 'grid'):
+        bad = deepcopy(selection)
+        if tamper == 'grid':
+            bad['stages']['tree']['tuning'].pop()
+        else:
+            parent = bad['stages']['tree']['retained_baselines'][0]
+            if tamper == 'encoding':
+                parent['encoding_recipe']['calendar'] = 'numeric'
+            else:
+                parent['imbalance_policy'] = 'natural'
+        (out / 'selection.json').write_text(json.dumps(bad))
+        bad_manifest = deepcopy(manifest)
+        bad_manifest['selection_sha256'] = training.sha256(out / 'selection.json')
+        with pytest.raises(ValueError, match='Fixed encoding|tuning settings'):
+            validate_bundle(bad_manifest, out / 'blobs', config, load_config())
+
+
 def test_compact_interruption_retries_only_unfinished_work(compact_inputs,monkeypatch):
     config,path,out=compact_inputs;fit=training.fit_research;calls=[]
     def interrupted(*a):
@@ -198,8 +276,8 @@ def test_three_families_export_fifteen_runs_and_three_candidates(compact_inputs,
     catalog=baselines.load_baselines()
     for family in ['forest','xgboost','lightgbm']:
         catalog['models'][family]['parameters']['n_estimators']=2
-    monkeypatch.setattr(baselines,'load_baselines',lambda:catalog)
-    monkeypatch.setattr(compact,'load_baselines',lambda:catalog)
+    monkeypatch.setattr(baselines,'load_baselines',lambda config=None:catalog)
+    monkeypatch.setattr(compact,'load_baselines',lambda config=None:catalog)
     config['models']=configuration()['models']
     config['compact_search']['parameter_grids']={
         'forest':{'max_depth':[2]},'xgboost':{'max_depth':[2]},'lightgbm':{'num_leaves':[3]}}
@@ -270,7 +348,7 @@ def test_default_calendar_windows_observe_holdout_month_only_in_the_past():
 
 def test_baseline_catalog_cannot_double_apply_class_balance(monkeypatch):
     catalog=compact.load_baselines();catalog['models']['forest']['parameters']['class_weight']='balanced'
-    monkeypatch.setattr(compact,'load_baselines',lambda:catalog)
+    monkeypatch.setattr(compact,'load_baselines',lambda config=None:catalog)
     with pytest.raises(ValueError,match='second imbalance'):validate_experiment_config(configuration())
 
 

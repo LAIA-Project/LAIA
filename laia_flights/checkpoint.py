@@ -33,7 +33,7 @@ def file_digest(path):
     return result.hexdigest()
 
 
-def run_identity(paths, experiment, features):
+def run_identity(paths, experiment, features, *, data_provenance=None):
     root = Path(__file__).resolve().parents[1]
     sources = [*sorted((root / 'laia_flights').rglob('*.py')),
                *sorted((root / 'scripts/training').glob('*.py'))]
@@ -44,9 +44,13 @@ def run_identity(paths, experiment, features):
         except PackageNotFoundError:
             libraries[package] = 'unavailable'
     extra = {}
+    if data_provenance is not None:
+        from laia_flights.data.dvc_inputs import verify_recorded_inputs
+        verify_recorded_inputs(paths, data_provenance)
+        extra['data_provenance'] = data_provenance
     if experiment['validation'].get('search_protocol') in {'staged', 'compact'}:
-        from laia_flights.training.baselines import CATALOG
-        extra['baseline_catalog_sha256'] = file_digest(CATALOG)
+        from laia_flights.training.baselines import catalog_path
+        extra['baseline_catalog_sha256'] = file_digest(catalog_path(experiment))
     return dict(version=1, experiment=experiment, features=features, **extra,
         archives=[dict(path=str(Path(path).resolve()), sha256=file_digest(path)) for path in paths],
         runtime=runtime_identity(), extra_libraries=libraries,

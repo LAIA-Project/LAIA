@@ -14,18 +14,144 @@ Artificial Intelligence Laboratory 2026-2027.
 
 The notebook selects encoding and imbalance recipes per model on 2022 flights and validates each finalist on January-September 2023. The release carries a frozen predictor and its effective feature configuration for every model and seed. Only the development VM reads the real October-December 2023 (Q4) test population. MLflow records every finalist and registers the winning predictor. The staging and production services use the same image digest.
 
-Start with [the compact experiment](configs/training/compact.json), [the notebook](notebooks/01_flight_feature_analysis.ipynb) and [the compact-search guide](docs/model-development/COMPACT_SEARCH.md). The current local study keeps all predictor quantities, compares **48 encoding recipes × three imbalance policies** for forest, XGBoost and LightGBM on two chronological 2022 windows, then searches a small grid for the best two pairs per family. Its CPU cap is **975 fits**, including five final seed refits per model. The notebook keeps descriptive feature statistics and training-only PCA/LDA diagnostics; projections do not enter these predictors. Frozen release files are unchanged until a matching export is reviewed.
+Start with [the compact experiment](configs/training/compact.json), [the notebook](notebooks/01_flight_feature_analysis.ipynb) and [the compact-search guide](docs/model-development/COMPACT_SEARCH.md). The notebook's default study keeps all predictor quantities, compares **48 encoding recipes × three imbalance policies** for forest, XGBoost and LightGBM on two chronological 2022 windows, then searches a small grid for the best two pairs per family. Its base workload is **975 fits**, including five final seed refits per model; GPU-first execution admits **1,625 attempts** including possible CPU retries. DVC inputs are the default, with an explicit local-data override. The notebook keeps descriptive feature statistics and training-only PCA/LDA diagnostics; projections do not enter these predictors. Frozen release files are unchanged until a matching export is reviewed.
 
-**Next opt-in study (7 December):** [temporal-large.json](configs/training/temporal-large.json)
+**Completed mixed-feature study (7 December):** [temporal-large.json](configs/training/temporal-large.json)
 extends the compact protocol to four expanding 2022 windows, all three policies
-and three encoding-diverse finalists per family. It adds five-seed learning
+for LightGBM/CatBoost/ExtraTrees and natural external input for internally
+Balanced RF, with three encoding-diverse finalists per family. It adds five-seed learning
 curves at **50k/100k/200k** nominal training rows; **200k is designated for export
-in advance**. CPU bound: **2,061 fits**, plus 45 validation evaluations.
-See [the rationale, safeguards and run instructions](docs/model-development/TEMPORAL_LARGE_SEARCH.md).
-The user-run study now has verified local results: all 45 final fits/evaluations
+in advance**. Base workload: **2,364 fits**, plus 60 validation evaluations;
+GPU-first execution admits **3,738 attempts**, including possible CPU retries.
+The user-run experiment completed **2,352 actual fits and 60 final validation
+evaluations in 1h22m20.68s**, using original local data by explicit decision,
+not DVC lineage. LightGBM leads the 200k five-seed mean macro-F1 (**0.386315**);
+severe precision remains only **12.22–12.67%**. All four selected artifacts
+are verified locally, not deployed.
+See [the full report, all sizes/seeds and provenance](docs/model-development/experiments/2026-12-07-four-models/REPORT.md)
+and [the rationale, safeguards and run instructions](docs/model-development/TEMPORAL_LARGE_SEARCH.md).
+The original three-family user-run study has verified local results: all 45 final fits/evaluations
 are saved and both bundles pass verification after an authorized aggregate-only
 export repair, without retraining. See [results and repair provenance](docs/model-development/TEMPORAL_LARGE_SEARCH.md#completed-local-results-and-export-repair).
-The notebook default and both historical runs remain unchanged.
+The notebook default and all earlier study artifacts remain preserved.
+
+**Generic protocols:** the engines now use configured model families, compatible
+training policies, windows, seeds, shortlists and grid/learning-curve sizes.
+The opt-in [six-model configuration](configs/training/generic-six-models.json)
+adds native-categorical CatBoost, ExtraTrees and internally Balanced Random
+Forest. Those three additions have now been tested against LightGBM in the
+completed four-model temporal study. The six-model preset itself has not been
+run; adapter support is distinct from measured model quality and release
+adoption. See [configuration rules and compatibility](docs/model-development/GENERIC_PROTOCOLS.md).
+
+**Latest completed follow-up: fixed categorical study, 8 December:**
+[`temporal-categorical.json`](configs/training/temporal-categorical.json)
+fixes categorical calendar components and departure/arrival hour/minute,
+keeps distance/duration numeric, and skips feature/encoding screening.
+The same four models use their previously selected imbalance policies and
+**128 hyperparameter settings each**, retaining catalog baselines.
+The four chronological windows and five-seed 50k/100k/200k learning curves
+remain unchanged. Planned cap: **2,124 base fits /3,186 GPU-first attempts**,
+including 60 final refits/evaluations, with no runtime promise. Existing
+`compact.json` and `temporal-large.json` still perform feature-encoding search.
+See [grid values, input-comparability caveats and dry-run](docs/model-development/TEMPORAL_LARGE_SEARCH.md#fixed-categorical-hyperparameter-follow-up--8-december-2026).
+The first attempt stopped after 1,546 completed fold tasks when a native CatBoost
+CUDA out-of-memory crash broke the worker pool. That interrupted output remains
+preserved. The authorized **fresh run completed 2,112 classifier fits and 60
+final validation evaluations in 1h19m39.53s journal elapsed**, excluding the failed
+attempt and recovery work. Twelve equivalent search tasks were reused.
+GPU fit/probe subprocesses exit between fits; CatBoost uses pinned-host
+categorical storage and a 0.4 GPU-memory fraction, with audited bounded CPU retry
+if a GPU child exits abnormally. All final booster fits recorded GPU execution
+without fallback. This is measured completion, not a guarantee against future
+OOMs; worker startup and host transfers add overhead.
+
+### Categorical follow-up compared with mixed-feature search
+
+**200k training size, five-seed validation means** (not selected-seed scores).
+Both studies used the **same 21 original ZIP byte identities and the identical
+natural 10,000-flight January–September 2023 validation sample**, verified by
+saved hashes. Newly fitted models produced fresh predictions and scores;
+"reused validation" means the population, not copied metrics.
+
+| Model | Mixed-search macro-F1 | Categorical macro-F1 | Absolute change |
+| --- | ---: | ---: | ---: |
+| LightGBM | **0.386315** | 0.383179 | -0.003136 |
+| CatBoost | 0.379646 | 0.372676 | -0.006971 |
+| ExtraTrees | 0.384796 | 0.380618 | -0.004178 |
+| Balanced RF | 0.377258 | **0.382533** | **+0.005275** |
+
+| Model | Accuracy: mixed → categorical | Severe precision: mixed → categorical | Severe recall: mixed → categorical |
+| --- | ---: | ---: | ---: |
+| LightGBM | 53.740% → 53.220% | 12.670% → 11.960% | 41.325% → 40.424% |
+| CatBoost | 51.952% → 50.326% | 12.335% → 11.895% | 47.205% → 49.510% |
+| ExtraTrees | 53.996% → 52.616% | 12.362% → 12.315% | 45.325% → 45.007% |
+| Balanced RF | 51.800% → 53.140% | 12.222% → 12.414% | 48.636% → 46.199% |
+
+Only Balanced RF improved macro-F1; **the previous mixed-search LightGBM remains
+the best 200k mean across these studies**. CatBoost traded precision/accuracy
+for more severe recall. Severe precision remains **11.89–12.41%** in the new
+study (roughly 88% of severe predictions are false severe alerts), against 7.55%
+severe prevalence. This follow-up did not resolve that limitation.
+
+Learning curves are not uniformly increasing: categorical ExtraTrees' 100k
+macro-F1 is 0.383044 versus 0.380618 at 200k; export still uses the **predesignated
+200k**, not a retrospectively chosen size. Categorical selected seeds are
+LightGBM44/CatBoost44/ExtraTrees44/BalancedRF46. CatBoost's balanced nominal
+200k sample contains 199,998 unique rows; other families use 200,000.
+
+**Interpretation:** fixed encodings, broader hyperparameter grids, fixed prior
+policies and execution settings changed together, so gains/losses cannot be
+attributed solely to categorical encoding. Seed variation is not temporal/data
+uncertainty. Repeated 2023 inspection and seed selection are model-selection
+evidence, not independent final testing; local Q4 remains excluded.
+See the [completed follow-up report, all sizes/seeds, comparison CSV and provenance](docs/model-development/experiments/2026-12-08-categorical/REPORT.md).
+
+**Frozen models remain preserved:** both the previous mixed and new categorical
+studies retain verified full 20-member and selected-only four-model bundles,
+plus 40 smaller-size diagnostics each. The originals remain local under ignored
+`artifacts/`; exports are not automatically adopted by Delivery. The previous selected bundle
+is **113.03 MiB total**, largest blob **73.69 MiB**; the categorical selected
+bundle is **293.68 MiB**, largest blob **260.70 MiB**, above ordinary GitHub's
+100 MiB per-file limit. Delivery currently uses `lfs: false`, so LFS is not a
+drop-in solution. The **mixed-feature bundle is now explicitly prepared for
+review under `configs/finalists/`**, replacing the legacy logistic/tree default;
+the categorical bundle is not selected for release. See the release table below.
+Commit/push approval and successful CI/Delivery remain separate evidence; local
+adoption alone is not publication, VM transfer or deployment.
+
+### Frozen mixed-feature release prepared for CI and Delivery
+
+At José Nuno Monsanto's request on **8 December**, the default reviewed bundle
+now contains **only these four frozen predictors from the 7 December study**:
+
+| Model | Validation-selected seed | Predictor bytes |
+| --- | ---: | ---: |
+| LightGBM | 42 | 1,111,390 |
+| CatBoost | 44 | 297,997 |
+| ExtraTrees | 45 | 39,848,161 |
+| Balanced RF | 46 | 77,266,349 |
+
+The [default manifest](configs/finalists/manifest.json) is `selected_only` with
+`best_validation` seed policy. Its embedded experiment is the completed mixed
+study, **not the newer categorical preset**. The matching
+[experiment](configs/finalists/experiment.json),
+[selection audit](configs/finalists/selection.json) and
+[all-seed validation audit](configs/finalists/validation.json) accompany exactly
+four checksum-addressed blobs. All 20 export-size member records remain in the
+audits, but only the four selected weights are shipped. No retraining or
+retrospective Q4 seed selection occurs. Legacy logistic/tree weights are removed
+from the current release directory and remain recoverable in earlier Git commits;
+the completed study outputs are unchanged.
+
+Both CI and Delivery already default to this manifest; no workflow default or
+GitHub variable change is required. A develop-targeting **PR** runs the frozen
+contract check. Delivery runs **only after successful same-repository CI on a
+develop push**, normally after the reviewed merge—not merely on this branch push
+or PR creation. Delivery verifies this bundle and uses the separately versioned
+Q4 population for frozen inference/model comparison, MLflow and packaging;
+staging/deployment keep their existing gates. Local preflight and CPU prediction
+smoke checks do not prove a remote run or deployment succeeded.
 
 ## Contents
 
@@ -33,7 +159,7 @@ The notebook default and both historical runs remain unchanged.
 - [Project baseline](#project-baseline)
 - [How the study evolved](#how-the-feature-and-model-study-evolved)
 - [Completed compact study](#completed-compact-study--6-december-2026)
-- [Next temporal and larger-sample study](#next-temporal-and-larger-sample-study--7-december-2026)
+- [Completed four-model temporal study](#completed-four-model-temporal-study--7-december-2026)
 - [Infrastructure and deployment](#infrastructure-and-deployment)
 - [Python execution flow](#python-execution-flow)
 - [Docker images and deployed artifacts](#docker-images-and-deployed-artifacts)
@@ -41,6 +167,7 @@ The notebook default and both historical runs remain unchanged.
 - [Architecture and file ownership](#architecture-and-file-ownership)
 - [Local setup](#local-setup)
 - [Data, labels and legal predictors](#data-labels-and-legal-predictors)
+- [DVC data versioning and pipeline lineage](#dvc-data-versioning-and-pipeline-lineage)
 - [Notebook execution and exports](#notebook-execution-and-exports)
 - [Configuring models, features and seeds](#configuring-models-features-and-seeds)
 - [Training, ranking and one final model](#training-ranking-and-one-final-model)
@@ -54,21 +181,24 @@ The notebook default and both historical runs remain unchanged.
 
 ## Production access for evaluation
 
-**Production VM: `10.17.0.230` (VM2, `laia-prod`).** Connect from the
-university network or its VPN; this private IP is not publicly Internet-routable.
+**Last reported production address: `10.17.0.162` (VM2, `laia-prod`),
+30 November 2026.** This supersedes `10.17.0.230` following the
+[recorded IP incident and recovery](docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md).
+Connect from the university network or its VPN; this private IP is not
+publicly Internet-routable. No new connectivity check was made for this update.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | [http://10.17.0.230/health](http://10.17.0.230/health) | Model and enabled monitoring-storage readiness |
-| GET | [http://10.17.0.230/openapi.json](http://10.17.0.230/openapi.json) | Machine-readable contract for the loaded model |
-| POST | [http://10.17.0.230/classify](http://10.17.0.230/classify) | Ordered batch classification |
-| POST | [http://10.17.0.230/labels](http://10.17.0.230/labels) | Evaluator outcome callback after the leaderboard-enabled release |
+| GET | [http://10.17.0.162/health](http://10.17.0.162/health) | Model and enabled monitoring-storage readiness |
+| GET | [http://10.17.0.162/openapi.json](http://10.17.0.162/openapi.json) | Machine-readable contract for the loaded model |
+| POST | [http://10.17.0.162/classify](http://10.17.0.162/classify) | Ordered batch classification |
+| POST | [http://10.17.0.162/labels](http://10.17.0.162/labels) | Evaluator outcome callback after the leaderboard-enabled release |
 
 `/classify` requires a POST client; opening its link in a browser sends GET.
 The application has no homepage or Swagger UI route. Example request:
 
 ```bash
-curl --fail-with-body http://10.17.0.230/classify \
+curl --fail-with-body http://10.17.0.162/classify \
   -H 'Content-Type: application/json' \
   -d '{"instances":[{"FL_DATE":"2023-03-15","OP_UNIQUE_CARRIER":"AA","ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ARR_TIME":1050,"CRS_ELAPSED_TIME":350,"DISTANCE":2475}]}'
 ```
@@ -89,13 +219,16 @@ OpenAPI contract remains the authority for requests.
 Verification on **8 November 2026**: a direct `GET /health` returned HTTP 200,
 `ready: true` and `monitoring_ready: true`. The OpenAPI and classification routes
 are defined in the serving source; this documentation review did not send a
-production prediction. The latest successful deployment inspected was
+production prediction. That inspection's successful deployment was
 [Deployment attempt 2](https://github.com/LAIA-Project/LAIA/actions/runs/42489530308/attempts/2),
-completed at 16:09 UTC. Later training runs are not evidence of a newer deployment.
+completed at 16:09 UTC. The supplied monitoring history subsequently records
+the 25 November v4 release and 30 November repair/leaderboard sandbox success;
+those are attributed historical records, not a fresh inspection here.
+Later local training runs are not evidence of a newer deployment.
 
 ## Project baseline
 
-The historical release configuration in `configs/training/notebook.json` compares logistic regression and a decision tree: 24 complete recipes × five seeds × five chronological folds, plus ten final fits, gives **610 fits**. It remains available for compatibility with the earlier frozen release; the current local experiment selects forest, XGBoost and LightGBM. Source and configuration changes do not replace deployed artifacts automatically.
+The historical release configuration in `configs/training/notebook.json` compares logistic regression and a decision tree: 24 complete recipes × five seeds × five chronological folds, plus ten final fits, gives **610 fits**. It remains available for compatibility with the earlier frozen release. The compact notebook default selects forest, XGBoost and LightGBM; the latest completed temporal study compares LightGBM, CatBoost, ExtraTrees and Balanced RF. Source and configuration changes do not replace deployed artifacts automatically.
 
 ## How the feature and model study evolved
 
@@ -122,6 +255,18 @@ The historical release configuration in `configs/training/notebook.json` compare
    choosing an operating threshold. It does not prove optimal encodings, remove
    overfitting or guarantee improved severe precision.
 
+7. **Completed temporal studies and three additional model families.** The
+   first three-family temporal run established LightGBM's 200k five-seed
+   mean macro-F1 of 0.386313. We then compared that incumbent procedure with
+   native-categorical CatBoost, randomized-threshold ExtraTrees and internally
+   class-balanced RF under the same four-window/three-size protocol.
+   The [completed four-model report](docs/model-development/experiments/2026-12-07-four-models/REPORT.md)
+   records all 60 final evaluations, actual encodings/policies, GPU/CPU usage
+   and artifact provenance. LightGBM's mean remains 0.386315; none of the new
+   families materially resolves the false-severe-alert problem. ExtraTrees
+   has the highest individual selected-seed score, a different comparison
+   basis from the five-seed mean. No model is approved for release here.
+
 **Why year and projections are excluded now.** Year is constant in 2022 training, so it cannot learn a predictive year effect for 2023; it was already absent from the active derived-ablation catalog, although legacy profiles include it. Its removal is justified by the training domain, not by an isolated measured score gain. We retain `FL_DATE` for chronology and derivation. PCA/LDA are removed from the current training search to preserve the original encoded information and avoid the observed early concentration/two-axis bottleneck. PCA did not win the previous study; that is not proof that it is always harmful. Both remain notebook-only, training-period diagnostics for the current study. Class-balanced and weighted fits are evaluated empirically rather than assumed to cure overfitting; validation/test retain real prevalence, and actual supports, matrices and probability metrics are saved.
 
 The compact implementation is locally testable and resumable; **the first full compact BTS run has now completed (results below)**. The earlier 45–90 minute three-policy allowance was a planning estimate; the observed completed journal interval was 27m46s. Existing baseline, exhaustive and staged configurations/results are historical references, not the current notebook default. See [the executable protocol, grid values, fit accounting and handoff](docs/model-development/COMPACT_SEARCH.md).
@@ -146,22 +291,32 @@ Archive contents, validation sampler/seed/cap, feature contract and library vers
 
 See the [completed report and both comparison bases](docs/model-development/experiments/2026-12-06-compact/REPORT.md), [machine-readable comparison](docs/model-development/experiments/2026-12-06-compact/comparison.json) and [all seed scores](docs/model-development/experiments/2026-12-06-compact/per-seed.csv). Source artifacts remain under `artifacts/compact-full-2026-12-06`; the verified transfer directory is `vm-candidates/db48515ba8d48e36d6824b0881114ad6c3756530a6161883a5fbd91e64a0a67f/` within that run. It has not been transferred.
 
-## Next temporal and larger-sample study — 7 December 2026
+## Completed four-model temporal study — 7 December 2026
 
 The completed study's severe precision of about 12%, modest severe average
 precision and limited two-window coverage motivate a better-controlled
-investigation—not merely a larger grid. The new
+investigation—not merely a larger grid. The
 [preset](configs/training/temporal-large.json) screens all 48 encodings and
 three policies on four expanding windows, tunes three encoding-diverse
 finalists/family, then freezes one recipe/family before reading 2023 outcomes.
 It keeps the eight-setting regularization grid rather than multiplying many
 new dimensions before temporal evidence justifies them.
 
-Fit accounting: **1,728 screening + 288 tuning + 45 final fits = 2,061**.
-The 45 fits are three families × five seeds × three nominal training sizes
+The current comparison is **LightGBM + CatBoost + ExtraTrees + Balanced RF**.
+LightGBM was the latest temporal-study incumbent, not the earlier compact
+winner. Only Balanced RF omits external weighted/balanced policies; its own
+per-tree balancing remains active.
+
+Base upper bound: **1,920 screening + 384 tuning + 60 final fits = 2,364**.
+The completed run performed **1,920 + 372 + 60 = 2,352 actual fits**:
+twelve equivalent tuning-fold tasks were reused without dropping candidates.
+The current preset tries LightGBM/CatBoost on GPU first and admits **3,738**
+attempts including possible CPU retries. ExtraTrees/Balanced RF stay CPU-only;
+neither algorithm is replaced. Fallback allowance is not extra search.
+The 60 final fits are four families × five seeds × three nominal training sizes
 (50k/100k/200k; balanced maxima 49,998/99,999/199,998).
 The same natural 10k 2023 validation sample evaluates every size. The 200k
-size is prespecified for export: fifteen full seed artifacts and three selected
+size is prespecified for export: twenty full seed artifacts and four selected
 VM candidates; smaller-size models/results remain local diagnostics.
 2023 does not choose the training size, encoding or hyperparameters.
 
@@ -185,12 +340,12 @@ After freezing one recipe per family, use samples from **all of 2022**,
 including earlier search-holdout dates. Final rows are nested within policy:
 **50k is contained in 100k, which is contained in 200k**. Fit five fresh
 pipelines at each size with seeds 42–46, keeping rows fixed across those seeds;
-evaluate all 45 on the same natural 10k Jan–Sep 2023 sample. There is no
+evaluate all 60 on the same natural 10k Jan–Sep 2023 sample. There is no
 warm-start from 50k to 100k to 200k, and **no repeat grid search at larger
 sizes**. Encodings/policy/parameters remain frozen, so this is a learning
 curve for the selected recipe, not proof it is optimal at every size.
 See the [step-by-step guide](docs/model-development/TEMPORAL_LARGE_SEARCH.md#how-the-search-fits-run)
-and [actual populations and results](docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md).
+and [actual four-model populations and results](docs/model-development/experiments/2026-12-07-four-models/REPORT.md).
 
 Four overlapping temporal folds and five classifier seeds do not provide an
 independent final test. The 2023 validation has already informed study redesign;
@@ -199,12 +354,101 @@ calibration, alert-threshold tuning or new predictors. Any measured comparison
 must report severe precision/recall, AP, probability metrics and support as well
 as macro-F1, and avoid single-factor causal claims.
 
-Reserve approximately **1–2 hours**, potentially longer, on the previously
-benchmarked local CPU setup. This remains an extrapolation from the 27m46s
-compact journal, not a measured new runtime; larger refits and shared-machine
-resource contention can dominate.
+### Measured results, encodings and trade-offs
 
-**Measured follow-up:** the user-run output
+The completed run lasted **4,940.679239 seconds (1h22m20.68s)**, from
+22:20:47 to 23:43:07 UTC on 7 December. The prior 90–150 minute/reserve 3 hour
+allowance was a planning estimate, not the measurement. It used eight
+one-thread search workers and one shared GPU-fit slot. Saved task metadata
+records **687 LightGBM OpenCL fits, 675 CatBoost CUDA fits and 990 CPU
+forest fits**, with no recorded full-study CPU fallback. The installed
+LightGBM build lacked CUDA support but successfully used OpenCL. Final
+refits were fresh/sequential. No peak RSS/VRAM or controlled GPU speedup
+was measured; the 12 GiB reservation is admission control, not memory telemetry.
+
+Five-seed means at the **prespecified 200k export size**, evaluated on the
+same natural 10k 2023 sample as earlier comparisons:
+
+| Family | Macro-F1 ± seed SD | Accuracy | Severe precision | Severe recall | Severe AP | Log loss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LightGBM | **0.386315 ±0.000003** | 53.740% | **12.670%** | 41.325% | 0.129483 | 1.019905 |
+| CatBoost | 0.379646 ±0.001724 | 51.952% | 12.335% | 47.205% | 0.130341 | 1.035039 |
+| ExtraTrees | 0.384796 ±0.002190 | **53.996%** | 12.362% | 45.325% | **0.130562** | **1.010719** |
+| Balanced RF | 0.377258 ±0.002124 | 51.800% | 12.222% | **48.636%** | 0.129915 | 1.051381 |
+
+This is not a breakthrough over the earlier LightGBM mean 0.386313.
+Severe prevalence is 7.55%; roughly 87–88% of severe predictions are false
+severe alerts. AP measures ranking, not alert precision, and probability
+calibration has not been established. An always-on-time rule would achieve
+77.93% accuracy on these rows but zero severe recall; accuracy alone obscures
+the minority-detection trade-off.
+
+| Family | Calendar | Departure clock | Arrival clock | Winning training policy |
+| --- | --- | --- | --- | --- |
+| LightGBM | Numeric | Numeric hour/minute | Cyclic hour/minute | Natural rows, class-weighted |
+| CatBoost | Native categorical | Numeric hour/minute | Numeric hour/minute | Unique external class-balanced |
+| ExtraTrees | Cyclic | Numeric hour/minute | Cyclic hour/minute | Natural rows, class-weighted |
+| Balanced RF | Numeric | Whole cyclic time of day | Cyclic hour/minute | Natural external rows, intrinsic per-tree balancing |
+
+All keep carrier/origin/destination categorical, distance/duration numeric,
+all eight predictor sources and training-only robust scaling. CatBoost uses
+native category strings; the others use sparse one-hot encoding.
+Numeric clocks are separate hour/minute, not raw HHMM. Cyclic clocks use
+separate 24/60 periods; whole time-of-day uses 1,440 minutes. Fully categorical
+CatBoost date/both-clock recipes were actually screened under all three
+policies, but did not make its top-three encoding shortlist. This is bounded
+evidence, not proof of a globally optimal encoding/parameter combination.
+
+The frozen parameter choices were LightGBM 100 trees/rate 0.1/31 leaves
+(retained baseline); CatBoost 100 iterations/depth 6/rate 0.1/L2=7;
+ExtraTrees 100 trees/depth 14/min-leaf 5/max-features 0.5; and Balanced RF
+100 trees/depth 12/min-leaf 2/sqrt features (retained baseline, intrinsic
+balancing intact). Exact parameters/active features are captured in
+[selection-summary.json](docs/model-development/experiments/2026-12-07-four-models/selection-summary.json).
+
+| Family | 50k mean macro-F1 | 100k | 200k |
+| --- | ---: | ---: | ---: |
+| LightGBM | 0.380250 | 0.381678 | 0.386315 |
+| CatBoost | 0.372251 | 0.374983 | 0.379646 |
+| ExtraTrees | 0.384590 | **0.386074** | 0.384796 |
+| Balanced RF | 0.374431 | 0.376726 | 0.377258 |
+
+ExtraTrees' curve is not monotonic. No encoding/grid search was repeated at
+larger sizes, and 2023 did not choose the export size. Balanced actual
+samples were 49,998/99,999/199,998, not the nominal caps.
+
+**Exact selected artifacts:** LightGBM seed 42 macro-F1 **0.386320**, CatBoost 44
+**0.381771**, ExtraTrees 45 **0.386895**, Balanced RF 46 **0.380122**.
+ExtraTrees leads on the selected-single-seed basis while LightGBM leads the
+five-seed mean. Selection itself uses 2023, so these are not unbiased test
+estimates. The LightGBM selected artifact makes 2,465 severe predictions:
+312 true and 2,153 false severe alerts; it misses 443 of 755 severe flights.
+The report contains all four confusion matrices and alert counts.
+
+The full export retains 20 members at 200k; 40 smaller-size models remain
+diagnostics. The verified four-candidate directory is
+`vm-candidates/a096a1c453564ba25de6fbced842a6cdb60d8849f45f983fd0ada648f5997da1/`
+within `artifacts/temporal-four-models-2026-12-07`. It totals
+**120,217,425 bytes (~114.65 MiB)**; it is not the historical small release
+bundle and has not been transferred/adopted. The largest selected blob,
+Balanced RF, is 77,266,349 bytes. Review storage and per-file hosting limits
+before any separately authorized release change.
+
+**Scientific limits:** 2023 has repeatedly informed study design and selects
+seed artifacts; it is iterative validation/model-selection evidence.
+Seed SD measures classifier randomness on fixed rows, not temporal/data
+uncertainty. Broader windows, more samples and new models do not establish
+absence of overfitting. Acceptable alert costs/precision-recall thresholds,
+calibration, further predictors and release adoption remain open decisions.
+Q4 was not read here; its later family-selection score would also be
+selection evidence, not an untouched final test.
+
+See the [report and evidence map](docs/model-development/experiments/2026-12-07-four-models/REPORT.md),
+[all 60 seed evaluations](docs/model-development/experiments/2026-12-07-four-models/per-seed.csv),
+[all 12 aggregate groups](docs/model-development/experiments/2026-12-07-four-models/learning-curve.csv)
+and [machine-readable results/provenance](docs/model-development/experiments/2026-12-07-four-models/results.json).
+
+**Historical measured three-family follow-up (2,061 fits/45 final evaluations):** the user-run output
 [temporal-large-2026-12-07](artifacts/temporal-large-2026-12-07) contains all
 three sizes and verified full/selected-only bundles. Five-seed 200k macro-F1
 is **0.3735 RF / 0.3773 XGBoost / 0.3863 LightGBM**; severe precision remains
@@ -212,48 +456,71 @@ is **0.3735 RF / 0.3773 XGBoost / 0.3863 LightGBM**; severe precision remains
 score, so larger training samples are not uniformly better. Export remains
 the predesignated 200k size, not the validation-best size.
 See [all sizes and the transparent export repair](docs/model-development/TEMPORAL_LARGE_SEARCH.md#completed-local-results-and-export-repair).
-The earlier runtime estimate above is retained as planning history.
+These historical three-family results are distinct from the completed four-model run above.
+Its old experiment remains embedded in the manifest; do not resume that output
+against the changed current configuration.
 
 ```bash
 . .venv/bin/activate
 python -m scripts.training.run_experiments \
   --experiment configs/training/temporal-large.json --dry-run
 export LAIA_NOTEBOOK_EXPERIMENT=configs/training/temporal-large.json
-export LAIA_NOTEBOOK_OUTPUT_DIR=artifacts/temporal-large-study
+export LAIA_NOTEBOOK_OUTPUT_DIR=artifacts/my-temporal-notebook-study
 ```
 
 Then run the notebook training/export cells with the complete verified
 development-only manifest, or follow the
 [explicit-input CLI and resume instructions](docs/model-development/TEMPORAL_LARGE_SEARCH.md#run-commands).
-Use a new output directory; preserve both earlier completed runs.
-Implementation/test evidence is not evidence that this real-flight experiment
-has completed or that any candidate is approved for release.
+Use a new output directory; preserve every completed run. The December7
+four-model run explicitly used original ZIPs via `--data`, after the requester
+deferred DVC restoration for comparability. It claims no DVC lineage.
+Successful local completion/verification is not approval for release.
 
 ## Infrastructure and deployment
 
-The recorded three-VM allocation is shown below. Addresses/roles come from the
-[VM inventory](docs/vm/1_VM-configs.md); resource sizes are the documented allocation,
-not a new live hardware or database audit. The direct live check in this review
-was VM2 API readiness; other service details rely on the linked operational records.
+The recorded three-VM allocation is shown below. Resource sizes come from the
+[VM inventory](docs/vm/1_VM-configs.md); addresses reflect the latest
+[30 November monitoring incident record](docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md),
+not a fresh live hardware, connectivity or database audit.
 
 | Host | Address | Allocation | Documented services and role |
 | --- | --- | --- | --- |
-| VM1 `laia-dev` | `10.17.0.202` | 6 vCPU, 8 GiB RAM, 50 GB disk | MLflow/model registry and PostgreSQL backing store; separate `flight-training` and `flight-staging` Actions runners; persistent staging API on host loopback port 8001 behind Nginx |
-| VM2 `laia-prod` | `10.17.0.230` | 2 vCPU, 4 GiB RAM, 25 GB disk | `flight-production` runner; Nginx port 80 to API on loopback 8000; persistent prediction spool and independent forwarding shipper |
-| VM3 `laia-monitor` | `10.17.0.166` | 2 vCPU, 4 GiB RAM, 25 GB disk | Central monitoring service, Prometheus, Grafana, Alertmanager and supporting exporters/probes; HTTPS ingress configuration |
+| VM1 `laia-dev` | `10.17.0.155` | 6 vCPU, 8 GiB RAM, 50 GB disk | MLflow/model registry and PostgreSQL backing store; separate `flight-training` and `flight-staging` Actions runners; persistent staging API on host loopback port 8001 behind Nginx |
+| VM2 `laia-prod` | `10.17.0.162` | 2 vCPU, 4 GiB RAM, 25 GB disk | `flight-production` runner; Nginx port 80 to API port 8000; persistent prediction spool and independent forwarding shipper |
+| VM3 `laia-monitor` | `10.17.0.152` | 2 vCPU, 4 GiB RAM, 25 GB disk | Central monitoring ledger, Prometheus, Grafana, Alertmanager, blackbox and private notification receiver; no installed node exporters reported |
+
+Some checked-in Nginx, discovery-target and Grafana overlay templates still
+contain the original addresses. Do not equate reported host repairs with
+updated repository templates or redeploy those files unchanged; see the
+[address/configuration warning](docs/monitoring/3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning).
 
 
 ```mermaid
-flowchart LR
-    Local[Notebook: train and validate] --> Bundle[Manifest and frozen pipelines]
-    Bundle --> CI[PR to develop: verify configurations and hashes]
-    CI -->|review and merge| VM1[VM1 Delivery: Q4 inference for frozen candidates]
-    VM1 --> MLflow[MLflow: model runs and winner version]
-    VM1 --> GHCR[GHCR: immutable serving image]
-    GHCR --> Stage[VM1 Staging: verify and serve winner]
-    Stage -->|reviewed merge to main| Prod[VM2: deploy matching staged digest]
-    Prod --> Monitor[VM3: delayed-label monitoring]
+flowchart TD
+    DevData[DVC development snapshot or explicit local archives] --> Local[Local notebook or CLI: search, train, validate]
+    Local --> Bundle[Review and adopt frozen bundle in Git]
+    Bundle --> PR[PR to develop: self-hosted software and bundle checks]
+    PR -->|team review and merge| CI[Develop push: successful VM1 CI]
+    CI --> VM1[VM1 Delivery: verify frozen bundle and infer on Q4]
+    Q4Data[DVC: October to December 2023] --> VM1
+    VM1 --> MLflow[MLflow: all finalists and exact winner version]
+    VM1 --> GHCR[GHCR: runtime image by digest]
+    GHCR --> Stage[VM1 Staging: identity, smoke and persistent API]
+    MLflow --> Stage
+    Stage --> Staged[Staged tree artifact and staging alias]
+    Staged -->|separately reviewed merge to main| Prod[VM2: exact matching-tree digest rollout]
+    Prod --> Spool[VM2 persistent spool and independent shipper]
+    Spool -->|authenticated HTTPS| Monitor[VM3: delayed-label monitoring]
+    Monitor --> Exports[Labelled exports: separate operator setup]
+    Exports -->|manual reviewed data version, no automatic retraining| Rounds[DVC: evaluator rounds]
 ```
+
+**Architecture evidence boundary (8 December):** this diagram describes the
+current local workflow/helper implementation, including inherited uncommitted
+changes, not a fresh inspection of default-branch workflows or deployed hosts.
+The [implemented CI/CD architecture](docs/cicd/2_CICD_SUMMARY.md) is the detailed
+source map, including triggers, identities, resources, artifacts and failure
+semantics. The original implementation plans remain historical recommendations.
 
 ## Python execution flow
 
@@ -278,16 +545,18 @@ Delivery packages the exact winning predictor and its matching feature JSON into
 
 ## Current state and evidence
 
-The release path has been exercised locally with synthetic flight records and an isolated MLflow registry. For operational evidence about earlier releases see [project state](docs/memory/PROJECT_STATE.md) and the dated production checks above. The project includes the batch API, delayed-label monitoring and airline/origin reporting. DVC remains unimplemented.
+The release path has been exercised locally with synthetic flight records and an isolated MLflow registry. For operational evidence about earlier releases see [project state](docs/memory/PROJECT_STATE.md) and the dated production checks above. The project includes the batch API, delayed-label monitoring and airline/origin reporting. DVC data pointers, Delivery retrieval/lineage and labelled monitoring-export tooling are implemented; their VM commissioning limits are recorded in [the DVC guide](docs/dvc/0_SETUP_AND_USAGE.md#not-done-yet), not inferred from source or local tests.
 
 ## Architecture and file ownership
 
 | Path | Responsibility |
 | --- | --- |
 | `configs/flight_features.json` | Legal input definitions, labels and temporal boundaries |
-| `configs/training/notebook.json` | Model families, raw-feature subsets, transforms, seeds and experiment limits |
+| `configs/training/*.json` | Local experiment presets; `compact.json` notebook default and opt-in `temporal-large.json`; historical release profiles remain available |
+| `configs/finalists/` or reviewed path selected by `LAIA_FINALIST_MANIFEST` | Adopted frozen manifest/embedded experiment, selection audits and trusted model blobs; local results are not adopted automatically |
 | `notebooks/`, `laia_flights/`, `scripts/training/` | Exploration, local fitting, frozen export, contract checks and VM test entry point |
 | `scripts/tracking/`, `scripts/deployment/`, `.github/workflows/` | MLflow, release provenance and deployment |
+| `.dvc/`, `data/raw/*.dvc`, `requirements-dvc.txt` | Shared data remote, versioned development/Q4 pointers and separate pinned DVC client |
 | `laia_flights/serving/`, `deploy/monitoring/`, `tests/` | Inference service, monitoring and verification |
 
 ## Local setup
@@ -317,8 +586,12 @@ must be inspected/preserved, not replaced. Do not copy another project's `.git`.
 | [requirements-flight-dev.txt](requirements-flight-dev.txt) | Full development/notebook dependencies |
 | [requirements-tracking.txt](requirements-tracking.txt) | Optional MLflow SDK; install for explicit tracking |
 | [requirements-monitoring.txt](requirements-monitoring.txt) | Monitoring service runtime |
+| [requirements-dvc.txt](requirements-dvc.txt) | DVC 3.67.1 with SSH support for data operators; not a serving dependency |
 
-All models use CPU; supported boosting configs reject GPU devices.
+Serving remains CPU-based. Active compact, temporal-large and generic-six-model
+studies use GPU-first capability checks for XGBoost/LightGBM/CatBoost and CPU
+fallback when the accelerator is unavailable. Execution policy owns device
+settings; model-level device overrides remain restricted.
 Linux XGBoost/LightGBM native dependencies include `libgomp1` in supplied images.
 MLflow clients are not required by serving.
 
@@ -364,16 +637,143 @@ Scheduled departure and arrival times use their respective airports' local
 clocks. Use the published `CRS_ELAPSED_TIME` for flight duration rather than
 subtracting those clock times.
 
-Downloader:
+For the existing versioned development dataset, use DVC as described below.
+The downloader remains the acquisition tool for new official BTS files:
 
 ```bash
 python -m scripts.data.download_bts --output data/raw/bts --workers 2
 ```
 
-The default fetches the 21 development months, January 2022 through September 2023. VM Delivery explicitly requests October, November and December 2023. It discovers official links, verifies archive/schema/partition
+The downloader's default fetches the 21 development months, January 2022 through
+September 2023. It discovers official links, verifies archive/schema/partition
 and stored hashes, retains ZIPs/full columns and writes a local manifest.
-Data/artifacts remain ignored, not committed. See
+Current VM Delivery does **not** download Q4 from the website: it restores the
+reviewed DVC version. Raw data and generated artifacts stay out of Git; DVC
+pointers/configuration are tracked. See
 [data and training](docs/usage/2_FEATURES_AND_TRAINING.md).
+
+## DVC data versioning and pipeline lineage
+
+The DVC implementation arrived through PR #42, incorporated into this branch
+by merge `c31cce1`. **Git versions the pointers; DVC stores the dataset bytes;
+MLflow tracks model results and the winning model version.** This does not add
+automatic retraining or replace the reviewed frozen-model handoff.
+
+- [Development pointer](data/raw/bts.dvc): 21 monthly archives,
+  January 2022 through September 2023, plus their manifest.
+- [Q4 pointer](data/raw/bts_q4.dvc): three October-December 2023 archives
+  plus their manifest, kept separate for VM-only frozen-model selection.
+- Evaluator rounds: the export tooling is implemented, but `data/rounds.dvc`
+  is created only when the first reviewed export is versioned; it is not
+  currently checked in.
+
+The shared remote `vm1` is defined in [.dvc/config](.dvc/config); the current
+configured SSH destination is `10.17.0.155:/srv/laia/dvc-store`.
+This is configuration, not a fresh connectivity check; do not substitute an
+older VM inventory address without confirming the actual store. With approved
+network/VPN and SSH access, install/configure the separate client in your
+environment:
+
+```bash
+python -m pip install -r requirements-dvc.txt
+dvc remote modify --local vm1 user <your-vm-user>
+dvc remote modify --local vm1 keyfile <path-to-your-private-key>
+dvc pull data/raw/bts.dvc
+dvc status
+```
+
+User/key settings belong only in ignored `.dvc/config.local`; never commit
+credentials. Pull the development pointer explicitly for local studies:
+plain `dvc pull` also restores Q4. DVC separation helps input selection but
+does not replace the training loader's chronological/leakage checks.
+
+**Integrated local search/training/validation:** after installing the optional
+DVC requirements, the training CLI defaults to verifying and using that reviewed
+development snapshot:
+
+```bash
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json \
+  --output artifacts/my-temporal-dvc-study
+```
+
+There is no implicit fetch: add `--dvc-pull` only to explicitly restore the
+development output first. Missing/modified pointer, manifest or archive bytes
+stop the run. `data_provenance` binds the DVC version and checksums to resume
+identity and full/selected-only exports; CI/Delivery verify the portable record
+without fetching development data. Existing explicit `--data` remains
+supported as an explicit non-DVC override; `--dvc-data` remains an optional
+compatibility spelling of the default. The notebook also defaults to verified
+DVC inputs and exported lineage; `LAIA_NOTEBOOK_INPUTS` explicitly overrides
+them. No default input mode triggers a restore. `--dry-run` never pulls or reads archives.
+See [local DVC mode and resume rules](docs/dvc/0_SETUP_AND_USAGE.md#local-searchtrainingvalidation-input-mode).
+
+**DVC is optional for local search + training + validation**, even though it
+is the CLI/notebook default. Choose the source deliberately:
+
+| Input choice | How | Restore/network | Evidence |
+| --- | --- | --- | --- |
+| Reviewed DVC snapshot already present | Omit `--data`; optional `--dvc-data` | No implicit pull | Strict pointer/manifest/21archive checks and portable DVC lineage |
+| Explicit DVC restoration | Add `--dvc-pull` | Explicit remote read; may replace local bytes | Same checks/lineage after successful pull |
+| Original/local archives | Supply `--data` | No DVC invocation/pull | Exact archive identities, **no DVC provenance** |
+| Notebook local override | Set `LAIA_NOTEBOOK_INPUTS` to a JSON list of paths | No automatic restore | Same explicit non-DVC distinction |
+| Planning only | `--dry-run` | No DVC command/archive read/network | Validates configuration and budget, not data availability |
+
+For example, the original development-only local ZIPs can be supplied without
+DVC, using a fresh output directory:
+
+```bash
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json \
+  --data data/raw/bts/*2022_*.zip data/raw/bts/*2023_[1-9].zip \
+  --output artifacts/my-temporal-local-study
+```
+
+Verify those paths against your manifest; do not broaden them to Q4.
+`--data` conflicts with `--dvc-data`/`--dvc-pull`. Legacy noncheckpointed
+protocols require explicit files. Resume requires the original input mode,
+archive/source/runtime identities and output; switching modes/version requires
+a new directory, not weakening checks.
+
+**Recorded December 7 evidence:** an isolated empty-cache DVC test successfully
+downloaded and strictly verified all 21 ZIPs plus manifest in 146.70 seconds
+(587,765,209 bytes; directory MD5 `9e4ee93b31efb25dd0b67396f5d10f94.dir`).
+The original working version totals 587,762,597 bytes, 2,612 fewer.
+Its archives match its own manifest, but exact original/remote archive
+equivalence was not established. The requester therefore deferred restoration;
+the completed four-model study used the original local override. No original
+data was replaced, and its result manifest does **not** claim DVC lineage.
+This proves development-remote download access, not Q4/Delivery/cron
+commissioning. There is no `dvc.yaml` training DAG, `dvc repro`, automatic
+model-output upload or automatic retraining in this integration.
+
+**CI and Delivery:** CI checks source/configuration/frozen-artifact contracts
+without fetching real BTS data. After successful develop-push CI, Delivery
+checks out that exact SHA, verifies the reviewed frozen bundle and requires
+DVC **3.67.1** on the VM1 runner. It points `vm1` locally at
+`/srv/laia/dvc-store`, pulls **only** `data/raw/bts_q4.dvc`, and mounts those
+archives read-only for frozen inference. Missing client/data/store errors stop
+the release; there is no website-download fallback. The pointer's directory
+MD5 becomes `LAIA_DATA_VERSION` and the MLflow tag `laia.q4_dvc_md5` on every
+finalist run and the registered winner. It is not a new release-manifest field
+or the SHA-256 of the eligible evaluation population.
+
+**Monitoring rounds:** `export-labelled` writes labelled, non-fallback
+live/manual predictions from a ledger **backup**, with deterministic CSV/gzip
+bytes and a metadata sidecar containing the window, cutoff, counts and SHA-256.
+Daily export requires a cutoff at least 12 hours after the UTC day ends.
+The supplied VM3 cron/script targets 13:15 UTC and retries missing exports
+from the previous three days; installation, image and host timezone must be
+verified first. It does not push to DVC, commit to Git or trigger retraining.
+Versioning those files remains a manual reviewed task; outcome/label fields
+must never become pre-departure predictors.
+
+See [setup, runner prerequisites and recorded commissioning limits](docs/dvc/0_SETUP_AND_USAGE.md),
+[reviewed rounds versioning](docs/dvc/1_ROUNDS_VERSIONING_GUIDE.md) and
+[Delivery data admission](docs/cicd/7_CONFIGURABLE_DELIVERY.md#dvc-backed-q4-admission-and-lineage).
+The imported DVC guide records a historical restore check, but no verified
+VM1 Delivery run, installed VM3 cron or real versioned rounds. This documentation
+update performs none of those operations.
 
 ## Notebook execution and exports
 
@@ -386,10 +786,10 @@ Install the development dependencies, acquire the 21 development months and run 
 | `finalists/manifest.json` | Full experiment, data and feature-contract fingerprints, fitted configurations and hashes of all finalists |
 | `finalists/blobs/<sha256>` | One frozen predictor per model and seed, including the fitted feature transforms |
 | `finalists/checkpoint.sqlite3`, `run_state.json`, `run.lock`, `staging/` | Local joint-search continuation journal, invocation status, writer lock and temporary refits; preserve SQLite companion files with the run |
-| `finalists/vm-candidates/index.json`, `vm-candidates/<bundle-id>/` | Selected-only transfer manifest, three candidate weights and all-seed audit metadata; the full run retains all fifteen weights |
+| `finalists/vm-candidates/index.json`, `vm-candidates/<bundle-id>/` | Selected-only transfer manifest, one candidate/family and all-seed audit metadata: compact3/15members; current temporal4/20members |
 | `finalists/execution.json` | Admitted resources, device choices, worker concurrency and cache counter deltas for bounded execution |
 | `finalists/cache.json` | Cache hit/miss/eviction and payload-size counters when run-scoped caching is enabled |
-| `finalists/learning_curve.json`, `finalists/diagnostics/learning_curve/models/` | Temporal-large only: all-size metrics/provenance and thirty smaller-size diagnostic model members; only the fifteen 200k members enter the main frozen bundle |
+| `finalists/learning_curve.json`, `finalists/diagnostics/learning_curve/models/` | Temporal-large: all-size evidence; current four-family run has40smaller-size diagnostic members and20main200k members (historical three-family run30/15) |
 
 Adopt a trusted exported bundle through a release PR. The default reviewed
 manifest is `configs/finalists/manifest.json`; repository variable
@@ -432,15 +832,16 @@ against a separately selected preset.
 | JSON setting | What to change |
 | --- | --- |
 | `models` | Compact/staged experiments select family names with empty `parameters`, using the sourced baseline catalog. Joint/nested experiments retain fixed parameters and optional grids. |
+| `baseline_catalog_version` | Omitted/`1` preserves the fourteen-family historical catalog and frozen hashes. `2` adds CatBoost, ExtraTrees and Balanced Random Forest for catalog-driven protocols. |
 | `features.source_sets` | Each inner list is one complete set of **included** raw fields. For example, `[["DISTANCE"], ["DISTANCE", "CRS_ELAPSED_TIME"]]` compares distance alone with distance plus scheduled flight duration. Every family sees the same declared alternatives. |
 | `features.derived_ablation` | `{"enabled": true}` enumerates all compatible nonempty derived-feature subsets, optionally from an explicit `candidates` catalog. Do not combine with `source_sets`, raw exclusions or ranked selection. |
-| `validation.search_protocol` | `compact` runs the 48-recipe/three-policy two-window study and small grid. `staged` runs bounded screening/tuning/recheck/confirmation before five final seeds. `joint` evaluates its declared complete candidate grid; omitted/`nested` retains inner tuning. |
+| `validation.search_protocol` | `compact` compares 48 grouped encodings under configured compatible policies/windows and grids. `staged` performs bounded screening/tuning/recheck/confirmation. Both refit configured final seeds. `joint` evaluates a declared complete grid; omitted/`nested` retains inner tuning. |
 | `features.date_encodings`, `clock_encodings`, `numeric_scalers`, `representations` | In derived-ablation mode, date/clock encodings define candidate alternatives; cross compatible feature subsets with scalers/projections. Legacy mode crosses source sets with whole-recipe encodings. |
-| `validation.seeds` | Compact/staged search retains five classifier seeds on fixed training/validation populations. Each is trained and validated; `selection.seed_policy` determines which artifacts reach VM1. |
+| `validation.seeds` | Finalist exports retain at least two distinct seeds, needed for sample SD; historical presets retain five. Each is trained and validated on fixed populations; `selection.seed_policy` determines which artifacts reach VM1. |
 | `validation.max_per_split`, `resources`, `selection.minimum` | Set sample caps for local development, fit/resource limits and optional minimum validation scores. The notebook displays the fit budget before training. |
 | `selection.seed_policy` | `best_validation` selects one validated seed artifact per family and exports a selected-only VM bundle. Omitted/`all_seeds_mean` preserves legacy cross-seed Q4 comparison. |
-| `compact_search` | Window bounds, actual training/holdout/final sample limits, three policies, shortlist and per-model small grids. The temporal-large preset adds encoding-diverse promotion and a prespecified multi-size learning curve; see its guide. |
-| `temporal_study` | Opt-in compact extension with the fixed 50k/100k/200k sizes, seeds 42–46, 200k export size and 10k shared natural validation sample. |
+| `compact_search` | Configured chronological windows, actual sample caps, default/per-model compatible policies, shortlist and per-model Cartesian or conditional grids. Incompatible requests are rejected, not silently skipped. |
+| `temporal_study` | Opt-in compact extension with configured increasing learning-curve caps, final seeds, prespecified export cap and shared natural validation size. The current preset keeps 50k/100k/200k, seeds 42–46, export200k and validation10k while comparing the four selected families. |
 | `staged_search` | Historical bounded screening, promotion, parameter batches, feature rechecks, confirmation seeds and sample limits; see the staged experiment. |
 | `resources.execution` | Bounded local training workers, thread/CPU and memory reservations, `accelerator: "cpu"` or `"auto"`; requires checkpointing. |
 | `resources.checkpoint` | Set `enabled: true` for durable local training tasks; continue the same run explicitly with `--resume`. |
@@ -466,8 +867,8 @@ not change the release.
 
 | Stage | Period and population | Decision |
 | --- | --- | --- |
-| Local training | Two 2022 chronological windows; then a fixed larger all-2022 sample | Compact mode compares encoding/policy pairs at sourced baselines, tunes the best two pairs per family, then freezes one recipe and refits five classifier seeds. Historical joint/staged/nested behavior remains reproducible. |
-| Local validation | One shared natural January–September 2023 sample | Evaluate all five frozen seed artifacts per family; keep full class/probability reports and select one seed artifact. No encoding or parameter changes based on these scores. |
+| Local training | Compact: two2022windows; temporal: four expanding2022windows, then all-2022samples | Screen complete encodings/policies at baselines, tune best two(compact)/three distinct encodings(temporal), retain baselines and freeze one recipe/family. Temporal then fits50k/100k/200k ×five seeds, without new grids. |
+| Local validation | One shared natural January–September2023 sample | Evaluate every frozen size/seed and retain class/probability reports; choose one seed at the prespecified export size. Within-run encodings/parameters/size remain frozen, but repeated redesign makes2023model-selection evidence. |
 | VM1 test | All eligible flights in October-December 2023, one common population | New compact/staged bundles test one validation-selected artifact per family. Legacy bundles compare family means across seeds. |
 
 For compact/staged experiments, validation selects one seed artifact per family before Q4; legacy bundles use the first configured deployment seed. No model, transform or threshold is fitted on VM1. Q4 selects the winning family, so its reported scores are selection evidence.
@@ -497,13 +898,15 @@ writers. The in-memory preprocessing cache is rebuilt after interruption.
 
 Notebook continuation uses `LAIA_NOTEBOOK_RESUME=1` plus the original explicit
 `LAIA_NOTEBOOK_OUTPUT_DIR`. Preserve the entire run directory, including SQLite
-companions. `run_state.json` reports status/counters; checkpoints are local
+companions. `run_state.json` reports invocation-boundary status/counters,
+not live fit-by-fit progress; inspect checkpoint tasks read-only during a run.
+Checkpoints are local
 operational files, separate from the frozen release contract. Full workload caps
 still apply. See [resume instructions and limitations](docs/model-development/DERIVED_FEATURE_ABLATIONS.md#resuming-interrupted-joint-training).
 The exhaustive example now requests up to two spawned fold workers with one
 thread each, capped by CPU and memory admission. Caches are private to each
 worker; only the parent writes checkpoints. `accelerator: "auto"` probes
-XGBoost/LightGBM GPU support, falls back to CPU and serializes GPU fits.
+XGBoost/LightGBM/CatBoost GPU support, falls back to CPU and serializes GPU fits.
 Forest, feature processing and PCA/LDA stay on CPU. The default Linux XGBoost
 package is CPU-only; GPU training needs a separate compatible environment.
 See [execution budgets, GPU setup and limitations](docs/model-development/DERIVED_FEATURE_ABLATIONS.md#bounded-parallel-execution-and-optional-gpus).
@@ -529,21 +932,91 @@ the declared 2,000/10,000-row limits, not all raw BTS flights.
 Compact and historical staged experiments use `selection.seed_policy: "best_validation"`:
 keep all five trained artifacts and validation scores locally, then export only
 one validation-selected predictor per family under `vm-candidates/<bundle-id>/`.
-The VM tests those three exact candidates; MLflow records their own selected
+The VM tests those exact candidates (three for compact, four for the current
+temporal study); MLflow records their own selected
 seeds/hashes, all-seed validation evidence and the exact Q4 winner. Transfer the
 selected-only directory returned by the CLI, preserving the full local run for
 inspection. See [selection, verification and handoff](docs/model-development/VALIDATION_SEED_HANDOFF.md).
-The compact cap is 975 CPU fits (historical staged cap 4,350); both retain 15 local validation evaluations. VM inference
-now evaluates three artifacts. Existing default release bundles keep their policy.
+The compact base workload is 975 fits, with a GPU-first cap of 1,625 attempts
+(historical staged CPU cap 4,350); both retain 15 local validation evaluations. VM inference
+evaluates one artifact per selected family. The latest temporal run retains
+20export-size members,40diagnostics and60local evaluations.
+Existing default release bundles keep their policy.
 
 ## Pipeline, configurations, variables and data splits
 
-1. **PR targeting develop:** hosted CI runs fixture tests and verifies the reviewed manifest selected by `LAIA_FINALIST_MANIFEST` (default `configs/finalists/manifest.json`), its embedded experiment and artifact/audit hashes. The contract job reads JSON and hashes bytes; it does not deserialize predictors or fetch BTS data.
-2. **Reviewed merge to develop:** successful push CI triggers Delivery on the self-hosted VM1 runner. Before acquiring the three Q4 archives it verifies that same bundle in the pinned environment and stages exact candidates, matching experiment and audits read-only. Q4 evaluates one selected seed per family for new-policy bundles, all seeds for legacy. Missing or inconsistent configuration/artifacts stop the release.
-3. **Staging:** the service on VM1 loads the published image by digest. Staging verifies the predictor and feature hashes, performs smoke and readiness checks, and approves the registered MLflow version.
-4. **Reviewed merge to main:** production finds the successful staged release with the same source tree and deploys its digest to VM2.
+### Implemented workflow gates
 
-Delivery and Staging use `MLFLOW_TRACKING_URI`, `MLFLOW_EXPERIMENT_NAME`, `MLFLOW_MODEL_NAME` and the configured authentication secrets as applicable. Experiment settings are versioned in Git. See [CI](.github/workflows/1_ci.yml), [Delivery](.github/workflows/2_delivery.yml), [Staging](.github/workflows/3_staging.yml) and [Deployment](.github/workflows/4_deployment.yml).
+| Workflow | Trigger and execution | What must happen |
+| --- | --- | --- |
+| [CI](.github/workflows/1_ci.yml) | PR targeting `develop`, develop push or manual; self-hosted VM1 `flight-training`, Python 3.10 | Dependencies, actionlint/shell, Ruff, mypy, JSON schemas, pytest, unpublished synthetic runtime image/hash/nonroot/API checks, Docker rollback/model-runtime checks, promtool and isolated full monitoring loop |
+| [Delivery](.github/workflows/2_delivery.yml) | Successful same-repository **develop-push CI only**; VM1 `flight-training` | Exact tested SHA, MLflow/storage preflight, reviewed frozen-bundle admission, DVC Q4 pull, common-population inference, all-finalist tracking, exact winner registration, GHCR image and candidate manifest |
+| [Staging](.github/workflows/3_staging.yml) | Successful Delivery; VM1 `flight-staging` | Exact upstream candidate/run, provenance/tree/model/config/image checks, temporary API smoke/cleanup, persistent staging replacement, record and matching MLflow `staging` alias/cleanup before accepted artifact upload |
+| [Deployment](.github/workflows/4_deployment.yml) | Push to `main` in this repository; VM2 `flight-production` | Successful unexpired staged artifact for the identical Git tree, verified release chain, installed monitoring/shipper preflight, exact digest rollout/readiness, local forwarding-runtime verification and deployment evidence |
+
+Both CI jobs use VM1's self-hosted `flight-training` runner following the
+[recorded quota/runner decision](docs/cicd/9_CI_ON_SELF_HOSTED_RUNNER_DECISION.md),
+not GitHub-hosted Ubuntu. PR code consequently runs on the private VM; this
+accepted trust boundary depends on private, trusted contributions. CI queues
+with other jobs on that runner. Monitoring secret-file group setup uses a
+network-disabled, capability-restricted container instead of passwordless sudo.
+
+CI's independent frozen-contract job runs **only on develop-targeting PRs**.
+It requires the tracked manifest selected by `LAIA_FINALIST_MANIFEST`
+(default `configs/finalists/manifest.json`) and checks its embedded experiment,
+audits and hashes without deserializing predictors or fetching real BTS data.
+Delivery repeats bundle verification before pulling Q4. New-policy bundles
+evaluate one selected seed per family; legacy evaluates every declared seed.
+No training, feature/parameter search or refitting occurs on the VM.
+
+CI/manual validation is not a release trigger: accepted Delivery requires the
+successful **push** run after reviewed develop integration. Production is
+automatic on a main push, not manual dispatch. The separate review is team
+policy; workflow YAML alone does not establish protected branches or environment
+approvals. No path filters exclude documentation changes. `workflow_run`
+definitions must be published appropriately on the default branch; changing
+only develop does not prove which definitions are active remotely.
+
+Limits: CI's main job 20 minutes; Delivery 480 minutes with 4 CPU/`4g`/256-PID
+inference containers; Staging 15 minutes with 1 CPU/`1g`/256-PID API containers;
+Deployment 20 minutes. CI cancels older runs of the same ref; `training`,
+`staging` and `production` serialize each stage without cancelling it. These
+are separate groups, not a VM-wide resource reservation.
+
+### Identity, rollback and deliberate limits
+
+The candidate binds source SHA/**tree**, CI/Delivery run identities, model and
+feature-config SHA256, exact MLflow run/version and immutable image digest.
+`staging.json` hashes the candidate; `deployment.json` hashes the staging record.
+Candidate/training-report/staged/deployment artifacts retain 90 days; CI's
+sanitized monitoring acceptance report retains seven. Host release records use
+required writable `/srv/releases/<release-id>/` storage. Different main and
+develop commit SHAs can qualify only with identical trees: even documentation
+or memory edits invalidate an older staged-tree match.
+
+- Functional/readiness failure **inside rollout** attempts restoration and
+  verification of the previous container. Recovery is not guaranteed and a
+  successful rollback still fails the attempted new deployment.
+- Model-regression comparison is **warning-only**, not a promotion veto.
+  The frozen evaluator selects the best supplied family without an enforced
+  minimum score; infrastructure/identity acceptance is not model-quality approval.
+- Local forwarding verification after a healthy rollout is required, but a
+  failure there does not automatically roll back the API. It validates local
+  configuration/status, not end-to-end VM3 delivery or a zero backlog.
+- Updating the `production` MLflow alias is attempted only after rollout and
+  forwarding checks pass, but is **best-effort**. A healthy service can run with
+  a stale alias; the packaged digest, not a registry lookup, determines inference.
+- Production's rollout currently defaults to `0.0.0.0:8000` and receives no
+  explicit API CPU/RAM/PID limits, unlike loopback-limited Staging. Proxy/firewall
+  restrictions require independent verification; no configuration fix is implied.
+
+Delivery uses `MLFLOW_TRACKING_URI`, `MLFLOW_EXPERIMENT_NAME`, `MLFLOW_MODEL_NAME`
+and step-scoped authentication; Staging/Deployment use the exact candidate
+reference and authenticated endpoint for alias operations. Shared settings,
+remote workflow publication and host state were not inspected here.
+There is no automatic CT, monitoring-triggered model replacement, probability/
+latency SLA gate or VM3 image rollout in this chain. See the
+[complete architecture and recovery boundaries](docs/cicd/2_CICD_SUMMARY.md).
 
 ## Serving and the batch API
 
@@ -622,20 +1095,173 @@ cleanup only your own container/image/context. See [serving](docs/usage/3_SERVIN
 
 ## MLflow and release workflows
 
-Search the configured experiment by release ID. Each tested family has its own run with the model name, selected recipe, deployment seed and winner tag. The metrics `q4_seed_<seed>.<metric>` and `q4_mean.<metric>` expose individual and aggregate results. The `q4/<model>-q4.json` artifact contains the effective model and feature configurations, seed-specific results, population counts and subgroup metrics. All families must finish logging before the winner is registered.
+Search the configured experiment by release ID. Each tested family has its own run with the model name, selected recipe, deployment seed and winner tag. The metrics `q4_seed_<seed>.<metric>` expose individual results; `q4_selected.<metric>` describes the selected artifact for new-policy bundles, while `q4_mean.<metric>` is the legacy seed aggregate. The `q4/<model>-q4.json` artifact contains the effective model and feature configurations, seed-specific results, population counts and subgroup metrics. All families must finish logging before the winner is registered.
 
 The registered version refers to the exact validation-selected artifact of the Q4-winning family for the staged policy (the first configured seed for legacy bundles). Its model artifacts include the predictor, feature JSON and release report. The winner's `test.macro_f1` records that single deployable predictor's score for comparisons with production. Staging and production use the registered version and the matching image digest.
 
 ## Monitoring
 
-Opt-in inference `--monitor-db` records request statuses/latencies and predictions
-in durable SQLite; optional `--monitor-read-token-file` protects producer metrics.
-Authenticated shipper forwards to central ingestion. Labels join by scheduled
-flight identity/availability time, not assumed immediate truth; unmatched/
-cancelled/diverted labels are reported. Model/severity/carrier/origin reports,
-drift and dashboards retain support/pending-label boundaries.
+Monitoring work is attributed to **Bruno Su Du (`BrunoSuDu`)**, covering
+PRs #24, #31, #36, #38 and #39. The
+[supplied work summary](docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md)
+records implementation, validation, v4 cutover and the IP incident.
+The account below distinguishes that dated evidence from locally checked
+source/configuration; this documentation update did not contact the VMs,
+run a deployment or send production predictions.
 
-Synthetic local demonstration:
+### Architecture, persistence and delivery
+
+```mermaid
+flowchart LR
+    Client[Client or leaderboard] -->|POST /classify| API[VM2: serving API]
+    Client -->|POST /labels: delayed outcomes| API
+    API -->|commit before response| Spool[(VM2: durable SQLite spool)]
+    Spool --> Shipper[Independent shipper: requests then labels]
+    Shipper -->|HTTPS, token, private CA| Ledger[(VM3: v4 central ledger)]
+    BTS[Released BTS labels] -->|Protected local CSV/JSONL import| Ledger
+    Ledger --> Reports[Mode-specific metrics and previous-window drift]
+    Reports --> Prom[Prometheus]
+    Probe[Independent blackbox HTTP probe] --> Prom
+    Prom --> Grafana[Grafana: mode filter]
+    Prom --> Alerts[Alertmanager]
+    Alerts --> Receiver[Private notification receiver]
+```
+
+With `--monitor-db` enabled, VM2 commits the request and ordered predictions
+before acknowledging them. Local persistence failure returns
+**503 `monitoring_unavailable`** rather than an unrecorded success.
+The shipper uses authenticated HTTPS with the private CA and IP certificate
+checks; it retains original event IDs, retries at least once and advances
+separate request/label checkpoints only after a complete durable ACK.
+Duplicate retries are deduplicated; conflicting events are not overwritten.
+If VM3 is unavailable, the API can continue while its local spool remains
+writable, then drain the queue on recovery. This is not protection against
+an exhausted or failed local disk.
+
+VM3 exposes authenticated `/ingest`, `/report` and `/metrics`, with distinct
+write/read tokens, plus minimal `/healthz`. Prometheus, Grafana, Alertmanager,
+blackbox and a private notification receiver complete the central stack.
+The scheduled six-field flight identity is metadata for outcome matching,
+**not a predictor or a change to the classification response**.
+
+### Leaderboard modes and delayed labels
+
+`/classify` accepts up to **2,000 rows / 8 MiB**, optional `request_id`,
+and `mode: "live"` or `"sandbox"`; omitted/unusable mode is recorded as
+`manual`. Invalid input rows receive ordered `on_time` fallback, are marked
+as fallback and retain usable airline/origin metadata. Sandbox observations
+remain separate from live metrics.
+
+An illustrative sandbox request, not a request executed by this update:
+
+```json
+{"request_id":"monitoring-example-001","mode":"sandbox","instances":[{"FL_DATE":"2023-03-15","OP_UNIQUE_CARRIER":"AA","ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ARR_TIME":1050,"CRS_ELAPSED_TIME":350,"DISTANCE":2475}]}
+```
+
+The evaluator later calls `/labels` with the same external `mode`,
+`request_id` and ordered positions:
+
+```json
+{"request_id":"monitoring-example-001","mode":"sandbox","labels":["on_time"],"outcomes":[{"ARR_DELAY":0}]}
+```
+
+Valid callbacks are idempotent and return HTTP 200 with inserted/duplicate/
+conflict/unmatched/invalid counts. Callback receipt establishes first label
+availability; labels are not assumed known when predictions are made.
+The local BTS CSV/JSONL importer provides a separate full-flight-identity
+route, reporting unmatched/cancelled/diverted rows and rejecting conflicting
+imports. Report `as_of` cutoffs hide labels not yet available.
+See [callback and import details](docs/monitoring/1_LOCAL_MONITORING.md#receive-leaderboard-labels).
+
+### Metrics, windows, retention and drift
+
+Per mode, reports provide **accuracy, fixed-three-class macro-F1, confusion
+matrix, severe-delay recall and label coverage**, globally and by
+**airline and origin airport**. They also expose pending labels, fallback
+ratio, request errors/latency and label-delay p50/p95. Missing labels yield
+`awaiting_labels`/null metrics; small groups remain `insufficient_support`
+and suppress corresponding model alerts. No severe support means undefined
+recall, not measured zero recall.
+
+| Mode | Model/report window | Service window | Ledger retention |
+| --- | --- | --- | --- |
+| Live | 3 days | 6 hours | 30 days |
+| Manual | 3 days | 6 hours | 30 days |
+| Sandbox | 1 hour | 1 hour | 24 hours |
+
+These are current source/Compose defaults, not the old seven-day/five-minute
+v3 settings. Retention and report windows serve different purposes; producer
+cleanup must not remove unacknowledged request/label events.
+
+The configured `--baseline-previous-window` compares each mode with its
+**immediately preceding equal-duration window**, not training data.
+Categorical inputs and prediction distributions use **total variation**;
+numeric inputs use **KS/empirical-CDF maximum distance**, with categories new
+relative to that previous window reported separately. These descriptive
+scores are neither significance tests nor proof of performance deterioration.
+Seasonality, label coverage and support remain interpretation constraints.
+
+### Alerts, dashboard and CI/CD
+
+The checked-in configuration defines **13 Prometheus rules**:
+**nine non-host rules are operationally applicable**; that does not mean nine
+alerts are currently firing. They cover endpoint availability, monitoring/
+producer/blackbox exporters, stale reports, fallback ratio, shipping backlog/
+delay and supported live report/model/drift conditions.
+Fallback above **20% for 15 minutes** alerts for live or sandbox.
+The four host rules—node-exporter availability, CPU, memory and disk—cannot
+fire in the reported setup because no node exporters are installed and
+[nodes.json](deploy/monitoring/targets/nodes.json) is empty.
+An absence of host alerts therefore does not establish healthy host resources.
+
+Grafana provides a mode selector; dashboards display support, label coverage,
+fallback and model/drift information. Alertmanager sends notifications only
+to the **private receiver**, not email or chat.
+CI checks alert rules/scenarios with `promtool` and exercises an isolated
+full-stack test. Deployment prepares VM2 monitoring, requires `ready` and
+`monitoring_ready`, verifies forwarding and advances the MLflow `production`
+alias only after rollout and monitoring verification succeed.
+The **production monitoring image is still built/loaded manually and pinned
+separately**; CI stack testing is not automatic VM3 image deployment.
+
+### Recorded validation, cutover and IP incident
+
+| Date / reference | Recorded evidence and scope |
+| --- | --- |
+| 6 Nov, #24 | VM3 six services healthy; VM2 spool/shipper commissioned; Nginx upstream 8001→8000 repaired 502→200. Cross-VM TLS, deduplicated resend, restart, idempotent delayed-label visibility verified in isolated diagnostic stores. Seven targets, 11 rules, 17-panel dashboard and firing/resolved notifications recorded. Local 492-test regression and 120-prediction/120-label full-stack exercise; central-outage queue recovered without duplicates. |
+| 8 Nov, #31 | VM2 monitoring image replaced after package reorganization; Deployment succeeded again. |
+| 24 Nov, #36 / #38 | Leaderboard contract and ledger v4 follow-ups; 771 tests passed/24 skipped, Ruff/Mypy/promtool passed, with a separate cutover checklist. |
+| 25 Nov, #39 | Production monitoring image built from `ccb85f0`, loaded on VM2/VM3; verified v3 backup held 74 requests/10,050 predictions. VM3 switched to v4, Nginx admission increased to 16 MB, release promoted to `main` and Deployment succeeded. Backup counts do not prove those rows were migrated into the fresh v4 ledger. |
+| 30 Nov | Address change recorded: VM1 `10.17.0.155`, VM2 `10.17.0.162`, VM3 `10.17.0.152`. VM2 Nginx had failed since 26 Nov 13:08 UTC while binding its old IP, leaving port 80 classification unavailable until manual recovery. |
+
+Recovery updated VM2 Nginx, reissued IP certificates using the same CA,
+updated VM3 Nginx/targets/Grafana and VM2 `MONITOR_URL`, and corrected the
+GitHub MLflow URI/VM1 allowed-hosts. The summary records healthy VM2 readiness,
+no shipper backlog, and successful leaderboard sandbox `/classify` with
+`/labels` delivered at the new address. These are **reported November
+observations**, not a December availability guarantee.
+Historical 11-rule/17-panel counts must not be presented as a fresh audit of
+the later 13-rule setup.
+
+### Limits and operator references
+
+- Thresholds remain illustrative and uncalibrated.
+- The ledger stores predicted classes, not probabilities: no ROC/PR
+  probability evaluation or statistical uncertainty is provided.
+- Drift has no stored training-data reference; it compares adjacent windows.
+- Host CPU/memory/disk monitoring is not commissioned; notifications have no
+  email/chat destination.
+- Production monitoring-image updates and fixed-IP/certificate recovery are
+  manual. Checked-in templates still containing old IPs require reviewed
+  reconciliation before reuse.
+- Planned whole-VM reboot, representative load and off-host restore
+  acceptance remain unverified. Container restarts and same-host backups do
+  not establish these properties.
+- Monitoring does not automatically retrain, promote or roll back models.
+  Labelled DVC round exports remain a separate operator feature, not proof
+  of an installed cron or real versioned monitoring dataset.
+
+For a **synthetic local demonstration only**:
 
 ```bash
 python -m pip install -r requirements-monitoring.txt
@@ -646,13 +1272,13 @@ Fresh output only. Full local Compose/secret initialization is documented in the
 [operator guide](docs/monitoring/1_LOCAL_MONITORING.md); configured ports are
 loopback 8000 API,8002 monitor,3000 Grafana,9090 Prometheus,9093 Alertmanager.
 Secrets must remain private with correct Linux bind permissions; never log values.
-VM2 production readiness and the successful release rerun are verified as
-specified above. The recorded shipper image was updated separately after a
-package-layout mismatch; this does not prove VM3 runs the latest source.
-Drift windows/reference, delayed-label ingestion, host alerts, notification and
-restore acceptance must be assessed against the recorded operational evidence.
-See [monitoring architecture](docs/monitoring/0_ARCHITECTURE.md) and
-[open findings](docs/memory/OPEN_FINDINGS.md).
+See the [current architecture](docs/monitoring/0_ARCHITECTURE.md),
+[dated local evidence](docs/monitoring/2_VALIDATION.md),
+[VM routing/recovery guide](docs/monitoring/3_VM_DEPLOYMENT.md),
+[original 6 November commissioning](docs/monitoring/4_VM_VALIDATION_2026-11-06.md),
+[historical v4 checklist](docs/monitoring/5_V4_CUTOVER_CHECKLIST.md),
+[Bruno's supplied summary](docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md)
+and [open findings](docs/memory/OPEN_FINDINGS.md).
 
 ## Validation and troubleshooting
 
@@ -695,7 +1321,7 @@ historical records are intentionally navigated through the map, not rewritten.
 | General plans/layout | [planning/](docs/planning/) |
 | Meeting originals | [meetings/](docs/meetings/) |
 | Historical infrastructure | [vm/](docs/vm/) |
-| DVC future context | Planned DVC documentation |
+| DVC data versions and evaluator rounds | [dvc/](docs/dvc/) |
 | Protected history/state | [memory/](docs/memory/) |
 
 Old Iris/freeze/VM reports remain historical, not executable current recipes.

@@ -1,4 +1,4 @@
-"""Fixed information, 48 grouped encodings, fold-local imbalance and small grids."""
+"""Fixed information, optional fixed encoding, fold-local imbalance and bounded grids."""
 from copy import deepcopy
 from datetime import date
 from itertools import product
@@ -8,7 +8,7 @@ from sklearn.model_selection import ParameterGrid
 
 from laia_flights.checkpoint import digest
 from laia_flights.features.ablation import candidate_features, subset_config
-from laia_flights.models.registry import make_classifier
+from laia_flights.models.registry import make_classifier, model_capabilities
 from laia_flights.training.baselines import load_baselines
 from laia_flights.training.execution import fallback_multiplier
 from laia_flights.training.compact_data import evidence, window_dataset
@@ -32,6 +32,9 @@ def recipes(config, features):
     result = []
     for calendar, departure, arrival in product(('numeric', 'categorical', 'cyclic'),
             ('numeric', 'categorical', 'cyclic', 'time_of_day'), ('numeric', 'categorical', 'cyclic', 'time_of_day')):
+        encoding = dict(calendar=calendar, departure=departure, arrival=arrival)
+        if config['compact_search'].get('fixed_encoding', encoding) != encoding:
+            continue
         selected = list(fixed)
         selected.extend(f for f in catalog if f['source'] == 'FL_DATE' and f['encoding'] == calendar)
         for source, style in [('CRS_DEP_TIME', departure), ('CRS_ARR_TIME', arrival)]:
@@ -43,12 +46,37 @@ def recipes(config, features):
     return result
 
 
-def parameters(config, family):
-    base = load_baselines()['models'][family]['parameters']
-    return [dict(deepcopy(base), **values) for values in ParameterGrid(config['compact_search']['parameter_grids'][family])]
+def parameters(config, family, baselines=None):
+    base = (baselines or load_baselines(config))['models'][family]['parameters']
+    declared = config['compact_search']['parameter_grids'][family]
+    branches = [declared] if isinstance(declared, dict) else declared
+    complete = [{**{key: [value] for key, value in base.items()}, **branch} for branch in branches]
+    for index, left in enumerate(complete):
+        for right in complete[index + 1:]:
+            if set(left) == set(right) and all(any(value in right[key] for value in values)
+                                             for key, values in left.items()):
+                raise ValueError('Conditional compact grids must not contain duplicate parameter settings')
+    return ParameterGrid(complete)
+
+
+def policies_for_model(config, family):
+    policy = config['compact_search']
+    return policy.get('model_imbalance_policies', {}).get(family, policy['imbalance_policies'])
+
+
+def allowed_parameters(config, family, params, base):
+    if params == base:
+        return True
+    declared = config['compact_search']['parameter_grids'][family]
+    branches = [declared] if isinstance(declared, dict) else declared
+    return any(set(params) == set(base) | set(branch) and
+               all(params[key] in values for key, values in branch.items()) and
+               all(params[key] == value for key, value in base.items() if key not in branch)
+               for branch in branches)
 
 
 def make_spec(config, features, family, recipe, policy, params):
+    from laia_flights.training.configuration import model_metadata
     spec = dict(model=dict(name=family, parameters=deepcopy(params), search=dict(enabled=False, param_grid={})),
         configuration=subset_config(features, recipe['features']), derived_features=[f['name'] for f in recipe['features']],
         encoding_recipe={key: recipe[key] for key in ('calendar', 'departure', 'arrival')},
@@ -56,18 +84,19 @@ def make_spec(config, features, family, recipe, policy, params):
         numeric_scaling=config['features']['numeric_scalers'][0], max_dense_bytes=config['resources']['max_dense_bytes'],
         classifier_seed=config['compact_search']['search_seed'], final_refit_seed=config['validation']['seeds'][0],
         search_protocol='compact', diagnostics='compact', date_encoding='per_feature', clock_encoding='per_feature')
+    spec.update(model_metadata(family, params))
     spec['name'] = family + '/compact/' + digest([spec['encoding_recipe'], policy, params])
     return spec
 
 
 def verify_spec(spec, config, features, baselines=None):
     family = spec['model']['name']
-    if family not in {m['name'] for m in config['models']} or spec.get('imbalance_policy') not in POLICIES:
+    if family not in {m['name'] for m in config['models']} or spec.get('imbalance_policy') not in policies_for_model(config, family):
         raise ValueError('Invalid compact model/imbalance policy')
     recipe = next((r for r in recipes(config, features) if
         {k: r[k] for k in ('calendar', 'departure', 'arrival')} == spec.get('encoding_recipe')), None)
-    base = (baselines or load_baselines())['models'][family]['parameters']
-    if recipe is None or spec['model']['parameters'] not in [base, *parameters(config, family)]:
+    base = (baselines or load_baselines(config))['models'][family]['parameters']
+    if recipe is None or not allowed_parameters(config, family, spec['model']['parameters'], base):
         raise ValueError('Compact winner outside declared encodings/grid')
     expected = make_spec(config, features, family, recipe, spec['imbalance_policy'], spec['model']['parameters'])
     if spec != expected:
@@ -76,37 +105,33 @@ def verify_spec(spec, config, features, baselines=None):
 
 def validate_policy(config):
     p = config['compact_search']
+    fixed = p.get('fixed_encoding')
     temporal = config.get('temporal_study')
     if temporal is not None:
-        expected_temporal = dict(learning_curve_sizes=list(LEARNING_CURVE_SIZES),
-                                 learning_curve_seeds=list(LEARNING_CURVE_SEEDS),
-                                 export_size=200000, validation_sample_size=10000)
-        if temporal != expected_temporal:
-            raise ValueError('Temporal study sizes, seeds and export cap are fixed by the reviewed protocol')
-        if p['windows'] != list(TEMPORAL_WINDOWS):
-            raise ValueError('Temporal study requires the four expanding half-open 2022 windows')
-        if (p['shortlist'] != 3 or p['window_train_limit'] != 10000 or
-                p['window_validation_limit'] != 5000 or p['final_train_limit'] != temporal['export_size'] or
+        sizes = temporal['learning_curve_sizes']
+        if sizes != sorted(set(sizes)) or temporal['export_size'] not in sizes:
+            raise ValueError('Temporal sizes must be increasing and include the predesignated export size')
+        if (p['final_train_limit'] < max(sizes) or
                 config['validation']['max_per_split'] != temporal['validation_sample_size'] or
-                config['validation']['seeds'] != list(LEARNING_CURVE_SEEDS) or
-                config['validation']['folds'] != len(TEMPORAL_WINDOWS)):
-            raise ValueError('Temporal study caps, finalists, validation sample and seeds are fixed')
-        if {model['name'] for model in config['models']} != {'forest', 'xgboost', 'lightgbm'}:
-            raise ValueError('Temporal study requires the forest, XGBoost and LightGBM families')
-    elif (p['shortlist'] != 2 or len(p['windows']) != 2 or
-          config['validation']['folds'] != 2):
-        raise ValueError('Historical compact protocol requires two windows and a two-candidate shortlist')
-    if set(p['imbalance_policies']) != set(POLICIES) or len(p['imbalance_policies']) != 3:
-        raise ValueError('Compact search requires all three distinct imbalance policies')
-    if len(config['validation']['seeds']) != 5 or len(set(config['validation']['seeds'])) != 5:
-        raise ValueError('Compact export requires five distinct final seeds')
+                config['validation']['seeds'] != temporal['learning_curve_seeds']):
+            raise ValueError('Temporal reservoir, validation cap and final seeds must match the learning curve')
+    if config['validation']['folds'] != len(p['windows']):
+        raise ValueError('Compact fold count must match its chronological windows')
+    if len(config['validation']['seeds']) < 2 or len(set(config['validation']['seeds'])) != len(config['validation']['seeds']):
+        raise ValueError('Compact export requires at least two distinct final seeds for its sample SD')
     if config['representations'] != [dict(kind='none', scope='numeric')]:
         raise ValueError('Compact search excludes PCA/LDA projections')
     if (config['features'].get('source_sets') or config['features'].get('derived_ablation') or
             config['features']['drop_sources'] or len(config['features']['numeric_scalers']) != 1):
         raise ValueError('Compact search keeps fixed predictor information and one numeric scaler')
     styles = {'numeric', 'categorical', 'cyclic'}
-    if set(config['features']['date_encodings']) != styles or set(config['features']['clock_encodings']) != styles:
+    if fixed:
+        expected_clocks = {'cyclic' if fixed[key] == 'time_of_day' else fixed[key]
+                           for key in ('departure', 'arrival')}
+        if (set(config['features']['date_encodings']) != {fixed['calendar']} or
+                set(config['features']['clock_encodings']) != expected_clocks or p['shortlist'] != 1):
+            raise ValueError('Fixed encoding requires matching declared styles and shortlist=1 (no shortlisting)')
+    elif set(config['features']['date_encodings']) != styles or set(config['features']['clock_encodings']) != styles:
         raise ValueError('Compact search requires the declared three encoding styles')
     if p['final_train_limit'] < p['window_train_limit'] or config['validation']['max_per_split'] < 3:
         raise ValueError('Compact final population cannot be smaller than search; validation needs all classes')
@@ -123,46 +148,70 @@ def validate_policy(config):
         raise ValueError('Duplicate compact windows')
     if set(p['parameter_grids']) != {m['name'] for m in config['models']}:
         raise ValueError('Compact grids must match selected models')
-    baselines = load_baselines()
-    import inspect
+    if not set(p.get('model_imbalance_policies', {})) <= {m['name'] for m in config['models']}:
+        raise ValueError('Per-model imbalance policies must refer to selected models')
+    baselines = load_baselines(config)
     for model in config['models']:
         family = model['name']
         if model['parameters'] or model.get('search', {}).get('enabled') or model.get('search', {}).get('param_grid'):
             raise ValueError('Compact models use catalog baselines and declared compact grids')
         base = baselines['models'][family]['parameters']
         if (base.get('class_weight') is not None or base.get('scale_pos_weight', 1) not in (None, 1) or
-                base.get('is_unbalance', False)):
+                base.get('is_unbalance', False) or base.get('class_weights') is not None or
+                base.get('auto_class_weights') not in (None, 'None')):
             raise ValueError('Compact baselines cannot hide a second imbalance policy')
-        if 'sample_weight' not in inspect.signature(make_classifier(family, baselines['models'][family]['parameters']).fit).parameters:
-            raise ValueError('Compact model must support fold-local sample weights')
-        if any(k in {'n_jobs', 'random_state', 'device', 'device_type', 'class_weight', 'scale_pos_weight', 'is_unbalance', 'probability'}
-               for k in p['parameter_grids'][family]):
+        capabilities = model_capabilities(family, base)
+        requested = policies_for_model(config, family)
+        if 'class_weighted' in requested and not capabilities['sample_weight']:
+            raise ValueError(f'{family} does not support class_weighted; declare compatible per-model policies')
+        if capabilities['intrinsic_balancing'] and requested != ['natural']:
+            raise ValueError(f'{family} balances internally; declare only the natural external policy')
+        if not fixed and p['shortlist'] > (48 if temporal is not None else 48 * len(requested)):
+            raise ValueError(f'{family} shortlist exceeds available compatible screening candidates')
+        declared = p['parameter_grids'][family]
+        branches = [declared] if isinstance(declared, dict) else declared
+        controls = {'n_jobs', 'thread_count', 'random_state', 'random_seed', 'device', 'device_type', 'task_type',
+                    'allow_writing_files', 'cat_features', 'class_weight', 'class_weights', 'auto_class_weights',
+                    'scale_pos_weight', 'is_unbalance', 'probability'}
+        if capabilities['intrinsic_balancing']:
+            controls |= {'sampling_strategy', 'replacement', 'bootstrap'}
+        if any(k in controls for branch in branches for k in branch):
             raise ValueError('Compact grid cannot override execution, seeds or imbalance controls')
-        if len(ParameterGrid(p['parameter_grids'][family])) > 8:
-            raise ValueError('Compact grid is limited to eight settings per model')
-        if temporal is not None and len(ParameterGrid(p['parameter_grids'][family])) != 8:
-            raise ValueError('Temporal study requires all eight existing parameter settings per family')
-        for value in parameters(config, family):
-            make_classifier(family, value)
+        trials = len(parameters(config, family, baselines))
+        parents = len(requested) if fixed else p['shortlist']
+        if trials * parents * len(p['windows']) > config['resources']['max_fits']:
+            raise ValueError(f'{family} grid exceeds the explicit fit budget')
+        for branch in branches:
+            for key, values in branch.items():
+                for value in values:
+                    make_classifier(family, dict(base, **{key: value}))
 
 
 def plan(config, features):
     p = config['compact_search']
     windows = len(p['windows'])
-    temporal = config.get('temporal_study') is not None
-    final_runs_per_family = ((len(LEARNING_CURVE_SIZES) * len(LEARNING_CURVE_SEEDS)) if temporal else 5)
-    policies = len(POLICIES)
-    screen = len(recipes(config, features)) * policies
+    study = config.get('temporal_study')
+    fixed = p.get('fixed_encoding')
+    encoding_count = len(recipes(config, features))
+    final_runs_per_family = ((len(study['learning_curve_sizes']) * len(study['learning_curve_seeds']))
+                            if study else len(config['validation']['seeds']))
     stages = dict(screen=0, tune=0, final=0)
+    if fixed:
+        stages['baseline'] = 0
     runs = 0
     for model in config['models']:
         family = model['name']
-        tuned = p['shortlist'] * len(parameters(config, family))
+        candidates = encoding_count * len(policies_for_model(config, family))
+        screen = 0 if fixed else candidates
+        baseline = candidates if fixed else 0
+        tuned = (candidates if fixed else p['shortlist']) * len(ParameterGrid(p['parameter_grids'][family]))
         mult = fallback_multiplier(config['resources'], family)
         stages['screen'] += screen * windows * mult
+        if fixed:
+            stages['baseline'] += baseline * windows * mult
         stages['tune'] += tuned * windows * mult
         stages['final'] += final_runs_per_family * mult
-        runs += screen + tuned + final_runs_per_family
+        runs += screen + baseline + tuned + final_runs_per_family
     fits = sum(stages.values())
     if fits > config['resources']['max_fits'] or runs > config['resources']['max_runs']:
         raise ValueError(f'Compact plan requires {fits} fits / {runs} runs; increase explicit resource caps')
@@ -170,15 +219,19 @@ def plan(config, features):
     if seconds is not None and fits * seconds > config['resources'].get('max_seconds', float('inf')):
         raise ValueError('Compact plan exceeds estimated time budget')
     result = dict(search_protocol='compact', stages=stages, total_fits_upper_bound=fits,
-                  seed_candidate_runs=runs, encoding_recipes=48, imbalance_policies=list(POLICIES),
+                  seed_candidate_runs=runs, encoding_recipes=encoding_count, imbalance_policies=p['imbalance_policies'],
+                  model_imbalance_policies={m['name']: policies_for_model(config, m['name']) for m in config['models']},
                   final_seeds=config['validation']['seeds'],
                   final_validation_evaluations=final_runs_per_family * len(config['models']))
-    if temporal:
-        result.update(promoted_encoding_diverse_finalists=p['shortlist'] * len(config['models']),
-                      learning_curve_sizes=list(LEARNING_CURVE_SIZES),
-                      learning_curve_seed_fits=len(LEARNING_CURVE_SIZES) * len(LEARNING_CURVE_SEEDS) * len(config['models']),
-                      full_export_models=len(LEARNING_CURVE_SEEDS) * len(config['models']),
+    if study:
+        result.update(learning_curve_sizes=study['learning_curve_sizes'],
+                      learning_curve_seed_fits=final_runs_per_family * len(config['models']),
+                      full_export_models=len(study['learning_curve_seeds']) * len(config['models']),
                       vm_candidate_models=len(config['models']))
+        if not fixed:
+            result['promoted_encoding_diverse_finalists'] = p['shortlist'] * len(config['models'])
+    if fixed:
+        result['fixed_encoding'] = fixed
     return result
 
 
@@ -187,8 +240,9 @@ def select(populations, config, features, journal, budget, execution, devices):
     from laia_flights.training.staged import best_unique
     from laia_flights.training.parallel import evaluate_seed
     p = config['compact_search']
+    fixed = p.get('fixed_encoding')
     catalog = recipes(config, features)
-    baselines = load_baselines()
+    baselines = load_baselines(config)
     execution_reports, timings = [], []
     recipe_by_id = {digest({k: r[k] for k in ('calendar', 'departure', 'arrival')}): r for r in catalog}
 
@@ -219,19 +273,20 @@ def select(populations, config, features, journal, budget, execution, devices):
                      **({'scores': v['scores']} if 'scores' in v else {'reason': v.get('reason')})) for v in values]
 
     initial = [make_spec(config, features, m['name'], r, policy, baselines['models'][m['name']]['parameters'])
-               for m in config['models'] for r in catalog for policy in POLICIES]
-    screened = evaluate(initial, 'screen')
+               for m in config['models'] for r in catalog for policy in policies_for_model(config, m['name'])]
+    screened = evaluate(initial, 'baseline' if fixed else 'screen')
     tuning, retained = [], []
     screened_by_family, promoted_by_family = {}, {}
     for model in config['models']:
         family = model['name']
         family_screened = [v for v in screened if v['spec']['model']['name'] == family]
-        survivors = (best_encoding_unique(family_screened, p['shortlist'])
+        survivors = (family_screened if fixed else
+                     best_encoding_unique(family_screened, p['shortlist'])
                      if config.get('temporal_study') is not None else best_unique(family_screened, p['shortlist']))
         if not survivors:
             raise ValueError(f'{family} has no valid compact screening recipe')
-        if config.get('temporal_study') is not None and len(survivors) != p['shortlist']:
-            raise ValueError(f'{family} did not yield three encoding-diverse temporal finalists')
+        if not fixed and config.get('temporal_study') is not None and len(survivors) != p['shortlist']:
+            raise ValueError(f'{family} did not yield {p["shortlist"]} encoding-diverse temporal finalists')
         screened_by_family[family] = family_screened
         promoted_by_family[family] = survivors
         retained.extend(survivors)
@@ -251,11 +306,11 @@ def select(populations, config, features, journal, budget, execution, devices):
         best = eligible[0]
         winners.append(best['spec'])
         reports[best['spec']['name']] = [dict(seed=p['search_seed'], **{k: v for k, v in best.items() if k != 'spec'})]
-        traces[family] = dict(screen=compact(screened_by_family[family]),
+        traces[family] = dict(screen=compact([] if fixed else screened_by_family[family]),
                               retained_baselines=compact([v for v in retained if v['spec']['model']['name'] == family]),
                               tuning=compact([v for v in tuned if v['spec']['model']['name'] == family]),
                               selected=best['spec']['name'])
-        if config.get('temporal_study') is not None:
+        if config.get('temporal_study') is not None and not fixed:
             traces[family]['promoted'] = compact(promoted_by_family[family])
     populations_evidence = [dict(natural=evidence(w['natural']), balanced=evidence(w['balanced']),
                                 holdout=evidence(w['holdout']), balanced_class_quota=w['class_quota'])

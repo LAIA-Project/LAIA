@@ -73,6 +73,7 @@ assert client.post('/classify', json={'instances': [{}]}).json == {'classificati
 print(json.dumps(batch.json['classifications']))
 """
     result = subprocess.run(['docker', 'run', '--rm', '--network', 'none', '--read-only',
+        '--tmpfs', '/tmp:rw,noexec,nosuid,size=64m,mode=1777',
         '--cpus', '1', '--memory', '1g', '--pids-limit', '256', '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges', '--volume', f'{tmp_path}:/fixtures:ro',
         '--entrypoint', 'python', runtime_image, '-c', code],
