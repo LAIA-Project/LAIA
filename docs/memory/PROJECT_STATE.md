@@ -1,5 +1,93 @@
 # Current project state
 
+## Delivery schema branch/commit/push approved - 8 December 2026 - @jnmonsanto
+
+User approved creating `fix/delivery-feature-schema` from current origin/develop
+1077502828112030712166d27c31a51af06ccb88, preserving the nine modified files,
+committing `fix(ci): include feature schema in delivery runtime` without a
+coauthor trailer, and pushing to the matching origin task branch.
+The requested PR text was provided. The user explicitly requested no later
+memory cutoff and approved a one-operation exception: record through approval,
+then report actual branch/commit/push/verification and final reply in chat only,
+without deferred backfill. This entry is preparatory; no execution outcome is
+claimed. No PR creation, merge, workflow dispatch or deployment is authorized.
+
+## Delivery schema fix: PR description and publication requested - 8 December 2026 - @jnmonsanto
+
+User requested a PR message, a Conventional Commit without coauthor trailer and
+push with no deferred memory cutoff. Local schema copy/test/guide changes
+remain uncommitted; 37 related tests including the actual Delivery image passed.
+Live develop 1077502828112030712166d27c31a51af06ccb88 and local HEAD 261a0bf
+have identical trees; prior PR #49 is merged. A new task branch from the live
+develop commit is needed under team policy and requires specific authorization.
+Proposed `fix/delivery-feature-schema` was absent locally and remotely on
+inspection. The live develop commit and origin/develop ref are present locally.
+
+The user requests no later logging debt. A one-operation exception is proposed:
+include records through approval, then report actual commit/push verification
+and final answer in chat only with no deferred backfill; do not make a permanent
+rule change or assert unknown outcomes. No branch switch, PR creation, commit,
+push, deploy or workflow dispatch has been performed yet.
+
+## Delivery workspace schema fix locally validated - 8 December 2026 - @jnmonsanto
+
+User authorized a local implementation. Delivery workflow now copies
+`configs/flight_features.schema.json` alongside the feature configuration into
+its isolated runtime. A new always-run policy regression executes the actual
+workflow copy commands and prepares the current reviewed frozen bundle from
+the isolated workspace. Before the fix it reproduced the missing-schema
+failure. An opt-in test repeats that preparation in the actual pinned Delivery
+Docker image, using workflow-equivalent isolation and mounts.
+
+Local validation: 37 related tests passed with the Docker check enabled;
+regular workflow-policy mode 23 passed/1 Docker skip; Ruff and whitespace
+passed. actionlint unavailable locally and not run. No Q4 evaluation, release
+model fitting, live Delivery, remote writes, commit or push. Actual remote
+workflow remains unmodified and the PR/deployment bootstrap needs separate
+authorization; `workflow_run` uses the definition on default branch `main`.
+
+## Develop CI rerun passed; Delivery missing feature schema - 8 December 2026 - @jnmonsanto
+
+The user re-ran develop push CI 48074644989; attempt 2 passed. It triggered new
+Delivery 48093741693, which copied both baseline catalogs correctly, resolving
+the prior missing-v2 failure, but stopped at frozen-bundle staging because
+`/work/configs/flight_features.schema.json` was absent from the isolated
+workspace. The workflow copies `flight_features.json` but not its schema;
+`laia_flights/features/ablation.py` loads the schema from the runtime tree.
+Staging 48093844010 skipped; no staged artifact exists for the identical
+develop/main tree. Q4 evaluation/image publication did not run.
+
+User requested investigation only; no code change or workflow rerun by the
+assistant. Candidate fix: include the schema in the isolated Delivery
+workspace and test the actual mixed frozen-bundle admission through the exact
+isolated workflow, rather than relying only on a full-checkout contract.
+This fix is not implemented or validated and additional missing inputs remain
+possible. Safe publication/release sequencing needs separate authorization.
+
+## PR #50 merged; production blocked by Delivery packaging - 8 December 2026 - @jnmonsanto
+
+Read-only GitHub observations: PR #49 CI passed at 261a0bf; PR #49 merged into
+develop 1077502828112030712166d27c31a51af06ccb88; develop push CI succeeded.
+PR #50 merged to main c0a3c889e54e825866c9367a91bc254d060619cc. Both commits
+have identical tree `4a1ce9616e1ed543dfc552f2f37bf9f939ec6e52`.
+
+Delivery run 48076741021 failed verifying frozen candidates because its
+isolated `/work` lacked `configs/training/policies/model-baselines-v2.json`.
+Logs show it checked out correct develop source 107750 but used a workflow
+definition that copied only v1. At event time main/default branch was old
+50aea575, whose Delivery workflow copied only v1; develop and current main
+workflow copy both catalogs. Staging 48077062308 skipped after Delivery failed;
+no staged artifact exists for that tree. Production deployment 48077425899
+failed safely at selection before rollout. No production service state was
+independently inspected.
+
+User requested investigation only: no workflow rerun, source edit, deployment or
+remote mutation was performed. Possible recovery is to rerun develop push CI
+now current main carries the corrected workflow, verify new Delivery and
+Staging succeed for the same tree, then separately rerun the failed production
+deployment after a matching staged artifact exists. This recovery is proposed,
+not executed or guaranteed; failures must be diagnosed rather than bypassed.
+
 ## PR #49 CI-fix commit/push approved - 8 December 2026 - @jnmonsanto
 
 User approved exact message `fix(ci): provide writable tmp for model runtime tests`

@@ -1,5 +1,31 @@
 # Chronological interaction index
 
+- 2026-12-08T15:43:11.199+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [PR message and clean publication request](2026-12-08.md#pr-message-and-clean-publication-request---jnmonsanto---2026-12-08t1543111990000).
+  Local Delivery fix validated; user requests PR text and no-coauthor commit/
+  push without deferred cutoff. Existing PR merged; new branch from current
+  develop and exact nine-file no-coauthor commit/push were approved; user also
+  approved the requested one-operation chat-only result without deferred memory.
+
+- 2026-12-08T15:31:35.333+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [isolated Delivery schema fix](2026-12-08.md#fixing-isolated-delivery-workspace---jnmonsanto---2026-12-08t1531353330000).
+  Added missing schema copy, actual-bundle regression and opt-in real Docker
+  acceptance; reproduced failure before fix, 37 related tests passed afterward.
+  Ruff passed; actionlint unavailable. Local changes only, no deployment.
+
+- 2026-12-08T15:28:10.494+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [new Delivery failure](2026-12-08.md#checking-new-delivery-failure---jnmonsanto---2026-12-08t1528104940000).
+  Develop push CI attempt 2 passed; new Delivery copied both baseline catalogs,
+  then failed because isolated feature schema was missing; Staging skipped.
+  Diagnosis only; proposed workflow/test fix not yet authorized or implemented.
+
+- 2026-12-08T14:08:54.835+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [PR #49 publication backfill and main deployment investigation](2026-12-08.md#pr-49-fix-publication-backfill-and-main-deployment-investigation---jnmonsanto---2026-12-08t1408548350000).
+  261a0bf push backfilled; PR #49 merged and develop CI passed; PR #50 merged.
+  Delivery failed due to old default-branch workflow omitting v2 catalog;
+  Staging skipped and main production selection found no matching artifact.
+  Main/develop tree identities match; diagnosis only, no reruns/deployments.
+
 - 2026-12-08T13:30:37.098+00:00 - José Nuno Monsanto (@jnmonsanto) -
   [commit/push request for existing PR](2026-12-08.md#commit-and-push-ci-fix-to-existing-pr---jnmonsanto---2026-12-08t1330370980000).
   Verified PR #49 open at same task branch/HEAD, test failed and contract passed.
