@@ -1,5 +1,43 @@
 # Open findings and follow-up register
 
+## Delivery missing schema: local fix verified, remote pending - 8 December 2026 - @jnmonsanto
+
+The workflow now copies the missing feature schema locally. A new regression
+ran the real frozen-bundle preparation against the actual workflow workspace
+copy list: it failed with the reported missing-schema error before the fix and
+passed afterward. The same preparation succeeded in the actual pinned
+Delivery Docker image; 37 related tests passed. Ruff passed; actionlint was
+unavailable. The local change has not been committed, pushed or exercised by
+remote Delivery, so Staging and production remain blocked. Workflow definitions
+for `workflow_run` come from default-branch main; reviewed promotion and
+recovery must address that ordering rather than assuming a develop-only change
+updates the remote Delivery definition.
+
+## New Delivery failure: isolated feature schema omitted - 8 December 2026 - @jnmonsanto
+
+Develop-push CI 48074644989 attempt 2 succeeded, triggering Delivery 48093741693.
+Its old missing-v2 catalog problem was resolved: logs show both catalogs
+copied. Frozen-bundle preparation then failed with FileNotFoundError for
+`/work/configs/flight_features.schema.json`; Delivery copied only
+`configs/flight_features.json`. Feature recipe validation reads the schema from
+the /work runtime. Staging 48093844010 skipped and no exact-tree artifact
+exists. Existing full-checkout contract did not exercise this isolated copy
+boundary. Proposed fix/test not yet implemented; no Q4/MLflow prediction or
+deployment occurred in this run.
+
+## Production blocked: old default-branch Delivery omitted v2 catalog - 8 December 2026 - @jnmonsanto
+
+Deployment 48077425899 selected no staged release for main tree
+4a1ce9616e1ed543dfc552f2f37bf9f939ec6e52, also the develop 107750 tree.
+Delivery 48076741021 checked out develop 107750 but executed old main workflow,
+copying only model-baselines.json into isolated /work; frozen-bundle validation
+failed because model-baselines-v2.json was missing. User-supplied deployment
+error is downstream: failed Delivery meant Staging 48077062308 skipped, and
+GitHub API reports zero staged artifacts for that tree. Main/develop workflow
+now both copy the v2 catalog. Production rollout step was skipped; current
+live service is not independently checked. See daily interaction log for
+evidence and proposed ordered rerun, not yet authorized or performed.
+
 ## PR #49 tmpfs fix locally validated - 8 December 2026 - @jnmonsanto
 
 User authorized the proposed test change. The family-image test now mounts

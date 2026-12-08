@@ -3,8 +3,10 @@ import copy
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
+import uuid
 
 import pytest
 import yaml
@@ -92,6 +94,57 @@ def test_delivery_and_ci_use_the_same_reviewed_bundle_and_verified_experiment():
     assert '--manifest /frozen/manifest.json' in test['run'] and '--blobs /frozen/blobs' in test['run']
     assert steps.index(prepare) < next(i for i, step in enumerate(steps)
                                      if step['name'] == 'Fetch versioned Q4 test archives')
+
+
+@pytest.fixture
+def delivery_workspace(tmp_path):
+    steps = workflow('2_delivery.yml')['jobs']['deliver']['steps']
+    setup = next(step['run'] for step in steps
+                 if step['name'] == 'Check release storage and create isolated training directory')
+    for line in setup.splitlines():
+        line = line.strip()
+        if line.startswith(('install -d ', 'cp ')):
+            args = [arg.replace('$TRAIN_DIR', str(tmp_path)) for arg in shlex.split(line)]
+            subprocess.run(args, cwd=ROOT, check=True)
+    return tmp_path
+
+
+def test_delivery_workspace_prepares_the_reviewed_frozen_bundle(delivery_workspace):
+    env = os.environ.copy()
+    env['PYTHONPATH'] = str(delivery_workspace)
+    result = subprocess.run(
+        [sys.executable, '-m', 'scripts.training.prepare_frozen_bundle',
+         '--repository', str(ROOT), '--manifest', 'configs/finalists/manifest.json',
+         '--output', str(delivery_workspace / 'configs/finalists')],
+        cwd=delivery_workspace, env=env, capture_output=True, text=True, check=True, timeout=120)
+    manifest = json.loads((ROOT / 'configs/finalists/manifest.json').read_text())
+    assert json.loads(result.stdout)['models'] == [entry['model'] for entry in manifest['finalists']]
+
+
+@pytest.mark.skipif(os.environ.get('LAIA_BUILD_MODEL_RUNTIME') != '1',
+                    reason='Opt-in owned local Delivery image build')
+def test_delivery_image_prepares_the_reviewed_frozen_bundle(delivery_workspace):
+    image = 'laia-delivery-bundle:' + uuid.uuid4().hex
+    try:
+        subprocess.run(
+            ['docker', 'build', '--file', str(ROOT / 'deploy/training/Dockerfile'),
+             '--tag', image, str(delivery_workspace)],
+            cwd=ROOT, check=True, timeout=600)
+        result = subprocess.run(
+            ['docker', 'run', '--rm', '--network', 'none', '--cpus', '4', '--memory', '4g',
+             '--pids-limit', '256', '--user', f'{os.getuid()}:{os.getgid()}',
+             '-e', 'HOME=/tmp', '-e', 'OPENBLAS_NUM_THREADS=1', '-e', 'PYTHONPATH=/work',
+             '-v', f'{delivery_workspace}:/work', '-v', f'{ROOT}:/checkout:ro', '-w', '/work',
+             image, 'python', '-m', 'scripts.training.prepare_frozen_bundle',
+             '--repository', '/checkout', '--manifest', 'configs/finalists/manifest.json',
+             '--output', '/work/configs/finalists'],
+            cwd=ROOT, capture_output=True, text=True, check=True, timeout=120)
+        manifest = json.loads((ROOT / 'configs/finalists/manifest.json').read_text())
+        assert json.loads(result.stdout)['models'] == [entry['model'] for entry in manifest['finalists']]
+    finally:
+        result = subprocess.run(['docker', 'image', 'inspect', image], capture_output=True)
+        if result.returncode == 0:
+            subprocess.run(['docker', 'image', 'rm', image], check=True, timeout=60)
 
 
 def test_ci_all_model_inference_and_notebook_dependencies_are_required():
