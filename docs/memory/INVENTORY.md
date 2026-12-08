@@ -1,5 +1,12 @@
 # Repository and documentation inventory
 
+## Develop integration inventory - 8 December 2026 - @jnmonsanto
+
+Incoming5files:CIworkflow,CIoverview,newrunnerdecision,workflowpolicytests and
+monitoringconfigtests. Conflictingoverviewreconciled;README/usageoperations and
+twohistoricalplanentrynotesaligned. No source/model/data/dependencychanges.
+Mandatorymemory/backfillalsoincludedinexplicitlyapprovedlocalmerge.
+
 ## Approved commit preparation - 8 December 2026 - @jnmonsanto
 
 Added [precommit snapshot](snapshots/2026-12-08-commit-preparation.tsv),

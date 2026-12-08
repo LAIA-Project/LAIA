@@ -1,5 +1,13 @@
 # Open findings and follow-up register
 
+## Develop runner changes incorporated locally - 8 December 2026 - @jnmonsanto
+
+CurrentCIjobsnowselfhostedVM1flight-training,notprevioushostedrunnerclaims.
+Nosudo monitoringgroupchange usesrestrictedcontainer. AcceptedprivatePRtrust
+boundaryandquota rationaleinupstreamdecisionrecord,preservedwithunknownauthor.
+48sourceregressiontestspassed;notfreshVM/GitHubworkflowacceptanceevidence.
+Userapprovedlocalmergecommit/nopush;outcomependingcutoffverification.
+
 ## Categorical completion and artifact publication decision - 8 December 2026 - @jnmonsanto
 
 Supersedes earlierin-progressentry:fullstudycompleted2112fits/60validations.

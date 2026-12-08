@@ -1,5 +1,21 @@
 # Current project state
 
+## Approved develop integration, commit pending - 8 December 2026 - @jnmonsanto
+
+Backfilledverifiede739585commit/noCo-authored-by/nopush/cleansuccessfromprevious
+chat. Userrequestedpullfromdevelop. Fetchedorigin/develop658f893;branchdiverged
+1local/8incomingcommits. Userexplicitlyapprovedmerge(notrewritinghistory),
+documentationreconciliationandlocalcommit:
+`chore(merge): integrate origin/develop CI runner updates`,notrailer,nopush.
+
+Mergeconflictlimitedtodocs/cicd/2_CICD_SUMMARY.md: retaineddetailedflight/frozen
+architectureandincorporatedincomingVM1selfhostedCI/without-sudo decision.
+IncomingCIworkflow/testchangesretained,decisionrecordoriginalattributionunknown
+preserved. README/currentarchitecture/operations andhistoricalplanentrynotes
+aligned;originaldatedplanbodiesremainhistorical.48affectedworkflow/monitoring
+testspassed. Nobackgroundtraining/VMcommandsrun. Mergecommitoutcomepending;
+successfulresult/exactreplydeferredafterrecordcutofffornextbackfill.
+
 ## Approved accumulated commit, outcome pending - 8 December 2026 - @jnmonsanto
 
 Userapprovedfull111file accumulatedscope andexactConventionalCommitmessage:

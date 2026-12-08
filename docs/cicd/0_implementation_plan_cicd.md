@@ -4,7 +4,7 @@
 > [current workflow/source map](2_CICD_SUMMARY.md) and [README](../../README.md#pipeline-configurations-variables-and-data-splits).
 > This October document is retained planning history, including its original
 > repository name, alternative topologies, proposed tooling and CT gates.
-> The implemented chain uses local frozen training exports, hosted CI, VM1 Q4
+> The implemented chain uses local frozen training exports, VM1 self-hosted CI, VM1 Q4
 > inference/registration and staging, then automatic matching-tree promotion on
 > a reviewed main push. It does not implement all proposed scans, training jobs
 > or monitoring-triggered retraining described below.

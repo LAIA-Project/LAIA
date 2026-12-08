@@ -5,7 +5,7 @@
 > [README](../../README.md#infrastructure-and-deployment) supersede this plan's
 > proposed execution placement, workflow triggers and technology shortlist.
 > Search/training/validation run locally; optional DVC development inputs feed
-> reviewed frozen exports. Hosted CI gates VM1 Q4 inference/MLflow/GHCR and
+> reviewed frozen exports. VM1 self-hosted CI gates Q4 inference/MLflow/GHCR and
 > persistent staging; a separately reviewed main push deploys the same staged
 > tree/digest to VM2 with durable spooling and independent VM3 monitoring.
 > Serving is Flask, prediction storage SQLite, runtime Python 3.10; FastAPI,

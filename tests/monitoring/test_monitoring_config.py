@@ -211,7 +211,7 @@ def _ci_workflow():
     return yaml.load((ROOT / ".github/workflows/1_ci.yml").read_text(), Loader=yaml.BaseLoader)
 
 
-def test_monitoring_ci_remains_hosted_read_only_with_a_unique_compose_project():
+def test_monitoring_ci_runs_on_the_ci_runner_read_only_with_a_unique_compose_project():
     workflow = _ci_workflow()
     assert workflow["name"] == "CI"
     assert workflow["on"] == {
@@ -219,7 +219,7 @@ def test_monitoring_ci_remains_hosted_read_only_with_a_unique_compose_project():
         "push": {"branches": ["develop"]}, "workflow_dispatch": ""}
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["test"]
-    assert job["runs-on"] == "ubuntu-latest"
+    assert job["runs-on"] == ["self-hosted", "flight-training"]
     assert job["env"]["COMPOSE_PROJECT_NAME"] == "monitoring-ci-${{ github.run_id }}-${{ github.run_attempt }}"
     text = (ROOT / ".github/workflows/1_ci.yml").read_text()
     assert all(forbidden not in text for forbidden in (
@@ -230,7 +230,8 @@ def test_monitoring_ci_uses_the_fresh_fixture_and_validates_the_actual_stack():
     steps = {step["name"]: step for step in _ci_workflow()["jobs"]["test"]["steps"]}
     initialize = steps["Initialize isolated monitoring CI runtime"]["run"]
     assert 'scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture' in initialize
-    assert "sudo chgrp 10001" in initialize and "chmod 0640" in initialize
+    assert "--entrypoint /bin/chgrp" in initialize and "10001 ingest_token read_token grafana_password" in initialize
+    assert "chmod 0640" in initialize
     start = steps["Build and start isolated monitoring stack"]["run"]
     assert start.count('--env-file "$RUNNER_TEMP/monitoring-runtime/.env"') == 2
     assert start.count("-f deploy/monitoring/compose.yaml -f deploy/monitoring/compose.local.yaml") == 2

@@ -464,8 +464,8 @@ updated repository templates or redeploy those files unchanged; see the
 flowchart TD
     DevData[DVC development snapshot or explicit local archives] --> Local[Local notebook or CLI: search, train, validate]
     Local --> Bundle[Review and adopt frozen bundle in Git]
-    Bundle --> PR[PR to develop: hosted software and bundle checks]
-    PR -->|team review and merge| CI[Develop push: successful hosted CI]
+    Bundle --> PR[PR to develop: self-hosted software and bundle checks]
+    PR -->|team review and merge| CI[Develop push: successful VM1 CI]
     CI --> VM1[VM1 Delivery: verify frozen bundle and infer on Q4]
     Q4Data[DVC: October to December 2023] --> VM1
     VM1 --> MLflow[MLflow: all finalists and exact winner version]
@@ -914,10 +914,17 @@ Existing default release bundles keep their policy.
 
 | Workflow | Trigger and execution | What must happen |
 | --- | --- | --- |
-| [CI](.github/workflows/1_ci.yml) | PR targeting `develop`, develop push or manual; hosted Ubuntu/Python 3.10 | Dependencies, actionlint/shell, Ruff, mypy, JSON schemas, pytest, unpublished synthetic runtime image/hash/nonroot/API checks, Docker rollback/model-runtime checks, promtool and isolated full monitoring loop |
+| [CI](.github/workflows/1_ci.yml) | PR targeting `develop`, develop push or manual; self-hosted VM1 `flight-training`, Python 3.10 | Dependencies, actionlint/shell, Ruff, mypy, JSON schemas, pytest, unpublished synthetic runtime image/hash/nonroot/API checks, Docker rollback/model-runtime checks, promtool and isolated full monitoring loop |
 | [Delivery](.github/workflows/2_delivery.yml) | Successful same-repository **develop-push CI only**; VM1 `flight-training` | Exact tested SHA, MLflow/storage preflight, reviewed frozen-bundle admission, DVC Q4 pull, common-population inference, all-finalist tracking, exact winner registration, GHCR image and candidate manifest |
 | [Staging](.github/workflows/3_staging.yml) | Successful Delivery; VM1 `flight-staging` | Exact upstream candidate/run, provenance/tree/model/config/image checks, temporary API smoke/cleanup, persistent staging replacement, record and matching MLflow `staging` alias/cleanup before accepted artifact upload |
 | [Deployment](.github/workflows/4_deployment.yml) | Push to `main` in this repository; VM2 `flight-production` | Successful unexpired staged artifact for the identical Git tree, verified release chain, installed monitoring/shipper preflight, exact digest rollout/readiness, local forwarding-runtime verification and deployment evidence |
+
+Both CI jobs use VM1's self-hosted `flight-training` runner following the
+[recorded quota/runner decision](docs/cicd/9_CI_ON_SELF_HOSTED_RUNNER_DECISION.md),
+not GitHub-hosted Ubuntu. PR code consequently runs on the private VM; this
+accepted trust boundary depends on private, trusted contributions. CI queues
+with other jobs on that runner. Monitoring secret-file group setup uses a
+network-disabled, capability-restricted container instead of passwordless sudo.
 
 CI's independent frozen-contract job runs **only on develop-targeting PRs**.
 It requires the tracked manifest selected by `LAIA_FINALIST_MANIFEST`

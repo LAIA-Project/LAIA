@@ -11,7 +11,7 @@ Dated [October commissioning](5_CI_VALIDATION_AND_COMMISSIONING.md) and
 
 ## System boundaries and execution placement
 
-**Local search/train/validation → reviewed frozen bundle → hosted CI → VM1
+**Local search/train/validation → reviewed frozen bundle → VM1 self-hosted CI → VM1
 Delivery → VM1 Staging → separately reviewed main promotion → VM2 Deployment.**
 VM3 observes production; it does not initiate training or promotion.
 
@@ -20,7 +20,7 @@ flowchart TD
     DevData[DVC development snapshot or explicit local archives] --> Local[Local notebook or CLI: search, train, validate]
     Local --> Bundle[Review and adopt frozen manifest, experiment, audits and blobs in Git]
     Bundle --> PR[PR to develop]
-    PR --> CI[Hosted CI: software, containers, monitoring and PR bundle contract]
+    PR --> CI[VM1 self-hosted CI: software, containers, monitoring and PR bundle contract]
     CI --> Review[Team review and merge]
     Review --> PushCI[Develop push CI]
     PushCI -->|successful same-repository push only| Delivery[VM1 flight-training: verify bundle and infer on Q4]
@@ -40,7 +40,7 @@ flowchart TD
 | Location | Implemented responsibility | Boundary |
 | --- | --- | --- |
 | Developer machine | Chronological encoding/policy/parameter search, final seed fits, validation and frozen exports | No automatic adoption, upload or deployment; DVC is optional despite being the local default |
-| GitHub-hosted runner | Source/configuration checks, synthetic fixtures, runtime/monitoring integration checks; PR frozen-contract job | No real BTS pull, GHCR publication or internal runner for ordinary PR CI |
+| VM1 self-hosted CI (`flight-training`) | Source/configuration checks, synthetic fixtures, runtime/monitoring integration checks; PR frozen-contract job | PR code executes on the private runner; no real BTS pull or GHCR publication in CI |
 | VM1 | MLflow/registry and backing storage, DVC store, separate `flight-training`/`flight-staging` runners, persistent staging API | Current Delivery does **inference**, not model fitting; runner label is historical |
 | VM2 | `flight-production`, exact serving image, persistent SQLite spool and independent shipper | No training; preinstalled monitoring image/config/secrets required |
 | VM3 | Central v4 prediction/label ledger, reports, Prometheus/Grafana/Alertmanager and probes | Independently operated stack; not a fifth Actions workflow or automated CT controller |
@@ -54,7 +54,7 @@ Current serving is Flask, not the original proposed FastAPI/Parquet/Evidently st
 
 | Workflow | Accepted event | Runner and timeout | Concurrency / permissions |
 | --- | --- | --- | --- |
-| [CI](../../.github/workflows/1_ci.yml) | PR targeting `develop`, push to `develop`, or `workflow_dispatch` | `ubuntu-latest`; `test` job 20 min; PR-only `finalist-contract` has no explicit job timeout | `ci-${github.ref}`, cancel older; `contents: read` |
+| [CI](../../.github/workflows/1_ci.yml) | PR targeting `develop`, push to `develop`, or `workflow_dispatch` | `[self-hosted, flight-training]`; `test` job 20 min; PR-only `finalist-contract` has no explicit job timeout | `ci-${github.ref}`, cancel older; `contents: read` |
 | [Delivery](../../.github/workflows/2_delivery.yml) | Completed successful **CI push** on `develop`, correct workflow path and same head repository | `[self-hosted, flight-training]`; 480 min; inference/staging containers 4 CPU, `4g`, 256 PIDs | `training`, no cancel; `contents: read`, `packages: write` |
 | [Staging](../../.github/workflows/3_staging.yml) | Successful same-repository Delivery with expected workflow path; candidate provenance rechecked | `[self-hosted, flight-staging]`; 15 min; smoke/persistent API 1 CPU, `1g`, 256 PIDs | `staging`, no cancel; `contents/packages/actions: read` |
 | [Deployment](../../.github/workflows/4_deployment.yml) | Push to `main` in `LAIA-Project/LAIA` | `[self-hosted, flight-production]`; 20 min | `production`, no cancel; `contents/packages/actions: read` |
@@ -67,7 +67,16 @@ not all work across VM1: resource coexistence remains an operational concern.
 Review/approval is team policy; these YAML files do not themselves establish
 GitHub branch protection or an environment approval gate.
 
-## 1. Hosted CI: what is actually checked
+## 1. Self-hosted CI: what is actually checked
+
+Both CI jobs run on VM1's `flight-training` runner, following the
+[explicit runner decision](9_CI_ON_SELF_HOSTED_RUNNER_DECISION.md).
+This preserves hosted Actions minutes but queues with other work on that runner.
+PR execution on the private VM is an accepted private-repository trust boundary,
+not isolation from repository code. The runner has no passwordless sudo:
+monitoring initialization changes the group of fresh secret files through a
+network-disabled, capability-restricted throwaway container, then applies
+`chmod 0640`; secret values are not printed.
 
 The `test` job uses Python 3.10 and installs full flight-development plus tracking
 requirements. It runs `pip check`, actionlint/embedded-shell validation, Ruff,

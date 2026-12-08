@@ -1,5 +1,14 @@
 # Handoff and visible-chat history
 
+## 8 December 2026 - @jnmonsanto - Approved pull/merge from develop
+
+Fetchsuccessorigin/develop658f893,1ahead/8behind. Userapprovedexplicitmergecommit
+chore(merge): integrate origin/develop CI runner updates,nocoauthor,nopush.
+ResolvedoneCIoverviewconflictwithoutwholesaleeither-sidechoice: detailedflight
+architecturekept,upstreamselfhostedrunner/nosudofactsintegrated. Incomingdecision
+attributionunknownretained;noincominginteractionlogsfound.48affectedtestspassed.
+CurrentREADME/usage/plantopnotesaligned. No mergecommitresultclaimedbeforecutoff.
+
 ## 8 December 2026 - @jnmonsanto - Approved commit preparation, outcome pending
 
 UserrequestedConventionalCommit/noCo-authored-by;approvedexactmessage

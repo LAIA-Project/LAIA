@@ -50,7 +50,7 @@ triggers, resource limits and evidence retention.
 
 | Workflow | Trigger and runner | Behavior |
 | --- | --- | --- |
-| [CI](../../.github/workflows/1_ci.yml) | PR **to develop**, develop push or manual; hosted Ubuntu | Dependencies/schema/lint/types/software/containers/monitoring checks; no publish |
+| [CI](../../.github/workflows/1_ci.yml) | PR **to develop**, develop push or manual; self-hosted VM1 `flight-training` | Dependencies/schema/lint/types/software/containers/monitoring checks; no publish |
 | [Delivery](../../.github/workflows/2_delivery.yml) | Successful same-repository **push CI on develop**; `flight-training` | Exact tested SHA, frozen-bundle verification, DVC Q4 pull, frozen inference, exact MLflow winner, GHCR candidate |
 | [Staging](../../.github/workflows/3_staging.yml) | Successful Delivery; `flight-staging` | Immutable digest/source/model/config identity, smoke/persistent service, record/cleanup, matching MLflow version alias |
 | [Deployment](../../.github/workflows/4_deployment.yml) | **Push to main**, automatic; `flight-production` | Exact staged source-tree/digest promotion and rollback attempt, no retrain |
@@ -59,7 +59,7 @@ PR/manual CI does not authorize/trigger the accepted training chain. Merge to
 develop under team policy generates a push; never push directly to develop.
 Main promotion is a separately reviewed authorized release, **not manual-only**.
 
-Current timeout/caps: hosted CI main job20minutes, Delivery480minutes with
+Current timeout/caps: self-hosted CI main job20minutes, Delivery480minutes with
 4CPU/`4g`/256-PID inference containers, Staging15minutes with 1CPU/`1g`/256-PID
 API containers, Deployment20minutes. CI's frozen-contract job is PR-only;
 Delivery rechecks bundles after successful push CI. No path filter skips docs.
