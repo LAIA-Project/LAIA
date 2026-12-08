@@ -1,5 +1,38 @@
 # Current project state
 
+## Pending records approved for commit and push - 8 December 2026 - @jnmonsanto
+
+Jose Nuno Monsanto explicitly approved
+`docs(memory): record release publication and PR handoff` for the five modified
+memory records on feat/model-training-configuration, pushed to its existing
+origin task branch, without a coauthor trailer. This includes the prior release
+publication backfill and complete supplied PR description.
+
+The user also explicitly approved a one-operation logging exception: all
+available records through approval are included; the actual resulting commit
+hash, push verification and final reply will be reported in chat only, with no
+deferred backfill obligation from this operation. This does not change ordinary
+logging for future work or authorize a PR/merge. Execution has not happened at
+the time of this record; do not infer success from this preparatory entry.
+
+## Mixed release published; PR description requested - 8 December 2026 - @jnmonsanto
+
+Verified release commit `1d6a3f53866318ce3e42f50c0b9ea6017d9e0560` was pushed to
+`origin/feat/model-training-configuration`; local and live remote hashes matched,
+ahead/behind was 0/0 and checkout was clean at successful publication.
+Post-cutoff outcome and exact reply are now backfilled in the
+[daily log](interactions/2026-12-08.md#release-publication-backfill-and-pr-message-request---jnmonsanto---2026-12-08t0424408870000).
+GitHub accepted the 73.69 MiB blob with a recommendation warning.
+
+At 04:24:40 UTC Jose Nuno Monsanto requested a thorough PR message, not PR
+creation or merge. Live GitHub compare reports develop base `658f893`, task
+head `1d6a3f5`, three commits ahead, none behind, 135 changed files.
+The description must cover accumulated generic training/DVC/GPU work,
+completed mixed/categorical studies and four-model mixed-release adoption.
+Remote CI/Delivery success is not established by this inspection. Mandatory
+backfill/description records make the local checkout dirty again; no new
+commit/push is authorized.
+
 ## Mixed-feature default release prepared - 8 December 2026 - @jnmonsanto
 
 Userrequestedmixedstudyfrozenmodelsforcommit/push,thenuser-createdPRtodevelop.

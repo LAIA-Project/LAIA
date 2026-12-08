@@ -1,5 +1,20 @@
 # Chronological interaction index
 
+- 2026-12-08T04:28:55.854+00:00 and subsequent explicit approval -
+  Jose Nuno Monsanto (@jnmonsanto) -
+  [commit and push with no deferred content](2026-12-08.md#committing-all-pending-records-without-deferred-content---jnmonsanto---2026-12-08t0428558540000).
+  Five-file record-only scope/message/task destination approved; one-operation
+  exception explicitly leaves actual execution/final reply chat-only with no
+  future backfill obligation. Prior publication/PR-message records included.
+  No PR creation, merge, model/source change or permanent rule change authorized.
+
+- 2026-12-08T04:24:40.887+00:00 - Jose Nuno Monsanto (@jnmonsanto) -
+  [publication backfill and PR-description request](2026-12-08.md#release-publication-backfill-and-pr-message-request---jnmonsanto---2026-12-08t0424408870000).
+  Verified release 1d6a3f5 pushed; clean successful cutoff outcome/reply
+  backfilled, original individual event times unavailable. Live develop
+  comparison: 3 ahead/0 behind/135 files. PR text requested only; no PR creation,
+  merge or additional commit/push authorized.
+
 - 2026-12-08T04:11:23.116+00:00 andfollow-uppreparation - José Nuno Monsanto
   (@jnmonsanto) - [mixed release adoption](2026-12-08.md#mixed-study-release-adoption---jnmonsanto---2026-12-08t0411231160000).
   3f5c29cmergeoutcomebackfilled. Userwantsonly4mixedselectedmodelsinrelease,

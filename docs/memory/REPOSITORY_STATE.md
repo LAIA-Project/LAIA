@@ -1,5 +1,44 @@
 # Repository and monitoring snapshot
 
+## Record-only commit/push approval checkpoint - 8 December 2026 - @jnmonsanto
+
+Pre-execution branch feat/model-training-configuration, HEAD/live remote
+1d6a3f53866318ce3e42f50c0b9ea6017d9e0560. Exactly five modified memory files,
+no staged or untracked work at intake; all relevant index flags H. Read-only
+diff review and whitespace checks passed. Only updates to handoff/project/
+repository summaries and the interaction log/index are included; no source,
+configuration, predictor or credential file is in scope.
+
+Explicit approval covers exact message
+`docs(memory): record release publication and PR handoff`, non-force push to
+origin/feat/model-training-configuration, and no-deferred-backfill exception
+for this operation. The execution/verification result is chat-only by request,
+not a pending repository record. Existing release object/hash checkpoint below
+is unchanged. The final execution gate must recheck scope, flags and branch;
+this snapshot does not claim future success.
+
+## Published release and PR-draft checkpoint - 2026-12-08 - @jnmonsanto
+
+HEAD and published task-branch ref:
+`1d6a3f53866318ce3e42f50c0b9ea6017d9e0560`.
+Branch `feat/model-training-configuration`; develop live base `658f893`.
+Read-only GitHub compare: 3 ahead, 0 behind, 135 files.
+Local develop-relative delta: 71,920 insertions, 4,333 deletions.
+Checkout was clean at intake; only mandatory memory records changed afterward.
+Relevant memory index flags remain H; no flags changed or staging performed.
+
+Release checkpoint comparison uses the committed tree and the existing
+mixed-adoption before/after content-hash snapshots. Four release audit/config
+Git blob identities read directly from HEAD:
+- experiment: `925fbf42b42f889e3a99da46170c93ecf01bcdfc`
+- manifest: `d6cd91a6e4277a0c3e0ffd251e69425b0252fc8a`
+- selection: `ac2021bad7631f67ad44a3699ed36a98a7f848d6`
+- validation: `28a404bd19ca0c0f42856b7092b6eede5841bc39`
+
+No tracked model/source changes since publication; no new model deserialization,
+training, full hash inventory, Q4 access, remote write or runtime validation.
+This is a bounded Git/file checkpoint, not a continuous filesystem watcher.
+
 ## Mixed release candidate - 8 December 2026 - @jnmonsanto
 
 Branchfeat/model-training-configuration,HEAD3f5c29c0d7a320b9791a600ecae0eade2d5731a1,

@@ -1,5 +1,29 @@
 # Handoff and visible-chat history
 
+## 8 December 2026 - all pending memory approved for publication - @jnmonsanto
+
+User expressly requested a Conventional Commit and push without later pending
+memory content. Approved exact message:
+`docs(memory): record release publication and PR handoff`; five modified memory
+records only, existing task branch/destination, no coauthor trailer or force.
+Prior release outcome and full PR description are recorded. The approved
+one-operation exception leaves the actual result/final reply in chat only,
+not scheduled for later backfill. No current result is claimed in this
+pre-execution entry. PR creation and merge remain outside authorization.
+
+## 8 December 2026 - mixed release published and PR text requested - @jnmonsanto
+
+Release `1d6a3f53866318ce3e42f50c0b9ea6017d9e0560` successfully pushed to the
+existing task branch; exact message/parent, live remote identity and clean
+staged/tracked/untracked status were verified after publication. GitHub accepted
+the largest model with a 50 MiB recommendation warning. The daily log now
+backfills that result and the exact prior final reply under the cutoff rules.
+User next requested a thorough PR message targeting develop. Live comparison
+confirms all three task commits, 135 files, develop at 658f893; description must
+cover the accumulated training work as well as four mixed predictors.
+No new PR/merge/push/experiment/deployment is authorized. Ordinary mandatory
+memory writes resume and are uncommitted.
+
 ## 8 December 2026 - @jnmonsanto - Mixed release prepared for commit/push approval
 
 UserconfirmedGitHubbranchpublicationandlatermanualPR,notVMtransfer.
