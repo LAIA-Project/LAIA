@@ -1,5 +1,39 @@
 # Repository and monitoring snapshot
 
+## Approved PR #49 fix publication checkpoint - 8 December 2026 - @jnmonsanto
+
+Pre-execution task branch feat/model-training-configuration, parent HEAD and
+live remote 59e0133cb0780a111c2bf427bd80fa157aa834fb; open PR #49 targets
+develop. Seven approved paths: one test and six mandatory memory files. Nothing
+staged/untracked; relevant index flags H; no code changes beyond one tmpfs
+argument. Full local model-image suite 17 passed; Ruff and whitespace passed.
+
+Approved subject `fix(ci): provide writable tmp for model runtime tests`, no
+coauthor trailer, non-force push to origin/feat/model-training-configuration.
+Check actual branch, parent, exact staged paths and flags immediately before
+commit; no claim of execution or CI success at this checkpoint. Successful
+post-cutoff outcomes will be backfilled at the next interaction.
+
+## PR #49 fix preparation checkpoint - 8 December 2026 - @jnmonsanto
+
+Branch feat/model-training-configuration, HEAD and observed live task ref
+59e0133cb0780a111c2bf427bd80fa157aa834fb; PR #49 open against develop at the
+same head. Initially only the model-runtime test and three memory records were
+modified, index empty, relevant flags H. Test diff is the one-line writable
+tmpfs argument; local 17-model test, Ruff and whitespace passed.
+
+Bounded SHA-256 checkpoint before this summary refresh:
+- tests/deployment/test_model_runtime.py:
+  `8f315fd5fe24caf33f534ae8d149f7ff76a5b3cd749004f6de21802817f3bda3`
+- docs/memory/OPEN_FINDINGS.md:
+  `d188268b927b0a348d2777e7f88d777923dab0ac8919da6462c11b1f871d7324`
+- docs/memory/interactions/INDEX.md:
+  `36c6e7f60c6487629f76d33e2c56baf8c1b29985444e9024274e95060998b0f7`
+
+The append-only daily log, now-changing summaries and secrets are excluded from
+this bounded hash snapshot. No continuous watcher, remote integration, new
+validation or publication is implied.
+
 ## Record-only commit/push approval checkpoint - 8 December 2026 - @jnmonsanto
 
 Pre-execution branch feat/model-training-configuration, HEAD/live remote

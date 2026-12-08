@@ -1,5 +1,23 @@
 # Handoff and visible-chat history
 
+## 8 December 2026 - PR #49 CI-fix commit/push approved - @jnmonsanto
+
+User explicitly removed the proposed coauthor trailer and then approved
+`fix(ci): provide writable tmp for model runtime tests`, the test plus six
+mandatory memory files, and non-force push to the existing PR source branch.
+17 local runtime image model tests and Ruff passed; remote CI is not yet
+verified. This preparation predates execution; successful commit/push result
+and exact final reply are deferred for backfill under the normal cutoff.
+
+## 8 December 2026 - PR #49 local CI fix and publication request - @jnmonsanto
+
+PR #49 CI failed only the LightGBM model-runtime image case; the independent
+finalist contract passed. At the user's request added hardened /tmp tmpfs to
+that test's read-only container and locally validated 17 model cases plus Ruff.
+User now requests commit/push to the existing PR; exact scope/message and
+destination require approval. No remote CI rerun, PR creation/edit, merge or
+deployment authorized or claimed.
+
 ## 8 December 2026 - all pending memory approved for publication - @jnmonsanto
 
 User expressly requested a Conventional Commit and push without later pending

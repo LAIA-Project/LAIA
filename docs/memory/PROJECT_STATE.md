@@ -1,5 +1,27 @@
 # Current project state
 
+## PR #49 CI-fix commit/push approved - 8 December 2026 - @jnmonsanto
+
+User approved exact message `fix(ci): provide writable tmp for model runtime tests`
+without a coauthor trailer, for the one-line test fix plus six related memory
+files. Approved non-force push to origin/feat/model-training-configuration,
+updating existing open PR #49. Local image tests: 17 passed; Ruff/whitespace
+passed. This entry precedes execution: outcome is unknown. A successful
+post-cutoff result and exact final reply are deferred for backfill next
+interaction; no PR creation/edit or merge authorized.
+
+## PR #49 CI failure and local fix - 8 December 2026 - @jnmonsanto
+
+Live PR #49 targets develop from feat/model-training-configuration, head
+59e0133; test job failed on the LightGBM serving-image fixture while the
+finalist-contract job passed. User authorized the hardened writable /tmp tmpfs
+in the existing test. All 17 local image tests passed, including LightGBM;
+Ruff and whitespace checks passed. The change remains uncommitted at this
+preparation checkpoint and remote PR CI is not yet rerun.
+
+User requested commit/push to the same PR; exact commit scope/message must
+receive approval before execution. No new PR, merge or deployment authorized.
+
 ## Pending records approved for commit and push - 8 December 2026 - @jnmonsanto
 
 Jose Nuno Monsanto explicitly approved

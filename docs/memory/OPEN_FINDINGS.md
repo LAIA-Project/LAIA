@@ -1,5 +1,33 @@
 # Open findings and follow-up register
 
+## PR #49 tmpfs fix locally validated - 8 December 2026 - @jnmonsanto
+
+User authorized the proposed test change. The family-image test now mounts
+`/tmp:rw,noexec,nosuid,size=64m,mode=1777` with the root still read-only.
+With a newly built local image, all 17 synthetic model cases passed, including
+LightGBM, in 87.94 seconds (three QDA numerical warnings). Ruff and
+`git diff --check` passed. No remote CI rerun, commit or push; PR #49 still
+requires publication of the change and fresh CI validation. Findings below
+remain the historical failure, not a claim that the local fix is published.
+
+## PR #49 serving-image LightGBM check fails - 8 December 2026 - @jnmonsanto
+
+User-provided pytest output and read-only GitHub CI run 47987551468 establish
+16/17 synthetic family checks passed, with LightGBM subprocess failing while
+Matplotlib could not create its configuration or temporary directory in the
+read-only container. Frozen finalist-contract job passed; subsequent API and
+monitoring checks were skipped. Runtime test provides no /tmp tmpfs, unlike CI
+API, staging and deployment service invocations. CatBoost declares Matplotlib
+as dependency and locally installed LightGBM imports it optionally; this is a
+plausible import chain, not a fully captured traceback from the PR log.
+
+Recommended, not implemented: add the existing hardened writable /tmp tmpfs
+pattern to the family runtime test, check UID permissions and rerun the failing
+case and complete CI; retain --read-only. Ensure any MPLCONFIGDIR points inside
+a writable mount. Do not equate synthetic fixtures with four actual release
+weights or assert the change is verified. User requested explanation only.
+[Run](https://github.com/LAIA-Project/LAIA/actions/runs/47987551468).
+
 ## Mixed frozen release pending publication - 8 December 2026 - @jnmonsanto
 
 Theoldlogistic/treebundleisnolongerthecurrentdefault:fourvalidatedmixedmodels

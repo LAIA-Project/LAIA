@@ -1,5 +1,23 @@
 # Chronological interaction index
 
+- 2026-12-08T13:30:37.098+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [commit/push request for existing PR](2026-12-08.md#commit-and-push-ci-fix-to-existing-pr---jnmonsanto---2026-12-08t1330370980000).
+  Verified PR #49 open at same task branch/HEAD, test failed and contract passed.
+  Exact seven-path scope, no-coauthor subject and task-branch push approved;
+  outcome pending normal cutoff and next-interaction success backfill.
+
+- 2026-12-08T13:27:41.726+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [tmpfs implementation and validation](2026-12-08.md#implementing-read-only-image-temporary-space---jnmonsanto---2026-12-08t1327417260000).
+  Added non-root-writable hardened tmpfs to model-runtime test; local real-image
+  17/17 passed including LightGBM; Ruff/whitespace passed. Not committed/pushed;
+  no remote workflow dispatch or release-model training.
+
+- 2026-12-08T13:20:02.635+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [serving-image CI failure investigation](2026-12-08.md#investigating-serving-image-ci-failure---jnmonsanto---2026-12-08t1320026350000).
+  PR #49 test job failed on synthetic LightGBM/Matplotlib read-only container;
+  finalist-contract passed, subsequent API/monitoring skipped. Explanation and
+  proposed tmpfs fix only, no source modification or workflow rerun.
+
 - 2026-12-08T04:28:55.854+00:00 and subsequent explicit approval -
   Jose Nuno Monsanto (@jnmonsanto) -
   [commit and push with no deferred content](2026-12-08.md#committing-all-pending-records-without-deferred-content---jnmonsanto---2026-12-08t0428558540000).
