@@ -1,5 +1,62 @@
 # Handoff and visible-chat history
 
+## 8 December 2026 - Delivery schema publication approved - @jnmonsanto
+
+User approved new task branch fix/delivery-feature-schema from develop
+1077502828112030712166d27c31a51af06ccb88, nine-file scope, subject
+`fix(ci): include feature schema in delivery runtime`, no coauthor trailer and
+push to the same origin branch. User requested and approved no deferred memory
+for this operation: actual verified outcomes and final reply will be chat-only.
+At record time the branch/commit/push have not happened; no success is claimed.
+The supplied PR text remains in the interaction log; creating/merging a PR and
+deploying remain separately unauthorized.
+
+## 8 December 2026 - Delivery schema PR/commit/push request - @jnmonsanto
+
+User requested a PR message, Conventional Commit with no coauthor trailer and
+push all pending content without a deferred memory cutoff. The earlier task PR
+#49 is merged. Team policy calls for a new task branch from current develop;
+the proposed fix/delivery-feature-schema is free, and local current HEAD has
+the same tree as live develop 1077502828112030712166d27c31a51af06ccb88.
+Branch switch/create and exact commit/push scope require approval; nothing has
+been staged, switched, committed or pushed. A one-operation no-backfill
+exception is proposed per the user request; no success is claimed in advance.
+
+## 8 December 2026 - Delivery schema fix locally tested - @jnmonsanto
+
+At user request, added the feature schema to the isolated Delivery copy and
+added regression tests tied to the workflow copy commands, covering the real
+reviewed bundle in both normal isolated execution and the pinned Docker image.
+The normal regression failed before the fix with the reported FileNotFoundError;
+37 related tests passed with Docker enabled afterward. Ruff passed; actionlint
+not available locally. Updated Delivery guide with workflow-run default-branch
+semantics. No remote writes/reruns, Q4 evaluation or model retraining; changes
+uncommitted and staging/deployment recovery needs separate authorization.
+
+## 8 December 2026 - new Delivery schema failure - @jnmonsanto
+
+User reran the original develop push CI successfully; new Delivery 48093741693
+passed the previously failing catalog-copy boundary but failed frozen-bundle
+validation for missing `/work/configs/flight_features.schema.json`. Staging
+skipped. Workflow copies feature config but not schema; ablation recipe
+validation needs the latter in the isolated code tree. Existing full-checkout
+checks missed this. User requested diagnosis, not an implementation or rerun;
+the candidate isolated-workspace copy and representative test remain proposed.
+
+## 8 December 2026 - PR #49 fix published; PR #50 production investigation - @jnmonsanto
+
+Prior approved fix 261a0bf92cb44ccbd8b420af15918377d49b7924 was pushed, PR #49
+subsequently passed CI and merged. The previous cutoff's exact final reply and
+post-push evidence are backfilled in the daily log.
+
+PR #50 merged develop to main; deployment failed before rollout due to no
+matching staged release. Underlying Delivery failure was an isolated-workspace
+missing v2 baseline catalog: old default-branch workflow copied only v1 despite
+checking out develop, while the new main/develop workflow copies both.
+Staging was skipped. The commits' Git trees are identical. User requested
+diagnosis, not reruns or changes; proposed recovery and live-run evidence are
+recorded in the daily log.
+
 ## 8 December 2026 - PR #49 CI-fix commit/push approved - @jnmonsanto
 
 User explicitly removed the proposed coauthor trailer and then approved

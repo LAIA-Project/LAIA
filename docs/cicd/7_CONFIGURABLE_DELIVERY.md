@@ -97,6 +97,14 @@ with the checkout mounted read-only and network disabled. Strict validation of
 the complete source occurs before staging or Q4 acquisition. A fresh isolated
 destination receives checksum-verified copies and an explicit matching
 `experiment.json`; preparation neither fits nor deserializes predictors.
+The isolated runtime includes both baseline catalogs and the feature schema.
+The workflow-policy regression prepares the actual reviewed bundle from the
+same workspace copy commands; an opt-in Docker check also uses the Delivery
+image. Local validation does not establish a successful remote Delivery.
+For `workflow_run`, the workflow definition comes from the default branch
+(`main`), even though it checks out the tested develop SHA. Changes to the
+Delivery workflow must therefore reach `main` before a new Delivery uses them;
+the existing staged-tree and reviewed release gates still apply.
 
 For `best_validation`, a validated full export is staged as selected-only.
 All-seed validation/selection audits remain intact, but nonselected weights and

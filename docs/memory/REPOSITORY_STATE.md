@@ -1,5 +1,38 @@
 # Repository and monitoring snapshot
 
+## Approved clean Delivery schema publication - 8 December 2026 - @jnmonsanto
+
+Pre-execution local branch feat/model-training-configuration, HEAD 261a0bf,
+origin/develop and verified live develop 1077502828112030712166d27c31a51af06ccb88,
+identical Git trees 4a1ce9616e1ed543dfc552f2f37bf9f939ec6e52.
+Proposed fix/delivery-feature-schema absent locally and remotely at review.
+Exactly nine approved modified files, none staged/untracked, index flags H;
+local source/test/guide validations recorded below. User approved preserving
+these changes while creating the new task branch at develop, exact no-trailer
+subject `fix(ci): include feature schema in delivery runtime` and non-force
+push to matching origin branch.
+
+The explicit one-operation exception reports resulting hash, remote status and
+final reply in chat only without deferred backfill. No future outcome is claimed
+here and no PR creation/merge/deployment is authorized.
+
+## Delivery schema publication preparation - 8 December 2026 - @jnmonsanto
+
+Local feat/model-training-configuration HEAD 261a0bf, live develop and local
+origin/develop 1077502828112030712166d27c31a51af06ccb88. Their source tree is
+the same `4a1ce9616e1ed543dfc552f2f37bf9f939ec6e52`; live main has that tree
+also. Prior PR #49 is merged. Proposed new local and remote branch
+fix/delivery-feature-schema did not exist at inspection. No switch/create or
+remote mutation has occurred.
+
+Before this memory refresh, exactly eight paths were modified: workflow, test,
+Delivery guide, five memory files; nothing staged/untracked, index flags H.
+This checkpoint adds this mandatory repository-state record to the scope.
+Local validation is 37 related tests with real Delivery Docker and Ruff;
+actionlint unavailable. Bounded Git tree/status monitoring is not a continuous
+watcher. Preserve existing work and verify live develop, branch absence,
+working tree and flags immediately before any specifically authorized switch.
+
 ## Approved PR #49 fix publication checkpoint - 8 December 2026 - @jnmonsanto
 
 Pre-execution task branch feat/model-training-configuration, parent HEAD and
