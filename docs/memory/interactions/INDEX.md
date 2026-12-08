@@ -1,5 +1,191 @@
 # Chronological interaction index
 
+- 2026-12-08T13:30:37.098+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [commit/push request for existing PR](2026-12-08.md#commit-and-push-ci-fix-to-existing-pr---jnmonsanto---2026-12-08t1330370980000).
+  Verified PR #49 open at same task branch/HEAD, test failed and contract passed.
+  Exact seven-path scope, no-coauthor subject and task-branch push approved;
+  outcome pending normal cutoff and next-interaction success backfill.
+
+- 2026-12-08T13:27:41.726+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [tmpfs implementation and validation](2026-12-08.md#implementing-read-only-image-temporary-space---jnmonsanto---2026-12-08t1327417260000).
+  Added non-root-writable hardened tmpfs to model-runtime test; local real-image
+  17/17 passed including LightGBM; Ruff/whitespace passed. Not committed/pushed;
+  no remote workflow dispatch or release-model training.
+
+- 2026-12-08T13:20:02.635+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [serving-image CI failure investigation](2026-12-08.md#investigating-serving-image-ci-failure---jnmonsanto---2026-12-08t1320026350000).
+  PR #49 test job failed on synthetic LightGBM/Matplotlib read-only container;
+  finalist-contract passed, subsequent API/monitoring skipped. Explanation and
+  proposed tmpfs fix only, no source modification or workflow rerun.
+
+- 2026-12-08T04:28:55.854+00:00 and subsequent explicit approval -
+  Jose Nuno Monsanto (@jnmonsanto) -
+  [commit and push with no deferred content](2026-12-08.md#committing-all-pending-records-without-deferred-content---jnmonsanto---2026-12-08t0428558540000).
+  Five-file record-only scope/message/task destination approved; one-operation
+  exception explicitly leaves actual execution/final reply chat-only with no
+  future backfill obligation. Prior publication/PR-message records included.
+  No PR creation, merge, model/source change or permanent rule change authorized.
+
+- 2026-12-08T04:24:40.887+00:00 - Jose Nuno Monsanto (@jnmonsanto) -
+  [publication backfill and PR-description request](2026-12-08.md#release-publication-backfill-and-pr-message-request---jnmonsanto---2026-12-08t0424408870000).
+  Verified release 1d6a3f5 pushed; clean successful cutoff outcome/reply
+  backfilled, original individual event times unavailable. Live develop
+  comparison: 3 ahead/0 behind/135 files. PR text requested only; no PR creation,
+  merge or additional commit/push authorized.
+
+- 2026-12-08T04:11:23.116+00:00 andfollow-uppreparation - José Nuno Monsanto
+  (@jnmonsanto) - [mixed release adoption](2026-12-08.md#mixed-study-release-adoption---jnmonsanto---2026-12-08t0411231160000).
+  3f5c29cmergeoutcomebackfilled. Userwantsonly4mixedselectedmodelsinrelease,
+  commit/pushapprovalnext,usercreatesPRlater. Defaultbundlelegacyweights
+  replaced,36tests/1skip,4realCPUsyntheticinferences/contractpassed;nopushyet.
+
+- 2026-12-08T04:01:53.298+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [commit outcome backfill and develop pull](2026-12-08.md#commit-outcome-backfill-and-develop-pull-request---jnmonsanto---2026-12-08t0401532980000).
+  Verifiede739585backfilled;fetch658f893,1ahead/8behind;approvedlocalmerge/no
+  trailer/nopush. OneCIoverviewconflictreconciledwithupstreamselfhosted/nosudo
+  updates,48affectedtestspassed;commitoutcomedeferredaftercutoff.
+
+- 2026-12-08T03:53:54.540+00:00 andapproval/preparation - José Nuno Monsanto
+  (@jnmonsanto) - [commit scope request](2026-12-08.md#commit-request-and-scope-review---jnmonsanto---2026-12-08t0353545400000).
+  Fullaccumulated111filescope/exactmessageapproved;noCo-authored-by,nopush.
+  Mandatoryprecommitrecords/cutoffprepared;successfuloutcome/finalreplydeferred.
+
+- 2026-12-08T03:42:27.043157+00:00–03:48:24.585+00:00 andfollow-updocumentation -
+  José Nuno Monsanto (@jnmonsanto) -
+  [completed comparison/documentation request](2026-12-08.md#documentation-follow-up-and-frozen-model-preservation---jnmonsanto---2026-12-08t0348245850000).
+  Isolatedstudycomplete;freshscoresandpopulationreuseclarified,comparedmixedrun.
+  README/report/CSV/JSONevidencedocumented;fourfull/selectedbundlesverified.
+  Oldmodelsretained;Gitignoredandnew260.70MiBblobrequirespublicationdecision.
+  No staging/commit/push/modelreplacement.
+
+- 2026-12-08T01:29:36.490+00:00–02:23+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [GPU isolation authorization and fresh restart](2026-12-08.md#authorizing-gpu-isolation-and-fresh-restart---jnmonsanto---2026-12-08t0211596770000).
+  Providedcommands,read-onlyprogresschecks,diagnosednativeCatBoostCUDAOOM with
+  1546savedfolds; honoredinitialdiagnosis-onlyscope. Laterexplicitapproval for
+  code/tests/freshrun(no migration).79tests acrossregressions/realGPU passed;
+  isolated/pinnedhost GPUrunstarted02:22UTC. Onevalidationentrywasphysically
+  insertedearlier; chronologicalreconciliation retainedat launchgate in dailylog.
+
+- 2026-12-08T00:55:38.499+00:00–01:09:04.945+00:00 discussion/authorization;
+  boundary01:22:48+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [fixed-categorical grid implementation](2026-12-08.md#implementing-opt-in-fixed-categorical-grid---jnmonsanto---2026-12-08t0109049450000).
+  Confirmed date/clocks categorical,numericdistance/duration,fixed priorpolicies;
+  userselected128settings/model. Opt-in engine/schema/contract/preset/tests/docs
+  added; oldfeaturesearch modes preserved.84passed/1skipped,Ruff/mypy69files,
+  12configs,fourfrozenbundles and153topiclinks verified. No fullBTSrun/restore/
+  release/commit/push. Earlier00:51/00:53documentation confirmation prompts and
+  exact replies are also retained in the same daily log.
+
+- 2026-12-08T00:39:27.012+00:00 intake; boundary00:45:19+00:00 -
+  José Nuno Monsanto (@jnmonsanto) -
+  [CI-grounded architecture revision](2026-12-08.md#ci-grounded-architecture-revision---jnmonsanto---2026-12-08t0039270120000).
+  Traced four workflows/helpers; README/nine existing guides updated for
+  frozen inference, exact release identities, triggers/resources and failure
+  boundaries.242local links/anchors, workflow assertions and preservation checks
+  passed; no source/config/VM/remote mutation, training, commit or push.
+
+- 2026-12-08T00:13:48.168+00:00 intake; boundary00:24:18+00:00 -
+  Jose Nuno Monsanto (@jnmonsanto) -
+  [monitoring-summary documentation request](2026-12-08.md).
+  Read/preserveduser-addedBrunoSuDusummary;README/fiveexistingguides updated
+  forv4,delayedlabels/modes,metrics/drift/windows/retention,13rules,dated
+  validation/cutover/IPincident andlimitations.169local links/config/hash
+  checks passed;old-IPdeploymenttemplates flagged,notmodified.
+  No new model/application/service/VM/remoteGit operation.
+
+- 2026-12-08 continuation/boundary00:08:27+00:00 - Jose Nuno Monsanto
+  (@jnmonsanto) - [completed-study documentation](2026-12-08.md).
+  Thorough README/seven-guide refresh plus dedicated report/sixgenerated
+  evidencefiles;60seedrows/12groups,allmetrics/recipes/provenance verified,
+  231local links/anchors passed. Originaldataexplicitmode,optionalDVC,
+  actualGPUusage,mean-versus-selectedseed andlimits documented.
+  No newmodelrun/source/configedit/restore/deployment/commit/push.
+
+- 2026-12-07T23:50:25.303+00:00 intake - Jose Nuno Monsanto (@jnmonsanto) -
+  [thorough documentation request](2026-12-07.md#thorough-readmedvccompleted-model-documentation-request---jnmonsanto).
+  Continued across Lisbonmidnight in the next-date entry above.
+
+- 2026-12-07 completed23:43:07UTC/observed23:44:20UTC -
+  Jose Nuno Monsanto (@jnmonsanto) - [training-status evidence](2026-12-07.md).
+  User-run original-data study complete2352fits/60validations/82m20.68s;
+  full20/selectedfour contracts verified. Earlier read-only status/partial
+  results/feature/CatBoostcategorical questions remain in the daily record.
+
+- 2026-12-07T22:07:14.103+00:00 intake; boundary22:13:04+00:00 -
+  Jose Nuno Monsanto (@jnmonsanto) -
+  [four-model original-data setup](2026-12-07.md#preparing-user-run-four-model-dvc-study---jnmonsanto).
+  Deferred DVC restore after size question;21originalZIP checksums verified.
+  CatBoostCUDA/LightGBMOpenCL tiny probes passed, preset selects OpenCL.
+  Native weighted CatBoost GPU/CPU inference roundtrip,15tests/dry-run passed.
+  User receives command; no real-flight run or commit/push.
+
+- 2026-12-07T21:42:14.414+00:00 intake; boundary22:03:00+00:00 -
+  Jose Nuno Monsanto (@jnmonsanto) -
+  [DVC-default/GPU-first implementation](2026-12-07.md#dvc-by-policy-and-gpu-first-request---jnmonsanto).
+  Chose explicit non-DVC override and preserved both CPU forest models;
+  CatBoost now uses shared GPU probe/retry/CPU inference. CLI/notebook DVC
+  defaults, active retry-inclusive caps1625/3738/2733, saved evidence preserved.
+  135pass plus54pass/2skip overlapping focused suites; Ruff/mypy50,
+  131links/data-free plans passed. No study, data restore, commit or push.
+
+- 2026-12-07T21:40:09+00:00 recorded - Jose Nuno Monsanto (@jnmonsanto) -
+  [verified isolated development DVC download](2026-12-07.md#dvc-development-download-verified---jnmonsanto).
+  After requester verified host trust, empty-cache pull/strict21ZIP snapshot
+  verification succeeded,587765209bytes,146.70s. Temporary files removed;
+  original local dataset/pointer unchanged and mismatch still pending.
+  No training, original restore, upload, commit or push.
+
+- Recorded2026-12-07T21:35:15+00:00; original continuation times unavailable -
+  Jose Nuno Monsanto (@jnmonsanto) -
+  [GPU/DVC remote-test continuation](2026-12-07.md#dvc-download-continuation-and-host-trust-blocker---jnmonsanto).
+  Approved key chmod0600; explicit-key decryption failure, agent-only DVC
+  timeout150s, bounded direct agent check fails host-key verification.
+  No verified download; original pointer/data unchanged, temporary files removed.
+  Await requester verified host trust; no training/commit/push.
+
+- 2026-12-07T18:09:21.719+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [local DVC input/lineage](2026-12-07.md), events180921/182258.
+  Scope confirmedinput_lineage; --dvc-data/--dvc-pull implemented.
+  73passed/1skip,Ruff/mypy69/140links/sevenoldbundles verified.
+  Local development directory fails pointer admission; data untouched.
+  No real study, DVC remote operation, VM/MLflow/commit/push.
+
+- 2026-12-07T17:59:58.831+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [four-model temporal configuration](2026-12-07.md), events175958/180650.
+  Explicit follow-up scope choice: LightGBM/CatBoost/ExtraTrees/BalancedRF.
+ 2364fit/636run plan verified;32tests/Ruff/schema/127links/oldbundle passed.
+  Estimate90–150min/reserve3h is unmeasured. Configured only; no new run,
+  VM/DVC/publication/commit/push.
+
+- 2026-12-07T17:50:06.982+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  merged DVC documentation request, [daily record](2026-12-07.md).
+  Events175006(intake),175303(source/edits),175451(reconciliation/validation).
+  The175303entry was accidentally inserted at an earlier repeated log anchor;
+  it remains preserved there and is indexed here by event time, not physical
+  position. The appended175451entry corrects placement/checker limitations.
+  Eight topic docs updated;207local links/whitespace pass; no new experiment,
+  source/config/workflow/VM/DVC/remote write or commit/push.
+
+- 2026-12-07T16:34:24+00:00 through17:38:55+00:00 — José Nuno Monsanto
+  (@jnmonsanto), generic protocol implementation:
+  [intake/decisions/actions/validation](2026-12-07.md).
+  Local configurable compact/staged/temporal engines plus native CatBoost,
+  ExtraTrees and internally BalancedRF; historical presets/catalog hashes
+  preserved.546passed/23skipped, seven actual bundles/nine root plans verified.
+  Records165707/170317/171846 are explicit compaction backfills with unknown
+  individual original times, not fabricated transcripts. Concurrent side-chat
+  remains unchanged; no new study/commit/push/PR edit/merge/publication.
+
+- 2026-12-07T16:02:36.468+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  `20261207T160236Z-create-model-study-pr`: [December 7 log](2026-12-07.md).
+  Backfills verified8458031commit/push and exact deferred final reply.
+  PR todevelop explicitly requested; full208-file branch scope inspected.
+  PR creation capability pending; no merge/newcommit/push authorized.
+  SubsequentlycreatedPR43afterapprovedCLIinstall/securebrowserlogin.
+  Exactfullbody/base/headverified; hostedchecksIN_PROGRESS,notmerged.
+  FinalPRread:finalist-contractSUCCESS,testIN_PROGRESS,no reviewapproval.
+  Sourceunchanged;7mandatorymemoryrecords dirty locally/no extra commit/push.
+
 - 2026-12-07T15:56:10.401+00:00 — José Nuno Monsanto (@jnmonsanto) —
   `20261207T155610Z-generic-delivery-commit-push`: [December 7 log](2026-12-07.md).
   Conventional commit/push requested; exact19-file proposal/message/feature

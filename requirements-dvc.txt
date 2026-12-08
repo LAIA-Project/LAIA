@@ -1,2 +1,3 @@
 # Data versioning client (laptops and the training runner); excluded from the serving runtime.
 dvc[ssh]==3.67.1
+PyYAML==6.0.3

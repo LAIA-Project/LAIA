@@ -66,7 +66,7 @@
     },
     "max_dense_bytes": 268435456,
     "max_runs": 495,
-    "max_fits": 975,
+    "max_fits": 1625,
     "execution": {
       "enabled": true,
       "max_workers": 8,
@@ -75,7 +75,7 @@
       "memory_budget_bytes": 12884901888,
       "worker_memory_bytes": 1073741824,
       "parent_memory_bytes": 2147483648,
-      "accelerator": "cpu",
+      "accelerator": "auto",
       "lightgbm_gpu_backend": "cuda",
       "gpu_device": 0
     }

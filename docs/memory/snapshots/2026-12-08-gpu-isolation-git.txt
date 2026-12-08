@@ -1,0 +1,698 @@
+2026-12-08T02:24:44.616634+00:00 @jnmonsanto - read-only Git boundary
+git branch --show-current
+feat/model-training-configuration
+
+git rev-parse HEAD
+8458031dfd189669e749bbb1bb8dc88ff35d1853
+
+git status --porcelain=v1
+ M .github/workflows/2_delivery.yml
+ M README.md
+ M configs/training/compact.json
+ M configs/training/schema.json
+ M configs/training/temporal-large.json
+ M docs/cicd/0_implementation_plan_cicd.md
+ M docs/cicd/2_CICD_SUMMARY.md
+ M docs/cicd/6_MLFLOW_DEVELOP_INTEGRATION.md
+ M docs/cicd/7_CONFIGURABLE_DELIVERY.md
+ M docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md
+ M docs/dvc/0_SETUP_AND_USAGE.md
+ M docs/dvc/1_ROUNDS_VERSIONING_GUIDE.md
+ M docs/memory/HANDOFF_HISTORY.md
+ M docs/memory/INVENTORY.md
+ M docs/memory/OPEN_FINDINGS.md
+ M docs/memory/PROJECT_STATE.md
+ M docs/memory/REPOSITORY_STATE.md
+ M docs/memory/interactions/2026-12-07.md
+ M docs/memory/interactions/INDEX.md
+ M docs/model-development/0_CONFIGURABLE_TRAINING.md
+ M docs/model-development/COMPACT_SEARCH.md
+ M docs/model-development/STAGED_SEARCH.md
+ M docs/model-development/TEMPORAL_LARGE_SEARCH.md
+ M docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md
+ M docs/monitoring/0_ARCHITECTURE.md
+ M docs/monitoring/1_LOCAL_MONITORING.md
+ M docs/monitoring/2_VALIDATION.md
+ M docs/monitoring/3_VM_DEPLOYMENT.md
+ M docs/planning/0_IMPLEMENTATION_PLAN.md
+ M docs/usage/0_START_HERE.md
+ M docs/usage/2_FEATURES_AND_TRAINING.md
+ M docs/usage/4_REPOSITORY_AND_DOCUMENTATION.md
+ M docs/usage/5_OPERATIONS.md
+ M docs/vm/1_VM-configs.md
+ M laia_flights/cache.py
+ M laia_flights/checkpoint.py
+ M laia_flights/models/registry.py
+ M laia_flights/training/baselines.py
+ M laia_flights/training/compact.py
+ M laia_flights/training/configuration.py
+ M laia_flights/training/execution.py
+ M laia_flights/training/parallel.py
+ M laia_flights/training/representations.py
+ M laia_flights/training/staged.py
+ M notebooks/01_flight_feature_analysis.ipynb
+ M requirements-dvc.txt
+ M requirements.txt
+ M scripts/training/finalist_contract.py
+ M scripts/training/local_finalists.py
+ M scripts/training/run_experiments.py
+ M tests/deployment/test_training_runtime.py
+ M tests/features/test_notebook_study.py
+ M tests/models/test_research_experiments.py
+ M tests/training/test_compact_search.py
+ M tests/training/test_delivery.py
+ M tests/training/test_joint_search.py
+ M tests/training/test_notebook_finalists.py
+ M tests/training/test_parallel_execution.py
+ M tests/training/test_staged_search.py
+ M tests/training/test_temporal_large.py
+?? configs/training/generic-six-models.json
+?? configs/training/policies/model-baselines-v2.json
+?? configs/training/temporal-categorical.json
+?? docs/memory/interactions/2026-12-08.md
+?? docs/memory/snapshots/2026-12-07-dvc-default-gpu-first.tsv
+?? docs/memory/snapshots/2026-12-07-dvc-documentation.tsv
+?? docs/memory/snapshots/2026-12-07-dvc-local-inputs.tsv
+?? docs/memory/snapshots/2026-12-07-four-model-launch.tsv
+?? docs/memory/snapshots/2026-12-07-generic-protocols.tsv
+?? docs/memory/snapshots/2026-12-07-temporal-four-models.tsv
+?? docs/memory/snapshots/2026-12-08-ci-architecture-after.tsv
+?? docs/memory/snapshots/2026-12-08-ci-architecture-before.tsv
+?? docs/memory/snapshots/2026-12-08-ci-architecture-delta.tsv
+?? docs/memory/snapshots/2026-12-08-ci-architecture-git.txt
+?? docs/memory/snapshots/2026-12-08-fixed-categorical-after.tsv
+?? docs/memory/snapshots/2026-12-08-fixed-categorical-before.tsv
+?? docs/memory/snapshots/2026-12-08-fixed-categorical-delta.tsv
+?? docs/memory/snapshots/2026-12-08-fixed-categorical-git.txt
+?? docs/memory/snapshots/2026-12-08-four-model-documentation-delta.tsv
+?? docs/memory/snapshots/2026-12-08-four-model-documentation-git.txt
+?? docs/memory/snapshots/2026-12-08-four-model-documentation.tsv
+?? docs/memory/snapshots/2026-12-08-gpu-isolation-after.tsv
+?? docs/memory/snapshots/2026-12-08-gpu-isolation-before.tsv
+?? docs/memory/snapshots/2026-12-08-gpu-isolation-git.txt
+?? docs/memory/snapshots/2026-12-08-monitoring-docs-after.tsv
+?? docs/memory/snapshots/2026-12-08-monitoring-docs-before.tsv
+?? docs/memory/snapshots/2026-12-08-monitoring-docs-delta.tsv
+?? docs/memory/snapshots/2026-12-08-monitoring-docs-git.txt
+?? docs/model-development/GENERIC_PROTOCOLS.md
+?? docs/model-development/experiments/2026-12-07-four-models/
+?? docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md
+?? laia_flights/data/dvc_inputs.py
+?? laia_flights/models/catboost.py
+?? tests/training/test_additional_models.py
+?? tests/training/test_dvc_inputs.py
+?? tests/training/test_generic_protocols.py
+
+git diff --cached --name-only
+
+git ls-files -v
+H .dockerignore
+H .dvc/.gitignore
+H .dvc/config
+H .dvcignore
+H .editorconfig
+H .github/actionlint.yaml
+H .github/workflows/1_ci.yml
+H .github/workflows/2_delivery.yml
+H .github/workflows/3_staging.yml
+H .github/workflows/4_deployment.yml
+H .gitignore
+H AGENTS.md
+H Dockerfile
+H README.md
+H configs/feature_selection_artifact.schema.json
+H configs/feature_selection_policy.json
+H configs/feature_selection_policy.schema.json
+H configs/finalists/blobs/2c802630ab2b394782c2c8cb21f8d2074ccd598330db3548337394ebf814a56f
+H configs/finalists/blobs/32aa78e8d798d6cd09d30762e5484ca11645a66a1d54cda6b3317e78d16d6c27
+H configs/finalists/blobs/7c50eafa39c04569e3c506becbd83a2fe7c9652918a896f18d49ad11539a7802
+H configs/finalists/blobs/7ec224ddab7fec79e4eb0405eec96e6dc71877200409fd5fac93efdabe69d03c
+H configs/finalists/blobs/9fc1d590da39260ba11525a0956a98f1520223cbc4f33202b87af4d2e293e2ff
+H configs/finalists/blobs/aa7d1a8d805376197ad804d4117dad6c46bea0693cc870e510d15af902be18a7
+H configs/finalists/blobs/cd395b01a2998fd8916c04b53d9538f619f1146f9c4b390d442fbfdb1e29ada9
+H configs/finalists/blobs/d22340b828e96196312d28f99481aabf11686ff33ab5ee9c30971ed72b302edb
+H configs/finalists/blobs/f64604e4b6d05c1ee4966627d0d04f2a4eddcc7fa0e33f37fab13f624860f182
+H configs/finalists/blobs/ff956397de32cfe2dc39d3d5fa082380b1e14042f6d30f1ef5e03d780a761e71
+H configs/finalists/manifest.json
+H configs/flight_features.json
+H configs/flight_features.schema.json
+H configs/training/ablations/exhaustive.json
+H configs/training/ablations/staged.json
+H configs/training/all_models.json
+H configs/training/baseline_delivery.json
+H configs/training/compact.json
+H configs/training/delivery.json
+H configs/training/logistic_feature_grid.json
+H configs/training/notebook.json
+H configs/training/policies/feature-selection-policy.json
+H configs/training/policies/model-baselines.json
+H configs/training/schema.json
+H configs/training/temporal-large.json
+H configs/training/unified_training.json
+H data/raw/bts.dvc
+H data/raw/bts_q4.dvc
+H deploy/monitoring/.env.example
+H deploy/monitoring/Dockerfile.monitoring
+H deploy/monitoring/Dockerfile.monitoring.dockerignore
+H deploy/monitoring/Dockerfile.serving-overlay
+H deploy/monitoring/Dockerfile.serving-overlay.dockerignore
+H deploy/monitoring/alertmanager/alertmanager.yml
+H deploy/monitoring/blackbox/blackbox.vm.yml
+H deploy/monitoring/blackbox/blackbox.yml
+H deploy/monitoring/compose.local.yaml
+H deploy/monitoring/compose.node.yaml
+H deploy/monitoring/compose.producer-node.yaml
+H deploy/monitoring/compose.shipper.yaml
+H deploy/monitoring/compose.vm.yaml
+H deploy/monitoring/compose.yaml
+H deploy/monitoring/cron/laia-rounds-export
+H deploy/monitoring/export-rounds.sh
+H deploy/monitoring/grafana/dashboards/flight-monitoring.json
+H deploy/monitoring/grafana/provisioning/dashboards/laia.yml
+H deploy/monitoring/grafana/provisioning/datasources/prometheus.yml
+H deploy/monitoring/nginx/vm2-producer-metrics.conf
+H deploy/monitoring/nginx/vm3-monitoring.conf
+H deploy/monitoring/prometheus/alerts.yml
+H deploy/monitoring/prometheus/prometheus.vm.yml
+H deploy/monitoring/prometheus/prometheus.yml
+H deploy/monitoring/prometheus/rules.test.yml
+H deploy/monitoring/targets/local-nodes.json
+H deploy/monitoring/targets/local-probes.json
+H deploy/monitoring/targets/local-producers.json
+H deploy/monitoring/targets/nodes.json
+H deploy/monitoring/targets/probes.json
+H deploy/monitoring/targets/producers.json
+H deploy/monitoring/targets/production-probes.json
+H deploy/monitoring/targets/production-producers.json
+H deploy/monitoring/thresholds.json
+H deploy/training/Dockerfile
+H docs/MEMORY_RULES.md
+H docs/assignment/groups_v2.pdf
+H docs/assignment/mlops_project_flight.v1.1.pdf
+H docs/cicd/0_implementation_plan_cicd.md
+H docs/cicd/1_THREE_VM_CONFIGURATION_SHEET.md
+H docs/cicd/2_CICD_SUMMARY.md
+H docs/cicd/3_CICD_SUMMARY_REVIEW.md
+H docs/cicd/4_CICD_IMPLEMENTATION_REPORT_2026-10-24.md
+H docs/cicd/5_CI_VALIDATION_AND_COMMISSIONING.md
+H docs/cicd/6_MLFLOW_DEVELOP_INTEGRATION.md
+H docs/cicd/7_CONFIGURABLE_DELIVERY.md
+H docs/cicd/8_UNIFIED_TRAINING_COMMISSIONING.md
+H docs/dvc/0_SETUP_AND_USAGE.md
+H docs/dvc/1_ROUNDS_VERSIONING_GUIDE.md
+H docs/feature-engineering/0_DATASET_PLAN.md
+H docs/feature-engineering/10_CONFIGURATION_DRIVEN_EXPERIMENTS.md
+H docs/feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md
+H docs/feature-engineering/1_ACQUISITION_AND_PILOT_EVIDENCE.md
+H docs/feature-engineering/2_FEATURE_CONTRACT.md
+H docs/feature-engineering/3_L03_ADAPTATION_PLAN.md
+H docs/feature-engineering/4_L03_FEATURE_EXPERIMENTS.md
+H docs/feature-engineering/5_L03_PILOT_RESULTS_2026-10-25.md
+H docs/feature-engineering/6_L03_HOLDOUT_TEST_RESULTS_2026-11-07.md
+H docs/feature-engineering/7_BASELINE_FEATURE_STUDY.md
+H docs/feature-engineering/8_FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md
+H docs/feature-engineering/9_FROZEN_BASELINE_CONFIGURATION.md
+H docs/feature-engineering/BTS_SOURCE_MANIFEST.json
+H docs/feature-engineering/flight-openapi.json
+H "docs/meetings/0_Ata Reuni\303\243o 1 10 13.txt"
+H "docs/meetings/1_Ata Reuni\303\243o 2 10 20.txt"
+H docs/memory/COMMIT_PROPOSAL_2026-10-25.md
+H docs/memory/CONSOLIDATED_CONTEXT.md
+H docs/memory/HANDOFF_HISTORY.md
+H docs/memory/INTERACTION_CATALOG.md
+H docs/memory/INVENTORY.md
+H docs/memory/OPEN_FINDINGS.md
+H docs/memory/PROJECT_STATE.md
+H docs/memory/REFRESH_2026-11-09.md
+H docs/memory/REFRESH_COVERAGE_2026-10-25.md
+H docs/memory/REPOSITORY_STATE.md
+H docs/memory/interactions/2026-10-20.md
+H docs/memory/interactions/2026-10-22.md
+H docs/memory/interactions/2026-10-24.md
+H docs/memory/interactions/2026-10-25.md
+H docs/memory/interactions/2026-10-28.md
+H docs/memory/interactions/2026-11-01.md
+H docs/memory/interactions/2026-11-03.md
+H docs/memory/interactions/2026-11-04.md
+H docs/memory/interactions/2026-11-06.md
+H docs/memory/interactions/2026-11-07.md
+H docs/memory/interactions/2026-11-08.md
+H docs/memory/interactions/2026-11-09.md
+H docs/memory/interactions/2026-11-10.md
+H docs/memory/interactions/2026-11-17.md
+H docs/memory/interactions/2026-11-24.md
+H docs/memory/interactions/2026-11-25.md
+H docs/memory/interactions/2026-12-03.md
+H docs/memory/interactions/2026-12-06.md
+H docs/memory/interactions/2026-12-07.md
+H docs/memory/interactions/HISTORICAL_CHAT.md
+H docs/memory/interactions/INDEX.md
+H docs/memory/snapshots/2026-10-20-agents-commits-172611-files.tsv
+H docs/memory/snapshots/2026-10-20-approval-172358-files.tsv
+H docs/memory/snapshots/2026-10-20-cicd-precommit-204535-files.tsv
+H docs/memory/snapshots/2026-10-20-cicd-review-202642-files.tsv
+H docs/memory/snapshots/2026-10-20-clean-cutoff-182649-files.tsv
+H docs/memory/snapshots/2026-10-20-commit-proposal-172756-files.tsv
+H docs/memory/snapshots/2026-10-20-conventional-172141-files.tsv
+H docs/memory/snapshots/2026-10-20-cutoff-precommit-183129-files.tsv
+H docs/memory/snapshots/2026-10-20-final-files.tsv
+H docs/memory/snapshots/2026-10-20-initial-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting-additions-precommit-205648-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting2-195534-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting2-additions-205515-files.tsv
+H docs/memory/snapshots/2026-10-20-meeting2-precommit-195933-files.tsv
+H docs/memory/snapshots/2026-10-20-postpush-173629-files.tsv
+H docs/memory/snapshots/2026-10-20-precommit-173458-files.tsv
+H docs/memory/snapshots/2026-10-20-readme-files.tsv
+H docs/memory/snapshots/2026-10-20-readme-route-172703-files.tsv
+H docs/memory/snapshots/2026-10-20-recording-flow-173235-files.tsv
+H docs/memory/snapshots/2026-10-20-second-postpush-175512-files.tsv
+H docs/memory/snapshots/2026-10-20-second-precommit-175329-files.tsv
+H docs/memory/snapshots/2026-10-20-session-171922-files.tsv
+H docs/memory/snapshots/2026-10-20-setup-files.tsv
+H docs/memory/snapshots/2026-10-20-track-docs-174405-files.tsv
+H docs/memory/snapshots/2026-10-22-vm-expansion-review-files.tsv
+H docs/memory/snapshots/2026-10-22-vm1-intake-files.tsv
+H docs/memory/snapshots/2026-10-24-brunodu-before-fetch-files.tsv
+H docs/memory/snapshots/2026-10-24-brunodu-final-files.tsv
+H docs/memory/snapshots/2026-10-24-ci-hardening-local-files.tsv
+H docs/memory/snapshots/2026-10-25-consolidated-refresh-files.tsv
+H docs/memory/snapshots/2026-10-25-develop-files.tsv
+H docs/memory/snapshots/2026-10-25-english-memory-files.tsv
+H docs/memory/snapshots/2026-10-25-feature-commit-files.tsv
+H docs/memory/snapshots/2026-10-25-fetch-files.tsv
+H docs/memory/snapshots/2026-10-25-fetched-interaction-index.md
+H docs/memory/snapshots/2026-10-25-flight-comments-files.tsv
+H docs/memory/snapshots/2026-10-25-flight-correlation-files.tsv
+H docs/memory/snapshots/2026-10-25-flight-eda-files.tsv
+H docs/memory/snapshots/2026-10-25-flight-implementation-files.tsv
+H docs/memory/snapshots/2026-10-25-l03-plan-files.tsv
+H docs/memory/snapshots/2026-10-25-laia-environment-files.tsv
+H docs/memory/snapshots/2026-10-25-refresh-files.tsv
+H docs/memory/snapshots/2026-10-28-commit-review.tsv
+H docs/memory/snapshots/2026-11-04-checkpoint-delta.tsv
+H docs/memory/snapshots/2026-11-04-files.tsv
+H docs/memory/snapshots/2026-11-04-git.txt
+H docs/memory/snapshots/2026-11-04-incoming-paths.tsv
+H docs/memory/snapshots/2026-11-04-remote-interactions.tsv
+H docs/memory/snapshots/2026-11-07-checkpoint-delta.tsv
+H docs/memory/snapshots/2026-11-07-date-scale-delta.tsv
+H docs/memory/snapshots/2026-11-07-date-scale-files.tsv
+H docs/memory/snapshots/2026-11-07-date-scale-git.txt
+H docs/memory/snapshots/2026-11-07-epoch-features-delta.tsv
+H docs/memory/snapshots/2026-11-07-epoch-features-files.tsv
+H docs/memory/snapshots/2026-11-07-epoch-features-git.txt
+H docs/memory/snapshots/2026-11-07-feature-metrics-delta.tsv
+H docs/memory/snapshots/2026-11-07-feature-metrics-files.tsv
+H docs/memory/snapshots/2026-11-07-feature-metrics-git.txt
+H docs/memory/snapshots/2026-11-07-feature-notebook-revision-delta.tsv
+H docs/memory/snapshots/2026-11-07-feature-notebook-revision-files.tsv
+H docs/memory/snapshots/2026-11-07-feature-notebook-revision-git.txt
+H docs/memory/snapshots/2026-11-07-feature-report-delta.tsv
+H docs/memory/snapshots/2026-11-07-feature-report-files.tsv
+H docs/memory/snapshots/2026-11-07-feature-report-git.txt
+H docs/memory/snapshots/2026-11-07-feature-study-5seed-delta.tsv
+H docs/memory/snapshots/2026-11-07-feature-study-5seed-files.tsv
+H docs/memory/snapshots/2026-11-07-feature-study-5seed-git.txt
+H docs/memory/snapshots/2026-11-07-files.tsv
+H docs/memory/snapshots/2026-11-07-frozen-baseline-delta.tsv
+H docs/memory/snapshots/2026-11-07-frozen-baseline-files.tsv
+H docs/memory/snapshots/2026-11-07-frozen-baseline-git.txt
+H docs/memory/snapshots/2026-11-07-git.txt
+H docs/memory/snapshots/2026-11-07-holdout-census-delta.tsv
+H docs/memory/snapshots/2026-11-07-holdout-census-files.tsv
+H docs/memory/snapshots/2026-11-07-holdout-census-git.txt
+H docs/memory/snapshots/2026-11-07-mlflow-actions-final-files.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-actions-final-git.txt
+H docs/memory/snapshots/2026-11-07-mlflow-cv-files.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-cv-git.txt
+H docs/memory/snapshots/2026-11-07-mlflow-final-records.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-implementation-delta.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-implementation-files.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-implementation-git.txt
+H docs/memory/snapshots/2026-11-07-mlflow-ssh-delta.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-ssh-files.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-undo-delta.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-undo-files.tsv
+H docs/memory/snapshots/2026-11-07-mlflow-undo-git.txt
+H docs/memory/snapshots/2026-11-07-real-feature-study-delta.tsv
+H docs/memory/snapshots/2026-11-07-real-feature-study-files.tsv
+H docs/memory/snapshots/2026-11-07-real-feature-study-git.txt
+H docs/memory/snapshots/2026-11-07-remote-interactions.tsv
+H docs/memory/snapshots/2026-11-07-reorganization-plan.tsv
+H docs/memory/snapshots/2026-11-07-research-config-delta.tsv
+H docs/memory/snapshots/2026-11-07-research-config-files.tsv
+H docs/memory/snapshots/2026-11-07-research-config-git.txt
+H docs/memory/snapshots/2026-11-07-stage2-model-config.tsv
+H docs/memory/snapshots/2026-11-08-arrival-default-final.tsv
+H docs/memory/snapshots/2026-11-08-arrival-default-intake.tsv
+H docs/memory/snapshots/2026-11-08-feature-selection-final-files.tsv
+H docs/memory/snapshots/2026-11-08-readme-arrival-api.tsv
+H docs/memory/snapshots/2026-11-08-readme-audit-files.tsv
+H docs/memory/snapshots/2026-11-08-readme-feature-exports.tsv
+H docs/memory/snapshots/2026-11-08-stage3-training.tsv
+H docs/memory/snapshots/2026-11-08-stage4-contextual.tsv
+H docs/memory/snapshots/2026-11-08-stage5-features.tsv
+H docs/memory/snapshots/2026-11-08-stage6-delivery.tsv
+H docs/memory/snapshots/2026-11-08-stage7-commissioning.tsv
+H docs/memory/snapshots/2026-11-08-vm2-monitoring-a-final-files.tsv
+H docs/memory/snapshots/2026-11-08-vm2-monitoring-a-intake-files.tsv
+H docs/memory/snapshots/2026-11-08-vm2-monitoring-b-final-files.tsv
+H docs/memory/snapshots/2026-11-08-vm2-monitoring-backfill-files.tsv
+H docs/memory/snapshots/2026-11-09-commit-prep-files.tsv
+H docs/memory/snapshots/2026-11-09-lncs-report-files.tsv
+H docs/memory/snapshots/2026-11-09-memory-refresh-files.tsv
+H docs/memory/snapshots/2026-11-24-config-vm-mlflow.tsv
+H docs/memory/snapshots/2026-11-24-dtoandre-files.tsv
+H docs/memory/snapshots/2026-11-24-leaderboard-commit-prep-files.tsv
+H docs/memory/snapshots/2026-11-24-leaderboard-followups-files.tsv
+H docs/memory/snapshots/2026-11-24-merge-leaderboard-delta.tsv
+H docs/memory/snapshots/2026-11-24-multiseed-q4.tsv
+H docs/memory/snapshots/2026-11-24-notebook-finalists.tsv
+H docs/memory/snapshots/2026-12-03-docs-reading.tsv
+H docs/memory/snapshots/2026-12-03-git-static-inspection.json
+H docs/memory/snapshots/2026-12-03-historical-reading-coverage.json
+H docs/memory/snapshots/2026-12-03-model-static-inspection.json
+H docs/memory/snapshots/2026-12-03-outside-docs-reading.tsv
+H docs/memory/snapshots/2026-12-03-retired-model-static-inspection.json
+H docs/memory/snapshots/2026-12-06-all-models-staged-counts-delta.tsv
+H docs/memory/snapshots/2026-12-06-all-models-staged-counts-files.tsv
+H docs/memory/snapshots/2026-12-06-all-models-staged-counts-git.txt
+H docs/memory/snapshots/2026-12-06-benchmark-delta.tsv
+H docs/memory/snapshots/2026-12-06-benchmark-files.tsv
+H docs/memory/snapshots/2026-12-06-benchmark-git.txt
+H docs/memory/snapshots/2026-12-06-compact-comparison-delta.tsv
+H docs/memory/snapshots/2026-12-06-compact-comparison-files.tsv
+H docs/memory/snapshots/2026-12-06-compact-comparison-git.txt
+H docs/memory/snapshots/2026-12-06-compact-encoding-budget-delta.tsv
+H docs/memory/snapshots/2026-12-06-compact-encoding-budget-files.tsv
+H docs/memory/snapshots/2026-12-06-compact-encoding-budget-git.txt
+H docs/memory/snapshots/2026-12-06-compact-implementation-delta.tsv
+H docs/memory/snapshots/2026-12-06-compact-implementation-files.tsv
+H docs/memory/snapshots/2026-12-06-compact-implementation-git.txt
+H docs/memory/snapshots/2026-12-06-compact-user-run-guide-delta.tsv
+H docs/memory/snapshots/2026-12-06-compact-user-run-guide-files.tsv
+H docs/memory/snapshots/2026-12-06-compact-user-run-guide-git.txt
+H docs/memory/snapshots/2026-12-06-config-training-overview-234604-delta.tsv
+H docs/memory/snapshots/2026-12-06-config-training-overview-234604-files.tsv
+H docs/memory/snapshots/2026-12-06-config-training-overview-234604-git.txt
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233008-delta.tsv
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233008-files.tsv
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233008-git.txt
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233208-delta.tsv
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233208-files.tsv
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233208-git.txt
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233722-delta.tsv
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233722-files.tsv
+H docs/memory/snapshots/2026-12-06-copilot-handoff-233722-git.txt
+H docs/memory/snapshots/2026-12-06-copilot-sync-delta.tsv
+H docs/memory/snapshots/2026-12-06-copilot-sync-files.tsv
+H docs/memory/snapshots/2026-12-06-copilot-sync-git.txt
+H docs/memory/snapshots/2026-12-06-cyclic-clock-parts-delta.tsv
+H docs/memory/snapshots/2026-12-06-cyclic-clock-parts-files.tsv
+H docs/memory/snapshots/2026-12-06-cyclic-clock-parts-git.txt
+H docs/memory/snapshots/2026-12-06-delay-performance-analysis-delta.tsv
+H docs/memory/snapshots/2026-12-06-delay-performance-analysis-files.tsv
+H docs/memory/snapshots/2026-12-06-delay-performance-analysis-git.txt
+H docs/memory/snapshots/2026-12-06-derived-ablations-delta.tsv
+H docs/memory/snapshots/2026-12-06-derived-ablations-files.tsv
+H docs/memory/snapshots/2026-12-06-derived-ablations-git.txt
+H docs/memory/snapshots/2026-12-06-encoding-design-delta.tsv
+H docs/memory/snapshots/2026-12-06-encoding-design-files.tsv
+H docs/memory/snapshots/2026-12-06-encoding-design-git.txt
+H docs/memory/snapshots/2026-12-06-encoding-feasibility-delta.tsv
+H docs/memory/snapshots/2026-12-06-encoding-feasibility-files.tsv
+H docs/memory/snapshots/2026-12-06-encoding-feasibility-git.txt
+H docs/memory/snapshots/2026-12-06-joint-search-delta.tsv
+H docs/memory/snapshots/2026-12-06-joint-search-files.tsv
+H docs/memory/snapshots/2026-12-06-joint-search-git.txt
+H docs/memory/snapshots/2026-12-06-logistic-selectability-delta.tsv
+H docs/memory/snapshots/2026-12-06-logistic-selectability-files.tsv
+H docs/memory/snapshots/2026-12-06-logistic-selectability-git.txt
+H docs/memory/snapshots/2026-12-06-next-study-recommendations-235539-delta.tsv
+H docs/memory/snapshots/2026-12-06-next-study-recommendations-235539-files.tsv
+H docs/memory/snapshots/2026-12-06-next-study-recommendations-235539-git.txt
+H docs/memory/snapshots/2026-12-06-parallel-gpu-delta.tsv
+H docs/memory/snapshots/2026-12-06-parallel-gpu-files.tsv
+H docs/memory/snapshots/2026-12-06-parallel-gpu-git.txt
+H docs/memory/snapshots/2026-12-06-pca-lda-delta.tsv
+H docs/memory/snapshots/2026-12-06-pca-lda-files.tsv
+H docs/memory/snapshots/2026-12-06-pca-lda-git.txt
+H docs/memory/snapshots/2026-12-06-seed-handoff-review-delta.tsv
+H docs/memory/snapshots/2026-12-06-seed-handoff-review-files.tsv
+H docs/memory/snapshots/2026-12-06-seed-handoff-review-git.txt
+H docs/memory/snapshots/2026-12-06-staged-full-run-delta.tsv
+H docs/memory/snapshots/2026-12-06-staged-full-run-files.tsv
+H docs/memory/snapshots/2026-12-06-staged-full-run-git.txt
+H docs/memory/snapshots/2026-12-06-staged-implementation-delta.tsv
+H docs/memory/snapshots/2026-12-06-staged-implementation-files.tsv
+H docs/memory/snapshots/2026-12-06-staged-implementation-git.txt
+H docs/memory/snapshots/2026-12-06-staged-search-proposal-delta.tsv
+H docs/memory/snapshots/2026-12-06-staged-search-proposal-files.tsv
+H docs/memory/snapshots/2026-12-06-staged-search-proposal-git.txt
+H docs/memory/snapshots/2026-12-06-training-cache-delta.tsv
+H docs/memory/snapshots/2026-12-06-training-cache-files.tsv
+H docs/memory/snapshots/2026-12-06-training-cache-git.txt
+H docs/memory/snapshots/2026-12-06-training-resume-delta.tsv
+H docs/memory/snapshots/2026-12-06-training-resume-files.tsv
+H docs/memory/snapshots/2026-12-06-training-resume-git.txt
+H docs/memory/snapshots/2026-12-06-validation-seed-handoff-delta.tsv
+H docs/memory/snapshots/2026-12-06-validation-seed-handoff-files.tsv
+H docs/memory/snapshots/2026-12-06-validation-seed-handoff-git.txt
+H docs/memory/snapshots/2026-12-07-documentation-completeness-030121.txt
+H docs/memory/snapshots/2026-12-07-fit-runtime-estimate-000436-delta.tsv
+H docs/memory/snapshots/2026-12-07-fit-runtime-estimate-000436-files.tsv
+H docs/memory/snapshots/2026-12-07-fit-runtime-estimate-000436-git.txt
+H docs/memory/snapshots/2026-12-07-frozen-pipeline-readiness-030723.txt
+H docs/memory/snapshots/2026-12-07-generic-delivery-154909-files.tsv
+H docs/memory/snapshots/2026-12-07-generic-delivery-154909-git.txt
+H docs/memory/snapshots/2026-12-07-model-study-commit-scope.txt
+H docs/memory/snapshots/2026-12-07-process-documentation-030308.txt
+H docs/memory/snapshots/2026-12-07-temporal-large-final-010224-delta.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-final-010224-files.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-final-010224-git.txt
+H docs/memory/snapshots/2026-12-07-temporal-large-intake-001723-delta.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-intake-001723-files.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-intake-001723-git.txt
+H docs/memory/snapshots/2026-12-07-temporal-large-preserved-runs-002520.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-repair-024000-delta.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-repair-024000-files.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-repair-024000-git.txt
+H docs/memory/snapshots/2026-12-07-temporal-large-report-024700-delta.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-report-024700-files.tsv
+H docs/memory/snapshots/2026-12-07-temporal-large-report-024700-git.txt
+H docs/memory/snapshots/2026-12-07-window-explanation-025349-delta.tsv
+H docs/memory/snapshots/2026-12-07-window-explanation-025349-files.tsv
+H docs/memory/snapshots/2026-12-07-window-explanation-025349-git.txt
+H docs/model-development/0_CONFIGURABLE_TRAINING.md
+H docs/model-development/COMPACT_SEARCH.md
+H docs/model-development/DERIVED_FEATURE_ABLATIONS.md
+H docs/model-development/ENCODING_ONLY_SEARCH_PROPOSAL.md
+H docs/model-development/STAGED_SEARCH.md
+H docs/model-development/STAGED_SEARCH_PROPOSAL.md
+H docs/model-development/TEMPORAL_LARGE_SEARCH.md
+H docs/model-development/VALIDATION_SEED_HANDOFF.md
+H docs/model-development/benchmarks/2026-12-06-staged/REPORT.md
+H docs/model-development/benchmarks/2026-12-06-staged/results.json
+H docs/model-development/benchmarks/2026-12-06/REPORT.md
+H docs/model-development/benchmarks/2026-12-06/candidate-memory.json
+H docs/model-development/benchmarks/2026-12-06/protocol.json
+H docs/model-development/benchmarks/2026-12-06/recommended-execution.json
+H docs/model-development/benchmarks/2026-12-06/results.json
+H docs/model-development/benchmarks/2026-12-06/validation.json
+H docs/model-development/experiments/2026-12-06-compact/REPORT.md
+H docs/model-development/experiments/2026-12-06-compact/comparison.csv
+H docs/model-development/experiments/2026-12-06-compact/comparison.json
+H docs/model-development/experiments/2026-12-06-compact/per-seed.csv
+H docs/model-development/experiments/2026-12-06-compact/results.json
+H docs/model-development/experiments/2026-12-06-compact/run-identity.json
+H docs/model-development/experiments/2026-12-06-compact/selection-summary.json
+H docs/model-development/experiments/2026-12-06-staged/ANALYSIS.md
+H docs/model-development/experiments/2026-12-06-staged/REPORT.md
+H docs/model-development/experiments/2026-12-06-staged/development-inputs.json
+H docs/model-development/experiments/2026-12-06-staged/diagnostics.json
+H docs/model-development/experiments/2026-12-06-staged/results.json
+H docs/model-development/experiments/2026-12-06-staged/run-identity.json
+H docs/model-development/experiments/2026-12-06-staged/search-diagnostics.json
+H docs/model-development/experiments/2026-12-06-staged/selection-summary.json
+H docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md
+H docs/monitoring/0_ARCHITECTURE.md
+H docs/monitoring/1_LOCAL_MONITORING.md
+H docs/monitoring/2_VALIDATION.md
+H docs/monitoring/3_VM_DEPLOYMENT.md
+H docs/monitoring/4_VM_VALIDATION_2026-11-06.md
+H docs/monitoring/5_V4_CUTOVER_CHECKLIST.md
+H docs/monitoring/proposals/0_PRODUCTION_INTEGRATION_REVIEW.md
+H docs/planning/0_IMPLEMENTATION_PLAN.md
+H docs/planning/1_TUTORIAL_REPOSITORY_ANALYSIS.md
+H docs/planning/2_Projeto LAIA Anotarions.pdf
+H docs/planning/3_UNIFIED_FLIGHT_TRAINING_REORGANIZATION.md
+H docs/planning/4_CONTEXTUAL_REPOSITORY_LAYOUT.md
+H docs/planning/5_UNIFIED_TRAINING_COMMIT_PROPOSAL.md
+H docs/planning/UNIFIED_TRAINING_COMMIT_SCOPE.tsv
+H docs/report/README.md
+H docs/report/intermediate-report.pdf
+H docs/report/intermediate-report.tex
+H docs/report/overleaf-report.zip
+H docs/report/source-manifest.tsv
+H docs/usage/0_START_HERE.md
+H docs/usage/1_CONFIGURATION.md
+H docs/usage/2_FEATURES_AND_TRAINING.md
+H docs/usage/3_SERVING.md
+H docs/usage/4_REPOSITORY_AND_DOCUMENTATION.md
+H docs/usage/5_OPERATIONS.md
+H docs/usage/6_BASELINE_DELIVERY.md
+H docs/usage/documentation-renames.tsv
+H docs/vm/0_THREE_VM_CONFIGURATION_SHEET.md
+H docs/vm/1_VM-configs.md
+H docs/vm/2_VM1_runner_setup.md
+H docs/vm/3_VM_USERS_CONFIG.md
+H docs/vm/4_VM1_RELEASE_PERMISSIONS_2026-10-24.md
+H docs/vm/vm-pws.txt
+H flight_app.py
+H laia_flights/__init__.py
+H laia_flights/cache.py
+H laia_flights/checkpoint.py
+H laia_flights/data/__init__.py
+H laia_flights/experiments.py
+H laia_flights/features/__init__.py
+H laia_flights/features/ablation.py
+H laia_flights/features/plots.py
+H laia_flights/features/selection.py
+H laia_flights/features/study.py
+H laia_flights/model.py
+H laia_flights/models/__init__.py
+H laia_flights/models/predictor.py
+H laia_flights/models/registry.py
+H laia_flights/monitoring/__init__.py
+H laia_flights/monitoring/identity.py
+H laia_flights/monitoring/report.py
+H laia_flights/monitoring/service.py
+H laia_flights/monitoring/sink.py
+H laia_flights/monitoring/store.py
+H laia_flights/monitoring/transport.py
+H laia_flights/research.py
+H laia_flights/research_models.py
+H laia_flights/serving/__init__.py
+H laia_flights/serving/api.py
+H laia_flights/serving/contract.py
+H laia_flights/training/__init__.py
+H laia_flights/training/baselines.py
+H laia_flights/training/compact.py
+H laia_flights/training/compact_data.py
+H laia_flights/training/configuration.py
+H laia_flights/training/evaluation.py
+H laia_flights/training/execution.py
+H laia_flights/training/parallel.py
+H laia_flights/training/q4.py
+H laia_flights/training/representations.py
+H laia_flights/training/staged.py
+H mypy.ini
+H notasdev24_11.txt
+H notebooks/01_flight_feature_analysis.ipynb
+H requirements-dev.txt
+H requirements-dvc.txt
+H requirements-experiments.txt
+H requirements-flight-dev.txt
+H requirements-monitoring.txt
+H requirements-tracking.txt
+H requirements.txt
+H ruff.toml
+H scripts/__init__.py
+H scripts/data/__init__.py
+H scripts/data/download_bts.py
+H scripts/deployment/__init__.py
+H scripts/deployment/prepare_build_context.py
+H scripts/deployment/producer_runtime.py
+H scripts/deployment/release.py
+H scripts/deployment/rollout.py
+H scripts/deployment/runner_preflight.py
+H scripts/deployment/runtime_workspace.py
+H scripts/deployment/smoke_api.py
+H scripts/fixtures/__init__.py
+H scripts/fixtures/train_flight_fixture.py
+H scripts/monitoring/__init__.py
+H scripts/monitoring/monitoring.py
+H scripts/monitoring/validate_monitoring_stack.py
+H scripts/tracking/__init__.py
+H scripts/tracking/mlflow_tracking.py
+H scripts/training/__init__.py
+H scripts/training/delivery.py
+H scripts/training/finalist_contract.py
+H scripts/training/frozen_delivery.py
+H scripts/training/local_finalists.py
+H scripts/training/prepare_frozen_bundle.py
+H scripts/training/run_experiments.py
+H scripts/training/seed_policy.py
+H scripts/training/train_candidates.py
+H scripts/training/train_flights.py
+H scripts/training/vm_bundle.py
+H tests/__init__.py
+H tests/data/__init__.py
+H tests/data/test_bts_acquisition.py
+H tests/deployment/__init__.py
+H tests/deployment/test_build_context.py
+H tests/deployment/test_export_rounds_cron.py
+H tests/deployment/test_flight_fixture.py
+H tests/deployment/test_model_runtime.py
+H tests/deployment/test_producer_runtime.py
+H tests/deployment/test_release.py
+H tests/deployment/test_rollout.py
+H tests/deployment/test_rollout_docker.py
+H tests/deployment/test_runtime_workspace.py
+H tests/deployment/test_training_runtime.py
+H tests/deployment/test_workflow_policies.py
+H tests/features/__init__.py
+H tests/features/test_feature_notebook.py
+H tests/features/test_feature_selection.py
+H tests/features/test_feature_study.py
+H tests/features/test_flight_features.py
+H tests/features/test_notebook_study.py
+H tests/fixed_config.py
+H tests/models/__init__.py
+H tests/models/test_flight_experiments.py
+H tests/models/test_migration_compatibility.py
+H tests/models/test_research_experiments.py
+H tests/monitoring/__init__.py
+H tests/monitoring/test_flight_identity.py
+H tests/monitoring/test_flight_label_matching.py
+H tests/monitoring/test_monitoring_config.py
+H tests/monitoring/test_monitoring_export.py
+H tests/monitoring/test_monitoring_integration.py
+H tests/monitoring/test_monitoring_report.py
+H tests/monitoring/test_monitoring_store.py
+H tests/monitoring/test_monitoring_transport.py
+H tests/serving/__init__.py
+H tests/serving/test_flight_api.py
+H tests/serving/test_flight_identity_api.py
+H tests/tracking/__init__.py
+H tests/tracking/test_feature_selection_tracking.py
+H tests/tracking/test_mlflow_http.py
+H tests/tracking/test_mlflow_pipeline.py
+H tests/tracking/test_promotion_gate.py
+H tests/training/__init__.py
+H tests/training/test_chronological_training.py
+H tests/training/test_compact_search.py
+H tests/training/test_data_version_tag.py
+H tests/training/test_delivery.py
+H tests/training/test_derived_ablations.py
+H tests/training/test_feature_selection_delivery.py
+H tests/training/test_feature_selection_training.py
+H tests/training/test_joint_search.py
+H tests/training/test_notebook_finalists.py
+H tests/training/test_parallel_execution.py
+H tests/training/test_q4_selection.py
+H tests/training/test_staged_search.py
+H tests/training/test_temporal_large.py
+H tests/training/test_training_cache.py
+H tests/training/test_training_configuration.py
+H tests/training/test_training_resume.py
+H tests/training/test_validation_seed_handoff.py
+
+git --no-pager log -5 --oneline
+8458031 feat(delivery): accept reviewed frozen training bundles
+c31cce1 chore(merge): sync develop into model-training branch
+04c8160 docs(memory): record commit outcome and merge preparation
+ae02d2d Committing memory and handoff files
+a9f498d feat(training): add resumable staged and temporal model studies
+

@@ -1,6 +1,9 @@
 # Guide: register evaluator rounds as a new data version
 
-The daily cron on VM3 writes one file per UTC day into `/srv/laia/rounds-exports/`. Turning those
+Once separately installed and verified, the supplied daily cron on VM3 writes
+one file per UTC day into `/srv/laia/rounds-exports/`. The merged feature handoff
+does not establish that it has been commissioned; check the
+[setup/evidence boundary](0_SETUP_AND_USAGE.md#not-done-yet) first. Turning those
 files into a **data version** is a manual, reviewed step: it is a commit of the pointer file
 `data/rounds.dvc`, so it follows the team rules (task branch from `develop`, pull request,
 review by someone else, Conventional Commits). Do it when you need a reproducible dataset, for
@@ -8,6 +11,9 @@ example before a retraining or once a week. One version can hold many days.
 
 Commands are for Git Bash or Linux. You need the university network or VPN, DVC set up as in
 [the setup guide](0_SETUP_AND_USAGE.md), and Python (the one in your DVC virtual environment is fine).
+The commands below are an operator procedure, not authorization to create a
+branch, transfer evaluator rows, push data/Git, open/merge a PR or push a tag.
+Obtain the specific approvals and preserve any existing local work first.
 
 ## 1. Check what is waiting on VM3
 
@@ -30,12 +36,18 @@ git switch -c data/rounds-2026-12-05 origin/develop       # name it after the la
 ## 3. Get the files already versioned, then add the new ones
 
 ```bash
-dvc pull data/rounds.dvc 2>/dev/null || mkdir -p data/rounds   # the first time there is no pointer yet
+if [ -f data/rounds.dvc ]; then
+  dvc pull data/rounds.dvc || exit 1
+else
+  mkdir -p data/rounds                 # first reviewed version: no pointer yet
+fi
 ls data/rounds | tail -4                                       # which days are already in
 scp 'laia-monitor:/srv/laia/rounds-exports/rounds-2026-12-0[1-5].csv.gz*' data/rounds/
 ```
 
 Copy only days that are not already in `data/rounds/`. Never edit or rename a file in there.
+Do not treat a failed pull as an empty initial version: stop and resolve the
+remote/access/data error before adding exports.
 
 ## 4. Check the files before versioning them
 
@@ -58,6 +70,10 @@ Use `.venv/Scripts/python` (Git Bash on Windows) or `python` if it is on your pa
 line per day. Look for: no `HASH MISMATCH`, `missing days after: none`, no day with `rows` 0 (unless
 nothing was sent that day), about 48 requests of 1,000 rows on a normal day, and `as_of` at least
 12 hours after the end of each day.
+That delay is an admission rule, not proof of complete labels: metadata records
+the actual cutoff and only labels available then are included. Keep data and
+sidecar together; investigate missing/late rows before adopting a version.
+`outcome_json` and the label are post-departure evidence, never predictors.
 
 ## 5. Create the new data version
 

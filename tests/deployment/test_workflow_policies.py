@@ -26,6 +26,12 @@ def test_pr_checks_use_the_ci_runner_and_cannot_publish():
         assert forbidden not in text
 
 
+def test_ci_does_not_require_sudo_on_the_self_hosted_runner():
+    """The flight-training runner has no passwordless sudo (PR 47 failed on it)."""
+    for name in ("1_ci.yml", "2_delivery.yml"):
+        assert "sudo " not in (ROOT / ".github/workflows" / name).read_text(), name
+
+
 def test_production_deploys_on_push_to_main_only():
     deploy = workflow("4_deployment.yml")
     assert set(deploy["on"]) == {"push"}

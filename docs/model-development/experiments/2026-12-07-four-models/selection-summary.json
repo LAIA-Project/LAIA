@@ -1,0 +1,561 @@
+{
+  "balanced_forest": {
+    "active_profile": "derived_ablation",
+    "encoding_recipe": {
+      "arrival": "cyclic",
+      "calendar": "numeric",
+      "departure": "time_of_day"
+    },
+    "features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "hour",
+        "name": "cyclic_arrival_hour",
+        "offset": 0,
+        "period": 24,
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "minute",
+        "name": "cyclic_arrival_minute",
+        "offset": 0,
+        "period": 60,
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "minutes_since_midnight",
+        "name": "cyclic_departure_time",
+        "offset": 0,
+        "period": 1440,
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "day",
+        "name": "numeric_day_of_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "weekday",
+        "name": "numeric_day_of_week",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "month",
+        "name": "numeric_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "imbalance_policy": "natural",
+    "model": {
+      "name": "balanced_forest",
+      "parameters": {
+        "bootstrap": false,
+        "max_depth": 12,
+        "max_features": "sqrt",
+        "min_samples_leaf": 2,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "random_state": 42,
+        "replacement": true,
+        "sampling_strategy": "all"
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    },
+    "name": "balanced_forest/compact/e11b6d62df1efee1f884a2f30c69c75897778e12799075866a651d12307e694a",
+    "numeric_scaling": "robust",
+    "promoted": [
+      {
+        "encoding_recipe": {
+          "arrival": "cyclic",
+          "calendar": "numeric",
+          "departure": "time_of_day"
+        },
+        "imbalance_policy": "natural",
+        "name": "balanced_forest/compact/e11b6d62df1efee1f884a2f30c69c75897778e12799075866a651d12307e694a"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "categorical",
+          "calendar": "cyclic",
+          "departure": "cyclic"
+        },
+        "imbalance_policy": "natural",
+        "name": "balanced_forest/compact/e1ac4f0f79ce0729f9e3b13f72e9ce4e6cb63f34ad6c2b6faa2ea6298d380f44"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "time_of_day",
+          "calendar": "cyclic",
+          "departure": "categorical"
+        },
+        "imbalance_policy": "natural",
+        "name": "balanced_forest/compact/a2d63f77dfd4fa6db50248aeb8c23fb5738cb199bf8ef433375e70fe74434f8d"
+      }
+    ],
+    "representation": {
+      "kind": "none",
+      "scope": "numeric"
+    },
+    "search_mean_macro_f1": 0.3733385355485468
+  },
+  "catboost": {
+    "active_profile": "derived_ablation",
+    "encoding_recipe": {
+      "arrival": "numeric",
+      "calendar": "categorical",
+      "departure": "numeric"
+    },
+    "features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "day",
+        "name": "categorical_day_of_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "weekday",
+        "name": "categorical_day_of_week",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "month",
+        "name": "categorical_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "hour",
+        "name": "numeric_arrival_hour",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "minute",
+        "name": "numeric_arrival_minute",
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "hour",
+        "name": "numeric_departure_hour",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "minute",
+        "name": "numeric_departure_minute",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "imbalance_policy": "class_balanced",
+    "model": {
+      "name": "catboost",
+      "parameters": {
+        "allow_writing_files": false,
+        "depth": 6,
+        "iterations": 100,
+        "l2_leaf_reg": 7.0,
+        "learning_rate": 0.1,
+        "loss_function": "MultiClass",
+        "random_seed": 42,
+        "save_snapshot": false,
+        "task_type": "CPU",
+        "thread_count": 1,
+        "verbose": false
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    },
+    "name": "catboost/compact/d48e0555af7c18e42e1cb9af9dacae769f14fd2054bbbbe0e854cd7f40294dc3",
+    "numeric_scaling": "robust",
+    "promoted": [
+      {
+        "encoding_recipe": {
+          "arrival": "time_of_day",
+          "calendar": "categorical",
+          "departure": "numeric"
+        },
+        "imbalance_policy": "class_balanced",
+        "name": "catboost/compact/8e996d2600a0957126b750eb5e7ec06cf5e17240eac56ad872448a062e5afb57"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "numeric",
+          "calendar": "categorical",
+          "departure": "numeric"
+        },
+        "imbalance_policy": "class_balanced",
+        "name": "catboost/compact/9fe795be27a3a65f892bd2cbc1f56a28bf3c55199f229a0b10058dcc78e88116"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "cyclic",
+          "calendar": "categorical",
+          "departure": "numeric"
+        },
+        "imbalance_policy": "class_balanced",
+        "name": "catboost/compact/398ef978e18d2941419fbcf0b30d816c7608f383bf555c069cdd0144ea5a9fdb"
+      }
+    ],
+    "representation": {
+      "kind": "none",
+      "scope": "numeric"
+    },
+    "search_mean_macro_f1": 0.38425495867487525
+  },
+  "extra_trees": {
+    "active_profile": "derived_ablation",
+    "encoding_recipe": {
+      "arrival": "cyclic",
+      "calendar": "cyclic",
+      "departure": "numeric"
+    },
+    "features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "hour",
+        "name": "cyclic_arrival_hour",
+        "offset": 0,
+        "period": 24,
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "minute",
+        "name": "cyclic_arrival_minute",
+        "offset": 0,
+        "period": 60,
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "day",
+        "name": "cyclic_day_of_month",
+        "offset": 1,
+        "period": "days_in_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "weekday",
+        "name": "cyclic_day_of_week",
+        "offset": 1,
+        "period": 7,
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "month",
+        "name": "cyclic_month",
+        "offset": 1,
+        "period": 12,
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "hour",
+        "name": "numeric_departure_hour",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "minute",
+        "name": "numeric_departure_minute",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "imbalance_policy": "class_weighted",
+    "model": {
+      "name": "extra_trees",
+      "parameters": {
+        "max_depth": 14,
+        "max_features": 0.5,
+        "min_samples_leaf": 5,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "random_state": 42
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    },
+    "name": "extra_trees/compact/99c587740bd4eace985c05271fa740401d24a65426e03b45ca473c3473df1a0a",
+    "numeric_scaling": "robust",
+    "promoted": [
+      {
+        "encoding_recipe": {
+          "arrival": "cyclic",
+          "calendar": "cyclic",
+          "departure": "numeric"
+        },
+        "imbalance_policy": "class_weighted",
+        "name": "extra_trees/compact/c1b37957a441f9fc8dee3a34ddb66cb922c63bbeaf85c63b49d9b49a192ded9e"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "cyclic",
+          "calendar": "categorical",
+          "departure": "cyclic"
+        },
+        "imbalance_policy": "class_balanced",
+        "name": "extra_trees/compact/deae2ee10b32219c79f17150e8238116a17f30a8cb9942beca3b922eb3f9cd28"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "numeric",
+          "calendar": "categorical",
+          "departure": "time_of_day"
+        },
+        "imbalance_policy": "class_balanced",
+        "name": "extra_trees/compact/9a30845645828cbc892af5e475874a1c646c43aecc988dfecae64fb9952ebeb5"
+      }
+    ],
+    "representation": {
+      "kind": "none",
+      "scope": "numeric"
+    },
+    "search_mean_macro_f1": 0.38179333463776666
+  },
+  "lightgbm": {
+    "active_profile": "derived_ablation",
+    "encoding_recipe": {
+      "arrival": "cyclic",
+      "calendar": "numeric",
+      "departure": "numeric"
+    },
+    "features": [
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "hour",
+        "name": "cyclic_arrival_hour",
+        "offset": 0,
+        "period": 24,
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "cyclic",
+        "extract": "minute",
+        "name": "cyclic_arrival_minute",
+        "offset": 0,
+        "period": 60,
+        "source": "CRS_ARR_TIME"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "destination",
+        "source": "DEST"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "distance",
+        "source": "DISTANCE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "day",
+        "name": "numeric_day_of_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "weekday",
+        "name": "numeric_day_of_week",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "hour",
+        "name": "numeric_departure_hour",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "minute",
+        "name": "numeric_departure_minute",
+        "source": "CRS_DEP_TIME"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "month",
+        "name": "numeric_month",
+        "source": "FL_DATE"
+      },
+      {
+        "encoding": "categorical",
+        "extract": "identity",
+        "name": "origin",
+        "source": "ORIGIN"
+      },
+      {
+        "encoding": "numeric",
+        "extract": "identity",
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME"
+      }
+    ],
+    "imbalance_policy": "class_weighted",
+    "model": {
+      "name": "lightgbm",
+      "parameters": {
+        "device_type": "cpu",
+        "learning_rate": 0.1,
+        "max_depth": -1,
+        "min_child_weight": 1.0,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "num_leaves": 31
+      },
+      "search": {
+        "enabled": false,
+        "param_grid": {}
+      }
+    },
+    "name": "lightgbm/compact/c5c78fc110644b1f81f3f4f5d65498d177c829309a86c6a53ba86623167d1c6d",
+    "numeric_scaling": "robust",
+    "promoted": [
+      {
+        "encoding_recipe": {
+          "arrival": "cyclic",
+          "calendar": "numeric",
+          "departure": "numeric"
+        },
+        "imbalance_policy": "class_weighted",
+        "name": "lightgbm/compact/c5c78fc110644b1f81f3f4f5d65498d177c829309a86c6a53ba86623167d1c6d"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "numeric",
+          "calendar": "cyclic",
+          "departure": "numeric"
+        },
+        "imbalance_policy": "class_weighted",
+        "name": "lightgbm/compact/cb8452d0619d1eb91332aa2766718baf70e73c91069bf35442cabb17a4669464"
+      },
+      {
+        "encoding_recipe": {
+          "arrival": "time_of_day",
+          "calendar": "categorical",
+          "departure": "numeric"
+        },
+        "imbalance_policy": "class_weighted",
+        "name": "lightgbm/compact/7a0c2753d134fcc5bc37adc74c44d40ae601affd8555b19cb64649eaf0568598"
+      }
+    ],
+    "representation": {
+      "kind": "none",
+      "scope": "numeric"
+    },
+    "search_mean_macro_f1": 0.37608970898557453
+  }
+}

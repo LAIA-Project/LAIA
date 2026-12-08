@@ -86,10 +86,10 @@ def test_joint_protocol_rejects_incompatible_population_or_export_settings(chang
     if change == 'period':
         config['validation']['period'] = 'pooled_development'
     elif change == 'seeds':
-        config['validation']['seeds'] = [1, 2, 3, 4]
+        config['validation']['seeds'] = [1]
     else:
         config['export_models'] = False
-    with pytest.raises(ValueError, match='Joint search requires'):
+    with pytest.raises(ValueError, match='Finalist search requires'):
         validate_experiment_config(config)
 
 

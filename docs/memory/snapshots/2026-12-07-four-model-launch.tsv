@@ -1,0 +1,6 @@
+# Observed 2026-12-07T22:13:04+00:00 for @jnmonsanto; HEAD 8458031, same feature branch.
+# Existing preset/guide only. Compared with prior DVC/GPU snapshot: both intentionally changed.
+# Original data, models, mutable memory and secrets excluded; no restore or study launched.
+sha256	bytes	path
+85a53c1eff7aba0238bbd6f8a30208b3f60945de8b283b60d6af64908a4ebca8	3935	configs/training/temporal-large.json
+e86d24b9b2cbb3c82e8532f00e832b94bb706104843b87691051db6ce7b520f3	28492	docs/model-development/TEMPORAL_LARGE_SEARCH.md

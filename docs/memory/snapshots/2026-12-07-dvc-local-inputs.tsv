@@ -1,0 +1,20 @@
+# Observed 2026-12-07T18:22:58+00:00; requester @jnmonsanto.
+# HEAD 8458031dfd189669e749bbb1bb8dc88ff35d1853; branch feat/model-training-configuration.
+# Scope: two added implementation/test files and nine existing code/requirements/docs files.
+# Prior temporal6/DVC8/generic31 snapshot paths checked; only intended prior/current task deltas.
+# No dataset/pointer/model/journal/workflow/experiment-config edit in this task.
+# Excludes credentials (no read/hash), runtime data/artifacts, dependencies, caches, Git internals and mutable memory.
+# Existing development archives were independently hashed for admission only; no rows loaded for real training.
+# Bounded checkpoint, not a continuous watcher or live deployment claim.
+sha256	bytes	path
+0b3a8be33e7166db8d57391b7d71f08b70dbd8b0e5a1946b480e28aeb454e647	8586	laia_flights/data/dvc_inputs.py
+656acbff969707450dc1c99bf32586ca3e6b1aa4aa581c67c41fa9751696cafe	11580	laia_flights/checkpoint.py
+74ab6e72a292d8b30560e14a21b9df36b0c94fadf8a6a13c9541e2789d025314	6462	scripts/training/run_experiments.py
+ea0c94f519facc2e0c973a55f6e21f28183abbe667d3ae71ed880dd78f2d2254	33614	scripts/training/local_finalists.py
+de75527361f3d62793559ec7e97bbc5851d601832d22175a06d2a44eeacef732	13635	scripts/training/finalist_contract.py
+9c334bd8ed318eec1df8e7a8d0a2798b4a02bf0b90d9e5f831c5fff8b1cd74d8	11823	tests/training/test_dvc_inputs.py
+073353f5917b7ca0d0c271fcd1428478bdf82e05f7d6f8dfedc1db78a6f64903	126	requirements-dvc.txt
+832990f14e01ead3adf83b056123f6538424a1bcfa25ddbc22f67101268f6c94	65606	README.md
+fc2f1417d8c92541e40c425265783220dd36361427824ca1a729fffd890eb2b7	17832	docs/dvc/0_SETUP_AND_USAGE.md
+9eb6633b28d63581fcf1bc8c5965193d08ad573c1495f6b8575e248ed67f2ea1	26404	docs/usage/2_FEATURES_AND_TRAINING.md
+f536538a0f00bfb0c9c13ac1d960d54a99210d480f7ce175ed0b185f37e54ca8	26496	docs/model-development/TEMPORAL_LARGE_SEARCH.md

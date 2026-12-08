@@ -1,4 +1,5 @@
 """Explicit research classifiers and memory-bounded dense conversion."""
+import inspect
 import numpy as np
 from scipy import sparse
 from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin
@@ -151,8 +152,11 @@ class LightGBMClassifier(XGBoostClassifier):
         return self.classes_[np.argmax(probabilities, axis=1)]
 
 
-MODEL_NAMES = {'logistic', 'mdc', 'mahalanobis', 'lda', 'fisher_lda', 'gaussian_nb', 'qda',
-               'knn', 'svm', 'tree', 'forest', 'adaboost', 'xgboost', 'lightgbm'}
+LEGACY_MODEL_NAMES = {
+    'logistic', 'mdc', 'mahalanobis', 'lda', 'fisher_lda', 'gaussian_nb', 'qda',
+    'knn', 'svm', 'tree', 'forest', 'adaboost', 'xgboost', 'lightgbm',
+}
+MODEL_NAMES = LEGACY_MODEL_NAMES | {'catboost', 'extra_trees', 'balanced_forest'}
 DENSE_MODELS = {'mahalanobis', 'lda', 'fisher_lda', 'gaussian_nb', 'qda'}
 COVARIANCE_MODELS = {'mahalanobis', 'lda', 'fisher_lda', 'qda'}
 
@@ -194,13 +198,41 @@ def make_classifier(name, parameters, classifier_seed=None):
         if settings['device'] != 'cpu' or settings.get('tree_method') == 'gpu_hist':
             raise ValueError('Supported XGBoost runtime requires CPU training')
         return XGBoostClassifier(settings)
+    if name == 'catboost':
+        from laia_flights.models.catboost import make_catboost_classifier
+        return make_catboost_classifier(parameters, classifier_seed)
+    if name == 'balanced_forest':
+        from imblearn.ensemble import BalancedRandomForestClassifier
+
+        defaults = dict(n_estimators=100, max_depth=12, min_samples_leaf=2,
+                        max_features='sqrt', n_jobs=1, random_state=42,
+                        sampling_strategy='all', replacement=True, bootstrap=False)
+        classifier = BalancedRandomForestClassifier(**defaults)
+        unknown = set(parameters) - set(classifier.get_params())
+        if unknown:
+            raise ValueError(f'Unknown balanced_forest parameters: {sorted(unknown)}')
+        settings = dict(defaults, **parameters)
+        required = {'sampling_strategy': 'all', 'replacement': True, 'bootstrap': False}
+        if any(settings[key] != value for key, value in required.items()):
+            raise ValueError('balanced_forest requires per-tree balanced sampling')
+        if classifier_seed is not None:
+            settings['random_state'] = classifier_seed
+        return BalancedRandomForestClassifier(**settings)
     if name == 'lightgbm':
         from lightgbm import LGBMClassifier
         factories[name] = (LGBMClassifier, dict(n_estimators=64, max_depth=6,
                             n_jobs=1, random_state=42, device_type='cpu',
                             deterministic=True, force_col_wise=True, verbosity=-1))
     if name not in factories:
-        raise ValueError(f'Unsupported research model: {name}')
+        if name == 'extra_trees':
+            from sklearn.ensemble import ExtraTreesClassifier
+
+            factories[name] = (ExtraTreesClassifier, {
+                'n_estimators': 100, 'max_depth': 12, 'min_samples_leaf': 2,
+                'max_features': 'sqrt', 'n_jobs': 1, 'random_state': 42,
+            })
+        else:
+            raise ValueError(f'Unsupported research model: {name}')
     factory, defaults = factories[name]
     classifier = factory(**defaults)
     unknown = set(parameters) - set(classifier.get_params())
@@ -214,3 +246,21 @@ def make_classifier(name, parameters, classifier_seed=None):
     if name == 'lightgbm':
         return LightGBMClassifier(classifier.get_params())
     return classifier
+
+
+_INTRINSIC_BALANCING = (
+    "Per-tree balanced sampling with sampling_strategy='all', replacement=True, "
+    "and bootstrap=False; each tree receives internally resampled classes."
+)
+
+
+def model_capabilities(name, parameters=None):
+    """Report fit support and preprocessing/balancing requirements for a model."""
+    if name not in MODEL_NAMES:
+        raise ValueError(f'Unsupported research model: {name}')
+    classifier = make_classifier(name, parameters or {})
+    return {
+        'sample_weight': 'sample_weight' in inspect.signature(classifier.fit).parameters,
+        'native_categorical': name == 'catboost',
+        'intrinsic_balancing': _INTRINSIC_BALANCING if name == 'balanced_forest' else None,
+    }

@@ -12,6 +12,7 @@ reading this guide does not authorize an AI to train, deploy or write remotely.
 | Goal | Entry point |
 | --- | --- |
 | Understand the whole project | [Root README](../../README.md) |
+| Understand implemented workflow gates, artifact identities and rollback limits | [Current CI/CD architecture](../cicd/2_CICD_SUMMARY.md) |
 | Change models, dates, clocks, scaling, seeds or grids | [Configuration guide](1_CONFIGURATION.md) |
 | Run exhaustive derived-feature combinations with joint chronological search | [Joint ablation guide](../model-development/DERIVED_FEATURE_ABLATIONS.md) |
 | Inspect raw features or evaluate procedures | [Notebook and training guide](2_FEATURES_AND_TRAINING.md) |
@@ -20,6 +21,14 @@ reading this guide does not authorize an AI to train, deploy or write remotely.
 | Track/register/release/monitor | [Operations and troubleshooting](5_OPERATIONS.md) |
 | Run the requested logistic encoding/PCA/LDA release comparison | [Baseline Delivery](6_BASELINE_DELIVERY.md) |
 | Review historical findings, rather than today's commands | Numbered topic folders and [rename map](documentation-renames.tsv) |
+
+**8 December architecture update:** local studies create reviewed frozen
+exports; the current automated VM1 Delivery only evaluates them on DVC Q4 and
+publishes the exact winner. The older `scripts.training.delivery` commands and
+Stage 6/7 examples below describe the retained training engine, not the current
+workflow entry point. Production runs on a reviewed main push, not manual
+dispatch. Consult the current architecture before using historical release
+instructions or treating a local model as adopted.
 
 ## Environment
 

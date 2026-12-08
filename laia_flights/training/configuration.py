@@ -3,8 +3,10 @@ from copy import deepcopy
 from itertools import product
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
+import pandas as pd
 from scipy import sparse
 from scipy.stats import normaltest
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -20,7 +22,7 @@ from laia_flights.features.ablation import candidate_features, count_subsets, fe
 from laia_flights.features.study import adjusted_p_values, study_config
 from laia_flights.models.predictor import FlightPredictor
 from laia_flights.models.registry import (COVARIANCE_MODELS, DENSE_MODELS, DenseInput,
-                              dense_matrix, make_classifier)
+                              dense_matrix, make_classifier, model_capabilities)
 
 SCHEMA = Path(__file__).resolve().parents[2] / 'configs/training/schema.json'
 
@@ -80,17 +82,18 @@ def validate_experiment_config(config):
             raise ValueError('Bounded execution requires checkpointing')
         for model in config['models']:
             for key, values in model.get('search', {}).get('param_grid', {}).items():
-                if key == 'n_jobs' and any(value != 1 for value in values):
-                    raise ValueError('Execution controls n_jobs; grid values must be one')
-            if model['parameters'].get('n_jobs', 1) != 1:
-                raise ValueError('Execution controls n_jobs; declared value must be one')
+                if key in {'n_jobs', 'thread_count'} and any(value != 1 for value in values):
+                    raise ValueError(f'Execution controls {key}; grid values must be one')
+            for key in ('n_jobs', 'thread_count'):
+                if model['parameters'].get(key, 1) != 1:
+                    raise ValueError(f'Execution controls {key}; declared value must be one')
     if (config['resources'].get('checkpoint', {}).get('enabled') and
             validation.get('search_protocol', 'nested') not in {'joint', 'staged', 'compact'}):
         raise ValueError('Checkpointed export currently requires the joint search protocol')
     if validation.get('search_protocol', 'nested') in {'joint', 'staged', 'compact'}:
-        if (validation['period'] != '2022_only' or len(validation['seeds']) < 5 or
+        if (validation['period'] != '2022_only' or len(validation['seeds']) < 2 or
                 not config['export_models'] or 'q4_comparison' in config['selection']):
-            raise ValueError('Joint search requires 2022_only, at least five seeds, export and no local Q4')
+            raise ValueError('Finalist search requires 2022_only, at least two seeds for sample SD, export and no local Q4')
         if config['feature_selection']['enabled']:
             raise ValueError('Joint search keeps rankings exploratory; disable ranked feature selection')
     if config['selection'].get('seed_policy') == 'best_validation' and (validation.get('search_protocol') not in {'staged', 'compact'} or
@@ -110,10 +113,9 @@ def validate_experiment_config(config):
         if 'staged_search' not in config or not ablation or not config['resources'].get('checkpoint', {}).get('enabled'):
             raise ValueError('Staged search requires its policy, derived ablations and checkpointing')
         policy = config['staged_search']
-        if (len(validation['seeds']) != 5 or validation['folds'] != 5 or
-                len(set(validation['seeds'])) != 5 or
+        if (len(set(validation['seeds'])) != len(validation['seeds']) or
                 not set(policy['confirmation_seeds']) <= set(validation['seeds'])):
-            raise ValueError('Staged export requires five final seeds/folds and declared confirmation seeds')
+            raise ValueError('Staged export requires distinct final seeds and declared confirmation seeds')
         if (policy['confirm_candidates'] > policy['shortlist'] or
                 policy['shortlist'] > policy['promote_candidates'] or
                 policy['promote_candidates'] > policy['screen_candidates'] or
@@ -126,7 +128,7 @@ def validate_experiment_config(config):
                model.get('search', {}).get('param_grid') for model in config['models']):
             raise ValueError('Staged models select names only; baselines/search spaces belong to the catalog')
         from laia_flights.training.baselines import load_baselines
-        load_baselines()
+        load_baselines(config)
     elif 'staged_search' in config:
         raise ValueError('staged_search policy requires the staged protocol')
     for model in config['models']:
@@ -134,10 +136,16 @@ def validate_experiment_config(config):
         search = model['search']
         if not search['enabled'] and search['param_grid']:
             raise ValueError('Disabled search must have an empty param_grid')
-        if 'random_state' in search['param_grid']:
-            raise ValueError('Classifier seed is a stability setting, not a search hyperparameter')
-        if 'random_state' in model['parameters'] and model['parameters']['random_state'] != validation['classifier_seed']:
-            raise ValueError('Model random_state conflicts with the fixed classifier_seed')
+        for seed_key in ('random_state', 'random_seed'):
+            if seed_key in search['param_grid']:
+                raise ValueError('Classifier seed is a stability setting, not a search hyperparameter')
+            if seed_key in model['parameters'] and model['parameters'][seed_key] != validation['classifier_seed']:
+                raise ValueError(f'Model {seed_key} conflicts with the fixed classifier_seed')
+        if model_capabilities(model['name'], model['parameters'])['native_categorical']:
+            if config['feature_selection']['enabled']:
+                raise ValueError('Native categorical models require explicit feature recipes, not encoded feature selection')
+            if any(r['scope'] == 'all' for r in config['representations']):
+                raise ValueError('Native categorical models support only numeric-scope projections')
         if search['enabled']:
             if 'max_fits' not in config['resources']:
                 raise ValueError('Enabled search requires an explicit resources.max_fits')
@@ -156,6 +164,16 @@ def validate_experiment_config(config):
             if representation.get('components', 2) > 2:
                 raise ValueError('Three-class LDA has at most two components')
     return config
+
+
+def model_metadata(name, parameters):
+    capabilities = model_capabilities(name, parameters)
+    metadata = {}
+    if capabilities['native_categorical']:
+        metadata['input_backend'] = 'native_categorical'
+    if capabilities['intrinsic_balancing']:
+        metadata['intrinsic_balancing'] = capabilities['intrinsic_balancing']
+    return metadata
 
 
 def model_parameter_grid(model):
@@ -228,6 +246,7 @@ def _configurations(config, feature_config):
                 settings['name'] = (f"{model['name']}/derived/{scale}/"
                     f"{representation['kind']}-{representation['scope']}-"
                     f"{representation.get('components', 'default')}/features-" + '+'.join(names))
+                settings.update(model_metadata(model['name'], model['parameters']))
                 yield settings
         return
     if 'source_sets' in grid:
@@ -266,6 +285,7 @@ def _configurations(config, feature_config):
                             f"{representation.get('components', 'default')}")
         settings['configuration'] = study_config(feature_config, date, clock,
                                                  drop_sources=grid['drop_sources'])
+        settings.update(model_metadata(model['name'], model['parameters']))
         yield settings
         if selection is not None:
             selected = deepcopy(settings)
@@ -287,7 +307,7 @@ class ResearchRepresentation(TransformerMixin, BaseEstimator):
 
     def fit(self, X, y=None):
         self.__dict__.pop('_training_cache_key', None)
-        self.base_ = FeatureRepresentation(numeric_scaling=self.numeric_scaling).fit(X, y)
+        self.base_ = self._make_base().fit(X, y)
         self.projection_ = None
         if self.kind == 'none':
             return self
@@ -296,8 +316,7 @@ class ResearchRepresentation(TransformerMixin, BaseEstimator):
                                    if np.ptp([row[name] for row in X]) > 0]
             # Refit scaling after dropping constants; otherwise matrix dimensions
             # would no longer match the fitted scaler.
-            self.base_ = FeatureRepresentation(selected=[*self.base_.numeric_, *self.base_.categorical_],
-                                                numeric_scaling=self.numeric_scaling).fit(X, y)
+            self.base_ = self._make_base(selected=[*self.base_.numeric_, *self.base_.categorical_]).fit(X, y)
         matrix = self._projection_input(X)
         if not matrix.shape[1]:
             raise ValueError('Projection has no nonconstant numeric inputs')
@@ -316,11 +335,15 @@ class ResearchRepresentation(TransformerMixin, BaseEstimator):
             raise ValueError('Unknown research projection')
         return self
 
+    def _make_base(self, selected=None):
+        return FeatureRepresentation(selected=selected, numeric_scaling=self.numeric_scaling)
+
     def fit_transform(self, X, y=None, **fit_params):
         cache, context = current_cache(), fit_identity()
         if cache is None or context is None or fit_params:
             return super().fit_transform(X, y, **fit_params)
-        key = cache.key('preprocessing', context, self.get_params(deep=False), X,
+        key = cache.key('preprocessing', context, type(self).__module__, type(self).__qualname__,
+                        self.get_params(deep=False), X,
                         None if y is None else list(y))
         hit, prepared = cache.get('prepared', key)
         if hit:
@@ -361,6 +384,44 @@ class ResearchRepresentation(TransformerMixin, BaseEstimator):
         return sparse.hstack([projected, categories], format='csr')
 
 
+class NativeFeatureRepresentation(FeatureRepresentation):
+    def _fit_categories(self, X):
+        return None
+
+
+class NativeCategoricalRepresentation(ResearchRepresentation):
+    """Keep categorical strings while fitting numeric transforms on training rows."""
+    def _make_base(self, selected=None):
+        return NativeFeatureRepresentation(selected=selected, numeric_scaling=self.numeric_scaling)
+
+    def fit(self, X, y=None):
+        if self.scope != 'numeric':
+            raise ValueError('Native categorical models support only numeric-scope projections')
+        numeric = [name for name, value in X[0].items() if not isinstance(value, str)]
+        categorical = [name for name in X[0] if name not in numeric]
+        self._check_size(X, categorical, len(X) * len(numeric) * 8)
+        return super().fit(X, y)
+
+    def _check_size(self, X, categorical, numeric_bytes):
+        size = 132 + numeric_bytes + sum(8 + sys.getsizeof(row[name]) for row in X for name in categorical)
+        if size > self.max_dense_bytes:
+            raise MemoryError(f'Native categorical input needs approximately {size} bytes, above max_dense_bytes={self.max_dense_bytes}')
+
+    def _transform_uncached(self, X):
+        numeric = self.base_.numeric_transform(X)
+        names = self.base_.numeric_
+        if self.projection_ is not None:
+            numeric = self.projection_.transform(self._projection_input(X))
+            names = [f'projection_{index}' for index in range(numeric.shape[1])]
+        if set(names) & set(self.base_.categorical_):
+            raise ValueError('Projected numeric and categorical column names collide')
+        self._check_size(X, self.base_.categorical_, numeric.nbytes)
+        frame = pd.DataFrame({name: numeric[:, index] for index, name in enumerate(names)})
+        for name in self.base_.categorical_:
+            frame[name] = [row[name] for row in X]
+        return frame
+
+
 def fit_research(records, labels, settings):
     config = deepcopy(settings['configuration'])
     if not records or len(records) != len(labels) or set(labels) != set(config['classes']):
@@ -370,10 +431,15 @@ def fit_research(records, labels, settings):
                                  classifier_seed=settings.get('classifier_seed'))
     from laia_flights.training.execution import current_execution
     execution = current_execution()
-    if execution is not None and 'n_jobs' in classifier.get_params():
-        classifier.set_params(n_jobs=execution['plan']['threads_per_worker'])
+    thread_key = 'thread_count' if 'thread_count' in classifier.get_params() else 'n_jobs'
+    if execution is not None and thread_key in classifier.get_params():
+        classifier.set_params(**{thread_key: execution['plan']['threads_per_worker']})
     representation = settings['representation']
-    steps = [ResearchRepresentation(kind=representation['kind'], scope=representation['scope'],
+    capabilities = model_capabilities(model['name'], model['parameters'])
+    if capabilities['intrinsic_balancing'] and settings.get('imbalance_policy', 'natural') != 'natural':
+        raise ValueError('Internally balanced models require natural external input')
+    transformer = NativeCategoricalRepresentation if capabilities['native_categorical'] else ResearchRepresentation
+    steps = [transformer(kind=representation['kind'], scope=representation['scope'],
                                     components=representation.get('components'),
                                     numeric_scaling=settings['numeric_scaling'],
                                     max_dense_bytes=settings['max_dense_bytes'])]
@@ -383,17 +449,20 @@ def fit_research(records, labels, settings):
     steps.append(classifier)
     config['experiment'] = {key: deepcopy(value) for key, value in settings.items()
                             if key not in {'configuration', 'cache_identity'}}
+    config['experiment'].update(model_metadata(model['name'], model['parameters']))
     estimator = make_pipeline(*steps)
     cache = current_cache()
     rows = cache.extract(records, config, extract_rows) if cache is not None else extract_rows(records, config)
     with training_fit(records, labels, settings):
         fit_options = {}
         if settings.get('imbalance_policy') == 'class_weighted':
+            if not capabilities['sample_weight'] or capabilities['intrinsic_balancing']:
+                raise ValueError('Requested class weighting is incompatible with this model')
             from sklearn.utils.class_weight import compute_sample_weight
             fit_options[estimator.steps[-1][0] + '__sample_weight'] = compute_sample_weight('balanced', labels)
         estimator.fit(rows, labels, **fit_options)
-    if execution is not None and 'n_jobs' in classifier.get_params():
-        classifier.set_params(n_jobs=1)
+    if execution is not None and thread_key in classifier.get_params():
+        classifier.set_params(**{thread_key: 1})
     return FlightPredictor(config, estimator)
 
 
@@ -409,15 +478,23 @@ def gaussian_diagnostics(records, labels, config, max_rows=5000, predictor=None)
     if predictor is not None:
         transform = predictor.estimator.steps[0][1]
         encoded = transform.transform(features)
+        native = isinstance(encoded, pd.DataFrame)
         category_count = (len(transform.base_.encoder_.feature_names_)
                           if transform.base_.encoder_ is not None
                           and not (transform.kind != 'none' and transform.scope == 'all') else 0)
-        continuous_count = encoded.shape[1] - category_count
-        continuous = dense_matrix(encoded[:, :continuous_count], transform.max_dense_bytes, covariance=True)
+        if native:
+            continuous = dense_matrix(encoded.drop(columns=transform.base_.categorical_).to_numpy(),
+                                      transform.max_dense_bytes, covariance=True)
+            continuous_count = continuous.shape[1]
+        else:
+            continuous_count = encoded.shape[1] - category_count
+            continuous = dense_matrix(encoded[:, :continuous_count], transform.max_dense_bytes, covariance=True)
         names = (transform.base_.numeric_ if transform.kind == 'none'
                  else [f'{transform.kind}_component_{i + 1}' for i in range(continuous_count)])
         result['estimator_input'] = _continuous_diagnostics(continuous, names, labels, config['classes'], max_rows)
         result['estimator_input']['excluded_one_hot_columns'] = category_count
+        if native:
+            result['estimator_input']['excluded_native_categorical_columns'] = len(transform.base_.categorical_)
     return result
 
 

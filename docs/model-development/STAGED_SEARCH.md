@@ -2,6 +2,10 @@
 
 > Superseded as the default local study by [compact encoding/imbalance search](COMPACT_SEARCH.md). This document retains the previous protocol.
 
+The historical settings below remain unchanged. The [generic engine](GENERIC_PROTOCOLS.md)
+supports catalog version2's seventeen families and configurable search/final
+folds, seed counts and budgets; these are no longer fixed to this preset.
+
 Requested by José Nuno Monsanto on 6 December 2026. Use
 [the staged experiment](../../configs/training/ablations/staged.json); the earlier
 [proposal](STAGED_SEARCH_PROPOSAL.md) records the design discussion. This protocol
@@ -11,7 +15,7 @@ not tested. Association ranking stays exploratory and does not filter candidates
 
 ## Selected models and baseline catalog
 
-The experiment selects random forest, XGBoost and LightGBM. All 14 registry
+The experiment selects random forest, XGBoost and LightGBM. All 14 legacy
 families, including logistic regression, remain selectable through experiment
 model names. [The baseline catalog](../../configs/training/policies/model-baselines.json)
 contains each model's fixed screening parameters, finite conditional search

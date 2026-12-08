@@ -1,0 +1,16 @@
+# Observed 2026-12-07T17:54:51+00:00; requester @jnmonsanto.
+# HEAD 8458031dfd189669e749bbb1bb8dc88ff35d1853; branch feat/model-training-configuration.
+# Scope: eight topic documentation files updated for merged DVC behavior.
+# Prior generic checkpoint: all 31 paths checked; only README changed, as expected.
+# Other seven topic documents are modifications of existing files; no topic files added/removed.
+# Excludes credentials (no read/hash), data, artifacts, dependencies, caches, Git internals and mutable memory.
+# Bounded checkpoint, not a continuous watcher or fresh VM audit.
+sha256	bytes	path
+6d08b3f2498b65a5fc504cb8f62b7df16de06d16f307e9c83ea9842a7d3b2efa	63978	README.md
+00a63caec25847695f735985dd9b27a150007a27d4d32115b2234d02961158e0	14599	docs/dvc/0_SETUP_AND_USAGE.md
+5873c8eaa3e319b4cbd08b8339fb0aa7262b3985c8322b3541398d46dcbaa381	6183	docs/dvc/1_ROUNDS_VERSIONING_GUIDE.md
+f1ca77af057a2ad8d3e4e9740743db09d6b0b0692cfaa464768a0ec79b0ad057	27799	docs/cicd/7_CONFIGURABLE_DELIVERY.md
+4e6c1a8c3a0d3426d0f09398202ced40719193a584de50b8caac5e0c29037cc5	25703	docs/usage/2_FEATURES_AND_TRAINING.md
+656f5748143843db6c5e87d8c0d51ccc147d46f5e6b165cdd597c436a07e75e5	7187	docs/usage/4_REPOSITORY_AND_DOCUMENTATION.md
+0695a5ae5595ff8a1ad597d5e993836332c6fbbeac9dd2130327d04988739616	12096	docs/usage/5_OPERATIONS.md
+4c3e9b2ab7a927965bc82c5809c2671d2cdb676d46629762e5c7f2a4e4572349	29886	docs/monitoring/1_LOCAL_MONITORING.md

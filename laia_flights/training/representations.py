@@ -39,7 +39,8 @@ class FeatureRepresentation(BaseEstimator, TransformerMixin):
         cache, context = current_cache(), fit_identity()
         key = None
         if cache is not None and context is not None:
-            key = cache.key('base', context, self.get_params(deep=False), X,
+            key = cache.key('base', context, type(self).__module__, type(self).__qualname__,
+                            self.get_params(deep=False), X,
                             None if y is None else list(y))
             hit, state = cache.get('base', key)
             if hit:
@@ -88,8 +89,11 @@ class FeatureRepresentation(BaseEstimator, TransformerMixin):
                 self.dimensions_ = self.projection_.transform(numeric).shape[1]
         self.encoder_ = None
         if self.categorical_:
-            self.encoder_ = DictVectorizer(sparse=True).fit(self._categories(X))
+            self.encoder_ = self._fit_categories(X)
         return self
+
+    def _fit_categories(self, X):
+        return DictVectorizer(sparse=True).fit(self._categories(X))
 
     def _numeric(self, X):
         return np.asarray([[row[n] for n in self.numeric_] for row in X], dtype=float)

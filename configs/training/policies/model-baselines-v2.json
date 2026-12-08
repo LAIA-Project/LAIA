@@ -1,0 +1,587 @@
+{
+  "version": 2,
+  "runtime_versions": {
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.1.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8",
+    "imbalanced-learn": "0.14.0",
+    "pandas": "2.3.3"
+  },
+  "models": {
+    "mdc": {
+      "parameters": {},
+      "search_spaces": [],
+      "sources": [
+        "https://hastie.su.domains/ElemStatLearn/"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "mahalanobis": {
+      "parameters": {},
+      "search_spaces": [],
+      "sources": [
+        "https://www.ledoit.net/ole1a.pdf"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "lda": {
+      "parameters": {
+        "solver": "lsqr",
+        "shrinkage": "auto"
+      },
+      "search_spaces": [
+        {
+          "solver": [
+            "lsqr"
+          ],
+          "shrinkage": [
+            "auto",
+            null,
+            0.1,
+            0.5
+          ]
+        },
+        {
+          "solver": [
+            "svd"
+          ],
+          "shrinkage": [
+            null
+          ]
+        }
+      ],
+      "sources": [
+        "https://scikit-learn.org/1.7/modules/lda_qda.html",
+        "https://www.ledoit.net/ole1a.pdf"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "fisher_lda": {
+      "parameters": {
+        "n_components": 2,
+        "tol": 0.0001
+      },
+      "search_spaces": [
+        {
+          "n_components": [
+            1,
+            2
+          ],
+          "tol": [
+            1e-05,
+            0.0001,
+            0.001
+          ]
+        }
+      ],
+      "sources": [
+        "https://scikit-learn.org/1.7/modules/lda_qda.html"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "gaussian_nb": {
+      "parameters": {
+        "var_smoothing": 1e-09
+      },
+      "search_spaces": [
+        {
+          "var_smoothing": [
+            1e-12,
+            1e-11,
+            1e-10,
+            1e-09,
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001
+          ]
+        }
+      ],
+      "sources": [
+        "https://scikit-learn.org/1.7/supervised_learning.html"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "qda": {
+      "parameters": {
+        "reg_param": 0.1,
+        "tol": 0.0001
+      },
+      "search_spaces": [
+        {
+          "reg_param": [
+            0.0,
+            0.01,
+            0.1,
+            0.3,
+            0.5,
+            0.9
+          ]
+        }
+      ],
+      "sources": [
+        "https://statistics.stanford.edu/technical-reports/regularized-discriminant-analysis"
+      ],
+      "provenance": "reg_param0.1 is a numerical-stability choice motivated by covariance regularization, not a paper-proven optimal value."
+    },
+    "knn": {
+      "parameters": {
+        "n_neighbors": 5,
+        "weights": "uniform",
+        "p": 2,
+        "n_jobs": 1
+      },
+      "search_spaces": [
+        {
+          "n_neighbors": [
+            3,
+            5,
+            11,
+            21,
+            51
+          ],
+          "weights": [
+            "uniform",
+            "distance"
+          ],
+          "p": [
+            1,
+            2
+          ]
+        }
+      ],
+      "sources": [
+        "https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "svm": {
+      "parameters": {
+        "kernel": "rbf",
+        "C": 1.0,
+        "gamma": "scale",
+        "probability": false
+      },
+      "search_spaces": [
+        {
+          "C": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ],
+          "gamma": [
+            "scale",
+            0.001,
+            0.01,
+            0.1,
+            1.0
+          ]
+        }
+      ],
+      "sources": [
+        "https://scikit-learn.org/1.7/supervised_learning.html"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "tree": {
+      "parameters": {
+        "criterion": "gini",
+        "max_depth": 6,
+        "min_samples_leaf": 10
+      },
+      "search_spaces": [
+        {
+          "max_depth": [
+            3,
+            6,
+            10,
+            null
+          ],
+          "min_samples_leaf": [
+            1,
+            5,
+            10,
+            30
+          ],
+          "ccp_alpha": [
+            0.0,
+            0.001,
+            0.01
+          ]
+        }
+      ],
+      "sources": [
+        "https://scikit-learn.org/1.7/supervised_learning.html"
+      ],
+      "provenance": "Depth6/minimumleaf10 are explicit capacity/resource choices; CART method alone does not establish those constants."
+    },
+    "forest": {
+      "parameters": {
+        "n_estimators": 200,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1,
+        "max_depth": null,
+        "bootstrap": true,
+        "n_jobs": 1
+      },
+      "search_spaces": [
+        {
+          "n_estimators": [
+            100,
+            200,
+            400
+          ],
+          "max_depth": [
+            6,
+            10,
+            14,
+            null
+          ],
+          "min_samples_leaf": [
+            1,
+            5,
+            10,
+            20
+          ],
+          "max_features": [
+            "sqrt",
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "sources": [
+        "https://arxiv.org/pdf/1804.03515",
+        "https://www.ki-it.com/_PR/view/?aidx=45841&bidx=4154"
+      ],
+      "provenance": "200 trees has a flight-study precedent; sqrt/leaf1/bootstrap follow RF review; trial grids are our budget choices."
+    },
+    "adaboost": {
+      "parameters": {
+        "n_estimators": 50,
+        "learning_rate": 1.0
+      },
+      "search_spaces": [
+        {
+          "n_estimators": [
+            50,
+            100,
+            200
+          ],
+          "learning_rate": [
+            0.03,
+            0.1,
+            0.5,
+            1.0
+          ]
+        }
+      ],
+      "sources": [
+        "https://hastie.su.domains/Papers/samme.pdf"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "xgboost": {
+      "parameters": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "learning_rate": 0.1,
+        "colsample_bytree": 1.0,
+        "n_jobs": 1,
+        "device": "cpu",
+        "tree_method": "hist"
+      },
+      "search_spaces": [
+        {
+          "n_estimators": [
+            100,
+            200,
+            400
+          ],
+          "max_depth": [
+            3,
+            5,
+            8
+          ],
+          "learning_rate": [
+            0.03,
+            0.1,
+            0.2
+          ],
+          "min_child_weight": [
+            1,
+            5,
+            10
+          ],
+          "subsample": [
+            0.7,
+            1.0
+          ],
+          "colsample_bytree": [
+            0.7,
+            1.0
+          ],
+          "reg_lambda": [
+            1.0,
+            5.0
+          ]
+        }
+      ],
+      "sources": [
+        "https://arxiv.org/pdf/1603.02754",
+        "https://www.ki-it.com/_PR/view/?aidx=45841&bidx=4154"
+      ],
+      "provenance": "Depth8/rate0.1/columnfraction1 follow Chen-Guestrin experiments;100 rounds has a domain precedent; histogram method/trial grids are engineering choices."
+    },
+    "lightgbm": {
+      "parameters": {
+        "n_estimators": 100,
+        "learning_rate": 0.1,
+        "num_leaves": 31,
+        "max_depth": -1,
+        "min_child_weight": 1.0,
+        "n_jobs": 1,
+        "device_type": "cpu"
+      },
+      "search_spaces": [
+        {
+          "n_estimators": [
+            100,
+            200,
+            400
+          ],
+          "learning_rate": [
+            0.03,
+            0.1,
+            0.2
+          ],
+          "num_leaves": [
+            15,
+            31,
+            63
+          ],
+          "min_child_samples": [
+            20,
+            50
+          ],
+          "reg_lambda": [
+            0.0,
+            1.0,
+            5.0
+          ],
+          "colsample_bytree": [
+            0.7,
+            1.0
+          ]
+        }
+      ],
+      "sources": [
+        "https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf",
+        "https://www.ki-it.com/_PR/view/?aidx=45841&bidx=4154",
+        "https://lightgbm.readthedocs.io/en/v4.6.0/Parameters.html"
+      ],
+      "provenance": "31 leaves/unlimited depth/min_child_weight1 have a flight-study precedent;100 rounds/rate0.1 are default/budget anchors. Adapt objective to three classes."
+    },
+    "logistic": {
+      "parameters": {
+        "C": 1.0,
+        "penalty": "l2",
+        "solver": "lbfgs",
+        "max_iter": 1500
+      },
+      "search_spaces": [
+        {
+          "C": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0
+          ]
+        }
+      ],
+      "sources": [
+        "https://scikit-learn.org/1.7/supervised_learning.html"
+      ],
+      "provenance": "Algorithm reference motivates the model; numeric defaults and finite trial values are implementation/budget choices, not proven optimal BTS settings."
+    },
+    "catboost": {
+      "parameters": {
+        "iterations": 100,
+        "depth": 6,
+        "learning_rate": 0.1,
+        "l2_leaf_reg": 3.0,
+        "loss_function": "MultiClass",
+        "random_seed": 42,
+        "thread_count": 1,
+        "task_type": "CPU",
+        "allow_writing_files": false,
+        "save_snapshot": false,
+        "verbose": false
+      },
+      "search_spaces": [
+        {
+          "iterations": [
+            50,
+            100
+          ],
+          "depth": [
+            4,
+            6
+          ],
+          "learning_rate": [
+            0.03,
+            0.1
+          ]
+        },
+        {
+          "iterations": [
+            100,
+            200
+          ],
+          "depth": [
+            6,
+            8
+          ],
+          "learning_rate": [
+            0.03,
+            0.1
+          ],
+          "l2_leaf_reg": [
+            3.0,
+            10.0
+          ]
+        }
+      ],
+      "sources": [
+        "https://catboost.ai/docs/en/concepts/python-reference_catboostclassifier",
+        "https://arxiv.org/abs/1706.09516"
+      ],
+      "provenance": "CatBoost provides native categorical-feature handling. The multiclass objective, 100-iteration/depth-6 CPU baseline, single-thread fit and finite search grids are bounded implementation choices, not proven optimal flight settings.",
+      "intrinsic_balancing": null
+    },
+    "extra_trees": {
+      "parameters": {
+        "n_estimators": 100,
+        "max_depth": 12,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "n_jobs": 1,
+        "random_state": 42
+      },
+      "search_spaces": [
+        {
+          "n_estimators": [
+            100,
+            200
+          ],
+          "max_depth": [
+            8,
+            12,
+            16
+          ],
+          "min_samples_leaf": [
+            1,
+            2,
+            5
+          ],
+          "max_features": [
+            "sqrt",
+            0.5
+          ]
+        },
+        {
+          "n_estimators": [
+            100,
+            200
+          ],
+          "max_depth": [
+            8,
+            12,
+            16
+          ],
+          "min_samples_leaf": [
+            1,
+            2,
+            5
+          ],
+          "criterion": [
+            "gini",
+            "entropy"
+          ]
+        }
+      ],
+      "sources": [
+        "https://scikit-learn.org/1.7/modules/ensemble.html#extremely-randomized-trees",
+        "https://www.jmlr.org/papers/v7/geurts06a.html"
+      ],
+      "provenance": "Extra Trees randomizes split thresholds in addition to feature selection. Tree-count, depth, leaf-size and feature-fraction values are bounded implementation/search choices, not proven optimal flight settings.",
+      "intrinsic_balancing": null
+    },
+    "balanced_forest": {
+      "parameters": {
+        "n_estimators": 100,
+        "max_depth": 12,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "n_jobs": 1,
+        "random_state": 42,
+        "sampling_strategy": "all",
+        "replacement": true,
+        "bootstrap": false
+      },
+      "search_spaces": [
+        {
+          "n_estimators": [
+            100,
+            200
+          ],
+          "max_depth": [
+            8,
+            12,
+            16
+          ],
+          "min_samples_leaf": [
+            1,
+            2,
+            5
+          ],
+          "max_features": [
+            "sqrt",
+            0.5
+          ]
+        },
+        {
+          "n_estimators": [
+            100,
+            200
+          ],
+          "max_depth": [
+            8,
+            12,
+            16
+          ],
+          "min_samples_leaf": [
+            1,
+            2,
+            5
+          ],
+          "criterion": [
+            "gini",
+            "entropy"
+          ]
+        }
+      ],
+      "sources": [
+        "https://imbalanced-learn.org/0.14/references/generated/imblearn.ensemble.BalancedRandomForestClassifier.html"
+      ],
+      "provenance": "The imbalanced-learn algorithm balances each tree with sampling_strategy=\"all\", replacement=True and bootstrap=False. Defaults and finite forest grids are bounded implementation choices, not proven optimal flight settings.",
+      "intrinsic_balancing": "Per-tree internal class balancing: sampling_strategy=\"all\", replacement=True, bootstrap=False. External input defaults to natural/unweighted data; this intrinsic resampling remains active within each tree."
+    }
+  }
+}

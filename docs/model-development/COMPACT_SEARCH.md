@@ -1,5 +1,21 @@
 # Compact encoding and imbalance search
 
+**Opt-in fixed-encoding extension (8 December):** the separate
+[`temporal-categorical.json`](../../configs/training/temporal-categorical.json)
+uses `compact_search.fixed_encoding` to bypass encoding screening/promotion and
+run full hyperparameter grids with fixed per-model policies. See the
+[categorical follow-up,128-setting grids and budgets](TEMPORAL_LARGE_SEARCH.md#fixed-categorical-hyperparameter-follow-up--8-december-2026).
+This page's48-recipe protocol and existing presets remain unchanged when that
+optional key is absent. New code/config identity requires a new run directory;
+completed evidence is preserved, not resumed against changed source.
+
+Latest follow-up: the [completed four-model temporal report](experiments/2026-12-07-four-models/REPORT.md)
+records LightGBM/CatBoost/ExtraTrees/BalancedRF, four windows and three final
+sample sizes, 2,352 actual fits/60 evaluations/82m20.68s. It does not replace the
+compact results below or the notebook default. Its original local inputs
+explicitly bypassed the optional DVC default; no DVC lineage or release
+adoption is claimed. Severe precision remains about 12%.
+
 Implemented locally for José Nuno Monsanto on 6 December 2026. Configuration:
 [`configs/training/compact.json`](../../configs/training/compact.json). The implementation was verified with synthetic regressions; the first real-flight
 run is now complete and documented in the [comparison report](experiments/2026-12-06-compact/REPORT.md). No VM release is implied.
@@ -9,12 +25,25 @@ The [earlier proposal](ENCODING_ONLY_SEARCH_PROPOSAL.md) records the design hist
 ## Next study step — 7 December 2026
 
 The opt-in [temporal-large extension](TEMPORAL_LARGE_SEARCH.md) preserves this
-975-fit preset and both completed runs. It uses four expanding 2022 windows,
+975-base-fit design and both completed runs. It uses four expanding 2022 windows,
 all three policies, three encoding-diverse finalists per family and five-seed
-50k/100k/200k learning curves. Its CPU cap is 2,061 fits; the 200k export size
+50k/100k/200k learning curves. Its current four-model base is2,364fits;
+the GPU-first cap is3,738attempts; the 200k export size
 is selected in advance, not from 2023 outcomes. The broader coverage and sample
 growth address different uncertainties; no new measured quality claim is made.
 The notebook default remains this compact configuration.
+
+**Execution/input update:** active compact defaults to verified DVC inputs
+(explicit CLI `--data` or notebook `LAIA_NOTEBOOK_INPUTS` overrides remain)
+and GPU-first XGBoost/LightGBM. The cap is now1,625attempts including possible
+CPU retries, not additional candidates. Saved975CPU-fit runs remain untouched.
+The current four-model temporal extension has2,364basefits/3,738maximum attempts;
+the original2,061fit temporal numbers below describe its historical predecessor.
+
+The values and results below describe the historical CPU preset.
+The [generic engine](GENERIC_PROTOCOLS.md) also accepts other registered
+families, explicit compatible policy subsets and configured windows,
+shortlists, grids and final seeds; it does not require this preset's counts.
 
 ## Fixed information and 48 recipes
 
@@ -82,8 +111,10 @@ within that policy. Vocabulary/scaling are fitted on each window train only.
 Selected models are random forest, XGBoost and LightGBM. Screening uses the
 [existing sourced baseline catalog](../../configs/training/policies/model-baselines.json)
 and one fixed search seed, 42. The catalog still covers all 14 legacy selectable
-families. Compact mode requires models accepting training row weights and an
-explicit small grid; unsupported weighted estimators are rejected. It does not
+families. Catalog version2 adds three new adapters without changing version1.
+Compact mode accepts explicit compatible policies and a bounded declared grid;
+unsupported requested weighting is rejected, while natural/balanced input
+remains available where supported. It does not
 change serving model names or silently substitute another classifier.
 
 All 48 encoding recipes × three policies receive the same two-window comparison.

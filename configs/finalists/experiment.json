@@ -1,0 +1,210 @@
+{
+  "baseline_catalog_version": 2,
+  "compact_search": {
+    "final_train_limit": 200000,
+    "imbalance_policies": [
+      "natural",
+      "class_weighted",
+      "class_balanced"
+    ],
+    "model_imbalance_policies": {
+      "balanced_forest": [
+        "natural"
+      ]
+    },
+    "parameter_grids": {
+      "balanced_forest": {
+        "max_depth": [
+          8,
+          14
+        ],
+        "max_features": [
+          "sqrt",
+          0.5
+        ],
+        "min_samples_leaf": [
+          5,
+          20
+        ]
+      },
+      "catboost": {
+        "depth": [
+          4,
+          6
+        ],
+        "l2_leaf_reg": [
+          3.0,
+          7.0
+        ],
+        "learning_rate": [
+          0.05,
+          0.1
+        ]
+      },
+      "extra_trees": {
+        "max_depth": [
+          8,
+          14
+        ],
+        "max_features": [
+          "sqrt",
+          0.5
+        ],
+        "min_samples_leaf": [
+          5,
+          20
+        ]
+      },
+      "lightgbm": {
+        "min_child_samples": [
+          20,
+          50
+        ],
+        "num_leaves": [
+          15,
+          31
+        ],
+        "reg_lambda": [
+          1.0,
+          5.0
+        ]
+      }
+    },
+    "sampling_seed": 42,
+    "search_seed": 42,
+    "shortlist": 3,
+    "window_train_limit": 10000,
+    "window_validation_limit": 5000,
+    "windows": [
+      {
+        "train_end": "2022-04-16",
+        "train_start": "2022-01-01",
+        "validation_end": "2022-05-01",
+        "validation_start": "2022-04-16"
+      },
+      {
+        "train_end": "2022-07-16",
+        "train_start": "2022-01-01",
+        "validation_end": "2022-08-01",
+        "validation_start": "2022-07-16"
+      },
+      {
+        "train_end": "2022-10-16",
+        "train_start": "2022-01-01",
+        "validation_end": "2022-11-01",
+        "validation_start": "2022-10-16"
+      },
+      {
+        "train_end": "2022-12-16",
+        "train_start": "2022-01-01",
+        "validation_end": "2023-01-01",
+        "validation_start": "2022-12-16"
+      }
+    ]
+  },
+  "export_models": true,
+  "feature_selection": {
+    "enabled": false
+  },
+  "features": {
+    "clock_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "date_encodings": [
+      "numeric",
+      "categorical",
+      "cyclic"
+    ],
+    "drop_sources": [],
+    "numeric_scalers": [
+      "robust"
+    ]
+  },
+  "models": [
+    {
+      "name": "lightgbm",
+      "parameters": {}
+    },
+    {
+      "name": "catboost",
+      "parameters": {}
+    },
+    {
+      "name": "extra_trees",
+      "parameters": {}
+    },
+    {
+      "name": "balanced_forest",
+      "parameters": {}
+    }
+  ],
+  "representations": [
+    {
+      "kind": "none",
+      "scope": "numeric"
+    }
+  ],
+  "resources": {
+    "cache": {
+      "enabled": true,
+      "max_bytes": 134217728,
+      "max_entries": 256
+    },
+    "checkpoint": {
+      "enabled": true
+    },
+    "execution": {
+      "accelerator": "auto",
+      "cpu_budget": 8,
+      "enabled": true,
+      "gpu_device": 0,
+      "lightgbm_gpu_backend": "gpu",
+      "max_workers": 8,
+      "memory_budget_bytes": 12884901888,
+      "parent_memory_bytes": 2147483648,
+      "threads_per_worker": 1,
+      "worker_memory_bytes": 1073741824
+    },
+    "max_dense_bytes": 268435456,
+    "max_fits": 3738,
+    "max_runs": 636
+  },
+  "selection": {
+    "metric": "macro_f1",
+    "minimum": {},
+    "seed_policy": "best_validation"
+  },
+  "temporal_study": {
+    "export_size": 200000,
+    "learning_curve_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "learning_curve_sizes": [
+      50000,
+      100000,
+      200000
+    ],
+    "validation_sample_size": 10000
+  },
+  "validation": {
+    "folds": 4,
+    "inner_folds": 3,
+    "max_per_split": 10000,
+    "period": "2022_only",
+    "search_protocol": "compact",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  "version": 1
+}
