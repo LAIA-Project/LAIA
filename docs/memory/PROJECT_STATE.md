@@ -1,5 +1,28 @@
 # Current project state
 
+## Mixed-feature default release prepared - 8 December 2026 - @jnmonsanto
+
+Userrequestedmixedstudyfrozenmodelsforcommit/push,thenuser-createdPRtodevelop.
+ClarifiednoconcurrentVMtransfer/noagentPRcreation. Rejectedpreservinglegacy
+modelsincurrentrelease:configs/finalistsnowcontainsexactlyLightGBM42,CatBoost44,
+ExtraTrees45,BalancedRF46from7Decembermixedstudy. No categoricalweights.
+Superseded10legacylogistic/treeblobsremovedfromcurrentcheckout,recoverablein
+Gitparent3f5c29c;completedlocalstudiesuntouched.
+
+Selected-onlybest_validationmanifest+matchingexperiment/selection/validation
+auditsretainall20members'evidence.118523897predictorbytes/113.03MiBtotal,
+largest77266349bytes,allbelow100MiB. ExactCIprepare_frozen_bundle--checkpassed,
+36targetedtestspassed/1MLflowskipped,Ruffpassed,174doclinkschecked;allfourtrusted
+modelsCPUpredictionsmokeononesyntheticnonQ4rowpassed. Nofitting/Q4evaluation.
+Legacycompatibilitytestnowbuildsownlegacyfixture;initialmissingfixturefeature
+configfailurefixed. No productioncode/workflow/GitHubvariablechanges.
+
+RepositoryvariablelistreturnednoLAIA_FINALIST_MANIFESToverride;remote taskhead
+observed3f5c29c,sameaslocalpreparationparent. Thisisremoteobservation,noclaimwe
+pushedpreviousmerge. Commit/pushproposalexplicitlyapproved;executionoutcomependingcutoffverification;
+PRlefttouser.
+Deliveryrequirespostmerge successfuldeveloppushCI,notjustfeaturepush/PRCI.
+
 ## Approved develop integration, commit pending - 8 December 2026 - @jnmonsanto
 
 Backfilledverifiede739585commit/noCo-authored-by/nopush/cleansuccessfromprevious

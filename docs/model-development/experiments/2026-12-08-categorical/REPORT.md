@@ -142,7 +142,10 @@ The preserved selected-only bundles are:
 - [Categorical bundle](../../../../artifacts/temporal-categorical-isolated-2026-12-08/vm-candidates/5078cc926c550ec1199f833a1a7a115bf945b513b943f1fcd3c084dea6dfab4b/manifest.json).
 
 `artifacts/` is Git-ignored: local preservation is not a remote backup or a
-committed release. The tracked `configs/finalists/` bundle was not replaced.
+committed release. At report compilation the tracked `configs/finalists/` bundle
+had not been replaced. **Subsequent explicit release preparation on 8 December**
+adopts the previous mixed-study four selected models there, not the categorical
+models; see [current handoff status](../../VALIDATION_SEED_HANDOFF.md#mixed-study-default-bundle-adoption--8-december-2026).
 The previous selected-only blobs are below GitHub's 100 MiB per-file limit,
 though the bundle is substantial. The categorical bundle contains a 260.70 MiB
 blob and cannot be pushed as ordinary Git files. Do not silently force-add

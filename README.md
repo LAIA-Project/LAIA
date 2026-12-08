@@ -109,14 +109,49 @@ See the [completed follow-up report, all sizes/seeds, comparison CSV and provena
 
 **Frozen models remain preserved:** both the previous mixed and new categorical
 studies retain verified full 20-member and selected-only four-model bundles,
-plus 40 smaller-size diagnostics each. They are local under ignored `artifacts/`,
-not automatically committed or adopted by Delivery. The previous selected bundle
+plus 40 smaller-size diagnostics each. The originals remain local under ignored
+`artifacts/`; exports are not automatically adopted by Delivery. The previous selected bundle
 is **113.03 MiB total**, largest blob **73.69 MiB**; the categorical selected
 bundle is **293.68 MiB**, largest blob **260.70 MiB**, above ordinary GitHub's
 100 MiB per-file limit. Delivery currently uses `lfs: false`, so LFS is not a
-drop-in solution. Tracked `configs/finalists/` was not replaced. Review storage,
-release scope and exact files before independently authorizing commit/push;
-no publication, VM transfer or deployment occurred.
+drop-in solution. The **mixed-feature bundle is now explicitly prepared for
+review under `configs/finalists/`**, replacing the legacy logistic/tree default;
+the categorical bundle is not selected for release. See the release table below.
+Commit/push approval and successful CI/Delivery remain separate evidence; local
+adoption alone is not publication, VM transfer or deployment.
+
+### Frozen mixed-feature release prepared for CI and Delivery
+
+At José Nuno Monsanto's request on **8 December**, the default reviewed bundle
+now contains **only these four frozen predictors from the 7 December study**:
+
+| Model | Validation-selected seed | Predictor bytes |
+| --- | ---: | ---: |
+| LightGBM | 42 | 1,111,390 |
+| CatBoost | 44 | 297,997 |
+| ExtraTrees | 45 | 39,848,161 |
+| Balanced RF | 46 | 77,266,349 |
+
+The [default manifest](configs/finalists/manifest.json) is `selected_only` with
+`best_validation` seed policy. Its embedded experiment is the completed mixed
+study, **not the newer categorical preset**. The matching
+[experiment](configs/finalists/experiment.json),
+[selection audit](configs/finalists/selection.json) and
+[all-seed validation audit](configs/finalists/validation.json) accompany exactly
+four checksum-addressed blobs. All 20 export-size member records remain in the
+audits, but only the four selected weights are shipped. No retraining or
+retrospective Q4 seed selection occurs. Legacy logistic/tree weights are removed
+from the current release directory and remain recoverable in earlier Git commits;
+the completed study outputs are unchanged.
+
+Both CI and Delivery already default to this manifest; no workflow default or
+GitHub variable change is required. A develop-targeting **PR** runs the frozen
+contract check. Delivery runs **only after successful same-repository CI on a
+develop push**, normally after the reviewed merge—not merely on this branch push
+or PR creation. Delivery verifies this bundle and uses the separately versioned
+Q4 population for frozen inference/model comparison, MLflow and packaging;
+staging/deployment keep their existing gates. Local preflight and CPU prediction
+smoke checks do not prove a remote run or deployment succeeded.
 
 ## Contents
 

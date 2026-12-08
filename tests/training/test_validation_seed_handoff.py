@@ -10,9 +10,10 @@ from laia_flights.features import load_config
 from scripts.training import local_finalists, frozen_delivery
 from scripts.training.finalist_contract import validate_bundle
 from scripts.training.seed_policy import METRICS, selected_member
-from tests.training import test_training_resume, test_staged_search
+from tests.training import test_training_resume, test_staged_search, test_notebook_finalists
 
 inputs = test_training_resume.inputs
+release_inputs = test_notebook_finalists.release_inputs
 
 
 def scores(value):
@@ -198,11 +199,14 @@ def test_prepare_reviewed_bundle_preserves_frozen_seeds_and_audit(selected_bundl
                        prepared, load_config())
 
 
-def test_prepare_legacy_bundle_keeps_legacy_seed_policy(tmp_path, monkeypatch):
+def test_prepare_legacy_bundle_keeps_legacy_seed_policy(tmp_path, monkeypatch, release_inputs):
     from scripts.training.prepare_frozen_bundle import prepare_bundle
     monkeypatch.setattr('joblib.load', lambda *args: pytest.fail('Preparation deserialized a model'))
-    source = json.loads(Path('configs/finalists/manifest.json').read_text())
-    result = prepare_bundle(Path('.'), 'configs/finalists/manifest.json', tmp_path / 'prepared')
+    source = release_inputs[5]
+    bundle = release_inputs[4]
+    assert source['version'] == 2
+    result = prepare_bundle(tmp_path, bundle.relative_to(tmp_path) / 'manifest.json',
+                            tmp_path / 'prepared', release_inputs[0])
     assert result == source
     assert {path.name for path in (tmp_path / 'prepared/blobs').iterdir()} == {
         member['sha256'] for finalist in source['finalists'] for member in finalist['members']}

@@ -1,5 +1,16 @@
 # Repository and monitoring snapshot
 
+## Mixed release candidate - 8 December 2026 - @jnmonsanto
+
+Branchfeat/model-training-configuration,HEAD3f5c29c0d7a320b9791a600ecae0eade2d5731a1,
+indexemptyatpreparationcheck. Defaultrelease8files:manifest/experiment/audits/
+4selectedblobs;old11filesreconciledwithGitparent,noundocumentedmodeldeletion.
+Before/afterreleasehashcheckpointsunderdocs/memory/snapshots.
+No application/workflow/dependency/sourcechangesexceptonelegacycompatibility
+testfixture;docs/memoryalsochanged. Upstreamread-onlyls-remoteheadmatches3f5c29c;
+nopushperformedbeforecutoff. Exact32pathcommit/pushapproved,noforceorPRcreation;
+executionresultpending. Finalreleasehashesstableandbranch/HEAD/flagsverified.
+
 ## Approved develop merge boundary - 2026-12-08T04:09:27.014021+00:00 - @jnmonsanto
 
 CurrenttaskbranchHEAD e739585,MERGE_HEAD658f893,mergecommitnotyetcreated.

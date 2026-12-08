@@ -1,5 +1,23 @@
 # Implemented validation-seed selection and frozen VM handoff
 
+## Mixed-study default bundle adoption — 8 December 2026
+
+José Nuno Monsanto requested the **7 December mixed-feature study** for the next
+CI/Delivery review, not the later categorical follow-up. The default
+[`configs/finalists/manifest.json`](../../configs/finalists/manifest.json) now
+selects LightGBM42, CatBoost44, ExtraTrees45 and BalancedRF46. It carries the
+completed experiment and exactly four selected weights, plus all-seed validation
+and selection audits. Legacy logistic/tree artifacts are no longer in this
+current release directory; earlier Git history preserves them.
+
+Contract verification does not load models; an additional trusted-artifact CPU
+prediction smoke uses synthetic non-Q4 input, without fitting. A targeted legacy
+compatibility test now generates its own legacy bundle rather than assuming
+the current checked-in release must always use the old seed policy.
+See [adoption and trigger boundaries](../cicd/7_CONFIGURABLE_DELIVERY.md#adopt-an-export).
+Commit/push and the later user-created PR remain separate from this local
+preparation; no VM transfer or MLflow publication is implied.
+
 > Current local training: [compact encoding/imbalance search](COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
 
 

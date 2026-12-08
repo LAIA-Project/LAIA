@@ -1,5 +1,15 @@
 # Repository and documentation inventory
 
+## Mixed release adoption candidate - 8 December 2026 - @jnmonsanto
+
+configs/finalists/:replacedmanifest,addedexperiment/selection/validationaudits,
+added4mixedselectedblobs,removedexact10legacyblobs. OriginalsretainedinGitand
+completedstudyruns. Onehandofftestupdated;README/adoptionguide/handoffguide/
+categoricalreportcrossreferencealigned. No newworkflow/dependencies.
+[Before11files](snapshots/2026-12-08-mixed-adoption-before.tsv) /
+[after8files](snapshots/2026-12-08-mixed-adoption-after.tsv),explicitartifacthashes.
+Metadata/auditfilesarepartofrelease;diagnosticmodels/checkpoints/dataexcluded.
+
 ## Develop integration inventory - 8 December 2026 - @jnmonsanto
 
 Incoming5files:CIworkflow,CIoverview,newrunnerdecision,workflowpolicytests and

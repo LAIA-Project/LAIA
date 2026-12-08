@@ -1,5 +1,16 @@
 # Handoff and visible-chat history
 
+## 8 December 2026 - @jnmonsanto - Mixed release prepared for commit/push approval
+
+UserconfirmedGitHubbranchpublicationandlatermanualPR,notVMtransfer.
+Afterlegacybundlequestion,replaceddefaultconfigs/finalistswith4selectedmixed
+models,audits/experiment;removed10legacyblobsbutretainedGit/completedrunhistory.
+Contractcheck/4CPUsyntheticinferencespassed;36tests/1skip,Ruff,174links.
+Changedonelegacytestfixtureassumption,notapplicationcode/workflows.
+README/adoption/handoff/reportcurrentstatusesupdated. Exactcommit/pushapproved,
+executionpendingcutoff;usercreatesPRlater.
+Previousmerge3f5c29ccleansuccessfullybackfilledfromtools/chatthisinteraction.
+
 ## 8 December 2026 - @jnmonsanto - Approved pull/merge from develop
 
 Fetchsuccessorigin/develop658f893,1ahead/8behind. Userapprovedexplicitmergecommit

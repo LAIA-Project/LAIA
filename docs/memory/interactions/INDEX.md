@@ -1,5 +1,11 @@
 # Chronological interaction index
 
+- 2026-12-08T04:11:23.116+00:00 andfollow-uppreparation - José Nuno Monsanto
+  (@jnmonsanto) - [mixed release adoption](2026-12-08.md#mixed-study-release-adoption---jnmonsanto---2026-12-08t0411231160000).
+  3f5c29cmergeoutcomebackfilled. Userwantsonly4mixedselectedmodelsinrelease,
+  commit/pushapprovalnext,usercreatesPRlater. Defaultbundlelegacyweights
+  replaced,36tests/1skip,4realCPUsyntheticinferences/contractpassed;nopushyet.
+
 - 2026-12-08T04:01:53.298+00:00 - José Nuno Monsanto (@jnmonsanto) -
   [commit outcome backfill and develop pull](2026-12-08.md#commit-outcome-backfill-and-develop-pull-request---jnmonsanto---2026-12-08t0401532980000).
   Verifiede739585backfilled;fetch658f893,1ahead/8behind;approvedlocalmerge/no

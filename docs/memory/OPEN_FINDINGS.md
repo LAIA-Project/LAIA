@@ -1,5 +1,14 @@
 # Open findings and follow-up register
 
+## Mixed frozen release pending publication - 8 December 2026 - @jnmonsanto
+
+Theoldlogistic/treebundleisnolongerthecurrentdefault:fourvalidatedmixedmodels
+preparedinconfigs/finalists. Onlytheselected4weightswillship,all20seedsaudited.
+Exactcommit/pushapproved,outcomependingcutoff;userwillcreatePR. No remotecertification/VM/MLflow
+resultyet. FeaturepushdoesnottriggerDelivery;revieweddevelopintegrationplus
+successfuldeveloppushCIrequired. NoLAIA_FINALIST_MANIFESTrepositoryoverride
+returnedbyread-onlyghquery. Categoricallargeblobstorage remainsoutofrelease.
+
 ## Develop runner changes incorporated locally - 8 December 2026 - @jnmonsanto
 
 CurrentCIjobsnowselfhostedVM1flight-training,notprevioushostedrunnerclaims.

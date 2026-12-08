@@ -1,6 +1,6 @@
 # Configurable Delivery and exact-winner runtime admission
 
-> Notebook default: [compact search](../model-development/COMPACT_SEARCH.md). Latest completed local comparison: [four-model temporal report](../model-development/experiments/2026-12-07-four-models/REPORT.md), 2,352 actual fits/60 evaluations. Local results do not replace reviewed release configuration.
+> Notebook default: [compact search](../model-development/COMPACT_SEARCH.md). Latest completed comparison: [categorical follow-up](../model-development/experiments/2026-12-08-categorical/REPORT.md). The [7 December mixed study](../model-development/experiments/2026-12-07-four-models/REPORT.md), not the categorical follow-up, is explicitly prepared as the reviewed default frozen bundle below.
 
 > **Architecture reconciliation, 8 December 2026:**
 > [implemented CI/CD source map](2_CICD_SUMMARY.md) describes the four active
@@ -36,14 +36,28 @@ hard-coded family, selected seed or experiment preset is required.
 
 ### Adopt an export
 
-**Latest local evidence, not an adopted release:** the December 7 four-model
-study has verified 20-member full and selected-four bundles. The selected-only
-directory is 120,217,425 bytes (~114.65 MiB); the largest selected predictor is
-77,266,349 bytes. Review storage and per-file hosting limits before adoption.
-Its local training explicitly used original ZIPs, not DVC provenance;
-Delivery's separately versioned Q4 DVC fetch remains unchanged. No transfer,
-registry publication, variable change or deployment was performed by documenting
-these results.
+**Explicit local adoption prepared, 8 December 2026 — @jnmonsanto:** the default
+`configs/finalists/` now contains the December 7 mixed-feature study's four
+validation-selected models: LightGBM42, CatBoost44, ExtraTrees45, BalancedRF46.
+The older logistic/tree default and its ten weight files are removed from the
+current directory, not from Git history. Exactly four blobs total 118,523,897
+bytes (113.03 MiB); the largest is 77,266,349 bytes, below ordinary GitHub's
+100 MiB per-file limit. Audits/manifests add storage beyond predictor bytes.
+No categorical-study weight or local learning-curve diagnostic is included.
+
+Manifest seed policy `best_validation` and scope `selected_only` preserve all
+five-seed evidence per family; `validation.json` and `selection.json` hashes
+bind that evidence. `experiment.json` matches the embedded completed experiment.
+Full original study directories remain unchanged. The existing CI/Delivery
+defaults select this bundle without variable/workflow changes; explicit
+`LAIA_FINALIST_MANIFEST` overrides still take precedence.
+
+This is preparation for a separately approved commit/push and later user-created
+PR. PR CI checks the frozen contract; Delivery waits for successful develop-push
+CI after integration. Original training used local ZIPs, not DVC provenance;
+Delivery's separately versioned Q4 DVC fetch remains unchanged. No direct VM
+transfer, registry publication, variable mutation or deployment is established
+by local adoption.
 
 1. Preserve the completed local run. In a separately authorized release change,
    copy a **trusted** exporter bundle to a reviewed Git directory. Prefer
@@ -62,9 +76,9 @@ these results.
    `LAIA_FINALIST_MANIFEST` to the adopted manifest's relative path.
    Local artifact paths are examples only; ignored/uncommitted local results
    are not available in the tested CI/Delivery checkout.
-5. Review and merge through the existing gates. This implementation has not
-   adopted the temporal models, set a GitHub variable, transferred files,
-   run the VM, registered a model or published an image.
+5. Review and merge through the existing gates. The mixed temporal release is
+   locally prepared as above; do not infer a successful push, PR/check, VM run,
+   model registration or image publication from that preparation.
 
 Read-only local preflight (no data, fitting or model deserialization):
 
