@@ -274,7 +274,7 @@ def test_training_configs_select_exactly_the_declared_sources():
         if config['validation'].get('search_protocol') == 'compact':
             from laia_flights.training.compact import recipes, make_spec
             from laia_flights.training.baselines import load_baselines
-            baselines = load_baselines()
+            baselines = load_baselines(config)
             settings = [make_spec(config, load_config(), model['name'], recipe, 'natural',
                         baselines['models'][model['name']]['parameters'])
                         for model in config['models'] for recipe in recipes(config, load_config())]

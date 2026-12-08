@@ -5,7 +5,7 @@ This describes the actual saved local study, not a proposed run or a deployment.
 
 ## Evidence and scope
 
-- [Experiment configuration](../../../../configs/training/temporal-large.json).
+- [Original experiment configuration at commit 8458031](https://github.com/LAIA-Project/LAIA/blob/8458031dfd189669e749bbb1bb8dc88ff35d1853/configs/training/temporal-large.json).
 - [Study rationale and execution guide](../../TEMPORAL_LARGE_SEARCH.md).
 - [Frozen selection and window supports](../../../../artifacts/temporal-large-2026-12-07/selection.json).
 - [All sizes, seeds, populations and metrics](../../../../artifacts/temporal-large-2026-12-07/learning_curve.json).
@@ -16,6 +16,9 @@ Three model families were studied: random forest, XGBoost and LightGBM.
 The study rescreened all three training policies, expanded temporal search
 to four windows, and evaluated frozen recipes at 50k/100k/200k.
 The notebook default and earlier staged/compact runs were preserved.
+The working `temporal-large.json` preset was subsequently changed to a
+four-model follow-up. This report and the original experiment embedded in the
+saved manifest still describe the three-family run; no result was regenerated.
 
 ## 1. Prediction task and source records
 

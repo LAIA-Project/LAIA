@@ -1,8 +1,18 @@
 # Monitoring architecture, integration contract and acceptance
 
-The monitoring implementation and deployment design cover collection, durable transport, delayed-label evaluation, dashboards and alert delivery. They follow the [project CI/CD plan](../cicd/0_implementation_plan_cicd.md#13-monitoring-workflows-and-optional-ct) and the [flight input contract](../feature-engineering/2_FEATURE_CONTRACT.md). Deployment configuration and local integration tests provide implementation evidence; they do not establish that any VM has been configured or that production traffic has been observed.
+The monitoring implementation and deployment design cover collection, durable transport, delayed-label evaluation, dashboards and alert delivery. Integration follows the [implemented CI/CD architecture](../cicd/2_CICD_SUMMARY.md) and the [flight input contract](../feature-engineering/2_FEATURE_CONTRACT.md). The earlier [CI/CD monitoring/CT plan](../cicd/0_implementation_plan_cicd.md#13-monitoring-workflows-and-optional-ct) is design history, not an implemented retraining controller. Deployment configuration and local integration tests provide implementation evidence; they do not establish that any VM has been configured or that production traffic has been observed.
 
 The [local operator guide](1_LOCAL_MONITORING.md) describes prediction correlation, label imports and reproducible reports. The checklist below separates code/configuration checks from actual infrastructure acceptance.
+
+**Current documentation reconciliation: 8 December 2026.** The active source
+uses **ledger schema v4**. Monitoring work is attributed to Bruno Su Du
+(`BrunoSuDu`), PRs #24/#31/#36/#38/#39, in the
+[supplied work summary](6_MONITORING_WORK_SUMMARY_PT.md).
+The [6 November commissioning](4_VM_VALIDATION_2026-11-06.md) records the
+earlier v3 installation; the summary adds the November 24–25 v4 cutover and
+November 30 IP recovery. These are dated operational records, not new VM checks.
+Earlier seven-day model/five-minute service-window descriptions are superseded
+by the mode-specific defaults below.
 
 ## Components and trust boundaries
 
@@ -12,11 +22,12 @@ flowchart LR
     API --> Spool[(VM2: durable prediction spool)]
     Spool --> Shipper[Bounded retrying shipper]
     Shipper -->|Authenticated ingestion| Central[(VM3: central event and label ledger)]
+    Client -->|POST /labels: mode and request ID| API
     Labels[Released ground truth] --> Import[Protected local label CLI]
     Import --> Central
     Central --> Reports[Windowed reports and metrics]
     Reports --> Prom[Prometheus]
-    Hosts[Host exporters] --> Prom
+    Hosts[Optional host exporters: not commissioned] -.-> Prom
     Probe[Independent API probe] --> Prom
     Prom --> Grafana[Grafana dashboards]
     Prom --> AM[Alertmanager]
@@ -38,7 +49,14 @@ The recommended three-VM placement keeps training/staging on VM1, serving and it
 
 ## Prediction and identity contract
 
-The public `/classify` request and response bodies retain the assignment contract. When monitoring is enabled, `X-Request-ID` correlates each response with durable prediction IDs `<request-id>:<zero-based-row-index>`. Repeated flights in one batch remain distinct observations. A batch contributes one request and one prediction per accepted flight.
+The public `/classify` retains the ordered assignment response, with up to
+2,000 rows/8 MiB. It accepts optional external `request_id` and `mode`
+(`live`/`sandbox`, default `manual`). Invalid input rows receive `on_time`
+fallback rather than rejecting the entire batch; fallback status and usable
+airline/origin metadata remain observable. Transport retains original
+internal request/prediction identities; the external callback correlation is
+`mode` + `request_id` + zero-based position. Repeated flights/attempts remain
+separate observations; retries of the same transport event do not duplicate it.
 
 Events retain observation time, request status/latency, model-artifact SHA-256, configuration hash, and ordered predictions with canonical pre-departure fields. When provided, the scheduled-flight identity is retained separately as metadata: date, reporting carrier, flight number, origin, destination and scheduled departure clock. Flight number aliases and zero-padding normalize to a canonical nominal identifier. It is not added to model features or the model configuration. Identity metadata never changes the classification outcome: an invalid, incomplete or ambiguous identity is stored as unknown (null) and the prediction succeeds unchanged. Arrival outcomes, unused payload fields, credentials and traceback text do not become predictor-feature events. True classifications and their availability times are stored separately. Model/configuration identity must remain unchanged when events are forwarded or labels arrive.
 
@@ -46,7 +64,15 @@ Use original request/prediction IDs throughout forwarding. Never create replacem
 
 ## Durable forwarding and failure behavior
 
-The store supports only SQLite schema version 3, the version every commissioned ledger started with; any other version is rejected without modification. Predictions without a valid flight identity keep a null identity. Events carry an optional aligned `flight_identities` array, omitted when no row has an identity. A future schema change needs an explicit, coordinated migration: take a consistent backup, stop the producer/shipper writers, upgrade the central receiver first, and keep the backup for any rollback to old code.
+The current store accepts **SQLite schema v4 or empty storage**, not an
+automatic in-place v3 upgrade. Predictions without a valid flight identity
+keep a null identity. Events can retain aligned flight-identity metadata.
+The historical cutover used coordinated writer shutdown, verified v3 backups
+and v4 reinitialization, central receiver first. Keep the matching old image
+and database backup for manual restoration; a backup count is not evidence
+that old records were migrated into the fresh v4 ledger. See the
+[historical cutover checklist](5_V4_CUTOVER_CHECKLIST.md) and
+[current operator safeguards](1_LOCAL_MONITORING.md#reinitialize-test-ledgers-for-v4).
 
 The API commits its local request and prediction transaction before acknowledging a monitored prediction. If that local persistence fails, it returns a structured `503 monitoring_unavailable`; it does not falsely promise a recorded result. A remote monitoring outage has a different outcome: local writes continue while buffer capacity remains, and forwarding retries later.
 
@@ -60,7 +86,13 @@ The transport contract requires:
 
 Delivery is at least once. Exact retries must not increase request/prediction counts; conflicting reuse of an identity rejects the batch instead of rewriting original evidence. Timeouts, receiver errors or a lost response preserve the batch for retry. Retry/backoff and process restart must retain the same identities. An invalid or permanently rejected event needs visible operator attention rather than silent deletion or endless unreported retry.
 
-A persistent checkpoint is separate from the event record. Acknowledgement alone is not a retention policy; keep events long enough for label joining, audit and recovery. Observe queue size/oldest pending age, disk capacity and last successful delivery. Define the disk reserve, backpressure and retention limits before enabling real traffic. Never delete pending events merely to make an unhealthy queue appear empty.
+A persistent checkpoint is separate from the event record. v4 sends requests
+before their label events and maintains independent ACK-gated cursors for
+both streams. Default ledger retention is 30 days for live/manual and 24 hours
+for sandbox; producer cleanup waits for request and label acknowledgements.
+Acknowledgement is not itself a retention policy. Monitor queue size/oldest
+pending age and storage capacity; do not delete pending data to make a queue
+appear healthy. Disk-pressure/load/whole-VM recovery acceptance remains open.
 
 ## Ingestion and endpoint protection
 
@@ -68,17 +100,54 @@ Central writes require a configured ingestion token. Ingestion and read tokens a
 
 `GET /healthz` exposes minimal readiness only. `GET /report` and `/metrics` require the read Bearer token or browser Basic username `monitor` with the read token as password. `POST /ingest` accepts only the ingestion Bearer token. Loopback-only defaults support local inspection. Container listeners may bind internally to all interfaces, while host publication remains loopback/private behind the selected proxy/firewall. Cross-VM deployments must explicitly configure TLS, routable addresses and access rules; Compose service names do not resolve across hosts.
 
-Keep the central ledger and label CLI on the monitoring host. There is no public label-upload endpoint. A released label import references a known prediction ID, a valid severity class and an offset-aware availability timestamp. Repeated imports of the same class, including a later republication, are idempotent and keep the first recorded availability; unknown IDs, a changed class or a backdated availability reject the transaction. If forwarding delay means labels arrive first, retain the source label file and retry after reconciliation; do not silently discard it. The event shipper forwards original requests/predictions, not local truth-table changes; import production labels into the central evaluated ledger.
+**VM2 exposes `/labels` for the leaderboard callback; VM3 does not expose a
+public general-purpose label-import route.** Valid live/sandbox callbacks
+match external request ID and ordered position, store outcomes separately,
+and return HTTP 200 with inserted/duplicate/conflict/unmatched/invalid counts.
+The first receipt sets availability; repeated matching callbacks are idempotent.
+Missing/unusable callback structure returns 400; storage failure returns 503.
+The v4 shipper forwards these label events after their requests.
+
+The protected local CLI remains the separate BTS CSV/JSONL/full-flight-identity
+or internal-prediction-ID import route, preferably against the central
+evaluated ledger. Same-class repeats preserve first availability; conflicting
+imports reject atomically. If labels precede centrally available predictions,
+retain and retry the original release file after reconciliation. See
+[callback versus CLI semantics](1_LOCAL_MONITORING.md#receive-leaderboard-labels);
+their error/count handling is not interchangeable.
 
 The notification receiver is a separate trust boundary. Local tests may use a disposable webhook sink with no external side effect. Configure any real email, chat or external webhook only through the team's explicitly approved notification destination and credentials.
 
 ## Metrics, drift and label availability
 
-Windows use request observation time and `[start, end)` boundaries. An `as_of` cutoff controls what knowledge was available; labels released later are hidden even if physically present in storage. The default model window is the preceding seven days, while service metrics use the most recent five minutes (`--service-window-seconds 300`). Explicit observation boundaries also define the service window for historical replay. Reports expose both model and service boundaries. `--baseline-previous-window` uses the preceding equally sized model window; explicit reference windows must be earlier and disjoint. Match model/configuration identity before attributing a measured change to comparable predictions.
+Windows use request observation time and `[start,end)` boundaries. An
+`as_of` cutoff hides labels released later, even if physically stored.
+Current defaults:
+
+| Mode | Model window | Service window | Retention |
+| --- | --- | --- | --- |
+| live | 3 days | 6 hours | 30 days |
+| manual | 3 days | 6 hours | 30 days |
+| sandbox | 1 hour | 1 hour | 24 hours |
+
+Explicit boundaries also define service boundaries for replay. The deployed
+Compose configuration uses `--baseline-previous-window`: the immediately
+preceding equal-size window **of the same mode**, not training data.
+Explicit references must be earlier/disjoint. Compare matching model/config
+identities and keep sandbox separate from live. Reports expose label-delay
+`p50`/`p95`; default refresh is 60 seconds, distinct from window/retention length.
 
 Service metrics cover request counts, 4xx/5xx error rates and latency. Report p50/p95 with an explicit quantile convention; a precomputed per-window percentile is not an aggregatable histogram across instances. These quantities are Prometheus gauges, not monotonic counters. App latency covers work through prediction and excludes the SQLite commit, proxy/network transmission and response delivery; the independent probe measures HTTP round-trip health. Host CPU, memory and disk use come from the optional Linux node-exporter profiles, not prediction events.
 
-Performance reports cover label coverage/pending counts, accuracy, fixed-three-class macro-F1, confusion matrix and severe-delay recall, separately overall and for airline/origin groups. No labels means `awaiting_labels` and null performance metrics. No true severe cases means undefined severe recall, not zero recall. Small groups remain visible with `insufficient_support`; corresponding alerts are suppressed until the support policy is met. Label-coverage alarms use only mature predictions: the configured example grace period is 48 hours and the mature-label coverage threshold is 0.8. Configure that delay from the agreed label-release schedule rather than treating ordinary pending labels as failures.
+Performance reports cover label coverage/pending counts, accuracy,
+fixed-three-class macro-F1, confusion matrix and severe recall, by mode,
+overall and by airline/origin. No labels means `awaiting_labels`/null metrics;
+no true severe cases means undefined severe recall. `insufficient_support`
+groups remain visible but suppress corresponding alerts. Current illustrative
+thresholds require 30 labelled predictions, 5 severe examples for severe recall,
+and 5 requests for service support. Mature-label coverage uses a **one-day**
+grace (`expected_label_delay_seconds=86400`) and threshold 0.8. Calibrate these
+values against the permitted development data and actual release schedule.
 
 Categorical input differences and prediction-distribution differences use total variation distance; numeric differences use empirical-CDF maximum distance. Reports expose categories new to the selected baseline, which does not prove those categories were absent from the model's training vocabulary. These are descriptive effect scores, not statistical significance tests or proof that model quality deteriorated. Scheduled HHMM is an ordered clock representation with a midnight boundary, so near-midnight changes require domain interpretation. Reference seasonality, sample dependence and label-coverage differences must be reviewed before treating a score as an operational incident.
 
@@ -90,13 +159,31 @@ Avoid prediction IDs, request IDs and timestamps as Prometheus labels. Bound gro
 
 The operational dashboard should expose: service availability and latency/error rates; observed requests/predictions; spool delivery/freshness; current model/configuration identity; label coverage/pending counts; overall/per-class/airline/origin performance; drift scores/reference windows; active alerts and insufficient-support states. Display empty/unknown states explicitly rather than drawing zero-valued performance.
 
+The v4 dashboard has a mode selector. The source defines **13 Prometheus
+rules**, nine non-host and four host rules. With
+[`targets/nodes.json`](../../deploy/monitoring/targets/nodes.json) empty and
+no installed node exporters reported, the four host conditions are not
+operationally covered; this is not evidence of healthy CPU/memory/disk.
+Nine applicable rules do not mean nine currently firing alerts.
+They cover independent endpoint checks, exporter/freshness failures,
+supported live report alerts, fallback above 20% for 15 minutes (live/sandbox),
+backlog and shipping delay. Notification delivery currently ends at the
+private receiver; no email/chat destination is configured.
+
 Grafana is a visualization client; provisioning it does not establish that the metrics, labels or alert routing are correct. Prometheus rules should express the agreed duration/support requirements, and Alertmanager should group/deduplicate before routing to the configured receiver. A successful alert rule evaluation is separate from demonstrated notification delivery.
 
 ## Deployment integration and acceptance checklist
 
 Use named persistent volumes or explicitly provisioned durable directories, distinct from a runner checkout. Configure container users/permissions, restart behavior, resource limits, scrape/report retention and log rotation. Keep databases internal; expose only approved proxy/viewer/ingestion routes. Store deployment addresses and nonsecret policy in configuration, and keep credential values external. Preserve the existing release provenance and exact model/image identities when adding monitoring hooks.
 
-The versioned profiles are [central stack](../../deploy/monitoring/compose.yaml), [complete local integration](../../deploy/monitoring/compose.local.yaml), [independent production shipper](../../deploy/monitoring/compose.shipper.yaml), and optional [central host](../../deploy/monitoring/compose.node.yaml) / [producer host](../../deploy/monitoring/compose.producer-node.yaml) Linux exporters. Production forwarding uses authenticated HTTPS with the provisioned public CA mounted read-only; the local override explicitly enables private HTTP only for its isolated test network. The commissioned VM addresses are in `targets/production-*.json`.
+The versioned profiles are [central stack](../../deploy/monitoring/compose.yaml), [complete local integration](../../deploy/monitoring/compose.local.yaml), [independent production shipper](../../deploy/monitoring/compose.shipper.yaml), and optional [central host](../../deploy/monitoring/compose.node.yaml) / [producer host](../../deploy/monitoring/compose.producer-node.yaml) Linux exporters. Production forwarding uses authenticated HTTPS with the provisioned public CA mounted read-only; the local override explicitly enables private HTTP only for its isolated test network. The initial commissioning addresses remain in `targets/production-*.json`; they are not current discovery evidence.
+
+**Address caveat:** the supplied November 30 record reports production
+`10.17.0.162` and monitoring `10.17.0.152`, but this checkout's discovery,
+Nginx and Grafana overlay still contain historical `.230`/`.166` addresses.
+Host-side recovery does not update repository templates. Read the
+[routing/redeployment warning](3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning)
+before using them. No configuration was changed or deployed by this update.
 
 The [production workflow](../../.github/workflows/4_deployment.yml) is now integrated with [the host runtime helper](../../scripts/deployment/producer_runtime.py) and monitored [rollout](../../scripts/deployment/rollout.py). It first admits the exact staged release/source tree, then prepares the independent shipper using `/etc/laia/config/producer.env`. This regular, non-group/world-writable file contains an installed immutable monitoring image reference, the HTTPS central address and file paths, never credential values. Administrators provision the fixed external volume `laia-production-spool`, distinct credential files `/etc/laia/secrets/ingest_token` and `/etc/laia/secrets/read_token`, and trusted public CA `/etc/laia/tls/monitor-ca.crt` before release. The production runner needs Docker/Compose access plus directory traversal for file-path validation; container UID/GID `10001:10001` must be able to read the credentials and write the spool.
 
@@ -105,6 +192,13 @@ The [production workflow](../../.github/workflows/4_deployment.yml) is now integ
 Rollout receives `--monitor-volume` and `--monitor-read-token-file`; it checks candidate schema compatibility, actual UID access and token readability before changing the existing API. Candidate functional predictions run in a temporary application with monitoring disabled. The actual monitored service is checked through GET readiness and the expected feature-configuration hash, avoiding synthetic observations in the production ledger. Existing monitoring cannot silently be disabled or redirected to another volume. The previous container/configuration remains the rollback target, and the shared external volume survives API replacement. After a successful rollout the workflow checks the local forwarding runtime and adds monitoring preparation/verification outcomes to the deployment record. These versioned steps still require observed deployment evidence; an empty queue or passing local forwarding check alone does not establish cross-host delivery.
 
 The API is owned only by `rollout.py`; the shipper profile references the explicit external spool so Compose teardown does not own the database lifecycle. See [the operator provisioning and release steps](1_LOCAL_MONITORING.md#vm-integration-and-acceptance) for the host bundle, CA, credential permissions and first initialization.
+
+CI checks `promtool` rules/scenarios and runs an isolated full stack.
+The production workflow advances the `production` registry alias only after
+rollout and forwarding verification succeed. Production monitoring images
+are still manually built/loaded and pinned independently; ephemeral CI image
+tests do not automatically update VM3. No monitoring metric triggers automatic
+model retraining/promotion/rollback.
 
 `init --output artifacts/monitoring --with-fixture` creates fresh ignored secrets and a runtime-only synthetic build context without printing credential values. On Linux, bind-mounted secret files retain the operator's host ownership: assign directory/files to group `10001`, directory mode `0750` and file mode `0640`, then verify reads as container UID/GID `10001:10001`. Compose secret ownership declarations and Windows bind-mount success do not establish Linux readability. See the operator guide for exact preparation and preflight commands.
 

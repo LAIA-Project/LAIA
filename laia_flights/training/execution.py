@@ -1,14 +1,19 @@
 """Bounded local execution, private worker caches and optional GPU training."""
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 import json
 import math
+import multiprocessing
 import os
 from pathlib import Path
+import threading
 import warnings
 
 _ACTIVE = ContextVar('laia_execution', default=None)
 _RETRY = ContextVar('laia_fit_retry', default=None)
+GPU_MODELS = frozenset({'xgboost', 'lightgbm', 'catboost'})
 
 
 @contextmanager
@@ -22,7 +27,7 @@ def retry_guard(callback):
 
 def fallback_multiplier(resources, family):
     policy = resources.get('execution', {})
-    return 2 if policy.get('enabled') and policy.get('accelerator') == 'auto' and family in {'xgboost', 'lightgbm'} else 1
+    return 2 if policy.get('enabled') and policy.get('accelerator') == 'auto' and family in GPU_MODELS else 1
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
               'BLIS_NUM_THREADS', 'NUMEXPR_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS')
 
@@ -112,7 +117,33 @@ def execution_context(plan, devices, gpu_lock=None):
 def gpu_parameters(name, device, index):
     if name == 'xgboost':
         return dict(device=f'cuda:{index}', tree_method='hist')
+    if name == 'catboost':
+        return dict(task_type='GPU', devices=str(index))
     return dict(device_type=device, gpu_device_id=index, deterministic=False, force_col_wise=False)
+
+
+def watch_parent():
+    parent = multiprocessing.parent_process()
+    if parent is not None:
+        def parent_exited():
+            from multiprocessing.connection import wait
+            wait([parent.sentinel])
+            os._exit(1)
+        threading.Thread(target=parent_exited, daemon=True).start()
+
+
+def _isolated_gpu_call(operation, *args):
+    # One fresh CUDA context; release it before the caller releases its GPU slot.
+    with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn'),
+                             initializer=watch_parent) as pool:
+        try:
+            return pool.submit(operation, *args).result()
+        except BrokenProcessPool as error:
+            raise RuntimeError('GPU subprocess terminated abruptly; requesting CPU fallback') from error
+
+
+def _fit_estimator(factory, settings, X, y, options):
+    return factory(**settings).fit(X, y, **options)
 
 
 def accelerator_error(error):
@@ -131,6 +162,11 @@ def probe_device(name, backend, index, threads):
         from xgboost import XGBClassifier
         model = XGBClassifier(n_estimators=1, max_depth=1, n_jobs=threads,
                               **gpu_parameters(name, backend, index))
+    elif name == 'catboost':
+        from catboost import CatBoostClassifier
+        model = CatBoostClassifier(iterations=1, depth=1, thread_count=threads,
+            loss_function='MultiClass', allow_writing_files=False, verbose=False,
+            **gpu_parameters(name, backend, index))
     else:
         from lightgbm import LGBMClassifier
         model = LGBMClassifier(n_estimators=1, num_leaves=2, min_child_samples=1,
@@ -151,21 +187,22 @@ def resolve_devices(models, plan):
     for model in models:
         name = model['name']
         result = dict(device='cpu', reason='CPU requested' if plan['accelerator'] == 'cpu' else 'CPU-only model')
-        if name in {'xgboost', 'lightgbm'} and plan['accelerator'] == 'auto':
-            backend = 'cuda' if name == 'xgboost' else plan.get('lightgbm_gpu_backend', 'cuda')
+        if name in GPU_MODELS and plan['accelerator'] == 'auto':
+            backend = plan.get('lightgbm_gpu_backend', 'cuda') if name == 'lightgbm' else 'cuda'
             try:
-                probe_device(name, backend, plan.get('gpu_device', 0), plan['threads_per_worker'])
+                probe = _isolated_gpu_call if plan.get('isolate_gpu_fits') else lambda operation, *args: operation(*args)
+                probe(probe_device, name, backend, plan.get('gpu_device', 0), plan['threads_per_worker'])
             except Exception as error:
                 if not accelerator_error(error):
                     raise
-                result = dict(device='cpu', reason=f'{type(error).__name__}: accelerator unavailable')
+                result = dict(device='cpu', reason=f'{type(error).__name__}: {error}; accelerator unavailable')
             else:
                 result = dict(device=backend, reason='Capability fit succeeded')
         devices[name] = result
     return devices
 
 
-def fit_booster(name, factory, parameters, X, y, *, sample_weight=None):
+def fit_booster(name, factory, parameters, X, y, *, sample_weight=None, fit_options=None):
     """Train optionally on GPU, record actual backend, leave CPU inference settings."""
     context = current_execution()
     parameters = dict(parameters)
@@ -173,17 +210,30 @@ def fit_booster(name, factory, parameters, X, y, *, sample_weight=None):
     index = 0
     lock = None
     if context is not None:
-        parameters['n_jobs'] = context['plan']['threads_per_worker']
+        parameters['thread_count' if name == 'catboost' else 'n_jobs'] = context['plan']['threads_per_worker']
         device = context['devices'][name]['device']
         index = context['plan'].get('gpu_device', 0)
         lock = context['gpu_lock']
     runtime = dict(device=device, fallback=False, fit_attempts=1)
+    if context is not None and name in context['devices']:
+        runtime['reason'] = context['devices'][name].get('reason', 'Execution backend selected')
+    options = dict(fit_options or {})
+    if sample_weight is not None:
+        options['sample_weight'] = sample_weight
     settings = dict(parameters)
     if device != 'cpu':
         settings.update(gpu_parameters(name, device, index))
+        if name == 'catboost' and context is not None:
+            for key in ('gpu_cat_features_storage', 'gpu_ram_part'):
+                value = context['plan'].get(f'catboost_{key}')
+                if value is not None:
+                    settings[key] = value
     with lock if device != 'cpu' and lock is not None else nullcontext():
         try:
-            estimator = factory(**settings).fit(X, y, **({'sample_weight': sample_weight} if sample_weight is not None else {}))
+            if device != 'cpu' and context is not None and context['plan'].get('isolate_gpu_fits'):
+                estimator = _isolated_gpu_call(_fit_estimator, factory, settings, X, y, options)
+            else:
+                estimator = factory(**settings).fit(X, y, **options)
             if device != 'cpu' and name == 'xgboost':
                 actual = json.loads(estimator.get_booster().save_config())['learner']['generic_param']['device']
                 if not actual.startswith('cuda'):
@@ -195,12 +245,12 @@ def fit_booster(name, factory, parameters, X, y, *, sample_weight=None):
             if callback is not None:
                 callback()
             runtime.update(device='cpu', fallback=True, fit_attempts=2,
-                           reason=f'{type(error).__name__}: accelerator fit unavailable')
+                           reason=f'{type(error).__name__}: {error}')
             # Discard partial estimator before starting the CPU attempt.
-            estimator = factory(**parameters).fit(X, y, **({'sample_weight': sample_weight} if sample_weight is not None else {}))
+            estimator = factory(**parameters).fit(X, y, **options)
     if name == 'xgboost':
         estimator.set_params(device='cpu', n_jobs=1)
-    elif context is not None:
+    elif name == 'lightgbm' and context is not None:
         estimator.set_params(device_type='cpu', n_jobs=1)
         # Prediction passes num_threads explicitly; avoid native reset_parameter
         # after tiny fits (LightGBM can free the training dataset internally).

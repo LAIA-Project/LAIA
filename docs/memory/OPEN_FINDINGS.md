@@ -1,5 +1,169 @@
 # Open findings and follow-up register
 
+## Categorical completion and artifact publication decision - 8 December 2026 - @jnmonsanto
+
+Supersedes earlierin-progressentry:fullstudycompleted2112fits/60validations.
+OnlyBalancedRFimproved200kmacroF1overmixedsearch;severeprecisionstillweak.
+Do notattributechanges solelytoencoding orclaimsignificance fromseedSD.
+Oldfrozenmodelsverifiedandpreservedlocally,notpublished. Decide reviewedrelease
+scope/storagebeforecommit/push:oldselectedlargest73.69MiB,new260.70MiBexceeds
+ordinaryGitHub100MiBlimit;Deliverycheckoutlfs:false. Noautomaticmodelreplacement.
+[Evidence/report](../model-development/experiments/2026-12-08-categorical/REPORT.md).
+
+## GPU-memory recovery under real-study evaluation - 8 December 2026 - @jnmonsanto
+
+Originalcategoricalruninterrupted after1546completedfolds(nativeCatBoostCUDAOOM).
+Freshisolatedrun authorized andlaunched02:22UTC aftersyntheticspawn/nativeabort
+regressions andrealGPU CatBoost/LightGBM smoke passed. Peakfull-flight fit memory
+andwalltime areunproven. CPUretryafter nativeGPUchilddeath nowaudited; pinnedhost
+categoricalvalues andfraction0.4 reducepressure, notautomaticunlimitedoffload.
+Oldrunpreserved, no identitymigration; newrun startssearchfromscratch. Monitor
+liveSQLite,notstalerun_state snapshot. No completednewvalidationresults.
+KnownDVC/local archivecomparability remainsseparate; explicitoriginalinputsused.
+
+## Fixed categorical follow-up ready for separate launch - 8 December 2026 - @jnmonsanto
+
+The [new preset](../../configs/training/temporal-categorical.json) is implemented
+and tested, not a completed real-data study. User selected128settings/model.
+No feature search or policy comparison there; existing feature-search presets
+remain intact. Larger grid/tree counts are not a runtime guarantee.
+
+Before any authorized real run, resolve input selection deliberately: the
+previous four-model study used original ZIPs, not DVC lineage. Default DVC
+verification must not silently restore/replace those inputs or establish
+unproven byte equivalence. Use a new output; source/config changes correctly
+invalidate old resume identity. Future2023comparison remains model-selection
+evidence; changed grid breadth prevents a pure encoding-only causal claim.
+No run, fetch, release, transfer, commit or push was authorized/performed.
+
+## CI/release operational boundaries - 8 December 2026 - @jnmonsanto
+
+The [source-grounded architecture](../cicd/2_CICD_SUMMARY.md) identifies current
+behavior, not newly discovered remote incidents:
+
+- Regression comparison is warning-only; frozen Delivery enforces no minimum
+  model score. A passing release is not proof of acceptable severe precision.
+- Production alias update is best-effort; registry and deployed bytes can differ.
+- Forwarding verification checks installed local configuration/cursors, not
+  VM3 receipt, zero backlog or delayed-label delivery. Failure after healthy
+  rollout fails the job without automatically reverting the API.
+- Production rollout currently defaults to0.0.0.0:8000 without explicit API
+  CPU/RAM/PID limits. Proxy/firewall/resource enforcement needs separate evidence.
+- Matching-tree acceptance includes docs/memory; a new tree requires matching
+  staged evidence. No manual Deployment dispatch/recovery input exists in YAML.
+- Published default-branch definitions/settings were not freshly inspected.
+  Existing local Delivery baseline-catalog-copy change is not proof of adoption.
+
+Any implementation, host/network, release-policy or remote-settings change needs
+separate express authorization. Current request changed documentation only.
+
+## Monitoring source/runtime IP discrepancy - 8 December 2026 - @jnmonsanto
+
+The [supplied BrunoSuDu record](../monitoring/6_MONITORING_WORK_SUMMARY_PT.md)
+reports November30manualrecovery toVM1.155/VM2.162/VM3.152.
+Local source inspection foundoriginaladdresses in monitoringNginxtemplates,
+productionprobe/producertargets andcompose.vm.yamlGrafanaroot.
+Reusing these files unchanged could reintroduce failedbinds/TLS/route errors.
+README/operator/VMdocs now [warn explicitly](../monitoring/3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning).
+Configuration reconciliation requires separate implementation/review/
+deployment authorization; no source/VM change or newavailabilitycheck.
+
+Monitoringlimits remain:uncalibratedthresholds,class-only(noROC/PRprobability)
+ledger,adjacent-window(nottraining-reference)drift,no installednodeexporters/
+hostmetrics,private-receiver-only notifications,manualproductionmonitorimage,
+no plannedwholeVMreboot/representativeload/offhostrestore evidence.
+Current13ruledefinition has9nonhost+4hostconditions;not13activecoverage or
+ninecurrentlyfiringalerts. Historicaltest/panel/rulecounts retain datedscope.
+
+## Report-ready evidence; decisions remain open - 8 December 2026 - @jnmonsanto
+
+The [four-model report and datasets](../model-development/experiments/2026-12-07-four-models/REPORT.md)
+now make completed results durable outside ignored local artifacts.
+No evidence that expanding these models resolves severe false alerts:
+precision12.22-12.67%,meanmacroF1winnerLGB.386315 essentially matches incumbent.
+ExtraTrees45 has best selectedseed .386895; do not confuse this with its mean.
+Operating costs/thresholds/calibration, further temporal/feature work and release
+adoption remain unauthorised future decisions, not automatically scheduled work.
+200k remains predesignated export despite ExtraTrees100k's higher mean.
+
+DVC default remains optional via explicit local overrides; original-data study
+has no DVC lineage.2612byte directory mismatch/restore decision stays pending.
+Selected-only bundle is120217425bytes; review storage/per-filehosting and
+ordinaryGit constraints before separate reviewed adoption.
+No new training, restoration, VM/MLflow activity or remote Git action.
+
+## Four-family study complete; quality trade-off persists - 7 December 2026 - @jnmonsanto
+
+Original-data study completed2352fits/60validationevaluations/82m20.68s;
+20memberfull/fourcandidateselectedcontractsverified. LightGBMmeanmacroF1.386315
+slightlyaboveExtraTrees.384796,CatBoost.379646,BalancedRF.377258.
+Allfourmeansevereprecisions remain12.22-12.67%;no falsealertsolution or
+independentfinaltestclaim. Need further scientific comparison/quality-gate
+review before any separately authorized release adoption; no automatic VM/
+MLflow promotion. DVCrestore remains deferred; original data used explicitly.
+See [completed local evidence](../../artifacts/temporal-four-models-2026-12-07).
+
+## Deferred DVC adoption for next study - 7 December 2026 - @jnmonsanto
+
+Requester chose original-data explicit override for the upcoming four-model
+run; do not restore or bypass reviewed DVC mismatch silently. Original21ZIP
+checksums match local manifest and are the comparison inputs. Actual tiny
+CatBoostCUDA/LightGBMOpenCL fits succeeded; temporal preset selects OpenCL
+because installed LightGBM lacks CUDA. Full-study GPU memory/runtime remains
+unmeasured. No real study started; user receives command to launch themselves.
+Original DVC mismatch below is unresolved but does not block explicit mode.
+
+## DVC download access verified; local restore pending - 7 December 2026 - @jnmonsanto
+
+Requester verified/accepted VM1 host trust; subsequent isolated empty-cache
+development pull succeeded and strict directory/archive validation passed:
+21ZIPs plus manifest,587765209bytes,146.70seconds. Temporary download removed;
+original working-data mismatch below remains. Normal CLI use still requires
+appropriate local account/authentication configuration: no permanent DVC/SSH
+configuration was installed by the assistant. Existing agent and temporary
+agent-only settings avoided encrypted-key import; host verification retained.
+An original-data restore is a separate action requiring express authorization.
+See [verified result](interactions/2026-12-07.md#dvc-development-download-verified---jnmonsanto).
+
+## Local development DVC pointer mismatch — 7 December 2026 — @jnmonsanto
+
+New read-only input verification found22local files totaling587762597bytes;
+the tracked development pointer declares22files/587765209bytes. All21ZIP
+SHA256s/sizes match the local manifest, but complete directory MD5/size do not
+match the reviewed pointer. This is not proof every ZIP is the reviewed
+version or that only the manifest changed. No original cached directory object
+was available at the inspected path to establish that distinction.
+Input mode correctly fails closed. Review/preserve intentional local data
+changes and obtain authorization/access for an explicit development-only
+restore before running the new study. Do not dvc add the mismatch merely to
+make it pass. No local dataset/pointer or remote changed in this task.
+Pure planning/software tests remain available without restoring real data.
+
+## Generic protocol adoption boundary — 7 December 2026 — @jnmonsanto
+
+Local adapter/protocol/frozen-contract implementation verified with546tests;
+23 opt-in tests skipped. New CatBoost/ExtraTrees/BalancedRF are hypotheses,
+not observed improvements. No new study was authorized or run.
+Choose/review the next experiment before fitting; six-model example is opt-in,
+not a changed notebook model-family default. CatBoost GPU-first routing is now
+implemented and synthetically verified; actual GPU availability/performance
+remains unverified. Unregistered arbitrary estimators,
+all-feature native-category projections and silent policy omission are not
+supported. Native admission is an estimated allocation check, not hard RSS.
+Shared-model runtime container tests and live VM/MLflow commissioning remain
+separate evidence. New source/dependencies/docs are uncommitted and absent from
+the current pushed PR until separately authorized.
+
+## Model-study PR43 review/rollout — 7 December 2026 — @jnmonsanto
+
+[PR43](https://github.com/LAIA-Project/LAIA/pull/43) created for featurebranch
+to develop. Required checks are in progress; another member's approving
+review and passing required checks remain necessary before merging.
+Currentsource8458031; no new frozen result adopted into the release.
+Scientific severe-precision/calibration/independent-test limitations remain.
+Local software checks passed; no hosted-success, VM commission or deploy
+claim follows from PR creation. No actual merge performed.
+
 ## Generic Delivery adoption/commissioning — 7 December 2026 — José Nuno Monsanto
 
 Local Delivery now accepts the supported reviewed frozen-export protocols

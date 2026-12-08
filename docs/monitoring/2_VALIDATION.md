@@ -1,5 +1,29 @@
 # Local monitoring validation — 6 November 2026
 
+## Reading the evidence chronologically
+
+The results below remain the original 6 November local evidence, not current
+v4 counts. The [server commissioning](4_VM_VALIDATION_2026-11-06.md) records
+the separate 492-test/cross-VM exercise. Bruno Su Du's
+[7 December work summary](6_MONITORING_WORK_SUMMARY_PT.md) subsequently records:
+
+| Date | Later recorded evidence |
+| --- | --- |
+| 8 Nov | Package-layout monitoring image replaced on VM2; Deployment succeeded. |
+| 24 Nov | Leaderboard/v4 review follow-ups: 771 passed/24 skipped; Ruff, Mypy, promtool passed. |
+| 25 Nov | Image from `ccb85f0` loaded on VM2/VM3; 74 requests/10,050 predictions verified in the v3 backup; coordinated v4 cutover and production Deployment succeeded. |
+| 30 Nov | Manual old-IP/Nginx/certificate/target repair; new VM2 sandbox classification and label delivery passed, readiness healthy and no shipper backlog reported. |
+
+These are attributed historical records, not tests rerun on 8 December.
+The current source has 13 rules (nine non-host/four host), whereas the 11 rules
+and 17 panels below are historical measurements. No installed node exporters,
+representative load test, planned whole-VM reboot or off-host restore is
+established. Thresholds remain uncalibrated; class-only ledgers do not provide
+probability ROC/PR. The source/host IP mismatch is documented in the
+[deployment warning](3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning).
+
+## Original local validation scope
+
 These checks ran against the uncommitted working tree on
 `codex/monitoring-local-loop`, based on `6d67a061cac2c11e43451d551ec9fef4cebe13f4`.
 They are local implementation evidence, not a hosted GitHub Actions run,

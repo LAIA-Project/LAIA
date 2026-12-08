@@ -2,6 +2,12 @@
 
 The monitoring system records predictions durably, forwards them to authenticated central ingestion, joins delayed labels and exposes service/model/drift reports to dashboards and alerts. The [architecture and acceptance checklist](0_ARCHITECTURE.md) explains the deployment boundaries; [deployment configuration](../../deploy/monitoring/) contains the Compose, Prometheus, Grafana and Alertmanager files. Configuration and local tests do not establish that any VM is deployed.
 
+Updated 8 December 2026 for schema v4 and the
+[supplied work summary](6_MONITORING_WORK_SUMMARY_PT.md). Historical
+commissioning/cutover/November 30 recovery are recorded there, not repeated live
+here. Before VM commands, resolve the [old-IP template mismatch](3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning).
+Do not run local fixture/demo initialization against a production ledger.
+
 ## Environment and runtime initialization
 
 Use the project Python 3.10 environment. From the repository root, replace `python` with `.\.laia-venv\Scripts\python.exe` in PowerShell when the environment is not activated.
@@ -24,7 +30,7 @@ sudo chmod 0640 artifacts/monitoring/secrets/{ingest_token,read_token,grafana_pa
 After building the monitoring image, verify reads as the actual container identity without displaying credential values:
 
 ```bash
-docker run --rm --user 10001:10001 --network none --read-only --entrypoint python --mount "type=bind,source=$(pwd)/artifacts/monitoring/secrets,target=/run/secrets,readonly" laia-monitoring:local -c "from pathlib import Path; from laia_flights.monitoring_transport import read_secret; [read_secret(Path('/run/secrets') / name) for name in ('ingest_token','read_token','grafana_password')]; print('Secret files readable and valid')"
+docker run --rm --user 10001:10001 --network none --read-only --entrypoint python --mount "type=bind,source=$(pwd)/artifacts/monitoring/secrets,target=/run/secrets,readonly" laia-monitoring:local -c "from pathlib import Path; from laia_flights.monitoring.transport import read_secret; [read_secret(Path('/run/secrets') / name) for name in ('ingest_token','read_token','grafana_password')]; print('Secret files readable and valid')"
 ```
 
 The helper creates the files with mode `0640` under the operator's group. A successful Windows Docker bind-mount check does not prove these Linux permissions are correct.
@@ -49,7 +55,8 @@ The monitoring browser login also uses username `monitor`, but its password is `
 | `GET /healthz` | Minimal public readiness only |
 | `GET /report`, `/metrics` | Read Bearer token, or browser Basic login |
 | `POST /ingest` | Ingestion Bearer token only |
-| Ground-truth labels | Local operator CLI only |
+| BTS/internal-ID label import | Protected local operator CLI |
+| Leaderboard callback | VM2 `POST /labels`, then v4 label-event forwarding to VM3 |
 
 Read and ingestion tokens must differ and contain at least 24 visible ASCII characters. `serve` accepts `--ingest-token-file` / `--read-token-file`, or `MONITORING_INGEST_TOKEN` / `MONITORING_READ_TOKEN`. It defaults to `127.0.0.1`; explicit `--host 0.0.0.0` is for an isolated container/private listener behind the selected access controls. The central service and notification receiver use Waitress from `requirements-monitoring.txt`. The existing inference entry point still uses the project's Flask server; this change does not establish its final production serving configuration.
 
@@ -134,7 +141,13 @@ The existing internal-ID mode remains available. Supply UTF-8 JSON Lines, one kn
 {"prediction_id":"<request-id>:0","classification":"severe_delay","available_at":"2026-11-06T15:00:00Z"}
 ```
 
-Replace the placeholder and use the true label-availability timestamp. Valid classes are `on_time`, `moderate_delay` and `severe_delay`. Both import modes write to the central ledger after forwarding; importing only into the producer does not transfer ground truth through the event shipper. Do not mix `prediction_id` and flight identity matching in one input row.
+Replace the placeholder and use the true label-availability timestamp. Valid
+classes are `on_time`, `moderate_delay` and `severe_delay`. Both CLI import
+modes target the selected database; prefer the central evaluated ledger after
+prediction forwarding. Unlike the pre-v4 transport, the current shipper also
+forwards durable producer label events through an independent ACK-gated
+cursor, including `/labels` callbacks. Do not mix `prediction_id` and flight
+identity matching in one input row.
 
 ```console
 python -m scripts.monitoring.monitoring labels --db artifacts/monitoring-demo/events.sqlite3 --input labels.jsonl
@@ -153,6 +166,42 @@ instead of using `Get-Content`. `--input-format jsonl` supports piped JSON Lines
 
 Both modes validate atomically. Retries of the same class do not double-count, including a later republication; the first recorded availability is kept. A changed class or an availability earlier than the recorded one is a conflicting correction and rejects the batch. Internal-ID mode rejects unknown prediction IDs; flight mode reports unmatched flights. Internal-ID mode also rejects a label available before its identified prediction. Flight matching selects only predictions made before or at outcome availability, so later predictions of the same flight remain unlabeled. Preserve files for retry when labels arrive centrally before their predictions: those flights are reported as unmatched, and re-importing the same file with the same `--available-at` after forwarding catches up labels them without duplicating existing labels. Corrections require an explicit future correction protocol.
 
+## Preserve labelled rounds for DVC
+
+The merged `export-labelled` operator command preserves non-fallback,
+labelled predictions from a **backup copy**, before normal ledger retention
+removes the source rows. It defaults to live/manual modes, excludes sandbox
+unless explicitly requested, and includes only labels available at `--as-of`.
+For example, against an existing approved backup and a fresh output path:
+
+```bash
+python -m scripts.monitoring.monitoring export-labelled \
+  --db <ledger-backup>.sqlite3 --day 2026-12-05 \
+  --as-of 2026-12-06T13:15:00Z \
+  --output data/rounds/rounds-2026-12-05.csv.gz
+```
+
+`--day` selects one nonoverlapping UTC day and requires a cutoff at least 12 hours
+after it ends; it does not prove that no later labels can arrive. The command
+refuses existing output/data-sidecar paths. Fixed snapshot/cutoff exports have
+deterministic CSV/gzip bytes; `.meta.json` retains mode/window/cutoff, counts,
+columns and SHA-256. Outcome fields remain supervision/evaluation evidence,
+not legal pre-departure features.
+
+The [VM3 script and cron](../../deploy/monitoring/export-rounds.sh) make one
+consistent ledger backup, retry unexported days among the previous three days,
+and place files under `/srv/laia/rounds-exports/`. The 13:15 cron schedule assumes
+UTC host scheduling. Neither script nor cron registers a DVC version, pushes
+files, retrains or deploys models. Installation needs an approved monitoring
+image/configuration, storage permissions and a verified dry run; existing
+files are not refreshed for newly arriving labels.
+
+Use the [DVC setup/commissioning guide](../dvc/0_SETUP_AND_USAGE.md#daily-export-on-vm3-cron)
+and [manual reviewed versioning procedure](../dvc/1_ROUNDS_VERSIONING_GUIDE.md).
+The feature handoff records no real export or installed/verified cron; source
+and synthetic validation do not establish current VM operation. These
+labelled exports also do not replace full-ledger backups and restore testing.
+
 ## Reports, thresholds and alert meaning
 
 - Windows are `[start, end)` by request observation time, with offset-aware timestamps and `start < end <= as_of`. Labels/predictions after `as_of` are hidden. Explicit reference windows must be earlier/disjoint; omit the reference when a comparison is not justified. `--model-version` filters an artifact.
@@ -168,7 +217,13 @@ Missing/low-support data and a quiet alert stream do not establish good performa
 
 ## VM integration and acceptance
 
-For VM3, use `compose.yaml` behind the configured HTTPS ingress. The production workflow now prepares VM2's independent forwarding runtime through `scripts.deployment.producer_runtime`, then passes its persistent volume and read-token file to `scripts/deployment/rollout.py`. This is the versioned source integration; it does not by itself prove that the corresponding GitHub workflow has run or that a server release succeeded. Configure actual TLS routes and scrape/probe target files; the commissioned VM addresses are in `targets/production-*.json`.
+For VM3, use `compose.yaml` behind the configured HTTPS ingress. The production workflow prepares VM2's independent forwarding runtime through `scripts.deployment.producer_runtime`, then passes its persistent volume and read-token file to `scripts/deployment/rollout.py`. This is versioned source integration; it does not itself prove a workflow or server release succeeded. Configure actual TLS routes and scrape/probe targets: `targets/production-*.json` still contains initial commissioning addresses, not current discovery evidence.
+
+The checked-in target/overlay addresses are historical and differ from the
+reported November 30 repaired hosts; they are not current host-discovery proof.
+Production monitoring images/VM3 configuration still require manual reviewed
+updates. CI validates isolated stacks; it does not automatically publish or
+roll out the production monitoring image.
 
 ### Provision the production runtime before a release
 
@@ -217,6 +272,11 @@ The workflow verifies the forwarding runtime after a successful rollout and reco
 ### Optional Linux host metrics
 
 Linux host metrics are optional deployment profiles. Configure permitted private scrape addresses explicitly; defaults publish node metrics on loopback, so cross-host scraping needs a deliberate firewall/proxy route. The VM2 command below adds only the exporter alongside the independent shipper; it does not start another API.
+
+**Not commissioned in the supplied operational record:** `targets/nodes.json`
+is empty. Four host rules exist but provide no current CPU/memory/disk
+coverage. The commands below are optional provisioning instructions, not
+evidence of installed exporters or authorization to install them.
 
 ```console
 docker compose --env-file artifacts/monitoring/.env -f deploy/monitoring/compose.yaml -f deploy/monitoring/compose.node.yaml --profile linux-host up -d --wait

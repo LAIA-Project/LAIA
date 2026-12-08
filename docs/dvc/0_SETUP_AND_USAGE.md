@@ -4,6 +4,42 @@ Raw BTS archives are versioned with DVC. Git stores only small `.dvc` pointer fi
 the archives themselves live in a shared remote on VM1 (`laia-dev`). This is the
 optional data-versioning bonus of the assignment.
 
+## Integration and evidence boundary — 7 December 2026
+
+PR #42 added the pointers, pinned DVC client, Delivery Q4 fetch/data-version
+tags and monitoring export tooling; merge `c31cce1` incorporated them into the
+model-training branch. The current [README overview](../../README.md#dvc-data-versioning-and-pipeline-lineage)
+and [Delivery guide](../cicd/7_CONFIGURABLE_DELIVERY.md#dvc-backed-q4-admission-and-lineage)
+describe how this combines with reviewed generic frozen-model bundles.
+
+CI checks contracts/software without pulling real BTS archives. Delivery
+restores Q4 only after validating the frozen bundle. DVC versions input data;
+MLflow remains the experiment/model registry. There is no `dvc.yaml` training
+DAG, `dvc repro` step, automatic data push, automatic retraining or automatic
+versioning of monitoring exports. The subsequent
+[local CLI input integration](#local-searchtrainingvalidation-input-mode)
+explicitly verifies development inputs and records lineage without changing
+that boundary.
+
+The VM setup/restore/export statements below are the DVC change's recorded
+December 6 handoff, not a fresh audit of host connectivity, installed clients or
+cron. The December 7 documentation update has not contacted any VM, transferred
+data, installed cron, run Delivery or published to MLflow. The
+[outstanding checks](#not-done-yet) remain unverified here.
+
+**Subsequent live download test, December 7:** after the requester verified
+VM1's SSH host trust, DVC3.67.1 successfully pulled the development pointer
+into an isolated repository with an empty cache. Strict local-input checks
+verified all21monthly ZIPs and the manifest,587765209bytes total and directory
+MD5 `9e4ee93b31efb25dd0b67396f5d10f94.dir`. Total test time was146.70seconds.
+The test used the existing SSH agent and temporary account/agent-only settings,
+retained host-key verification, then removed the temporary download/cache.
+The working dataset and pointer were unchanged; their previously identified
+mismatch still needs a separately authorized restore. This establishes
+development download access, not Q4 access, Delivery execution, cron, training
+or permanent workstation configuration. See the
+[attributed test record](../memory/interactions/2026-12-07.md#dvc-development-download-verified---jnmonsanto).
+
 ## What is tracked
 
 **Version 1 is the initial dataset: the BTS 2022-2023 data the assignment tells us to
@@ -14,10 +50,12 @@ tagged `data-v1`. Everything that arrives later from the teacher is a following 
 | --- | --- | --- | --- |
 | `data/raw/bts.dvc` | `data/raw/bts/` | Development archives 2022-01 to 2023-09 and their `manifest.json` | Laptop training and notebook |
 | `data/raw/bts_q4.dvc` | `data/raw/bts_q4/` | Q4 2023 archives (2023-10 to 2023-12) and their `manifest.json` | Delivery on VM1 (inference only, never training) |
-| `data/rounds.dvc` (created by the first export) | `data/rounds/` | Labelled live predictions exported from the evaluator rounds | Monitoring evidence, retraining reference |
+| `data/rounds.dvc` (not yet checked in; created by the first reviewed `dvc add`) | `data/rounds/` | Labelled live predictions exported from the evaluator rounds | Monitoring evidence, retraining reference |
 
 Dev data and Q4 are separate outputs so a job that needs Q4 does not pull the
-development data, and Q4 cannot reach training by accident. Later versions are new commits
+development data. Explicit development-only inputs and the training loader's
+date checks must still exclude Q4; plain `dvc pull` restores both outputs.
+Later versions are new commits
 of these pointers: new BTS files the teacher releases go into `data/raw/bts` or
 `data/raw/bts_q4`, and each evaluator export goes into `data/rounds`.
 
@@ -48,6 +86,132 @@ dvc status -c                        # and VM1 has everything the pointers need?
 Pull only what you need: the whole set is about 700 MB. `.gitignore` lists each data folder
 by name and has no negated rules; with negated (`!`) patterns DVC 3.67.1 did not find the
 pointers, so plain `dvc status` and `dvc pull` reported nothing.
+
+## Local search/training/validation input mode
+
+**DVC is supported but optional for local search + training + validation.**
+The CLI defaults to verified DVC inputs when `--data` is omitted; explicit
+local files opt out. This applies to checkpointed joint, staged and compact
+finalist exports, including temporal learning curves. Install both the
+experiment environment and [optional DVC requirements](../../requirements-dvc.txt);
+the client must be exactly **3.67.1**. This mode requires checkpointing.
+
+```bash
+# Data-free plan: no DVC commands or archive reads, even with --dvc-pull.
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json --dry-run
+
+# Use an already restored, unchanged development snapshot.
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json \
+  --output artifacts/my-temporal-dvc-study
+```
+
+Verified DVC is the CLI default unless `--data` explicitly overrides it;
+`--dvc-data` remains a mutually exclusive compatibility flag. It uses this checkout's fixed
+`data/raw/bts.dvc` pointer, not a configurable pointer or Q4 directory. It:
+
+1. Checks the pinned client and `dvc status --json data/raw/bts.dvc`.
+2. Requires exactly the 21 January 2022–September 2023 manifest partitions,
+   unique safe ZIP filenames and no symlinks or extra directory entries.
+3. Verifies each file's size/SHA-256 and the complete directory MD5/size against
+   the pointer, including the manifest. A locally edited manifest is not a
+   replacement for the reviewed DVC version.
+4. Binds portable `data_provenance` into checkpoint identity and the final
+   manifest: pointer path/SHA-256, DVC directory MD5, manifest SHA-256, client
+   version and all 21 archive identities. Inputs are rechecked at run completion.
+5. Preserves that metadata through selected-only bundles and reviewed Delivery
+   preparation. CI/VM validate its shape/archive consistency without DVC,
+   development-data access or a new serving dependency.
+
+Missing/modified data or client errors stop the run; there is no download
+fallback. To explicitly restore **only** the development output before
+verification, add `--dvc-pull` to the real-run command, with authorized remote
+read access. That flag conflicts with `--data` and is never executed by dry-run.
+It can change local dataset/cache bytes: inspect/preserve intentional data
+edits first. Neither flag uploads data, changes Git pointers, starts Q4
+selection, registers models or creates a `dvc.yaml` pipeline.
+
+Resume uses the same arguments/output plus `--resume`. Changing even the
+pointer's bytes with identical ZIPs changes run identity and rejects reuse;
+switching between `--data` and DVC mode also requires a fresh run directory.
+The existing archive/code/runtime/population guards remain active.
+Old explicit `--data` runs remain supported and do not claim DVC lineage.
+
+### Choosing local files instead
+
+This mode needs the normal experiment environment but not the DVC client,
+remote credentials or network. For the existing original archive names:
+
+```bash
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json \
+  --data data/raw/bts/*_2022_*.zip data/raw/bts/*_2023_[1-9].zip \
+  --output artifacts/my-temporal-local-study
+```
+
+Verify the twelve 2022 and nine January–September 2023 files first; filename
+matching alone is not data validation. The loader still enforces the local
+no-Q4 boundary. This command runs the **same search/training/validation
+protocol**, records exact archive identities and preserves resumability,
+but does not claim that those bytes belong to the reviewed DVC snapshot.
+Do not add `--dvc-data` or `--dvc-pull` to this override.
+
+| Choice | DVC checks | Implicit pull | Portable DVC provenance |
+| --- | --- | --- | --- |
+| No `--data` / optional `--dvc-data` | Required | Never | Yes |
+| `--dvc-pull` | Required after explicit restore | Never: flag is express restore | Yes |
+| Explicit `--data` | Not invoked | Never | No; archive identities remain |
+| `--dry-run` | Not invoked | Never, even with pull flag | No new dataset validation |
+
+### What the completed four-model study actually used
+
+The requester deferred DVC restoration for comparability with earlier tests.
+The [completed December 7 study](../model-development/experiments/2026-12-07-four-models/REPORT.md)
+therefore used original local ZIPs explicitly: **2,352 classifier fits,
+60 validation evaluations, 1h22m20.68s**, with no DVC lineage in its manifest.
+Local DVC support and a successful download test are not evidence that this
+training run used DVC.
+
+The isolated reviewed DVC download totaled **587,765,209 bytes**, versus
+**587,762,597 bytes** for the original working directory, a difference of
+2,612 bytes. Original ZIPs match their own manifest; exact remote/original
+per-archive equivalence was not established. Do not silently restore, relabel
+the old run, or resume it in DVC mode. A later DVC-backed experiment needs
+an accepted version and a new output directory. Original data was not replaced.
+
+### Notebook and custom callers
+
+The notebook now uses `laia_flights.data.dvc_inputs.development_inputs()` by
+default and passes `data_provenance` to `export_finalists`. Its descriptive
+analysis still reads only 2022 training archives; frozen validation uses the
+complete reviewed development snapshot. `LAIA_NOTEBOOK_INPUTS` is the explicit
+non-DVC override. Custom callers should pass the helper's `(paths, provenance)`
+similarly. Legacy noncheckpointed CLI protocols require explicit `--data`.
+No automatic notebook pull is introduced. Data versioning
+does not validate every row's semantics: the existing loaders still enforce
+chronological splits and reject local Q4 rows.
+
+For an explicit notebook override, set a JSON array containing all 21 verified
+development paths, not a glob string:
+
+```text
+LAIA_NOTEBOOK_INPUTS=["data/raw/bts/<first-development-archive>.zip", "..."]
+```
+
+The abbreviated value above is an input-shape illustration, not an executable
+complete dataset list. Its presence selects non-DVC mode. The experiment
+configuration still controls 2022 training and natural pre-Q4 validation;
+DVC chooses/verifies bytes, not the statistical protocol.
+
+### Scope: input lineage, not a DVC training DAG
+
+There is no `dvc.yaml` or `dvc repro` search/train/validate stage graph.
+The existing notebook/CLI orchestrates fitting; DVC verifies and optionally
+restores inputs. Checkpoint SQLite resumes work; JSON manifests and frozen
+bundles carry model provenance. Model-output upload/versioning, monitoring
+round publication, MLflow registration and release adoption remain separate
+reviewed operations. Choosing DVC inputs authorizes none of those writes.
 
 ## Adding or changing data (a new version)
 
@@ -94,17 +258,24 @@ old download from the BTS website:
 3. Runs `dvc pull data/raw/bts_q4.dvc`. DVC checks every file hash, so a damaged or missing
    store stops the release. There is deliberately **no fallback** to the BTS website: a
    release must use exactly the versioned data.
-4. Reads the pointer hash and passes it to training as `LAIA_DATA_VERSION`.
+4. Reads the pointer hash and passes it to frozen inference as `LAIA_DATA_VERSION`.
    `scripts/training/frozen_delivery.py` stores it as the tag `laia.q4_dvc_md5` on every
    MLflow run and on the registered model version, which links data, code and model.
 
 The release manifest schema is unchanged, so a release is tied to its data through MLflow
 and through the pointer file in the tested commit.
+The tag is the DVC directory MD5 (including its `.dir` suffix), not the SHA-256
+of individual ZIPs or the filtered evaluation population. The registered
+winner separately carries `laia.q4_population_sha256`. DVC does not distribute
+model weights in this workflow: those remain reviewed Git-checkout artifacts
+admitted by `LAIA_FINALIST_MANIFEST`.
 
 ### One-time runner setup on VM1 (needs sudo)
 
 `pipx`, `python3-pip` and `python3-venv` are already installed on VM1, and `runner-training`
-is already in the `laia-data` group. What remains:
+is already in the `laia-data` group **according to the December 6 handoff**.
+Recheck those prerequisites under an approved VM inspection. Its recorded
+remaining procedure is:
 
 ```bash
 sudo -u runner-training -H pipx install "dvc[ssh]==3.67.1"
@@ -133,8 +304,13 @@ never as features. Sandbox rows are excluded unless `--mode sandbox` is given.
 
 **One complete day per file.** `--day YYYY-MM-DD` selects a UTC day and refuses to run until
 `--as-of` is 12 hours after the day ends (the slowest live label seen took about 10.5 h).
-After that the day's file never changes and consecutive days never overlap, so DVC stores each
-row once. An output name ending in `.csv.gz` is written as deterministic gzip.
+Consecutive UTC-day windows do not overlap. For fixed source data, modes and
+cutoff, the output bytes are deterministic; existing output paths are refused.
+The 12-hour wait is based on observed delays, **not a guarantee that every
+future label has arrived**. Only labels known by `as_of` enter the export.
+If later labels appear, preserve the original evidence and review a corrected
+snapshot explicitly rather than assuming a once-exported file is complete.
+An output name ending in `.csv.gz` is written as deterministic gzip.
 
 ```bash
 python -m scripts.monitoring.monitoring export-labelled --db <ledger-copy>.sqlite3 \
@@ -152,6 +328,10 @@ flight rows: they go to the DVC store on VM1, not to Git.
 heals itself). It never touches Git or DVC: registering files as a data version stays manual
 ([guide](1_ROUNDS_VERSIONING_GUIDE.md)). The copy of the ledger is removed on exit, and the run
 stops if less than 2 GiB is free.
+The cron expression relies on the host's scheduling timezone; confirm UTC
+before installation because the cron file does not set `CRON_TZ`. Existing
+CSV exports are skipped, not refreshed when new labels arrive. Backfill gaps
+older than the three-day retry range explicitly while ledger rows still exist.
 
 One-time installation on VM3 (needs sudo; a production change):
 
@@ -178,7 +358,10 @@ One-time installation on VM3 (needs sudo; a production change):
 The files are kept on VM3 until you have versioned them; nothing deletes them, so check the disk
 now and then. The size per day is unmeasured: the first dry run tells.
 
-## Verification
+## Verification recorded by the DVC implementation
+
+The results below were supplied with the merged DVC feature. They are
+historical validation evidence, not tests rerun for this documentation update.
 
 - Full test suite on this branch: 786 passed, 23 skipped (the skips need a Docker image),
   ruff and mypy clean; every `run` block of the Delivery workflow passes `bash -n`.
@@ -194,6 +377,10 @@ now and then. The size per day is unmeasured: the first dry run tells.
 
 ## Not done yet
 
+These are the feature handoff's open commissioning items; no new live check
+in this documentation task establishes whether an operator has since completed
+them. Confirm actual state before any installation, restart or release.
+
 - **The Delivery change has never run on VM1.** The runner setup above is not done, and
   actionlint (a CI step) could not be run locally. Run Delivery on a branch before relying on it.
 - **The cron job has never run.** `export-rounds.sh` was only syntax-checked and covered by
@@ -203,5 +390,7 @@ now and then. The size per day is unmeasured: the first dry run tells.
   VM3 has been exported or versioned, and no round data is in the DVC store. The size per
   exported day is unmeasured.
 - Storage is one directory on VM1; it is not backed up elsewhere.
-- `docs/usage/*` and the README still describe `download_bts` for acquiring development data;
-  that remains the way to acquire new files, which are then versioned with `dvc add`.
+- README/current usage guides now prefer DVC for restoring the existing
+  reviewed development snapshot. `download_bts` remains the acquisition route
+  for new official files, followed by separately authorized `dvc add`/push and
+  reviewed pointer commits; restoration and acquisition are different operations.

@@ -25,9 +25,11 @@ def current_cache():
 def runtime_identity():
     root = Path(__file__).resolve().parent
     sources = ['cache.py', 'features/__init__.py', 'training/configuration.py',
-               'training/representations.py', 'models/predictor.py']
+               'training/representations.py', 'models/predictor.py', 'models/registry.py',
+               'models/catboost.py']
     libraries = {}
-    for package in ['numpy', 'scipy', 'scikit-learn', 'joblib']:
+    for package in ['numpy', 'scipy', 'scikit-learn', 'joblib', 'pandas', 'catboost',
+                    'imbalanced-learn', 'xgboost-cpu', 'xgboost', 'lightgbm']:
         try:
             libraries[package] = version(package)
         except PackageNotFoundError:

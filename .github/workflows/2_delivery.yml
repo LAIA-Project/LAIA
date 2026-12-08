@@ -67,7 +67,7 @@ jobs:
           install -d "$TRAIN_DIR/configs/training"
           cp configs/training/schema.json "$TRAIN_DIR/configs/training/"
           install -d "$TRAIN_DIR/configs/training/policies"
-          cp configs/training/policies/model-baselines.json "$TRAIN_DIR/configs/training/policies/"
+          cp configs/training/policies/model-baselines.json configs/training/policies/model-baselines-v2.json "$TRAIN_DIR/configs/training/policies/"
           cp configs/flight_features.json "$TRAIN_DIR/configs/"
       - name: Build pinned inference environment
         run: docker build --file deploy/training/Dockerfile --tag "$TRAIN_IMAGE" "$TRAIN_DIR"

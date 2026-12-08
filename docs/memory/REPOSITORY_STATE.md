@@ -1,5 +1,223 @@
 # Repository and monitoring snapshot
 
+## Precommit boundary - 2026-12-08T03:59:22.407751+00:00 - @jnmonsanto
+
+Branchfeat/model-training-configuration,HEAD8458031,noGitHEADmutationyet.
+All111approvedmodified/newfiles observedstagedexternallyduringapproval,
+633indexflagsH,nostagedcredentials/ignoredartifacts/data/releasebundle.
+Nootherunstaged/untrackedfilesbeforemandatoryprecommitrecords.
+[Safe code/document checkpoint](snapshots/2026-12-08-commit-preparation.tsv)
+excludesmutablememory/secrets/ignoredmodels/data. Snapshot/updatedmemory included
+inapprovedmandatoryrecords;aftercutoffonlyapprovedcommit/read-onlyverification.
+No push. Commitoutcomeis pending,notclaimedhere.
+
+## Categorical documentation boundary - 2026-12-08T03:51:57.475466+00:00 - @jnmonsanto
+
+Samebranchfeat/model-training-configuration/HEAD8458031,emptyindex,allflagsH.
+No source/config/releasefilechangesduringthisdocumentationrequest. Updated
+README,temporalguide,oldreportcrosslink andadded8newcategoricalevidencefiles.
+[91-path documentation checkpoint](snapshots/2026-12-08-categorical-documentation.tsv).
+Comparisonagainst82-pathGPUaftercheckpoint:2coveredtopicfileschanged,80unchanged;
+oldreportnotinthatbaselineandnowaddedtocoverage,plus8newevidencefiles.
+Binarydata/models,secrets,mutablememory/Gitinternalsexcluded.
+Bothold/newfullandselectedbundlesverifiedread-only;ignoredartifactsremainlocal.
+No staging/commit/push/VM/MLflow ormodelreplacement.
+
+## GPU-isolation boundary - 2026-12-08T02:24:44.616634+00:00 - @jnmonsanto
+
+Samefeat/model-training-configuration/8458031dfd189669e749bbb1bb8dc88ff35d1853,
+emptyindex/alltrackedflagsH. [Before82paths](snapshots/2026-12-08-gpu-isolation-before.tsv)
+versus [after82paths](snapshots/2026-12-08-gpu-isolation-after.tsv):
+7authorizedpaths changed,75unchanged; noexistinguserwork reverted.
+[Git status/index/recentcommits](snapshots/2026-12-08-gpu-isolation-git.txt).
+FreshlocalrunPID2140728 verifiedaliveafter2minutes,CPUactive,sampling;
+checkpointinitialized/running,no tasks yet. Storedidentity confirms same21
+archivebyteidentities andresolvedGPUdevices asinterruptedrun(CatBoostCUDA,
+LightGBMOpenCL,ExtraTrees/BalancedRFCPU,1thread). Old1546tasks preserved.
+No commit/push/DVCrestore/VM/MLflow/migration. Source/config frozenafterlaunch.
+
+## Fixed categorical boundary - 2026-12-08T01:22:48.503445+00:00 - @jnmonsanto
+
+Branchfeat/model-training-configuration,HEAD8458031dfd189669e749bbb1bb8dc88ff35d1853.
+59modifiedtracked/39untrackedfiles,emptyindex,all582trackedflagsH.
+No Gitmutation. [Before81paths](snapshots/2026-12-08-fixed-categorical-before.tsv)
+compared with [after82paths](snapshots/2026-12-08-fixed-categorical-after.tsv):
+8modifiedauthorized source/schema/test/docs,1addedpreset,73unchangedpaths.
+Botholdsearchconfigs andallcoveredworkflows unchanged. Existingdirtywork
+preserved. [Git boundary](snapshots/2026-12-08-fixed-categorical-git.txt)
+retains status/index flags/recentfivecommits; mutablememory follows separately.
+No existing model output changed; fourlegacy/completed bundles verified read-only.
+
+## CI architecture boundary - 2026-12-08T00:45:19.854338+00:00 - @jnmonsanto
+
+Branchfeat/model-training-configuration,HEAD8458031dfd189669e749bbb1bb8dc88ff35d1853.
+59modifiedtracked/34untrackedfiles,emptyindex,all582trackedflagsH.
+No Git mutation. Ten authorized docs differ from this request's
+[before checkpoint](snapshots/2026-12-08-ci-architecture-before.tsv);
+116covered source/config/workflow/original-summary paths unchanged.
+[After](snapshots/2026-12-08-ci-architecture-after.tsv),
+[delta](snapshots/2026-12-08-ci-architecture-delta.tsv) and
+[read-only Git snapshot](snapshots/2026-12-08-ci-architecture-git.txt)
+preserve the boundary and five recent commits; mutable memory follows separately.
+Inherited source changes and the already-modified Delivery workflow remain intact.
+No new experiment, VM/GitHub/MLflow/DVC operation, commit or push.
+
+## Monitoring documentation boundary - 2026-12-08T00:24:18+00:00 - @jnmonsanto
+
+Branchfeat/model-training-configuration,HEAD8458031dfd189669e749bbb1bb8dc88ff35d1853.
+Observed53modifiedtracked/30untrackedfiles,emptyindex;all582trackedflagsH.
+Inherited source/modeldevelopment changes preserved. No Gitmutation.
+[Before](snapshots/2026-12-08-monitoring-docs-before.tsv)/
+[after](snapshots/2026-12-08-monitoring-docs-after.tsv) cover46paths;
+[delta](snapshots/2026-12-08-monitoring-docs-delta.tsv) shows sixdocsedited,
+40otherpathsunchanged. Providedmonitoringsummary andhistorical4/5 unchanged.
+[Gitsnapshot](snapshots/2026-12-08-monitoring-docs-git.txt) includes exact
+recentfivecommits,status/relevantflags,recorded beforefinalmutablememoryrefresh.
+
+No source/config/workflow/dataset/model change. No sensitivepaths hashed.
+README addresses reflect latestreportedNovember30record,notliveavailability.
+OldIPs remain in deploymenttemplates; source/hostdiscrepancy is an openfinding.
+No network/VM/teststack/deployment/commit/push performed by this task.
+
+## Documentation-only completion boundary - 2026-12-08T00:08:27+00:00 - @jnmonsanto
+
+Branchfeat/model-training-configuration;HEAD8458031dfd189669e749bbb1bb8dc88ff35d1853.
+Observed49modifiedtracked/25untrackedfiles,emptyindex;all582trackedflagsH.
+Extensive inherited source/config/test/notebook work preserved. No Git writes.
+Newest five commits:8458031 reviewedfrozenbundles,c31cce1 developmerge,
+04c8160 memoryoutcome,ae02d2d memory/handoff,a9f498d temporalstudies
+(exact observed spelling/messages in Git snapshot).
+
+[Scoped checkpoint](snapshots/2026-12-08-four-model-documentation.tsv):
+15documentation/evidencepaths;[delta](snapshots/2026-12-08-four-model-documentation-delta.tsv)
+has6modifiedcovered/2newlycoveredexisting/7addedreportfiles.
+[Git snapshot](snapshots/2026-12-08-four-model-documentation-git.txt)
+was generated after checkpoints existed, before final mutable-memory refresh.
+No removals/newsource/configedits;priorboundary non-documentation hashes and
+50savedrun-source hashes match. Rawrun JSON hashes match;no modeldeserialization.
+Mutable logs/state,sourceweights/data,dependencies/caches,Gitinternals and
+secret paths excluded from new contenthash checkpoint.
+
+Documentation records actual2352mixed-devicefits/60evaluations/82m20.68s,
+12reusedtasks,unchanged~12%severeprecision,selectedseed-v-mean distinctions,
+optionalDVC/defaultsemantics andoriginaldataprovenance. No restore,
+retraining,VMtransfer/MLflow,commit/push/branchswitch/reset/stash.
+Earlier launch-only snapshots below are historical.
+
+## User-run study preparation - 2026-12-07T22:13:04+00:00 - @jnmonsanto
+
+Same featurebranch/HEAD8458031; empty index, inherited work/flags preserved.
+Only existing temporal preset OpenCL preference and current guide modified
+outside mandatory memory. [Two-path checkpoint](snapshots/2026-12-07-four-model-launch.tsv)
+supersedes those earlier hashes, no application additions/removals.
+Original22datafiles retained,21ZIPs checksum-verified against originalmanifest;
+no DVC operations/backup/restore. Tiny synthetic GPU capability and native
+CatBoost weighted CPU-inference roundtrip passed. No saved model or real-flight
+training. Both proposed run output/log still absent. No commit/push.
+
+## DVC/GPU-first boundary - 2026-12-07T22:03:00+00:00 - @jnmonsanto
+
+Same feature branch/HEAD8458031, empty index.48modifiedtracked/12untracked
+before new19path [checkpoint](snapshots/2026-12-07-dvc-default-gpu-first.tsv);
+snapshot addition makes13untracked. No relevant special index flags.
+This request updates19existing source/config/test/notebook/guide paths, no
+application additions/removals; earlier untracked adapter/tests/config remain
+untracked and preserved. Prior11DVC/31generic/6temporal snapshots are historical;
+this snapshot supersedes only covered paths. Memory records excluded from
+their own hashes; secret-bearing paths remain excluded/metadata-only.
+No new Git commit, remote mutation, dependency installation or dataset restore.
+Checkpoint monitoring, not a continuous watcher.
+
+## Successful DVC download-test boundary - 2026-12-07T21:40:09+00:00 - @jnmonsanto
+
+Same feature branch/HEAD8458031, empty index,43modified tracked/12untracked
+paths. Authentication continuation changed memory records and current DVC
+evidence only, no source/config. Isolated empty-cache development pull fetched
+23DVC objects and added22output files; strict21archive/directory verification
+passed,587765209bytes,total146.70seconds. Temporary files removed; original
+pointer and22development files SHA256-identical before/after. No Q4, original
+restore, training, upload, commit or push. Earlier blocked boundary below is
+historical, superseded by this verified download after requester host acceptance.
+
+## DVC authentication-test boundary - 2026-12-07T21:35:15+00:00 - @jnmonsanto
+
+Live branch feat/model-training-configuration, HEAD8458031, empty index;
+43modified tracked paths and12untracked paths before this memory refresh.
+No nondefault tracked index flags. No source/configuration edits in the
+authentication continuation. Approved external project private-key mode
+changed0664to0600; no key contents read/copied/hashed. Existing pointer and
+all22development files SHA256-compared unchanged across isolated attempts.
+Temporary caches/configurations/downloads cleaned automatically. No successful
+remote download, original restore, study, upload, commit or push.
+Host trust requires requester action; no insecure host-check override applied.
+
+## DVC local-input boundary — 2026-12-07T18:22:58+00:00 — @jnmonsanto
+
+Same featurebranch/HEAD8458031; prior work/index flags preserved, staged list
+empty. Task adds [input/lineage helper](../../laia_flights/data/dvc_inputs.py)
+and [regressions](../../tests/training/test_dvc_inputs.py); modifies four
+existing source modules, optional DVC requirements and four docs. No new
+workflow/source deployment layout: helper lives in the already-copied data
+package, optional YAML import stays outside CI/serving validation.
+[Eleven-file checkpoint](snapshots/2026-12-07-dvc-local-inputs.tsv).
+Compared prior6temporal/8DVC/31generic paths; only expected task deltas.
+73passed/1skipped,Ruff/mypy69/140links,all7actuallegacybundles verified.
+Read-only local dataset admission rejected pointer mismatch; no real data
+restoration or experiment happened. Preserve that finding before any run.
+
+## Four-model temporal boundary — 2026-12-07T18:06:50+00:00 — @jnmonsanto
+
+Branch/HEAD unchanged; task changes one config,one dependent test and four
+existing docs, plus mandatory records. No new code module, artifact, dataset
+or dependency. [Six-path checkpoint](snapshots/2026-12-07-temporal-four-models.tsv)
+supersedes prior hashes only for its paths. Prior generic31paths/DVC8paths
+checked with only expected task deltas. Original temporal manifest experiment
+matches HEAD's three-family JSON; full bundle verifies against that saved
+config without deserializing predictors. Root temporal JSON is now fourmodelv2;
+do not verify/resume old evidence against the new configuration.
+Actual dry-run2364fits/636runs/60validation/20members/4candidates.
+32focusedtests/Ruff/schema/127links/whitespace passed. No real run timing,
+model-quality claim or hosted/VM commissioning evidence added.
+
+## DVC documentation boundary — 2026-12-07T17:54:51+00:00 — @jnmonsanto
+
+HEAD8458031 and feature branch unchanged; empty index, inherited dirty work
+and index flags preserved. Documentation-only task modifies README plus seven
+existing DVC/Delivery/usage/monitoring guides; no topic-file additions/removals.
+[Eight-file hash/size checkpoint](snapshots/2026-12-07-dvc-documentation.tsv)
+supersedes the prior README hash only; corrected parsing verified all31
+generic checkpoint files and found no other delta. No data/model/dependency/
+credential reads or hashes; no Git history/remote mutation, VM or DVC action.
+207local links and doc whitespace checked; no application tests rerun for prose.
+Interaction logging has an explicit misplaced-entry correction in the daily
+log/index; older entries and available evidence are retained.
+
+## Generic protocols boundary — 2026-12-07T17:38:55+00:00 — @jnmonsanto
+
+Branch `feat/model-training-configuration`, HEAD8458031 unchanged, no staging
+or index flags changed. Source/test/doc modifications plus six new task files
+and inherited mandatory memory records are uncommitted. No artifacts edited.
+[Task-file hashes](snapshots/2026-12-07-generic-protocols.tsv) cover31 changed
+nonmemory paths; v1 catalog hash separately recorded. Seven inherited memory
+records are preserved and refreshed. Monitoring excludes credentials, raw data,
+model weights, dependencies, caches, Git internals and mutable memory files.
+No continuous watcher, remote mutation or post-implementation deployment.
+Validation546passed/23skipped; nine root plans and seven historical bundles
+verified; Ruff/mypy67/compileall pass. Current PR is not updated with this work.
+
+## PR43 live boundary — 7 December 2026 — @jnmonsanto
+
+Sourcebranchfeat/model-training-configuration,HEAD8458031 and live sameorigin
+ref; develop53e966b.208changed branchpaths; existing DVC develop alreadymerged.
+PR43OPEN/non-draft/bodyverified13,492characters/baseandheadexact.
+Hostedtest/finalist-contract IN_PROGRESS; mergeStateUNSTABLE/no reviewdecision.
+No merge, extra commit/push or source edit. New local changes are solely
+mandatory commit-result backfill/PR memory records; prior source/label hash
+checkpoints remain the reference, not a new whole-tree monitoring claim.
+Finalcheckpoint16:22:15.197933:source/doc hashes match prior source/label
+snapshots,HEAD8458031,7memorydirty/indexempty/no untracked/flags preserved.
+LatestPRread:finalist-contractSUCCESS/testIN_PROGRESS/no reviewdecision.
+
 Commit preparation:19pending safe files (16tracked modifications/3untracked),
 HEADc31cce1 and liveorigin featurebranch matching; empty index/flags preserved.
 Exact files/message/destination recorded in dailylog155610entry; awaiting

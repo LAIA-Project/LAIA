@@ -5,15 +5,49 @@ passed. Consult [the local validation record](2_VALIDATION.md) for executed test
 and [the architecture](0_ARCHITECTURE.md) for the full acceptance checklist.
 Use production-only event volumes; keep fixture traffic in a separate stack.
 
+## Address change and repository-template warning
+
+The [supplied monitoring summary](6_MONITORING_WORK_SUMMARY_PT.md), attributed
+to Bruno Su Du, records these addresses after the 30 November 2026 incident:
+
+| Host | Original address | Last reported address |
+| --- | --- | --- |
+| VM1 training/MLflow | `10.17.0.202` | `10.17.0.155` |
+| VM2 production | `10.17.0.230` | `10.17.0.162` |
+| VM3 monitoring | `10.17.0.166` | `10.17.0.152` |
+
+VM2 Nginx had failed while binding its old IP since 26 November 13:08 UTC,
+making port 80 classification unavailable until manual recovery on 30 November.
+The recorded repair changed VM2 Nginx, reissued IP certificates with the same
+CA, updated VM3 Nginx/targets/Grafana and VM2 `MONITOR_URL`, and corrected the
+GitHub MLflow URI/VM1 allowed-hosts. Readiness, drained shipping and leaderboard
+sandbox `/classify` plus `/labels` delivery then passed according to that
+record. No new VM access or availability check was made for this update.
+
+**Important source/runtime discrepancy:** this checkout still has original
+IPs in `nginx/vm2-producer-metrics.conf`, `nginx/vm3-monitoring.conf`,
+`targets/production-probes.json`, `targets/production-producers.json` and
+`compose.vm.yaml` Grafana settings. A host-side repair is not a repository
+template update. Do not copy/deploy these templates unchanged, or assume the
+example Compose commands below override their hard-coded addresses.
+Reconcile bind addresses, allowlists, discovery targets, Grafana root URL,
+shipper URL and certificate IP SANs together in a separately reviewed
+configuration change before any authorized deployment.
+
+The routes/examples below use the **last reported addresses**, not an assertion
+that source templates or live infrastructure were changed by this documentation.
+The [November v4 checklist](5_V4_CUTOVER_CHECKLIST.md) is historical evidence
+and still contains its then-current addresses and release assumptions.
+
 ## Fixed private routes
 
 | Route | Role | Backend |
 | --- | --- | --- |
-| VM2 `10.17.0.230:80` | Existing business API entrance | VM2 loopback `8000` |
-| VM2 `https://10.17.0.230/metrics` | Authenticated producer metrics for VM3 | VM2 loopback `8000` |
-| VM2 `https://10.17.0.230/health` | Independent HTTPS readiness probe | VM2 loopback `8000` |
-| VM3 `https://10.17.0.166` | Ingestion and protected reports | VM3 loopback `8002` |
-| VM3 `https://10.17.0.166:8443` | Authenticated Grafana | VM3 loopback `3000` |
+| VM2 `10.17.0.162:80` | Existing business API entrance | VM2 loopback `8000` |
+| VM2 `https://10.17.0.162/metrics` | Authenticated producer metrics for VM3 | VM2 loopback `8000` |
+| VM2 `https://10.17.0.162/health` | Independent HTTPS readiness probe | VM2 loopback `8000` |
+| VM3 `https://10.17.0.152` | Ingestion and protected reports | VM3 loopback `8002` |
+| VM3 `https://10.17.0.152:8443` | Authenticated Grafana | VM3 loopback `3000` |
 
 The producer-metrics TLS virtual host is separate from the existing business
 proxy. Correct that proxy's upstream only after checking the actual serving
@@ -22,8 +56,9 @@ port and keeping a restorable copy of its previous configuration.
 ## Certificates and runtime credentials
 
 Create a private CA and two server leaf certificates in the authorized operator
-environment. The monitor certificate must contain `subjectAltName=IP:10.17.0.166`;
-the producer certificate must contain `subjectAltName=IP:10.17.0.230`. Require
+environment. For the last reported routes, the monitor certificate must contain
+`subjectAltName=IP:10.17.0.152`; the producer certificate must contain
+`subjectAltName=IP:10.17.0.162`. Require
 `basicConstraints=critical,CA:FALSE` and `extendedKeyUsage=serverAuth` on the
 leaves. The CA must have CA basic constraints and certificate-signing key usage.
 Verify both chains, expiry and IP identities before installation.
@@ -69,7 +104,7 @@ then check both old business access and the new HTTPS routes.
 
 Keep central `8002`, Grafana `3000`, Prometheus `9090` and Alertmanager `9093`
 bound to loopback. Configure Grafana with
-`GF_SERVER_ROOT_URL=https://10.17.0.166:8443/` and
+`GF_SERVER_ROOT_URL=https://10.17.0.152:8443/` and
 `GF_SERVER_PROTOCOL=http`; TLS terminates at Nginx and Grafana uses the external
 HTTPS URL for its links. This root deployment does not need subpath rewriting.
 
@@ -82,11 +117,11 @@ applying firewall changes. Do not broadly expose unencrypted container ports.
 
 Mount the public CA from `/etc/laia/tls/monitor-ca.crt` on VM2 as a read-only
 file at `/run/certs/monitor-ca.crt` in the shipper. The required target is
-`https://10.17.0.166`; the CLI appends `/ingest` internally. Supply the actual
+`https://10.17.0.152`; the CLI appends `/ingest` internally. Supply the actual
 ingestion token only through its protected file.
 
 ```console
-python -m scripts.monitoring.monitoring ship --db /spool/events.sqlite3 --target https://10.17.0.166 --token-file /run/secrets/ingest_token --ca-file /run/certs/monitor-ca.crt --interval 5
+python -m scripts.monitoring.monitoring ship --db /spool/events.sqlite3 --target https://10.17.0.152 --token-file /run/secrets/ingest_token --ca-file /run/certs/monitor-ca.crt --interval 5
 ```
 
 `--ca-file` can also be supplied by `MONITORING_CA_FILE`. An explicit CA extends
@@ -96,7 +131,7 @@ with an empty queue. A CA file with an HTTP target is rejected. Never disable
 certificate verification or use the private HTTP test exception for VM traffic.
 
 For VM3 Prometheus, mount the same public CA and configure the producer scrape
-job with `scheme: https`, target `10.17.0.230:443`, the read-token file and
+job with `scheme: https`, target `10.17.0.162:443`, the read-token file and
 `tls_config.ca_file: /run/certs/monitor-ca.crt`. Keep certificate verification
 enabled. Its independent blackbox probe also needs the CA in its own container
 and corresponding TLS configuration; trust mounted into another container is

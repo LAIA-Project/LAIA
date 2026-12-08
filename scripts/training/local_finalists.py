@@ -23,7 +23,7 @@ def ranking(scores, name):
 
 
 def local_plan(experiment, features):
-    """Validate the notebook grid and count its maximum number of fits."""
+    """Validate a frozen training export and count its maximum number of fits."""
     expected_splits = {
         'train': {'start': '2022-01-01', 'end': '2023-01-01'},
         'validation': {'start': '2023-01-01', 'end': '2023-10-01'},
@@ -34,9 +34,9 @@ def local_plan(experiment, features):
     config = validate_experiment_config(experiment)
     validation = config['validation']
     seeds = validation['seeds']
-    if (validation['period'] != '2022_only' or len(seeds) < 5 or len(set(seeds)) != len(seeds)
+    if (validation['period'] != '2022_only' or len(seeds) < 2 or len(set(seeds)) != len(seeds)
             or 'q4_comparison' in config['selection'] or not config['export_models']):
-        raise ValueError('Local export requires 2022_only, at least five distinct seeds, export and no Q4 comparison')
+        raise ValueError('Local export requires 2022_only, at least two distinct seeds for sample SD, export and no Q4 comparison')
     if not (validation.get('search_protocol') == 'compact' or config['features'].get('source_sets') or config['features'].get('derived_ablation')):
         raise ValueError('Declare features.source_sets or exhaustive features.derived_ablation')
     if validation.get('search_protocol') in {'staged', 'compact'}:
@@ -69,16 +69,18 @@ def local_plan(experiment, features):
     return config, specs, fits
 
 
-def export_finalists(paths, output, experiment, features, *, resume=False):
+def export_finalists(paths, output, experiment, features, *, resume=False, data_provenance=None):
     config, settings, _ = local_plan(experiment, features)
     checkpoint = config['resources'].get('checkpoint', {}).get('enabled', False)
     if resume and not checkpoint:
         raise ValueError('Resume requires resources.checkpoint.enabled and joint search')
+    if data_provenance is not None and not checkpoint:
+        raise ValueError('DVC inputs require checkpointing to bind data provenance to the run')
     paths = list(paths)
     plan = execution_plan(config['resources'])
     with execution_context(plan, {}):
         devices = resolve_devices(config['models'], plan)
-    identity = run_identity(paths, experiment, features) if checkpoint else None
+    identity = run_identity(paths, experiment, features, data_provenance=data_provenance) if checkpoint else None
     if identity is not None and plan is not None:
         # Admission can shrink with current available memory without changing fit semantics.
         identity['execution'] = dict(devices={key: value['device'] for key, value in devices.items()},
@@ -87,7 +89,8 @@ def export_finalists(paths, output, experiment, features, *, resume=False):
                        if checkpoint else nullcontext(None))
     cache = cache_from_resources(config['resources'])
     with journal_manager as journal, journal_context(journal), training_cache(cache), execution_context(plan, devices):
-        manifest = _export_finalists(paths, output, experiment, features, config, settings, journal, plan, devices)
+        manifest = _export_finalists(paths, output, experiment, features, config, settings, journal, plan, devices,
+                                     data_provenance=data_provenance)
         writer = atomic_json if journal is not None else write_json
         if cache is not None:
             writer(Path(output) / 'cache.json', cache.statistics())
@@ -103,7 +106,8 @@ def export_finalists(paths, output, experiment, features, *, resume=False):
         return manifest
 
 
-def _export_finalists(paths, output, experiment, features, config, settings, journal, plan, devices):
+def _export_finalists(paths, output, experiment, features, config, settings, journal, plan, devices,
+                      *, data_provenance=None):
     validation = config['validation']
     seeds = validation['seeds']
     output = Path(output)
@@ -208,8 +212,10 @@ def _export_finalists(paths, output, experiment, features, config, settings, jou
             learning_curve_sha256=sha256(output / 'learning_curve.json'),
             selection_sha256=sha256(output / 'selection.json'),
             archives=[dict(name=Path(p).name, sha256=sha256(p)) for p in paths], finalists=finalists)
+        if data_provenance is not None:
+            manifest['data_provenance'] = data_provenance
         if journal is not None:
-            checked = run_identity(paths, experiment, features)
+            checked = run_identity(paths, experiment, features, data_provenance=data_provenance)
             if plan is not None:
                 checked['execution'] = dict(devices={key: value['device'] for key, value in devices.items()},
                                             threads=plan['threads_per_worker'])
@@ -308,8 +314,10 @@ def _export_finalists(paths, output, experiment, features, config, settings, jou
         del manifest['deployment_seed']
     if validation.get('search_protocol') in {'staged', 'compact'}:
         manifest['selection_sha256'] = sha256(output / 'selection.json')
+    if data_provenance is not None:
+        manifest['data_provenance'] = data_provenance
     if journal is not None:
-        checked = run_identity(paths, experiment, features)
+        checked = run_identity(paths, experiment, features, data_provenance=data_provenance)
         if plan is not None:
             checked['execution'] = dict(devices={key: value['device'] for key, value in devices.items()},
                                                   threads=plan['threads_per_worker'])
@@ -327,15 +335,12 @@ def _export_learning_curve(output, blobs, config, features, settings, reports, s
                            validation_counts, journal, budget, writer):
     from collections import Counter
     from statistics import stdev
-    from laia_flights.training.compact import LEARNING_CURVE_SIZES, LEARNING_CURVE_SEEDS
     from laia_flights.training.compact_data import evidence
 
     study = config['temporal_study']
-    if study['learning_curve_sizes'] != list(LEARNING_CURVE_SIZES) or study['learning_curve_seeds'] != list(LEARNING_CURVE_SEEDS):
-        raise ValueError('Learning-curve settings differ from the frozen temporal protocol')
     valid_rows, valid_labels = unpack(valid)
     if len(valid_rows) != study['validation_sample_size']:
-        raise ValueError('Temporal learning-curve evaluation requires the fixed natural 10,000-row sample')
+        raise ValueError('Temporal learning-curve evaluation requires the configured natural sample size')
     validation_evidence = dict(**evidence(valid), population_sha256=digest([valid_rows, valid_labels]),
                                sampling=validation_counts)
     result_by_size = {str(size): {} for size in study['learning_curve_sizes']}

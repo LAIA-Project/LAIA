@@ -14,6 +14,9 @@
     "feature_selection"
   ],
   "properties": {
+    "baseline_catalog_version": {
+      "enum": [1, 2]
+    },
     "version": {
       "const": 1
     },
@@ -145,7 +148,10 @@
               "forest",
               "adaboost",
               "xgboost",
-              "lightgbm"
+              "lightgbm",
+              "catboost",
+              "extra_trees",
+              "balanced_forest"
             ]
           },
           "parameters": {
@@ -380,11 +386,8 @@
           ]
         },
         "folds": {
-          "enum": [
-            2,
-            4,
-            5
-          ]
+          "type": "integer",
+          "minimum": 2
         },
         "seeds": {
           "type": "array",
@@ -423,38 +426,7 @@
           "type": "integer",
           "minimum": 1
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "search_protocol": {
-                "const": "compact"
-              }
-            },
-            "required": [
-              "search_protocol"
-            ]
-          },
-          "then": {
-            "properties": {
-              "folds": {
-                "enum": [
-                  2,
-                  4
-                ]
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "folds": {
-                "const": 5
-              }
-            }
-          }
-        }
-      ]
+      }
     },
     "resources": {
       "type": "object",
@@ -540,6 +512,17 @@
             "enabled"
           ],
           "properties": {
+            "isolate_gpu_fits": {
+              "type": "boolean"
+            },
+            "catboost_gpu_cat_features_storage": {
+              "enum": ["GpuRam", "CpuPinnedMemory"]
+            },
+            "catboost_gpu_ram_part": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
             "enabled": {
               "type": "boolean"
             },
@@ -725,10 +708,20 @@
         "parameter_grids"
       ],
       "properties": {
+        "fixed_encoding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["calendar", "departure", "arrival"],
+          "properties": {
+            "calendar": {"enum": ["numeric", "categorical", "cyclic"]},
+            "departure": {"enum": ["numeric", "categorical", "cyclic", "time_of_day"]},
+            "arrival": {"enum": ["numeric", "categorical", "cyclic", "time_of_day"]}
+          }
+        },
         "windows": {
           "type": "array",
           "minItems": 2,
-          "maxItems": 4,
+          "uniqueItems": true,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -769,10 +762,8 @@
           "maximum": 4294967295
         },
         "shortlist": {
-          "enum": [
-            2,
-            3
-          ]
+          "type": "integer",
+          "minimum": 1
         },
         "window_train_limit": {
           "type": "integer",
@@ -787,37 +778,27 @@
           "minimum": 3
         },
         "imbalance_policies": {
-          "type": "array",
-          "minItems": 3,
-          "maxItems": 3,
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "natural",
-              "class_weighted",
-              "class_balanced"
-            ]
+          "$ref": "#/$defs/imbalance_policies"
+        },
+        "model_imbalance_policies": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/imbalance_policies"
           }
         },
         "parameter_grids": {
           "type": "object",
           "minProperties": 1,
           "additionalProperties": {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": [
-                  "number",
-                  "string",
-                  "boolean",
-                  "null"
-                ]
+            "oneOf": [
+              {"$ref": "#/$defs/compact_parameter_grid"},
+              {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {"$ref": "#/$defs/compact_parameter_grid"}
               }
-            }
+            ]
           }
         }
       }
@@ -833,31 +814,45 @@
       ],
       "properties": {
         "learning_curve_sizes": {
-          "const": [
-            50000,
-            100000,
-            200000
-          ]
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 3}
         },
         "learning_curve_seeds": {
-          "const": [
-            42,
-            43,
-            44,
-            45,
-            46
-          ]
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}
         },
         "export_size": {
-          "const": 200000
+          "type": "integer",
+          "minimum": 3
         },
         "validation_sample_size": {
-          "const": 10000
+          "type": "integer",
+          "minimum": 3
         }
       }
     }
   },
   "$defs": {
+    "imbalance_policies": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {"enum": ["natural", "class_weighted", "class_balanced"]}
+    },
+    "compact_parameter_grid": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {"type": ["number", "string", "boolean", "null"]}
+      }
+    },
     "derived_feature": {
       "type": "object",
       "required": [
@@ -990,9 +985,6 @@
             "properties": {
               "search_protocol": {
                 "const": "compact"
-              },
-              "folds": {
-                "const": 4
               }
             }
           }

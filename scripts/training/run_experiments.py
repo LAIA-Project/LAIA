@@ -8,19 +8,26 @@ from laia_flights.training import experiment_plan, run_training, sha256
 from scripts.training.train_flights import source_state
 
 
-def run_experiments(paths, output, config, feature_config, *, tracker=None, model_name=None, resume=False):
+def run_experiments(paths, output, config, feature_config, *, tracker=None, model_name=None, resume=False,
+                    data_provenance=None):
     if config['validation'].get('search_protocol', 'nested') in {'joint', 'staged', 'compact'}:
         if tracker is not None or model_name is not None:
             raise ValueError('Joint search exports frozen finalists locally; MLflow tracking belongs to VM Delivery')
         from scripts.training.local_finalists import export_finalists
-        manifest = (export_finalists(paths, output, config, feature_config, resume=True) if resume
-                    else export_finalists(paths, output, config, feature_config))
+        options = {}
+        if resume:
+            options['resume'] = True
+        if data_provenance is not None:
+            options['data_provenance'] = data_provenance
+        manifest = export_finalists(paths, output, config, feature_config, **options)
         summary = dict(status='completed', search_protocol=config['validation']['search_protocol'], test_evaluated=False,
                     manifest=str(Path(output) / 'manifest.json'),
                     finalists=manifest['finalists'])
         if 'vm_bundle_path' in manifest:
             summary['vm_candidates_manifest'] = str(Path(output) / manifest['vm_bundle_path'] / 'manifest.json')
         return summary
+    if data_provenance is not None:
+        raise ValueError('DVC input mode requires a checkpointed joint/staged/compact finalist export')
     if resume:
         raise ValueError('Resume currently requires joint finalist export')
     source_sha, source_dirty = source_state()
@@ -36,7 +43,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--experiment', type=Path, required=True)
     parser.add_argument('--features', type=Path, default=Path('configs/flight_features.json'))
-    parser.add_argument('--data', type=Path, nargs='+')
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument('--data', type=Path, nargs='+',
+                        help='Explicitly override default DVC inputs with local archives (no DVC lineage)')
+    inputs.add_argument('--dvc-data', action='store_true',
+                        help='Verify the reviewed DVC development snapshot (default unless --data is supplied)')
+    parser.add_argument('--dvc-pull', action='store_true',
+                        help='Explicitly restore the development snapshot before DVC verification')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--dry-run', action='store_true', help='Validate and count fits without reading flight data')
     parser.add_argument('--resume', action='store_true', help='Verify and continue an existing joint/staged checkpoint run')
@@ -45,16 +58,22 @@ def main():
     parser.add_argument('--model-name')
     parser.add_argument('--release-id')
     args = parser.parse_args()
+    if args.dvc_pull and args.data:
+        parser.error('--dvc-pull cannot be combined with the explicit --data override')
+    use_dvc = args.data is None
     config, features = load_experiment_config(args.experiment), load_config(args.features)
+    joint = config['validation'].get('search_protocol', 'nested') in {'joint', 'staged', 'compact'}
     if args.dry_run:
         _, plan = experiment_plan(config, features)
         print(json.dumps(plan, indent=2))
         return 0
+    if use_dvc and (not joint or not config['resources'].get('checkpoint', {}).get('enabled')):
+        parser.error('Default DVC inputs require a checkpointed joint/staged/compact export; '
+                     'legacy protocols require an explicit --data override')
     if 'q4_comparison' in config['selection']:
         parser.error('Q4 testing belongs to VM Delivery; use the notebook for local training and validation')
-    if not args.data or not args.output:
-        parser.error('--data and --output are required unless --dry-run is used')
-    joint = config['validation'].get('search_protocol', 'nested') in {'joint', 'staged', 'compact'}
+    if not args.output:
+        parser.error('--output is required unless --dry-run is used')
     if joint and (args.track or any((args.experiment_name, args.model_name, args.release_id))):
         parser.error('Joint search exports locally; MLflow tracking belongs to VM Delivery')
     tracker = None
@@ -75,6 +94,12 @@ def main():
     # operational defaults, which must not change experiment equality in CI.
     experiment = json.loads(args.experiment.read_text()) if joint else config
     options = dict(tracker=tracker, model_name=args.model_name)
+    if use_dvc:
+        from laia_flights.data.dvc_inputs import development_inputs
+        try:
+            args.data, options['data_provenance'] = development_inputs(pull=args.dvc_pull)
+        except (OSError, ValueError, RuntimeError) as error:
+            parser.error(str(error))
     if args.resume:
         options['resume'] = True
     summary = run_experiments(args.data, args.output, experiment, features, **options)

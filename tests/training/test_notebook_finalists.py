@@ -50,8 +50,8 @@ def release_inputs(tmp_path, monkeypatch):
 
 def test_frozen_round_trip(tmp_path, monkeypatch, release_inputs):
     features, config, development, q4, bundle, manifest = release_inputs
-    short = dict(config, validation=dict(config['validation'], seeds=[1, 2, 3, 4]))
-    with pytest.raises(ValueError, match='five distinct seeds'):
+    short = dict(config, validation=dict(config['validation'], seeds=[1]))
+    with pytest.raises(ValueError, match='two.*seeds'):
         local_finalists.local_plan(short, features)
     assert {v['model'] for v in manifest['finalists']} == {'knn', 'tree'}
     assert len(list((bundle / 'blobs').iterdir())) == 10

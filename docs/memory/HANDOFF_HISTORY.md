@@ -1,5 +1,229 @@
 # Handoff and visible-chat history
 
+## 8 December 2026 - @jnmonsanto - Approved commit preparation, outcome pending
+
+UserrequestedConventionalCommit/noCo-authored-by;approvedexactmessage
+feat(training): generalize model studies with DVC and categorical support
+andfullaccumulatedscopeincludingtaggedDeliveryworkflow/earliermonitoringdocs.
+Agentread-onlyscopeinspectionused;noimplementationchanges. Nopushapproved.
+Rufflaia_flights/scripts/training/paralleltestpassed,mypy50sourcefilespassed;
+prior79GPU/protocolregressionsanddocumentaryverificationretained.
+Precutoffrecordsrefreshed;successresultsandfinalreplydeferredfornextbackfill.
+
+## 8 December 2026 - @jnmonsanto - Completed categorical comparison documentation
+
+UserrequestedREADME/documentationfollow-up andaskedwhetherpreviousfrozenmodels
+remainforfuturecommit/push. No commit/pushauthorization inferred.
+UpdatedREADME/twotopicreports/temporalguide; generatednewcategoricalreportfolder
+withresultsJSON,comparison/learningcurve/perseedCSVs,selection/experiment/identity.
+Verifiedbothstudiesfull/selectedbundles,frozenpredictorsnotloaded.
+172links,60seedmetrics,28comparisons,12aggregatesandprovenancehashespassed.
+Documentedpriorselected113.03MiB/new293.68MiB withnewlargest260.70MiBstorage
+blocker. Allmodelsremainignoredlocalartifacts;releasefilesuntouched.
+
+## 8 December 2026 - @jnmonsanto - GPU isolation and fresh authorized restart
+
+After diagnosis-only exchanges, user explicitlyapprovedcode/tests/newoutput
+rerun at02:11:59UTC. Addedopt-in GPUfit/probe disposablechildren/sharedparent
+watchdog, explicitnativechilddeath→boundedCPUretry; CatBoostpinnedhost/.4GPU
+fraction injected at executionboundary, neveruserGPUmodelparams orCPUretry.
+79tests passed across78regressions and1realGPUtest; Ruff/mypy50files passed,
+10configsvalidated. Sevenexistingcoveredpaths changed,75unchanged.
+Original1546completedfoldtasks retained withoutmigration.
+
+Freshlocalrun started02:22UTC,PID2140728, detachedshell
+categorical-isolated-study. Newoutputartifacts/temporal-categorical-isolated-2026-12-08.
+Initialcheckpoint running/samplingverified02:23UTC. No completedresults yet,
+noDVCpull/VM/MLflow/commits/pushes. Source/config frozenafterlaunch. See dailylog
+forpreciseoperations andchronologyreconciliation ofone misplacedvalidationentry.
+
+## 8 December 2026 - @jnmonsanto - Fixed categorical grid implementation
+
+User approved opt-in extension and chose128settings/family after clarification.
+Added fixed_encoding schema/recipe/planning/selection and strict frozen audit
+support, separate temporal-categorical preset and focused tests. Reused existing
+feature representations/GPU-first/weighted fallback/cache/checkpoint/learning
+curves/export plumbing. Existing compact/temporal-large configs unchanged.
+Updated README/compact/temporal guides; completed studies preserved.
+
+84passed/1skipped targeted tests; Ruff/mypy69files;12configs;153links;
+old/new plans and fourexisting frozen bundles verified without loading models.
+Initial verifier projection bug and later overly strict test proxy were fixed;
+failures/results retained in attributed daily log. No full experiment launched.
+[Checkpoint delta](snapshots/2026-12-08-fixed-categorical-delta.tsv):
+eightcovered files modified,onepreset added,73covered paths unchanged.
+Boundary01:22:48+00:00:samebranch/HEAD8458031,59modifiedtracked/39untracked,
+emptyindex/all582flagsH. Separate launch/data-source decision still needed;
+no restoration, VM/MLflow publication, commit or push performed.
+
+## 8 December 2026 - @jnmonsanto - CI-grounded architecture documentation
+
+Requested revision based on implemented CI. Traced four workflows and actual
+called helpers; replaced obsolete cicd2 Iris overview with canonical current
+architecture, two diagrams (including README), stage/event/resource tables,
+frozen Q4/MLflow/GHCR/persistent staging/tree promotion and failure semantics.
+Updated README plus nine existing docs; original planning/commissioning bodies
+remain dated and explicitly superseded. No new architecture report was needed.
+
+Documented warning-only regression, best-effort production alias, local-only
+forwarding check, post-rollout nontransactional failures, production all-interface
+default/no API resource flags and absence of manual Deployment/automatic CT.
+No code/config/workflow/VM or remote changes; no model fit, commit or push.
+242local link/anchor checks plus workflow/helper assertions/whitespace passed.
+[126-path delta](snapshots/2026-12-08-ci-architecture-delta.tsv):
+10authorized docs modified/116covered paths unchanged.
+Git boundary00:45:19+00:00: same feature branch/HEAD8458031, empty index,
+all582flagsH,59modified tracked/34untracked files. Preserve inherited work.
+
+## 8 December 2026 - @jnmonsanto - Monitoring summary integrated
+
+User supplied6_MONITORING_WORK_SUMMARY_PT.md,attributing implementation and
+PR24/31/36/38/39work toBrunoSuDu. Preserved original;updatedREADME plusfive
+existing monitoring/VMguides. v4labelshipping/modes/windows/grace corrected;
+datedNovembercommissioning/cutover/IPincident distinguished from freshchecks.
+Current source templates stilloldIP:documentedrisk,not a configuration fix.
+No newfinalreport/applicationcode/service/VM/networktest or deployment.
+
+Validation169links/anchors,13=9+4rules,currentwindow/retention/grace/support,
+validsandboxcallbackJSON and46pathbefore/aftercomparison passed.
+Only6docsmodified/40scopefilesunchanged(includingprovidedsource/history).
+Checkpoint00:24:18UTC:samefeaturebranch/HEAD8458031,emptyindex,
+53modifiedtracked/30untrackedfiles,all582trackedflagsH.
+Fourmonitoringdocscheckpoint files added; source/previousmodelstudy preserved.
+No commit/push; follow-uprequiresreviewedold-IPtemplatereconciliation.
+
+## 8 December 2026 - @jnmonsanto - Thorough completed-study documentation
+
+Continued December7 23:50 documentation request across Lisbonmidnight.
+README and seven relevant guides now distinguish optionalDVC/defaultinput
+semantics from actualoriginaldata study, completednewfamilies from mere adapter
+support, and five-seed means from selectedartifact scores. Added
+[report](../model-development/experiments/2026-12-07-four-models/REPORT.md)
+plus six generated JSON/CSV evidence records:60seeds/12groups,fullpreserved
+experiment,activefeatures,source/runtime/input provenance,exactselectedscores.
+
+Validation passed231local links/anchors,allmetric/SD/recipe/population/rowcount/
+sourcehash checks and roundednarrativetables. Fiftyrun-source identities and
+prior config/test/notebook boundaries unchanged; no predictors deserialized.
+Snapshot15documentation/evidence paths plusdelta andGitboundary recorded.
+Branchfeat/model-training-configuration,HEAD8458031,emptyindex,
+49modifiedtracked/25untrackedfiles,all582trackedflagsH at00:08:27UTC.
+No application edits, experiment, datarestore, deployment, commit or push.
+Logs preserve inspection KeyError corrections and partialpatch recovery.
+Remaining decisions:~12%severeprecision/alertcosts,calibration/temporalwork,
+deferredDVCrestore andseparatelyreviewed120217425bytebundleadoption.
+
+## 7 December 2026 - @jnmonsanto - Four-model study completed
+
+User-run original-data study completed23:43:07UTC. Read-only inspection verified
+2352classifierfits(2292search+60final),60validationevaluations,82m20.68s,
+20exportmembers/fourselectedcandidatecontract/hashchecks. LGBmeanmacroF1.386315
+highest;Extra.384796/Cat.379646/Balanced.377258;severeprecisionstill12-13%.
+Allresults/seeds/learningcurvesavailable in ignored local output, no report
+creation or release operation performed during status request.
+Selectedseeds42/44/45/46 in modelorderLGB/Cat/Extra/Balanced.
+Do not treat reused2023validation as independenttest or auto-adopt artifacts.
+Prior running-status and partial-results records retained in daily log.
+
+## 7 December 2026 - @jnmonsanto - Preparing original-data four-model run
+
+Requester asked setup/launch command, then deferred DVC because earlier
+studies used original data. No restore authorized/performed. Verified original
+21ZIP checksums/selection, unused output/log and existing runtime. Actual tiny
+CatBoost CUDA and LightGBM OpenCL probes passed; active temporal preset selects
+OpenCL since installed LightGBM lacks CUDA. Native weighted CatBoost GPU fit
+with CPU prediction/pickle roundtrip passed.15temporaltests and exact explicit-
+data dry-run passed. Guide/memory refreshed; no real study/commit/push.
+User receives unbuffered foreground command with log capture and resume advice;
+freeze source/config/data during run. Evidence in daily log.
+
+## 7 December 2026 - @jnmonsanto - DVC default and GPU-first
+
+Requested DVC future studies and GPU-first models. Clarified default-with-
+override and confirmed preserving CPU-only ExtraTrees/Balanced RF after live
+upstream research found no supported GPU drop-ins. Implemented CLI/notebook
+DVC defaults/lineage with explicit non-DVC overrides and no implicit pull;
+CatBoost now reuses shared GPU probe/lock/weighted CPU retry/budget reporting,
+explicit CPU prediction. Active compact/temporal/generic retry caps
+1625/3738/2733; logical candidate budgets unchanged. No model replacement.
+135passed and54passed/2skipped overlapping focused suites; Ruff/mypy50,
+131links, actual CLI plans and preserved notebook outputs verified.
+Real GPU performance not tested. No flight run, original data restore,
+dependency install, commit or push. Original local DVC mismatch remains.
+See [daily evidence](interactions/2026-12-07.md).
+
+## 7 December 2026 — @jnmonsanto — DVC inputs for local study
+
+User requested DVC search/train/validation support, explicitly chose input/
+lineage over dvc.yaml/model-output versioning. Implemented opt-in verified
+development input mode with explicit fetch flag, portable checkpoint/full/
+thin/prepared lineage and existing explicit-file compatibility.73focusedtests/
+1skip,Ruff/mypy69/140links and seven historical bundles passed.
+One selected-seed synthetic fixture initially used unsupported joint policy;
+corrected to existing compact fixture, no policy relaxation. Helper relocated
+into existing packaged data module after actual Delivery-copy inspection.
+Current local restored directory does not match reviewed pointer; all ZIP
+hashes match its local manifest, but directory MD5/total bytes fail.
+No data modified/restored or real experiment launched. Resolve that mismatch
+under explicit authorization before a real DVC-mode run; no VM/MLflow/
+commit/push/PR action occurred.
+
+## 7 December 2026 — @jnmonsanto — four-model temporal plan configured
+
+User confirmed LightGBM + CatBoost + ExtraTrees + Balanced RF after explicit
+four-versus-six clarification. Updated temporal-large preset/catalog/policies/
+grids/budgets, preserving four windows/three sizes/five seeds/export200k.
+Verified2364fits/636runs/60validation/20members/4VMcandidates.32targetedtests,
+Ruff/schema/127links/whitespace and original temporal full-bundle verification
+passed. Initial combined test exposed a fixture import/alias leak; corrected
+only scoped test mocking and reran successfully. New estimate90–150minutes,
+reserve3hours, is unmeasured and not a promise. No experiment was launched;
+training/VM transfer/MLflow/commit/push/PR changes still need authorization.
+
+## 7 December 2026 — @jnmonsanto — merged DVC documentation
+
+User paused the prospective six-model study and requested README/relevant-guide
+coverage of prior develop DVC merge. Eight topic docs now describe development
+restore, distinct Q4 pointer, fail-closed frozen Delivery, MLflow directory
+lineage and backup-based labelled-round exports/manual DVC review. VM1/VM3
+commissioning assertions remain explicitly historical/unverified, not new
+operational acceptance.207links/whitespace and prior31task hashes verified;
+only README differs from prior generic checkpoint. No pipeline/source/config
+changes or experiment/VM/data/remote/commit/push operation.
+
+## 7 December 2026 — @jnmonsanto — generic training protocols implemented
+
+Explicitly authorized configurable protocols plus CatBoost, ExtraTrees and
+BalancedRF. User selected native CatBoost, explicit compatible per-family
+policies/rejection and natural external input for internally BalancedRF.
+Implementation adds version2 catalog while preserving all fourteen legacy
+entries/version1 bytes and frozen bundles. Native preprocessing, cache backend
+separation, catalog-bound resume identity and generalized strict export/Delivery
+checks verified. Six-model opt-in plans1758fits, no real experiment started.
+Parent implemented engine/preprocessing/contracts/docs; one bounded adapter
+agent implemented registry/CatBoost/catalog/dependency/tests, then parent
+installed missing pins and integrated/verified behavior.
+
+546passed/23skipped; Ruff/mypy67/compileall, nine root presets and seven actual
+historical frozen bundles passed. A first broad suite encountered source-change
+identity guard during concurrent parent editing; re-run on stable source passed.
+All code/docs/memory remain uncommitted atHEAD8458031; no new commit/push/PR edit,
+merge, VM transfer, model adoption or MLflow publication authorized.
+Next step is requester review and explicit choice/authorization of a study
+or commit/push, not automatic fitting or updating PR43.
+
+## 7 December 2026 — @jnmonsanto — PR43 created
+
+Verified prior8458031commit/push outcome and deferred reply backfilled.
+Explicit PR request fulfilled as
+[PR43](https://github.com/LAIA-Project/LAIA/pull/43), featurebranch→develop,
+full208-file branch and detailed technical/results/reviewer description.
+Current compileall/Ruff/mypy67passed; hosted checks still running,
+no approving review or merge verified. GitHub CLI installed/authenticated
+after missing writer capability; no secrets pasted or logged.
+Next: independent review and required checks, then separately authorized merge.
+No additional commit/push, source or trained artifact changes.
+
 ## 7 December 2026 — @jnmonsanto — approved generic Delivery commit/push
 
 Exact19-file local implementation/rename/tests/docs/memory scope approved,

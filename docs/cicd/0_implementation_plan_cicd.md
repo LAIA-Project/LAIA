@@ -1,5 +1,14 @@
 # CI/CD implementation plan based on the professor's tutorial
 
+> **Implemented architecture, 8 December 2026:** use the
+> [current workflow/source map](2_CICD_SUMMARY.md) and [README](../../README.md#pipeline-configurations-variables-and-data-splits).
+> This October document is retained planning history, including its original
+> repository name, alternative topologies, proposed tooling and CT gates.
+> The implemented chain uses local frozen training exports, hosted CI, VM1 Q4
+> inference/registration and staging, then automatic matching-tree promotion on
+> a reviewed main push. It does not implement all proposed scans, training jobs
+> or monitoring-triggered retraining described below.
+
 > Infrastructure authority, updated 16 October 2026: use [1_VM-configs.md](../vm/1_VM-configs.md) for actual VM resources/IPs and [THREE_VM_CONFIGURATION_SHEET.md](1_THREE_VM_CONFIGURATION_SHEET.md) for consolidated provisioning, security and per-VM setup. Older sizing hypotheses and generic hostnames below are planning history, not the selected allocation.
 
 > Target repository: [BrunoSuDu/LAIA](https://github.com/BrunoSuDu/LAIA). Section 10 of the consolidated configuration sheet gives repository settings, tutorial adaptations, role-specific runner registration and a first-connection diagnostic. Live repository contents/settings have not been verified through authenticated access.

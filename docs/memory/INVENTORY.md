@@ -1,5 +1,174 @@
 # Repository and documentation inventory
 
+## Approved commit preparation - 8 December 2026 - @jnmonsanto
+
+Added [precommit snapshot](snapshots/2026-12-08-commit-preparation.tsv),
+refreshedmandatoryrecords.111existingmodified/newapprovedpathspluspreparation
+records;nomodel/data/credentialfileadded. Frozenreleasebundleunchanged.
+Commitnotyetobserved;read-onlypostcommitoutcomedeferredtofutureinteraction.
+
+## Completed categorical evidence - 8 December 2026 - @jnmonsanto
+
+Added [categorical experiment report/evidence](../model-development/experiments/2026-12-08-categorical/REPORT.md):
+REPORT.md,results.json,comparison.csv,learning-curve.csv,per-seed.csv,
+selection-summary.json,experiment.json,run-identity.json.
+UpdatedREADME,temporalguide andpreviousmixedreportcrosslink. Generatedfromsaved
+JSON/checkpoint,notfreshfits/predictions. Neitherartifactbundles norrelease
+configsmodified. No source/config/dependencychanges.
+
+## GPU-isolation recovery - 8 December 2026 - @jnmonsanto
+
+Sevenpathsupdated: execution.py,parallel.py,execution schema,categoricalpreset,
+paralleltestfile,README,temporalguide. No new executablefile/dependency.
+[Before82path checkpoint](snapshots/2026-12-08-gpu-isolation-before.tsv).
+[After82path checkpoint](snapshots/2026-12-08-gpu-isolation-after.tsv) and
+[Git boundary](snapshots/2026-12-08-gpu-isolation-git.txt):7changed/75unchanged.
+New authorizedruntimeoutput: artifacts/temporal-categorical-isolated-2026-12-08
+and siblingconsolelog; originalinterruptedoutput preserved. Not modelquality
+evidence untilcomplete. Runtimeartifacts/data/secrets/mutablelogs nothashed.
+
+## Fixed categorical grid implementation - 8 December 2026 - @jnmonsanto
+
+Added [temporal-categorical.json](../../configs/training/temporal-categorical.json).
+Modified compact engine,training schema,frozen contract,twoexisting test files,
+README andcompact/temporal guides. Old compact/temporal-large configurations and
+allcoveredworkflow/unrelatedsource paths unchanged. New generated checkpoints:
+
+- [Before81paths](snapshots/2026-12-08-fixed-categorical-before.tsv).
+- [After82paths](snapshots/2026-12-08-fixed-categorical-after.tsv).
+- [Delta8modified/1added/73unchanged](snapshots/2026-12-08-fixed-categorical-delta.tsv).
+- [Read-only Git boundary](snapshots/2026-12-08-fixed-categorical-git.txt).
+
+No new executable scripts, model/data artifacts or narrative report files.
+Hash coverage excludes secrets, binary models/data,caches,Gitinternals and
+mutablelogs/state. Synthetic test outputs are temporary pytest-owned files.
+
+## CI-grounded architecture refresh - 8 December 2026 - @jnmonsanto
+
+Updated10existing topic/entry documents: README; cicd0/2/6/7/8; planning0;
+usage0/5; monitoring0. Canonical current architecture is now
+[cicd2](../cicd/2_CICD_SUMMARY.md); dated plans retain their original evidence.
+No new implementation or standalone report. New generated checkpoints:
+
+- [Before126paths](snapshots/2026-12-08-ci-architecture-before.tsv).
+- [After126paths](snapshots/2026-12-08-ci-architecture-after.tsv).
+- [Delta10docs/116unchanged](snapshots/2026-12-08-ci-architecture-delta.tsv).
+- [Gitboundary](snapshots/2026-12-08-ci-architecture-git.txt).
+
+Coverage includes source/config/workflows and targetdocs/originalmonitoringsummary;
+excludes all secrets, binary models/data, caches, Git internals and mutable logs/
+state. This is checkpoint monitoring, not a continuous watcher.
+
+## Monitoring documentation refresh - 8 December 2026 - @jnmonsanto
+
+User-added original [monitoring work summary](../monitoring/6_MONITORING_WORK_SUMMARY_PT.md)
+was alreadypresent at intake and is preservedunchanged; its body attributes
+the work toBrunoSuDu. EditedexistingREADME,monitoring0/1/2/3 andVMallocation
+guide;historicalmonitoring4/5unchanged. No application/config/report additions.
+New checkpoint files:
+
+- [Before46paths](snapshots/2026-12-08-monitoring-docs-before.tsv).
+- [After46paths](snapshots/2026-12-08-monitoring-docs-after.tsv).
+- [Delta:sixdocsmodified/40pathsunchanged](snapshots/2026-12-08-monitoring-docs-delta.tsv).
+- [Gitboundary](snapshots/2026-12-08-monitoring-docs-git.txt).
+
+Coverage includes scopedmonitoringsource/config/workflows andoriginaldocs,
+not secrets/runtimedatabases/data/models/caches/Gitinternals/mutablelogs.
+No continuouswatcher or infrastructureaction was established.
+
+## Completed four-model documentation - 8 December 2026 - @jnmonsanto
+
+New context [2026-12-07-four-models](../model-development/experiments/2026-12-07-four-models/):
+REPORT.md plus generated results.json,learning-curve.csv,per-seed.csv,
+selection-summary.json,experiment.json,run-identity.json.
+No code/tooling/model/data additions. Updated existing README,DVCsetup,
+temporal/generic/configurable/compact guides,trainingusage andDelivery guide.
+New Lisbon-date [interaction continuation](interactions/2026-12-08.md).
+New checkpoint artifacts:
+
+- [15path SHA256/bytes inventory](snapshots/2026-12-08-four-model-documentation.tsv).
+- [Comparison delta](snapshots/2026-12-08-four-model-documentation-delta.tsv):
+  six modified covered docs,two newly-coveredexistingdocs,seven added report/
+  generatedevidencefiles;newly-covered does not mean newlycreated.
+- [Read-only Git boundary](snapshots/2026-12-08-four-model-documentation-git.txt):
+  branch/HEAD,status,emptyindex,relevantflags,recentfivecommits.
+
+No application removals. Checkpoint excludes mutable logs/state,Gitinternals,
+dependencies/caches,datasets/modelbinaries andallsecretmaterial.
+Prior source/config/test/notebook boundaries and50run-source hashes unchanged.
+No continuous watcher implied.
+
+## Original-data launch preparation - 7 December 2026 - @jnmonsanto
+
+Existing temporal preset/guide updated, no application file additions.
+New [two-file checkpoint](snapshots/2026-12-07-four-model-launch.tsv) covers
+working OpenCL preference and original-data run guidance/results counts.
+No new dataset/model/run output; original inputs preserved.
+
+## DVC/GPU default continuation - 7 December 2026 - @jnmonsanto
+
+No new application paths. Updated existing CLI/execution/CatBoost adapter,
+three active configs, notebook, six regression modules and six guides.
+New [19path checkpoint](snapshots/2026-12-07-dvc-default-gpu-first.tsv)
+supersedes prior hashes only for those paths. No dataset/model/secret coverage
+changes; mutable records excluded. Earlier inherited untracked files preserved.
+
+## Local DVC input support — 7 December 2026 — @jnmonsanto
+
+New [data helper](../../laia_flights/data/dvc_inputs.py) and
+[input/CLI/export tests](../../tests/training/test_dvc_inputs.py).
+Existing checkpoint/CLI/export/contract modules, optional DVC requirements,
+README/DVC setup/training usage/temporal guide updated. No dvc.yaml, lockfile,
+new pointer or model artifact. [Task hashes](snapshots/2026-12-07-dvc-local-inputs.tsv)
+cover11nonmemorypaths; existing snapshots remain historical evidence.
+
+## Four-model temporal configuration — 7 December 2026 — @jnmonsanto
+
+Modified existing [preset](../../configs/training/temporal-large.json),
+[dependent regression](../../tests/training/test_temporal_large.py),
+README, temporal/generic guides and historical report configuration reference.
+Only new file is mandatory [six-path checkpoint](snapshots/2026-12-07-temporal-four-models.tsv).
+No new model/source/configuration file; original fitted bundles retained.
+Historical report links the old Git configuration; new root preset is not
+silently treated as provenance for the completed three-family study.
+
+## DVC documentation refresh — 7 December 2026 — @jnmonsanto
+
+Updated existing README, two [DVC guides](../dvc/), current
+[Delivery guide](../cicd/7_CONFIGURABLE_DELIVERY.md), usage training/repository/
+operations guides and [monitoring operator guide](../monitoring/1_LOCAL_MONITORING.md).
+New mandatory bounded [documentation checkpoint](snapshots/2026-12-07-dvc-documentation.tsv).
+No new implementation or dataset pointer: exactly two raw-data pointers exist;
+rounds.dvc remains prospective. Historical guides/reports retain their evidence;
+current false DVC-unimplemented claims are corrected.
+
+## Generic protocols inventory — 7 December 2026 — @jnmonsanto
+
+New task files:
+- [Generic protocol guide](../model-development/GENERIC_PROTOCOLS.md).
+- [Six-model opt-in](../../configs/training/generic-six-models.json).
+- [Version2 catalog](../../configs/training/policies/model-baselines-v2.json).
+- [Native CatBoost adapter](../../laia_flights/models/catboost.py).
+- [Adapter regressions](../../tests/training/test_additional_models.py).
+- [Generic protocol/export regressions](../../tests/training/test_generic_protocols.py).
+
+Updated registry, schema/catalog loading, compact/staged/configuration engines,
+native representation/cache/checkpoint identity, frozen exporter/verifier,
+Delivery catalog packaging, runtime dependency pins, dependent tests, README
+and historical-guide navigation. Original v1 catalog and study artifacts retain
+their bytes. [Source checkpoint](snapshots/2026-12-07-generic-protocols.tsv)
+is bounded task-file monitoring, not a full-tree inventory/continuous watcher.
+
+## PR43 checkpoint — 7 December 2026 — @jnmonsanto
+
+Created [PR43](https://github.com/LAIA-Project/LAIA/pull/43) from pushed8458031
+to develop53e966b. Full208changed paths,84outside historicalmemory scope,
+include earlier model studies and generic Delivery, not just latestrename.
+No repository implementation/newartifact files created for PR preparation.
+Temporary session-body input removed after remotebody verification.
+CLI installed with express authorization; source/dependency manifests unchanged.
+Current mandatory backfill/PR records dirty locally, not automatically committed.
+
 ## Generic frozen-export Delivery — 7 December 2026 — José Nuno Monsanto
 
 New [preparation CLI](../../scripts/training/prepare_frozen_bundle.py) reuses the

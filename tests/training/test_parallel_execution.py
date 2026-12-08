@@ -68,9 +68,14 @@ def test_gpu_capability_fallback_is_explicit_and_unrelated_errors_propagate(monk
     def unavailable(*args):
         raise RuntimeError('CUDA driver is unavailable')
     monkeypatch.setattr(execution, 'probe_device', unavailable)
-    devices = execution.resolve_devices([{'name': 'forest'}, {'name': 'xgboost'}, {'name': 'lightgbm'}], plan)
+    devices = execution.resolve_devices([{'name': name} for name in
+        ('forest', 'xgboost', 'lightgbm', 'catboost', 'extra_trees', 'balanced_forest')], plan)
     assert all(value['device'] == 'cpu' for value in devices.values())
     assert devices['xgboost']['reason'].endswith('accelerator unavailable')
+    assert devices['catboost']['reason'].endswith('accelerator unavailable')
+    assert devices['balanced_forest']['reason'] == devices['extra_trees']['reason'] == 'CPU-only model'
+    monkeypatch.setattr(execution, 'probe_device', lambda *args: None)
+    assert execution.resolve_devices([{'name': 'catboost'}], plan)['catboost']['device'] == 'cuda'
     monkeypatch.setattr(execution, 'probe_device', lambda *args: (_ for _ in ()).throw(ValueError('Invalid labels')))
     with pytest.raises(ValueError, match='labels'):
         execution.resolve_devices([{'name': 'xgboost'}], plan)
@@ -229,24 +234,101 @@ def test_unrelated_gpu_training_errors_do_not_trigger_fallback():
             execution.fit_booster('xgboost', Estimator, {}, [[1]], [0])
 
 
+@pytest.mark.parametrize('family', ['xgboost', 'catboost'])
 @pytest.mark.parametrize('limit,expected,raises', [(1, 1, True), (2, 2, False)])
-def test_fallback_consumes_a_separate_fit_budget_attempt(monkeypatch, limit, expected, raises):
+def test_fallback_consumes_a_separate_fit_budget_attempt(monkeypatch, limit, expected, raises, family):
     from laia_flights import training
     class Estimator:
         def __init__(self, **parameters): self.parameters = parameters
         def fit(self, X, y):
-            if self.parameters.get('device') != 'cpu':
+            if self.parameters.get('device', 'cpu') != 'cpu' or self.parameters.get('task_type', 'CPU') != 'CPU':
                 raise RuntimeError('CUDA driver unavailable')
             return self
         def set_params(self, **parameters): pass
     def fit(*args):
-        return execution.fit_booster('xgboost', Estimator, {'device': 'cpu'}, [[1]], [0])
+        return execution.fit_booster(family, Estimator, {}, [[1]], [0])
     monkeypatch.setattr(training, 'fit_research', fit)
     budget = training.FitBudget({'max_fits': limit}, {})
-    with execution.execution_context({'threads_per_worker': 1}, {'xgboost': {'device': 'cuda'}}):
+    with execution.execution_context({'threads_per_worker': 1}, {family: {'device': 'cuda'}}):
         if raises:
             with pytest.raises(TimeoutError, match='CPU fallback'):
                 budget.fit([], [], {})
         else:
             budget.fit([], [], {})
     assert budget.fits == expected
+
+
+class IsolatedEstimator:
+    def __init__(self, **parameters):
+        self.parameters = parameters
+
+    def fit(self, X, y, sample_weight=None, cat_features=None):
+        if self.parameters.get('invalid'):
+            raise ValueError('Invalid labels')
+        if self.parameters.get('crash') and self.parameters.get('task_type') == 'GPU':
+            os._exit(23)
+        self.pid = os.getpid()
+        self.weights = sample_weight
+        self.categories = cat_features
+        return self
+
+
+def isolated_fit_case(crash=False, invalid=False):
+    plan = dict(threads_per_worker=1, isolate_gpu_fits=True,
+                catboost_gpu_cat_features_storage='CpuPinnedMemory', catboost_gpu_ram_part=0.4)
+    retries = []
+    with execution.execution_context(plan, {'catboost': {'device': 'cuda'}}), \
+            execution.retry_guard(lambda: retries.append(1)):
+        model, runtime = execution.fit_booster('catboost', IsolatedEstimator,
+            dict(task_type='CPU', crash=crash, invalid=invalid), [[1], [2]], [0, 1],
+            sample_weight=[0.5, 2.0], fit_options={'cat_features': [0]})
+    return model, runtime, retries, os.getpid()
+
+
+def test_isolated_gpu_worker_exits_and_nested_native_crash_retries_on_cpu():
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn')) as pool:
+        for crash in (False, True, False):
+            model, runtime, retries, worker_pid = pool.submit(isolated_fit_case, crash).result(timeout=45)
+            assert model.weights == [0.5, 2.0] and model.categories == [0]
+            assert runtime['fit_attempts'] == (2 if crash else 1)
+            assert runtime['fallback'] == crash and retries == ([1] if crash else [])
+            if crash:
+                assert model.pid == worker_pid and runtime['device'] == 'cpu'
+                assert 'subprocess terminated' in runtime['reason']
+                assert 'gpu_ram_part' not in model.parameters
+                assert 'gpu_cat_features_storage' not in model.parameters
+            else:
+                assert model.parameters['gpu_ram_part'] == 0.4
+                assert model.parameters['gpu_cat_features_storage'] == 'CpuPinnedMemory'
+                assert model.pid not in (os.getpid(), worker_pid)
+                with pytest.raises(ProcessLookupError):
+                    os.kill(model.pid, 0)
+        with pytest.raises(ValueError, match='Invalid labels'):
+            pool.submit(isolated_fit_case, False, True).result(timeout=45)
+
+
+@pytest.mark.skipif(os.environ.get('LAIA_TEST_GPU_ISOLATION') != '1', reason='Explicit local GPU smoke opt-in')
+def test_real_isolated_gpu_categorical_fits():
+    import pandas as pd
+    from laia_flights.models.registry import make_classifier
+
+    config = json.loads(open('configs/training/temporal-categorical.json').read())
+    plan = config['resources']['execution']
+    devices = execution.resolve_devices([{'name': 'catboost'}, {'name': 'lightgbm'}], plan)
+    assert all(value['device'] != 'cpu' for value in devices.values()), devices
+    rng = np.random.default_rng(42)
+    frame = pd.DataFrame({f'category_{i}': rng.integers(0, cardinality, 10000).astype(str)
+                          for i, cardinality in enumerate([12, 31, 7, 24, 60, 24, 60, 20, 200, 200])})
+    labels = np.asarray(['a', 'b', 'c'])[rng.integers(0, 3, len(frame))]
+    with execution.execution_context(plan, devices):
+        for _ in range(2):
+            model = make_classifier('catboost', {'iterations': 200, 'depth': 6}).fit(frame, labels)
+            assert model.execution_['device'] == 'cuda' and not model.execution_['fallback']
+            assert model.predict_proba(frame.iloc[:5]).shape == (5, 3)
+        model = make_classifier('lightgbm', {'n_estimators': 2}).fit(
+            rng.normal(size=(100, 4)), labels[:100])
+        assert model.execution_['device'] == 'gpu' and not model.execution_['fallback']
+        assert model.predict_proba(np.ones((5, 4))).shape == (5, 3)

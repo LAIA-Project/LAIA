@@ -1,22 +1,23 @@
 # Feature analysis, experiments and one final model
 
-> Current local training: [compact encoding/imbalance search](../model-development/COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
+> Notebook default: [compact search](../model-development/COMPACT_SEARCH.md), 975 base fits/1,625 maximum attempts. Latest completed study: [four-model temporal report](../model-development/experiments/2026-12-07-four-models/REPORT.md), 2,352 actual fits/60 evaluations. DVC is optional via explicit local overrides; supported boosters try GPU first. Local exports do not automatically replace reviewed release configuration.
 
 
 Created 8 November 2026; current protocol clarified 6 December 2026. Responsibilities:
 **notebook = exploratory evidence plus local 2022 training/pre-Q4 validation;
 VM Delivery = frozen-finalist Q4 evaluation and MLflow release tracking**.
 
-## Next study step — 7 December 2026
+## Completed four-model temporal step — 7 December 2026
 
 Select [temporal-large.json](../../configs/training/temporal-large.json) explicitly
 through `LAIA_NOTEBOOK_EXPERIMENT` or the shared CLI; the compact default remains.
 The [new protocol guide](../model-development/TEMPORAL_LARGE_SEARCH.md) explains
 four expanding 2022 windows, all three training-only imbalance policies, three
 encoding-diverse finalists/family, retained baselines and the fixed
-50k/100k/200k learning curve. There are 2,061 maximum CPU fits and 45 evaluations
+50k/100k/200k learning curve. The current LightGBM/CatBoost/ExtraTrees/BalancedRF
+preset has2,364basefits/3,738maximum GPU/CPU attempts and60evaluations
 on one shared natural 2023 sample. Only the prespecified 200k size contributes
-to the fifteen full release artifacts/three VM candidates; smaller sizes are
+to the twenty full release artifacts/four VM candidates; smaller sizes are
 local diagnostics, not a 2023-selected size tournament.
 
 This separates broader temporal coverage from more rows per final fit without
@@ -24,6 +25,21 @@ claiming an independent final test or a solution to the measured false-alert
 problem. Preserve the completed staged and compact artifacts; choose a new output
 directory and retain checkpoint companions for explicit resume. Full run commands
 and runtime limitations are in the guide.
+
+The user-run experiment completed in **1h22m20.68s**, with 2,352 actual fits
+(twelve equivalent tuning tasks reused). 200k five-seed mean macro-F1:
+LightGBM 0.386315, CatBoost 0.379646, ExtraTrees 0.384796, Balanced RF 0.377258.
+Severe precision remains 12.22–12.67%; 2023 is reused model-selection evidence.
+Selected seeds 42/44/45/46 are distinct from the aggregate basis;
+ExtraTrees 45 has the highest individual macro-F1, 0.386895.
+CatBoost used CUDA, LightGBM OpenCL, the forests CPU; no recorded fallback.
+
+The run deliberately used original 21 ZIPs via `--data` after the requester
+deferred DVC restoration. It claims no DVC lineage. The
+[report](../model-development/experiments/2026-12-07-four-models/REPORT.md)
+and [60 seed rows](../model-development/experiments/2026-12-07-four-models/per-seed.csv)
+record exact encodings, parameters, supports, metrics, backend/runtime and
+provenance. All artifacts remain local and unadopted.
 
 ## Joint exhaustive experiment — 6 December 2026
 
@@ -49,6 +65,58 @@ standalone research, not joint mode or the current frozen Delivery workflow.
 
 ## 1. Acquire and preserve data
 
+### Restore the reviewed development version
+
+Raw BTS bytes are now versioned with DVC. Follow the
+[DVC setup guide](../dvc/0_SETUP_AND_USAGE.md) to install the pinned client and
+configure your private SSH identity in ignored `.dvc/config.local`, then:
+
+```bash
+dvc pull data/raw/bts.dvc
+dvc status
+```
+
+This restores the **21 development months plus their manifest** from the
+versioned pointer in the current Git checkout. Record that Git revision and
+pointer hash with study evidence; exporter archive checksums remain applicable.
+Do not use plain `dvc pull` as a local-training shortcut: it also retrieves the
+separate Q4 output. Input selection and loader date checks still enforce the
+local no-Q4 boundary; DVC is not itself a leakage guard.
+
+Integrated CLI search/training/validation now defaults to verified DVC inputs:
+
+```bash
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json \
+  --output artifacts/my-temporal-dvc-study
+```
+
+This verifies the exact pointer/manifest/archive bytes and binds DVC lineage
+to checkpoint/export identity; it never fetches implicitly. Add `--dvc-pull`
+only when explicitly intending to restore the development output; dry-run
+does not pull. `--dvc-data` remains an optional compatibility flag. Explicit
+`--data` selects a non-DVC override and conflicts with `--dvc-data`/`--dvc-pull`.
+Notebook default inputs also verify DVC and preserve lineage; its explicit
+`LAIA_NOTEBOOK_INPUTS` override remains non-DVC. See
+[admission, lineage and resume rules](../dvc/0_SETUP_AND_USAGE.md#local-searchtrainingvalidation-input-mode).
+
+To deliberately use original local data without DVC, the equivalent protocol is:
+
+```bash
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json \
+  --data data/raw/bts/*_2022_*.zip data/raw/bts/*_2023_[1-9].zip \
+  --output artifacts/my-temporal-local-study
+```
+
+Verify the manifest and 21 development files; do not broaden to Q4.
+No DVC client, pull or DVC provenance is involved in this override.
+Use a new directory when changing input mode/version. The examples do not
+authorize restoration or another experiment, and do not overwrite completed
+December 7 evidence.
+
+### Acquire new official archives
+
 The downloader discovers official Reporting Carrier full-column archive links;
 it does not guess a URL, extract ZIP members or remove outcome/audit columns.
 It stores compressed archives and a local manifest with byte hashes, table/header/
@@ -63,9 +131,12 @@ python -m scripts.data.download_bts --output data/raw/bts \
 ```
 
 No `--partition` downloads the **21 development months**, January 2022–September
-2023. VM Delivery explicitly requests the three Q4 months. Downloader scope
-is independent of the sampler's later label protection. Data, artifacts and
-environments stay outside Git. DVC is not yet implemented.
+2023. Current VM Delivery instead restores the separate
+`data/raw/bts_q4.dvc` version for frozen inference; it does not download Q4
+from the website. Downloader scope is independent of the sampler's later label
+protection. Raw data, generated artifacts and environments stay outside Git;
+small `.dvc` pointers are tracked. Adding/pushing a new data version is a
+separately authorized reviewed operation, not an automatic downloader side effect.
 
 The notebook default requires the complete 21-month development manifest; its
 exploratory sections open only the twelve 2022 archives, while local finalist
@@ -318,7 +389,7 @@ See [resumption protocol, counters and recovery limitations](../model-developmen
 `resources.execution` enables spawned local joint-fold workers with parent-only
 checkpoint writes and private caches. Explicit CPU/thread, parent/worker memory
 reservations and detected affinity/cgroup capacity limit concurrency. Memory
-admission is not a hard RSS/VRAM cap. `accelerator: "auto"` probes XGBoost/LightGBM,
+admission is not a hard RSS/VRAM cap. `accelerator: "auto"` probes XGBoost/LightGBM/CatBoost,
 serializes GPU fits and falls back to CPU when unavailable; forest and PCA/LDA
 remain CPU. GPU builds/drivers are optional and separate from CPU serving.
 Auto-mode budgets include a possible additional CPU attempt for each booster fit;

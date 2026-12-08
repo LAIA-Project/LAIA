@@ -1,0 +1,15 @@
+# Observed 2026-12-07T18:06:50+00:00; requester @jnmonsanto.
+# HEAD 8458031dfd189669e749bbb1bb8dc88ff35d1853; branch feat/model-training-configuration.
+# Scope: six existing configuration/test/documentation paths changed for the approved four-model preset.
+# No implementation module, fitted artifact, training journal, dataset or dependency changed in this task.
+# Prior generic checkpoint checked31paths: intentional README/generic-guide/temporal-guide/temporal-test deltas only.
+# Prior DVC checkpoint checked8paths: intentional README delta only; other DVC guides unchanged.
+# Excludes credentials (no read/hash), runtime data, model blobs, dependencies, caches, Git internals and mutable memory.
+# Bounded checkpoint, not a continuous watcher or fresh runtime benchmark.
+sha256	bytes	path
+f66627af366758813504a6929ce7ecae0c7cc8b37f88ef0d4ec514e9ced69e81	3935	configs/training/temporal-large.json
+6d0afa7c207fa55f3bab9d50cd6497d57bb29a12f262015680588966f79801ac	17545	tests/training/test_temporal_large.py
+0a3793be2597a775009a13288214e8553312794fa3dbf63dde917f06ada35215	64678	README.md
+ec4ebb13366aa6a3f8ce659f3a2e955e5d61fc5fa98c12f6fc39fc2bb58ef7d9	25783	docs/model-development/TEMPORAL_LARGE_SEARCH.md
+f8e5c6ac15e4275749a1dfd7a6823108c0eff9d6fcbb5fe92124acba073944e5	7187	docs/model-development/GENERIC_PROTOCOLS.md
+27be938ee3d19fc6ff138eca5dafd3fc91a1dae304a88835150daaf23c3f572a	17669	docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md

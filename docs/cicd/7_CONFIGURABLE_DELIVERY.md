@@ -1,9 +1,20 @@
 # Configurable Delivery and exact-winner runtime admission
 
-> Current local training: [compact encoding/imbalance search](../model-development/COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
+> Notebook default: [compact search](../model-development/COMPACT_SEARCH.md). Latest completed local comparison: [four-model temporal report](../model-development/experiments/2026-12-07-four-models/REPORT.md), 2,352 actual fits/60 evaluations. Local results do not replace reviewed release configuration.
+
+> **Architecture reconciliation, 8 December 2026:**
+> [implemented CI/CD source map](2_CICD_SUMMARY.md) describes the four active
+> local workflow definitions, identities, artifacts and failure semantics.
+> Current Delivery verifies reviewed frozen bundles and performs Q4 inference;
+> it does not run the historical Stage 6 training/configuration procedures below.
+> The current limits are 480 workflow minutes, 4 CPU/`4g`/256 PIDs for inference.
+> These are checkout facts, not confirmation of published workflow definitions
+> or new VM/registry commissioning. Production model-regression comparison and
+> alias update are nonblocking; forwarding verification is local, not a
+> cross-host delivery proof.
 
 
-Requester **jnmonsanto**, Stage 6 approved8 November2026. Implemented and tested
+Historical requester **jnmonsanto**, Stage 6 approved8 November2026. Implemented and tested
 locally; no workflow published/dispatched, shared MLflow/VM modified or image pushed.
 
 ## Reviewed frozen-bundle input — 7 December 2026
@@ -24,6 +35,15 @@ baseline catalog, recipes, parameters, seeds, scores and file hashes. No
 hard-coded family, selected seed or experiment preset is required.
 
 ### Adopt an export
+
+**Latest local evidence, not an adopted release:** the December 7 four-model
+study has verified 20-member full and selected-four bundles. The selected-only
+directory is 120,217,425 bytes (~114.65 MiB); the largest selected predictor is
+77,266,349 bytes. Review storage and per-file hosting limits before adoption.
+Its local training explicitly used original ZIPs, not DVC provenance;
+Delivery's separately versioned Q4 DVC fetch remains unchanged. No transfer,
+registry publication, variable change or deployment was performed by documenting
+these results.
 
 1. Preserve the completed local run. In a separately authorized release change,
    copy a **trusted** exporter bundle to a reviewed Git directory. Prefer
@@ -78,6 +98,39 @@ Existing tracking/data-version tags and serving/release-lineage gates remain.
 Local fixture/contract verification is not live VM/MLflow commissioning.
 Q4 selects the winning family, so its scores are model-selection evidence,
 not an independent final test.
+
+### DVC-backed Q4 admission and lineage
+
+The DVC change from PR #42 is retained by the generic frozen-bundle workflow:
+
+1. CI validates source, configured manifests and frozen artifact checksums
+   without pulling real BTS archives. Delivery checks out the exact successful
+   develop-push CI SHA, so its Q4 pointer is versioned with the tested source.
+2. After frozen-bundle verification, the runner must provide DVC **3.67.1**.
+   The workflow adds the runner's user-local executable directory to `PATH`,
+   overrides remote `vm1` locally to `/srv/laia/dvc-store`, and runs
+   `dvc pull data/raw/bts_q4.dvc`. No development dataset pull or BTS website
+   fallback is part of this step.
+3. October, November and December filenames come from the restored
+   `data/raw/bts_q4/manifest.json`; required files must exist. DVC checks the
+   versioned object hashes. The dataset is mounted at `/data:ro` and the
+   prepared frozen bundle at `/frozen:ro`.
+4. The `.dir` MD5 from the checked-out pointer is passed as `LAIA_DATA_VERSION`.
+   [frozen_delivery.py](../../scripts/training/frozen_delivery.py) records
+   `laia.q4_dvc_md5` on every finalist's MLflow run and the registered winning
+   model version. `laia.q4_population_sha256` separately identifies the
+   evaluated population; it is not the DVC directory hash.
+
+The release JSON schema is unchanged: follow its tested source commit to the
+pointer and its MLflow reference to the data-version tag. DVC manages data,
+not frozen-model blob admission or model registration. No `dvc repro` training
+DAG or automatic retraining is introduced.
+
+Runner provisioning, store/group permissions and the historical data restore
+record are in [the DVC setup guide](../dvc/0_SETUP_AND_USAGE.md#how-delivery-uses-it).
+Its pending VM1/VM3 commissioning items are not satisfied by local tests or
+by merely merging these files. Do not install clients, change remotes on a VM,
+restart runners or dispatch Delivery without the required authorization.
 
 ## Historical release boundary — 6 December 2026
 
