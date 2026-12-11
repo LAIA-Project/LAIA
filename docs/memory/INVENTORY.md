@@ -1,5 +1,28 @@
 # Repository and documentation inventory
 
+## Workflow documentation checkpoint — 11 December 2026 — @jnmonsanto
+
+Added [two-document checkpoint](snapshots/2026-12-11-workflow-documentation.tsv)
+for README and CI summary. Overview includes all five local workflow paths/
+runner labels; remote legacy registry entries/Copilot reviewer separately
+qualified. No credentials or mutable-log hashes included.
+
+## External-PR workflow inventory — 11 December 2026 — @jnmonsanto
+
+Added `.github/workflows/close_external_prs.yml` and
+[six-file checkpoint](snapshots/2026-12-11-external-pr-policy.tsv), covering
+new moderation, modified CI, directly related two tests/two docs. No credential
+content/hash or runtime/data coverage. No continuous monitoring claimed.
+
+## Copilot/Codex sync checkpoint — 11 December 2026 — @jnmonsanto
+
+Added [scoped checkpoint](snapshots/2026-12-11-copilot-codex-sync.tsv):
+96 paths compared with the draft-PR snapshot, 92 unchanged and four existing
+memory summaries changed before this refresh. Interaction logs, snapshot
+self-hashes, Git internals, dependencies and credential content are excluded.
+This is scoped checkpoint monitoring, not a full filesystem inventory or
+continuous watcher. Credential absence verified metadata-only.
+
 ## Report handoff memory verification — 11 December 2026 — @jnmonsanto
 
 Added [read-only handoff checkpoint](snapshots/2026-12-11-copilot-report-memory-sync.tsv)
@@ -1152,3 +1175,60 @@ User-requested report.pdf at repository root is an exact copy of docs/report/ove
 ## Documentation commit preparation — 2026-12-11T15:26:17.507072+00:00 — @jnmonsanto
 
 Documentation commit proposal and exact scope: `docs/planning/DOCUMENTATION_COMMIT_PROPOSAL.md`, `docs/planning/DOCUMENTATION_COMMIT_SCOPE.tsv`; review checkpoint: `docs/memory/snapshots/2026-12-11-documentation-commit-review.tsv`.
+
+
+## Draft documentation PR — 2026-12-11T15:33:35.406493+00:00 — @jnmonsanto
+
+DraftPR boundary snapshot: docs/memory/snapshots/2026-12-11-draft-pr-files.tsv,98approvedfile coverage (mutable dailylog excluded); no credentialfilecoverage.
+
+
+## Current deployed-model evidence — 2026-12-11T16:06:51.934288+00:00 — @jnmonsanto
+
+Added docs/memory/snapshots/2026-12-11-current-deployed-model.json: fresh read-onlyGitHub deployment/model identity evidence; no secrets or serializedmodelcopies.
+
+
+## VM credential removal — 2026-12-11T16:11:49.599050+00:00 — @jnmonsanto
+
+docs/vm/vm-pws.txt removedlocally on explicit @jnmonsanto request; priorcommittedpresence historicalonly. Metadata-onlycoverage; no backup/content/hash.
+
+
+## Shorter report and workflow synchronization — 2026-12-11T17:24:25.934646+00:00 — @jnmonsanto
+
+Added docs/report/figures/actions-flow.{dot,pdf,png,svg}, docs/report/overleaf-workflows-2026-12-11.pdf; updatedreportLaTeX/localPDF/package/manifest/rootPDF. Current35pages15figures; datedolderdownloads historical.
+
+
+## Five-chapter report revision — 2026-12-11T17:43:08.290975+00:00 — @jnmonsanto
+
+Added docs/report/overleaf-five-chapters-2026-12-11.pdf and snapshots/2026-12-11-five-chapter-report.tsv. Updatedreporttex/localPDF/package/guide/manifest/rootPDF. Older35/39datedPDFspreserved.
+
+
+## Exact feature report table — 2026-12-11T18:03:36.144403+00:00 — @jnmonsanto
+
+Added docs/report/evidence/model-feature-provenance.json, docs/report/overleaf-exact-features-2026-12-11.pdf and snapshots/2026-12-11-exact-feature-report.tsv. Current24pagereport; older23/35/39PDFspreserved.
+
+
+## Early pilot logical-schema recovery — 2026-12-11T18:11:14.276946+00:00 — @jnmonsanto
+
+Updated docs/report/evidence/model-feature-provenance.json with recovered_early_pilots profiles/sourcehashes; currentactualPDF/source/package/rootupdated. Added snapshot2026-12-11-early-pilot-recovery.tsv; no rawflight/modelbinaryincluded.
+
+
+## Linkable report references — 2026-12-11T18:17:32.804596+00:00 — @jnmonsanto
+
+Updatedreporttex/localPDF/currentactualOverleafPDF/package/root/guide/manifest; newcheckpoint docs/memory/snapshots/2026-12-11-report-reference-links.tsv. Nobinarymodel/credentialsread.
+
+
+## Latest report commit proposal — 2026-12-11T18:26:30.357484+00:00 — @jnmonsanto
+
+Added docs/planning/REPORT_COMMIT_PROPOSAL_2026-12-11.md, REPORT_COMMIT_SCOPE_2026-12-11.tsv and snapshots/2026-12-11-report-commit-approval.tsv. Exactapprovedscopepending; scopecheckpoint covers26files excludingitself/dailylog.
+
+### Full-scope clean-checkout proposal — @jnmonsanto — 2026-12-11T18:31:47.479217+00:00
+
+Supersedes report-only scope: all 46 pending paths are proposed, including workflows/tests, README/CI docs, DVC/model pointers, credential deletion and all memory/report artifacts. Exact message: `chore: finalize report, CI safeguards and artifact provenance`. Branch final-steps at 72564e2; normal push to origin/final-steps updates draft PR53 after explicit approval. No staging/commit/push performed. Changed-policy checks14passed; broader selection35passed/1skipped/1failed(missing joblib). See [proposal](../planning/REPORT_COMMIT_PROPOSAL_2026-12-11.md) and [interaction](interactions/2026-12-11.md). Clean success requires logging cutoff and read-only post-success verification; outcomes deferred for next-interaction backfill.
+
+### Approval checkpoint — 11 December 2026 — @jnmonsanto
+
+No new paths since the 46-path full-scope allowlist. Refreshes are within
+existing proposal, memory/state/index and checkpoint files. Credential-file
+absence remains metadata-only. Recent-history snapshot still ends at
+`72564e2 docs(report): reconcile project documentation and final report`;
+the next approved commit/push has no observed outcome yet.

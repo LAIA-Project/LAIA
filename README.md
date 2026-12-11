@@ -77,6 +77,10 @@ Artificial Intelligence Laboratory 2026-2027.
 
 - [Pipeline, configurations, variables and data splits](#pipeline-configurations-variables-and-data-splits)
 
+    - [GitHub Actions overview](#github-actions-overview)
+
+    - [What runs on commits, PRs and merges](#what-runs-on-commits-prs-and-merges)
+
     - [Implemented workflow gates](#implemented-workflow-gates)
 
     - [Identity, rollback and deliberate limits](#identity-rollback-and-deliberate-limits)
@@ -1596,21 +1600,78 @@ Existing default release bundles keep their policy.
 
 ## Pipeline, configurations, variables and data splits
 
+### GitHub Actions overview
+
+The checkout defines **five workflows**. The table describes local source,
+including the new, **unpublished** external-PR policy and CI admission gate.
+It is not a claim that every workflow is enabled remotely.
+
+| Workflow | Small description | Trigger | Where it runs |
+| --- | --- | --- | --- |
+| [Close External PRs](.github/workflows/close_external_prs.yml) | Checks repository collaborator status and closes outside PRs; never checks out PR code | PR opened/reopened against **any branch**, using `pull_request_target` | GitHub-hosted `ubuntu-latest`; no VM |
+| [CI](.github/workflows/1_ci.yml) | Authorizes PR authors, then checks source/configuration, tests, containers, monitoring and frozen-model contracts without publishing | PR opened/reopened/updated targeting `develop` (`pull_request_target`); push to `develop`; manual dispatch | `authorize`: GitHub-hosted `ubuntu-latest`; `test` and PR-only `finalist-contract`: **VM1**, `[self-hosted, flight-training]` |
+| [Delivery](.github/workflows/2_delivery.yml) | Evaluates reviewed frozen models on DVC Q4 data, tracks/registers the winner in MLflow, publishes its image and candidate evidence; **no fitting** | Completion of successful same-repository CI triggered by a **push to `develop`** | **VM1**, `[self-hosted, flight-training]` |
+| [Staging](.github/workflows/3_staging.yml) | Verifies the exact candidate/image, runs smoke checks, replaces the staging service and records accepted release evidence | Completion of successful same-repository Delivery with the expected workflow path | **VM1**, `[self-hosted, flight-staging]` |
+| [Deployment](.github/workflows/4_deployment.yml) | Verifies a matching staged release and rolls out its exact image digest with monitoring/shipper checks and rollback handling | Push to **`main`** in this repository | **VM2**, `[self-hosted, flight-production]` |
+
+**Live GitHub check, 11 December 2026 at 16:59 UTC:** the repository is
+**private**, default branch `main`; CI and Staging are active, while Delivery
+and Deployment are **manually disabled**. Published CI still uses the older
+`pull_request` definition; the new hosted gate and Close External PRs are
+local changes, not live enforcement. Only the four release workflow files
+exist on `main`. GitHub also lists three legacy workflow-name records without
+corresponding files and a platform-managed **Copilot** reviewer; those are not
+additional locally maintained release workflows or evidence that old jobs run.
+
+### What runs on commits, PRs and merges
+
+A **local commit runs nothing on GitHub** until pushed. A merge normally
+creates a **push on the destination branch**; the release workflows do not
+listen for a special "merged PR" event. The following is the configured local
+behavior **once the definitions are integrated and the workflows enabled**:
+
+| Event | Target/ref | What runs |
+| --- | --- | --- |
+| Local commit, without push | Any branch | No GitHub Actions workflow |
+| Push to a task branch, without an open develop PR | Task branch | None of these five workflows |
+| Open/reopen a PR | `develop` | Close External PRs and CI authorization run independently on hosted runners; only collaborators reach CI's two VM1 jobs |
+| Push new commits to an existing PR | `develop` | CI authorization, then both VM1 jobs for collaborators; moderation does not rerun on `synchronize` |
+| Open/reopen a PR | `main` or another branch | Close External PRs only; **no configured main-targeting PR CI** |
+| Push new commits to an existing PR | `main` | None of these five workflows; moderation listens only for opened/reopened PRs |
+| Merge a PR, or push directly | `develop` | CI authorization and `test` (not `finalist-contract`); successful push-CI can start Delivery, then successful Delivery can start Staging |
+| Merge a PR, or push directly | `main` | Deployment only, requiring a valid staged release for the identical Git tree; no new CI/Delivery/Staging run |
+| Close a PR without merging | Any branch | None of these five workflows |
+| Manually dispatch CI | Selected available ref | CI authorization and `test`; no PR contract job or accepted Delivery chain |
+
+Direct pushes are described to explain triggers, **not authorized by team
+policy**: use reviewed PRs for `develop` and separate promotion to `main`.
+PR/manual CI cannot release a model. Documentation-only pushes are not
+excluded by path filters. With Delivery/Deployment currently disabled, the
+configured downstream release/production steps do not run automatically.
+See the [detailed trigger and permission map](docs/cicd/2_CICD_SUMMARY.md#workflow-triggers-resources-and-permissions).
+
 ### Implemented workflow gates
 
 | Workflow | Trigger and execution | What must happen |
 | --- | --- | --- |
-| [CI](.github/workflows/1_ci.yml) | PR targeting `develop`, develop push or manual; self-hosted VM1 `flight-training`, Python 3.10 | Dependencies, actionlint/shell, Ruff, mypy, JSON schemas, pytest, unpublished synthetic runtime image/hash/nonroot/API checks, Docker rollback/model-runtime checks, promtool and isolated full monitoring loop |
+| [Close External PRs](.github/workflows/close_external_prs.yml) | Opened/reopened PR, any target; GitHub-hosted Ubuntu | Repository-collaborator API check; close only non-collaborators, surface API failures; no checkout |
+| [CI](.github/workflows/1_ci.yml) | Trusted-base PR targeting `develop`, develop push or manual; hosted authorization before VM1 `flight-training`, Python 3.10/Node 22 | Collaborator gate for PRs; dependencies, actionlint/shell, Ruff, mypy, JSON schemas, pytest, unpublished synthetic runtime image/hash/nonroot/API checks, Docker rollback/model-runtime checks, promtool and isolated full monitoring loop |
 | [Delivery](.github/workflows/2_delivery.yml) | Successful same-repository **develop-push CI only**; VM1 `flight-training` | Exact tested SHA, MLflow/storage preflight, reviewed frozen-bundle admission, DVC Q4 pull, common-population inference, all-finalist tracking, exact winner registration, GHCR image and candidate manifest |
 | [Staging](.github/workflows/3_staging.yml) | Successful Delivery; VM1 `flight-staging` | Exact upstream candidate/run, provenance/tree/model/config/image checks, temporary API smoke/cleanup, persistent staging replacement, record and matching MLflow `staging` alias/cleanup before accepted artifact upload |
 | [Deployment](.github/workflows/4_deployment.yml) | Push to `main` in this repository; VM2 `flight-production` | Successful unexpired staged artifact for the identical Git tree, verified release chain, installed monitoring/shipper preflight, exact digest rollout/readiness, local forwarding-runtime verification and deployment evidence |
 
-Both CI jobs use VM1's self-hosted `flight-training` runner following the
+Both code-executing CI jobs use VM1's self-hosted `flight-training` runner following the
 [recorded quota/runner decision](docs/cicd/9_CI_ON_SELF_HOSTED_RUNNER_DECISION.md),
-not GitHub-hosted Ubuntu. PR code consequently runs on the private VM; this
-accepted trust boundary depends on private, trusted contributions. CI queues
-with other jobs on that runner. Monitoring secret-file group setup uses a
+not GitHub-hosted Ubuntu. The local CI update adds a separate hosted
+`authorize` job: the trusted base-branch workflow checks repository collaborator
+status before checking out the exact PR head on VM1. Unknown authors/API
+failures cannot reach those dependent jobs. Collaborator code remains trusted
+with the persistent runner's access; auto-closing PRs alone is not a security
+boundary. CI queues with other jobs on that runner. Monitoring secret-file group setup uses a
 network-disabled, capability-restricted container instead of passwordless sudo.
+Before public exposure, publish the appropriate trusted definitions, review
+other runner/workflow access and rotate exposed credentials: local deletion
+does not purge Git history.
 
 CI's independent frozen-contract job runs **only on develop-targeting PRs**.
 It requires the tracked manifest selected by `LAIA_FINALIST_MANIFEST`
@@ -1628,9 +1689,10 @@ approvals. No path filters exclude documentation changes. `workflow_run`
 definitions must be published appropriately on the default branch; changing
 only develop does not prove which definitions are active remotely.
 
-Limits: CI's main job 20 minutes; Delivery 480 minutes with 4 CPU/`4g`/256-PID
+Limits: hosted authorization/moderation jobs five minutes each; CI's main job
+20 minutes; Delivery 480 minutes with 4 CPU/`4g`/256-PID
 inference containers; Staging 15 minutes with 1 CPU/`1g`/256-PID API containers;
-Deployment 20 minutes. CI cancels older runs of the same ref; `training`,
+Deployment 20 minutes. CI cancels older runs of the same PR number or push/manual ref; `training`,
 `staging` and `production` serialize each stage without cancelling it. These
 are separate groups, not a VM-wide resource reservation.
 

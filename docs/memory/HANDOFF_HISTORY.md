@@ -1,5 +1,32 @@
 # Handoff and visible-chat history
 
+## Workflow event map documented — 11 December 2026 — @jnmonsanto
+
+Updated README/CI summary with five-workflow purpose/trigger/runner overview,
+develop/main commit/push/PR/merge/manual matrix, missing main PR CI and remote
+activation distinctions. Fresh read-only GitHub activation/default-branch
+checks only; no source behavior change, commit/push or dispatch. 240 local
+links/anchors and complete workflow/runner coverage verified.
+
+## External-PR handling implemented locally — 11 December 2026 — @jnmonsanto
+
+Requester approved auto-close plus collaborator gate for self-hosted CI.
+Added `close_external_prs.yml`; CI now uses trusted pull_request_target
+definition, hosted authorization and dependent VM jobs with explicit head
+checkout. Non-404 API failures propagate. Six-file checkpoint records code/
+tests/docs; 16 focused tests passed. No commit/push/live enforcement or
+visibility change; credential history not purged. Existing work preserved.
+
+## Copilot/Codex reconciliation — 11 December 2026, 16:40 UTC — @jnmonsanto
+
+Loaded Codex shared records through credential removal, report reconciliation
+and release evidence. Verified local `final-steps` HEAD `72564e2`, 39-page
+PDF and live open/draft PR #53 to `develop`. Retained production evidence is
+tree/seed42/MLflow11, not a new VM probe. Credential deletion is local and
+uncommitted; preserve it and unrelated pointer/memory work. No fetch, source
+edit, staging, commit, push or deployment. Shared records, not direct access
+to every Codex conversation, are the evidence.
+
 ## 11 December 2026 — Copilot consumed Codex report handoff — @jnmonsanto
 
 On the explicit memory-sync request, Copilot read Codex's reconciliation and
@@ -1213,3 +1240,61 @@ Documentation commit proposal prepared for @jnmonsanto on `final-steps`; exact o
 ## Approved commit execution — 2026-12-11T15:28:21.158278+00:00 — @jnmonsanto
 
 @jnmonsanto explicitly approved proposed documentation commit and push to origin/final-steps. Approved98-path allowlist unchanged except mandatory record refresh within listed paths. No co-author trailer; execution outcomes pending.
+
+
+## Verified documentation commit and push — 2026-12-11T15:30:32.171238+00:00 — @jnmonsanto
+
+@jnmonsanto approved commit+push completed:72564e2117e74438cffba80e5732cec7869ef16a, final-steps→origin/final-steps. Newremote branch created, tracking set, ls-remoteverified. No PR/merge. Exactmessage/scope/no-coauthor verified. Whitespacecheckfailure recorded under normal logging; four exclusions and memoryupdates pending locally.
+
+
+## Draft documentation PR — 2026-12-11T15:33:35.406493+00:00 — @jnmonsanto
+
+@jnmonsanto requested draft PR; created #53 https://github.com/LAIA-Project/LAIA/pull/53 with title docs(report): reconcile project documentation and final report. Verified draft/base/head/scope in create response. No duplicate openPR found beforehand; no merge or reviewrequests.
+
+
+## VM credential removal — 2026-12-11T16:11:49.599050+00:00 — @jnmonsanto
+
+@jnmonsanto requestedVMcredentialremoval; deleted docs/vm/vm-pws.txt locally. Commit/push/historyrewrite remainunauthorized; deletionpending. Do notrestorefile based onolderstandinginstructions.
+
+
+## Shorter report and workflow synchronization — 2026-12-11T17:24:25.934646+00:00 — @jnmonsanto
+
+@jnmonsanto requested report revision/shortening; completed35-page revision with hostedmoderation/authorization, perVMtriggerinventory, local-vs-published boundaries, authorstudentIDs,repoURL. Actualdownload docs/report/overleaf-workflows-2026-12-11.pdf equalsrootreport.pdf. Uncommitted; priorpendingworkflow/test/deletionwork untouched.
+
+
+## Five-chapter report revision — 2026-12-11T17:43:08.290975+00:00 — @jnmonsanto
+
+@jnmonsanto requestedassignmentfive-topicstructureandSTE-inspiredshortening. Completed23-page report from35, sourcewordtokens8803→4515 includingmarkup. Retainednecessarymetrics,methods,limits andall15visualassets; addedchallenge/response/limittable. Fullcommands/artifactinventoryremaininrepository. Noimplementation/releasechanges.
+
+
+## Exact feature report table — 2026-12-11T18:03:36.144403+00:00 — @jnmonsanto
+
+@jnmonsanto requestedexactfeaturetable inclhistory/probability. Verifiedsavedstaged/compact/fourmodel/categoricalwinners,originalthreefamilyreport,productionfeatureconfigJSON(nojoblibload),andpinned70b7675history/operationalsource. Preservedsemanticdifference researchcutoff-2h vsoperationalcallback/prior-day/request-onlytraffic. SourceprovenanceJSONadded; report/sourcepackage/rootPDFsynced.
+
+
+## Early pilot logical-schema recovery — 2026-12-11T18:11:14.276946+00:00 — @jnmonsanto
+
+@jnmonsanto requestedearlypilotfeature recovery. Recovered acquisitionlogistic cyclical+year/noarrival withMaxAbs; numericPCA95tree fullnumericprofile withconstantfilter/StandardScaler/PCA95+separatecategoricalbranch. Pinned3f5765dsourcehashes/fullprofiles inevidenceJSON. Table23rows,24pages, Overleaf/root/sourcepackageupdated; nofittedstatefabrication.
+
+
+## Linkable report references — 2026-12-11T18:17:32.804596+00:00 — @jnmonsanto
+
+@jnmonsanto requiredrepositorypathsincitationswithlinkablebibliography. Replacedbarefeaturepathwithcitefeatureledger; addedpinnedearlyschemassourceref; existingbibpathslinkedtopinnedHEADandabbreviatedfilenamesexpanded. UnpublishedJSONlinkmarkedpending.24pagePDFsynced.
+
+
+## Latest report commit proposal — 2026-12-11T18:26:30.357484+00:00 — @jnmonsanto
+
+@jnmonsanto requestedproposal andconditionalpushonapproval. Preparedexactlatestreport14paths+relatedrecords/checkpoints/proposal (28total); PR53freshlyverifiedopen/draft final-steps→develop. Approvalpending; checkoutwillremaindirty.
+
+### Full-scope clean-checkout proposal — @jnmonsanto — 2026-12-11T18:31:47.479217+00:00
+
+Supersedes report-only scope: all 46 pending paths are proposed, including workflows/tests, README/CI docs, DVC/model pointers, credential deletion and all memory/report artifacts. Exact message: `chore: finalize report, CI safeguards and artifact provenance`. Branch final-steps at 72564e2; normal push to origin/final-steps updates draft PR53 after explicit approval. No staging/commit/push performed. Changed-policy checks14passed; broader selection35passed/1skipped/1failed(missing joblib). See [proposal](../planning/REPORT_COMMIT_PROPOSAL_2026-12-11.md) and [interaction](interactions/2026-12-11.md). Clean success requires logging cutoff and read-only post-success verification; outcomes deferred for next-interaction backfill.
+
+### Publication approved, results pending — 11 December 2026 — @jnmonsanto
+
+Approved all 46 paths and exact proposal message without trailer; normal push
+to origin/final-steps updates PR #53, no merge. Focused checks rerun: 14 passed.
+Scope and remote head verified, credential-pattern scan clear (not proof of
+history sanitization). After the interaction-log cutoff, verify actual commit,
+push and clean checkout read-only; backfill those outcomes and exact final
+reply at the next interaction. Do not infer success from this intent entry.

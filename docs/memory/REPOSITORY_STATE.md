@@ -1,5 +1,35 @@
 # Repository and monitoring snapshot
 
+## Workflow documentation boundary — 11 December 2026 — @jnmonsanto
+
+README and CI summary modified; two-file checkpoint records their hashes.
+Five prior implementation/test/runner-decision paths match the preceding
+policy checkpoint; CI-summary edits are intentional documentation changes.
+HEAD remains72564e2/final-steps; staging untouched, all previous work preserved.
+No application/workflow source change in this documentation request.
+
+## External-PR policy work boundary — 11 December 2026 — @jnmonsanto
+
+HEAD remains `72564e2` on `final-steps`; no staging/commit/push/branch switch.
+Task modifies CI workflow, two focused policy-test files and two CI documents;
+adds external-PR workflow plus mandatory memory records/checkpoint. Six-file
+SHA-256 checkpoint compares these paths against HEAD, excluding secrets and
+mutable logs. Prior data/model-pointer work and credential deletion preserved.
+16 focused tests passed; pinned actionlint ran locally without VM access.
+
+## Copilot/Codex sync boundary — 11 December 2026, 16:40 UTC — @jnmonsanto
+
+Observed `final-steps`, HEAD `72564e2117e74438cffba80e5732cec7869ef16a`;
+local tracking comparison 0/0 (no fetch), empty index, no skip-worktree/
+assume-unchanged flags printed. Fresh GitHub PR #53 is open/draft at that head.
+Existing dirty work includes data pointer, memory summaries/log/index,
+credential deletion, untracked model pointers and two prior evidence files.
+The sync adds only memory updates and its scoped hash checkpoint.
+Compared 96 prior-checkpoint paths: 92 unchanged, four memory summaries
+modified before this refresh. No credential content/hash or serialized model
+loading. Current PDF metadata confirms 39 pages. No application validation
+needed for this memory-only update.
+
 ## Codex-to-Copilot memory synchronization — 11 December 2026 — @jnmonsanto
 
 Observed final-steps at 264dc083c48dbac084ab24f98b608c66c1a2ca56; existing
@@ -1887,3 +1917,78 @@ Read-only review: branch `final-steps`, HEAD/local origin-develop/live GitHub de
 ## Approved commit execution — 2026-12-11T15:28:21.158278+00:00 — @jnmonsanto
 
 Pre-commit review: final-steps at264dc083c48dbac084ab24f98b608c66c1a2ca56;98approvedpaths unchanged,96hashes verified; indexempty, no specialflags. Four excluded paths preserved: data/raw/bts.dvc; models/.gitignore; models/hierarchical-research.dvc; models/operational-cascade.dvc. Commit/push pending.
+
+
+## Verified documentation commit and push — 2026-12-11T15:30:32.171238+00:00 — @jnmonsanto
+
+HEAD/origin-final-steps/live remote ref all72564e2117e74438cffba80e5732cec7869ef16a; localahead/behind0/0. Indexempty. Before this refresh status: data/raw/bts.dvc and dailylog modified, three models pointer/ignore files untracked. This mandatory post-failure state/handoff refresh adds localmemory modifications; no extra commit. Approved commit contains98paths. Precommit96-file checkpoint remains historical evidence and is not rewritten.
+
+
+## Draft documentation PR — 2026-12-11T15:33:35.406493+00:00 — @jnmonsanto
+
+GitHubcompare develop...final-steps: ahead1/behind0,98files, mergebase264dc083c48dbac084ab24f98b608c66c1a2ca56. DraftPR53 targetsdevelop at approvedhead72564e2117e74438cffba80e5732cec7869ef16a. LocalHEAD unchanged; indexempty; prior dirtydata/model/memory state preserved. Scoped98-file boundary hash checkpoint: snapshots/2026-12-11-draft-pr-files.tsv; excludes itself/logs/secrets outside allowlist.
+
+
+## Current deployed-model evidence — 2026-12-11T16:06:51.934288+00:00 — @jnmonsanto
+
+Read-only deploymentcheck; localfinal-steps HEAD72564e2 unchanged, pendingfilespreserved. Fresh GitHubActions latestsuccessfulrun47880120419, newer48107944920/48077425899/47928733095 allfail stagedrelease lookup; rolloutskipped. No fetch/merge/push/VMcommand; snapshotrecords GitHubevidenceonly.
+
+
+## VM credential removal — 2026-12-11T16:11:49.599050+00:00 — @jnmonsanto
+
+Localfinal-steps72564e2 unchanged; docs/vm/vm-pws.txt now deleted fromworkingtree on explicitrequest, pendingcommit. Noindexmutation, otherdirtywork preserved. Credentialcontentneverread/hashrecorded. Remote/historyunchanged.
+
+
+## Shorter report and workflow synchronization — 2026-12-11T17:24:25.934646+00:00 — @jnmonsanto
+
+Report-only revision at final-steps72564e2; unrelatedREADME/workflow/tests/modelpointerwork and credentialdeletion preserved. Currentreport35pages15figures,sourcepackagematches. Noindexmutation/commit/push. Newreportcheckpoint snapshots/2026-12-11-report-workflow-revision.tsv.
+
+
+## Five-chapter report revision — 2026-12-11T17:43:08.290975+00:00 — @jnmonsanto
+
+Reportrevisionatfinal-steps72564e2; allpre-existingworkflow/README/test/DVC/model/credentialdeletionworkpreserved. New23-page sourceandactualdownload/rootPDF, currentpackage15visualassets. Indexunchanged; no commit/push. Scopedcheckpoint excludescredentials/logcontents.
+
+
+## Exact feature report table — 2026-12-11T18:03:36.144403+00:00 — @jnmonsanto
+
+final-steps72564e2 unchanged; onlyreport/evidence/mandatoryrecordsupdatedthisrequest. PriorREADME/workflow/tests/data/model/credentialdeletionworkpreserved. New24pageactualPDF/rootidentical; currentZIPverified; unstaged/uncommitted.
+
+
+## Early pilot logical-schema recovery — 2026-12-11T18:11:14.276946+00:00 — @jnmonsanto
+
+Report/evidence/mandatorymemoryonlyedit onfinal-steps72564e2; priorpendingworkflow/test/README/data/model/credentialdeletionworkpreserved.24pagereport,23featuretablerows; noindexmutation/commit/push. Source/profile recoveryread-onlygitshow.
+
+
+## Linkable report references — 2026-12-11T18:17:32.804596+00:00 — @jnmonsanto
+
+Documentation/referenceonlyedit atfinal-steps72564e2; priorpendingworkpreserved. Existingreferencedrepoobjectsverifiedviagitcat-file at72564e2; localnewJSONnotpublished. Noindexmutation/commit/push/VMchange.
+
+
+## Latest report commit proposal — 2026-12-11T18:26:30.357484+00:00 — @jnmonsanto
+
+Read-onlyproposalreview: final-steps72564e2,indexempty,noindexflags; GitHubPR53samehead/open/draft. Report24pages/currentactualrootidentity andZIP/provenance/URIchecks pass. Exactscope/exclusions in planningproposal; noGitmutation.
+
+### Full-scope clean-checkout proposal — @jnmonsanto — 2026-12-11T18:31:47.479217+00:00
+
+Supersedes report-only scope: all 46 pending paths are proposed, including workflows/tests, README/CI docs, DVC/model pointers, credential deletion and all memory/report artifacts. Exact message: `chore: finalize report, CI safeguards and artifact provenance`. Branch final-steps at 72564e2; normal push to origin/final-steps updates draft PR53 after explicit approval. No staging/commit/push performed. Changed-policy checks14passed; broader selection35passed/1skipped/1failed(missing joblib). See [proposal](../planning/REPORT_COMMIT_PROPOSAL_2026-12-11.md) and [interaction](interactions/2026-12-11.md). Clean success requires logging cutoff and read-only post-success verification; outcomes deferred for next-interaction backfill.
+
+### Approved publication checkpoint — 2026-12-11T18:39:34+00:00 — @jnmonsanto
+
+Pre-commit HEAD: `72564e2117e74438cffba80e5732cec7869ef16a`, branch
+`final-steps`, upstream `origin/final-steps`; remote ref independently matches.
+Index empty before staging; no special index flags. All 46 approved paths
+match pending changes. Checkpoint comparison found only PROJECT_STATE.md and
+interactions/INDEX.md changed against previously hashed rows; current-turn
+logging explains both. Daily log was excluded from prior hash coverage.
+This publication record, proposal and related mutable records now also change.
+No application/report/workflow bytes changed during this session.
+
+Rechecked stable paths, sizes and SHA-256 against the existing
+[checkpoint](snapshots/2026-12-11-report-commit-approval.tsv); representative
+fresh rows appended there. Coverage is the approved allowlist, not the whole
+filesystem. Exclude mutable logs/state/proposal and checkpoint self-hashes
+from final-cutoff hashing; secret path metadata-only and absent. Ignored
+datasets/model payloads, dependencies, caches and Git internals are excluded.
+The checkpoint is not a continuous watcher. Existing checkpoint rows retain
+their original observation times. Current commit/push are approved but pending.
+No fetch, merge, rebase or remote configuration change is included.

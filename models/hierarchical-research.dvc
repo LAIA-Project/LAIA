@@ -1,0 +1,6 @@
+outs:
+- md5: 96f28628304a9581933c38767f291e6c.dir
+  size: 2186392
+  nfiles: 7
+  hash: md5
+  path: hierarchical-research

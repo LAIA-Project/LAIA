@@ -1,0 +1,22 @@
+digraph G {
+ graph [rankdir=TB,bgcolor=white,nodesep=.22,ranksep=.30];
+ node [shape=box,style="rounded,filled",fillcolor="#edf3fa",fontname="Helvetica",fontsize=11];
+ edge [fontname="Helvetica",fontsize=9];
+ pr [label="PR opened/reopened (any target)"];
+ mod [label="GitHub-hosted: Close External PRs\nCollaborator check; no checkout"];
+ devpr [label="PR to develop / PR update"];
+ push [label="Merge / push to develop"];
+ manual [label="Manual CI"];
+ auth [label="GitHub-hosted: CI authorize\nTrusted-base collaborator gate for PRs"];
+ ci [label="VM1 flight-training: CI test\nPR to develop also: finalist-contract"];
+ del [label="VM1 flight-training: Delivery\nFrozen Q4 inference; MLflow; image"];
+ stage [label="VM1 flight-staging: Staging\nVerify exact image + API; accepted record"];
+ main [label="Reviewed merge / push to main"];
+ prod [label="VM2 flight-production: Deployment\nRequire identical staged Git tree\nRollout same digest; readiness/forwarding"];
+ mon [label="VM3: continuous monitoring\nLedger, delayed labels, metrics and alerts",fillcolor="#eaf4e9"];
+ pr -> mod; devpr -> auth; push -> auth; manual -> auth; auth -> ci [label="allowed"];
+ ci -> del [label="successful develop PUSH only"];
+ del -> stage [label="successful Delivery"];
+ stage -> prod [style=dashed,label="accepted release prerequisite"];
+ main -> prod; prod -> mon [label="events / metrics; not workflow_run"];
+}

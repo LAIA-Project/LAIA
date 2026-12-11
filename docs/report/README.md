@@ -1,79 +1,54 @@
-# Flight-delay scientific report — 11 December 2026
+# Flight-delay technical report
 
-The revised report explains the retained schedule-only production approach,
-the complete recorded feature/model development sequence, and the historical/
-probabilistic models preserved as unreleased research and future work.
+## Clickable references
 
-- [Compiled report](intermediate-report.pdf): 39-page LNCS final project report.
-- [Editable LaTeX](intermediate-report.tex): the legacy filename is retained for compatibility; the title and content are the final December report.
-- [Overleaf package](overleaf-report.zip): `main.tex`, the installed unmodified LNCS class and all 14 vector PDF figures at project root.
-- [Figures](figures/): eight editable Graphviz schematics (DOT/SVG/PDF/PNG), plus six scientific plots (PDF/PNG).
-- [Chart evidence](evidence/chart-data.json): aggregate values and provenance; [original three-family curve extract](evidence/temporal-three-learning-curve.csv) preserves the locally saved source curve without depending on ignored artifacts.
-- [Source manifest](source-manifest.tsv): evidence and deliverable byte identities at packaging time; excludes itself and mutable logs.
+Report citations now resolve to bibliography entries with full repository locations and clickable GitHub links. Existing files use commit72564e2 permalinks; research and original pilot code use their pinned commits. Feature-provenance JSON has its own citation/bibliography entry on final-steps, explicitly marked pending publication because the new file is not committed/pushed yet. PDF URI annotations were inspected, not merely printed paths. Currentreport stays24pages; Overleaf/localPDF/package/rootPDF synchronized.
 
-The original 13 visuals appear in the root README, accompanied by feature tables,
-result comparisons and the required integration work. The README does not
-link the previous report used as source material, respecting the earlier request.
+## Current edition — exact model features
 
-## Downloaded Overleaf snapshot — 11 December 2026
+The current report has **24 pages**, five chapters,16tables and15visualassets. Table4 spans three pages and gives23model/versionrows: exact logical inputs, derivation and selection. Table5 expands historical/probabilistic/context blocks and their time windows. Shared notation avoids repeating full lists. These replace the old feature-summary/recipe tables.
 
-- [Actual compiled Overleaf PDF](overleaf-export-2026-12-11.pdf): 39 pages, including section 7.1's VM configuration table and connection schematic.
-- [Actual Overleaf source download](overleaf-source-2026-12-11.zip): untouched 17-file archive with `main.tex`, the project's class/README and 14 PDF figures.
+[Current actual Overleaf PDF](overleaf-exact-features-2026-12-11.pdf) matches root `report.pdf`. [Machine-readable provenance](evidence/model-feature-provenance.json) preserves saved feature declarations, source paths/hashes and pinned research-source identities. The acquisition logistic and numeric/PCA95/tree logical schemas are now recovered from source3f5765d8005574ccd830b41b15dea424d1a5ec09 and dated25October run records. Acquisition: cyclical profile with numeric year, no arrival; DictVectorizer/MaxAbs/logistic. Tree: numeric profile, training-only constant removal/StandardScaler/PCA95 plus separate categorical branch. Original ignored artifacts are absent; fitted PCA count/loadings and category vocabulary remain unverified. No rerun or model deserialization was used. Logical declarations precede fitted one-hot vocabularies and LDA loading matrices.
 
-These are direct browser downloads, distinct from the locally compiled PDF
-and locally assembled `overleaf-report.zip`. The downloaded `main.tex` and
-all 14 figure PDFs match the current local report source/assets byte for byte.
-The ZIP CRC check passes. The PDF has 39 A4 pages; its bytes differ from the
-local compilation because Overleaf uses its own build environment. Both local
-build artifacts remain preserved. This download does not commit or push files.
+Compilation has no overfull boxes or unresolved references. All24pages were rendered/reviewed; new tables were inspected at larger scale. Overleaf was saved/reloaded and its24-page actual PDF downloaded. SourceZIPCRC/main.tex/15figurebytes androotPDFidentity pass. No code/workflow/VM orGitcommit/push changes.
 
-## Live Overleaf edition
+## Prior 23-page edition — five assignment topics
 
-The existing [Overleaf project](https://www.overleaf.com/project/6af1241c5d645cc783a060f0)
-was updated in place through its file-upload UI: `main.tex` and 13 PDF figures.
-A follow-up added the VM configuration table and connection diagram to section 7.1 (Table 14/Figure 12, pages 26–27), uploading the revised main.tex and vm-connections.pdf. The report now has 14 figures; the original 13 remain shared with README. The existing class and unrelated project README were preserved. Compilation
-and persistence after a full reload were verified: **39 pages, zero errors,
-two package warnings** (`aliascnt` obsolete in the installed class; `amsmath`
-`vec`). Underfull spacing notices remain; there are no overfull boxes or
-unresolved references. The title now says Final Project Report, 11 December 2026.
-No sharing/project-access settings were changed.
+The prior report has **23 pages**, reduced from35 (34.3%) and39 (41.0%). It uses five chapters:
 
-The former live edition had grown to 50 pages through earlier updates, while
-the checked-in source/PDF remained the November 26-page report. This revision
-replaces the stacked historical/current narrative with one reconciled account.
-Overleaf history retains the overwritten live source; Git retains the earlier
-local source. No claim is made that the old local file represented the live draft.
+1. Dataset and preprocessing steps.
+2. Model architecture and training strategy.
+3. MLOps pipeline design and implementation.
+4. Monitoring and drift detection approach.
+5. Results and reflections on challenges faced.
 
-## Scientific interpretation
+This follows section6 of the assignment PDF (required report content, page6). There is no assignment page cap in that supplied PDF.
 
-- Retained production record: decision tree42, MLflow version 11. ExtraTrees45/version13 has separate Q4 and staging evidence.
-- Original pilots, 2022 fold averages, later 2023 five-seed means, chosen artifacts, Q4 family selection and reused-label policy selection have different assessment roles.
-- Historical probabilities improved matched macro-F1 modestly; the research cascade lost matched macro-F1 to enriched flat LightGBM.
-- The operational 0.426893 result is in-sample policy selection. No completed historical/cascade Q4 or production rollout is claimed.
-- Insufficient time to commission common feature history across local development, VM Q4 and production, together with CI/CD, DVC, MLflow and monitoring changes, explains non-release. Additional exploration and compute remain necessary.
+- [Prior 23-page Overleaf PDF](overleaf-five-chapters-2026-12-11.pdf); historical snapshot.
+- [Editable LaTeX](intermediate-report.tex); legacy filename retained.
+- [Local compilation](intermediate-report.pdf); same23-page content, different build-environment bytes.
+- [Standalone Overleaf package](overleaf-report.zip): main.tex, unmodified LNCS class and15PDFvisualassets. CRC/source/figure parity verified.
+- [Figures and editable sources](figures/);17tables and14figureenvironments containall15assets (paired/historyevolution shareonefigure).
+- [Chart evidence](evidence/chart-data.json), [original curve CSV](evidence/temporal-three-learning-curve.csv), [packaging source manifest](source-manifest.tsv).
 
-Dated experiment reports retain their original study-time state; later release
-and DVC synchronization evidence is reconciled explicitly, without rewriting
-past experiments as DVC-backed or current VM checks.
+The report keeps the student numbers and repository link before the abstract. It keeps production/staging/research distinctions, matched controls, false-alert costs, data/temporal roles, availability rules, selection bias and release blockers. Detailed run commands, seed rows and the long artifact inventory stay in README/domain reports. Repeated metric narration, the duplicate curve table and path appendix were removed. Body font and margins are unchanged.
 
-## Local reproduction and validation
+## Writing method and verification
 
-From the repository root, with pdfLaTeX/LNCS, xurl, hyperref, listings, booktabs,
-tabularx, longtable, microtype, Latin Modern and AMS packages installed:
+The rewrite follows [official ASD-STE100 guidance](https://www.asd-ste100.org/STE_faq.html) for short sentences, one topic per sentence, active verbs and consistent terms. Technical names remain necessary. This is **STE-inspired**, not a claim of full approved-vocabulary/rule compliance. Scientific qualifications remain explicit.
+
+Local latexmk compilation:23pages; no unresolved references or overfull boxes. All23pages were rendered and reviewed in contact sheets; title and combined comparison page were reviewed at larger scale. Overleaf was updated through the existing project's upload UI, then reloaded:23pages, compile completed with the two existing package warnings. The actual PDF was downloaded from that build. Package CRC/main.tex/15figurebytes, rootPDF identity, author IDs and required chapter/content checks pass. No application tests/training/VM probes or release actions were performed.
+
+## Historical editions
+
+The [35-page workflow edition](overleaf-workflows-2026-12-11.pdf) and [39-page actual Overleaf PDF](overleaf-export-2026-12-11.pdf) remain dated snapshots. The [original downloaded source ZIP](overleaf-source-2026-12-11.zip) is the39-pageedition, not the current source. Use the rebuilt `overleaf-report.zip` for current editing.
+
+## Local compilation
+
+From the repository root with the documented TeX dependencies and LNCS class available:
 
 ```bash
-latexmk -pdf -interaction=nonstopmode -halt-on-error \
-  -outdir=/tmp/laia-report-build docs/report/intermediate-report.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=/tmp/laia-report-build docs/report/intermediate-report.tex
 ```
 
-In a standalone extracted package, compile `main.tex` instead. All graphics
-are ordinary vector PDFs; no shell escape or external diagram tool is needed
-to compile. The Graphviz sources permit schematic editing; chart values remain
-in source CSV/JSON evidence. PDF/PNG figures share the same rendering inputs.
-
-The authoring checks cover compilation, numerical consistency, figure presence,
-package CRC/source parity, README links/anchors, scoped whitespace and visual
-page review. They are documentation checks, not a new software test-suite,
-training, Q4 inference, VM acceptance or production validation. No application,
-workflow, configuration, dataset, model, Git staging/commit/push or deployment
-was changed by report authoring. Existing unrelated dirty work is preserved.
+In the standalone package, compile main.tex. The current report also uses placeins for chapter float boundaries. Compilation needs no shell escape or external diagram tool.

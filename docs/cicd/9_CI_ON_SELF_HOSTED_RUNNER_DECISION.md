@@ -46,7 +46,38 @@ hosted runners. See [GitHub's self-hosted runner security guidance](https://docs
 
 - The CI `test` job needs Docker, Docker Compose and a Python 3.10 toolchain on VM1. The runner user has no passwordless `sudo` (PRs 45/47 failed on it), so CI must not use `sudo`; the monitoring secret group change runs in a throwaway container instead.
 - A CI run queues behind any running job on `flight-training`, including long training runs.
-- PR code now runs on a private VM. This is acceptable only while the repository stays private with no outside forks.
+- PR code runs on a private VM. The original decision assumed a private
+  repository without outside forks. The local 11 December follow-up below
+  adds a collaborator gate for potential public use; it is not deployed yet.
 - Tests that previously required `ubuntu-latest` now require `[self-hosted, flight-training]`:
   `tests/deployment/test_workflow_policies.py` and `tests/monitoring/test_monitoring_config.py`.
 - Run artifacts and GHCR images still use GitHub storage; the Copilot pull-request review is a separate GitHub-side feature that this decision does not affect.
+
+## Public-repository PR admission follow-up — 11 December 2026
+
+At @jnmonsanto's request, `close_external_prs.yml` closes newly opened or
+reopened PRs whose authors fail GitHub's repository-collaborator check.
+Owners and users granted repository access directly, through teams or
+organization defaults are accepted according to that API. Prior contributors,
+organization membership alone and bots receive no blanket exemption.
+The moderation job runs on `ubuntu-latest`, grants only `pull-requests: write`,
+and never checks out code. Non-404 API errors fail visibly without closing PRs.
+
+Auto-close is not an execution boundary: CI can start concurrently. Therefore
+CI now uses the trusted base-branch `pull_request_target` definition and a
+separate hosted, read-only collaborator check. Both self-hosted jobs depend on
+an explicit positive result before checking out the exact PR head SHA with
+credentials persistence disabled. Unknown authors/API failures cannot reach
+those jobs; trusted develop pushes/manual runs retain their existing checks.
+Do not move checkout or PR-controlled scripts into the authorization job.
+Changes to CI definitions in a PR take effect only after integration.
+
+These are local changes, not evidence of live enforcement. The moderation
+workflow must be present on the default branch and the CI gate on every
+enabled target branch before relying on them. Review all other workflows,
+runner access and fork-approval settings before public exposure. Collaborator
+code is still trusted with the persistent runner's access.
+
+The credential file was deleted locally but remains in Git history/remotes.
+Rotate exposed credentials and address history separately before making the
+repository public. Neither workflow changes visibility or removes secrets.

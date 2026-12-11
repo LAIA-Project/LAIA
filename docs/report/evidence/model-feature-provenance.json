@@ -1,0 +1,1244 @@
+{
+  "scope": "Exact logical feature declarations, before fitted one-hot expansion; no predictor deserialization",
+  "research_commit": "70b767570fb463a7fd5ea9194c7ae02c26459b39",
+  "schedule_entries": [
+    {
+      "study": "2026-12-06-staged",
+      "model": "forest",
+      "source": "docs/model-development/experiments/2026-12-06-staged/selection-summary.json",
+      "source_sha256": "9d695b131ec5f24fc5c4a9539574c7a55ceadd30e50cd22b476c19375ebfd026",
+      "features": [
+        "carrier",
+        "categorical_day_of_month",
+        "categorical_month",
+        "cyclic_arrival_minute",
+        "destination",
+        "numeric_day_of_week",
+        "numeric_departure_hour",
+        "origin",
+        "scheduled_duration"
+      ],
+      "encoding": null,
+      "representation": {
+        "components": 2,
+        "kind": "lda",
+        "scope": "all"
+      },
+      "policy": null
+    },
+    {
+      "study": "2026-12-06-staged",
+      "model": "xgboost",
+      "source": "docs/model-development/experiments/2026-12-06-staged/selection-summary.json",
+      "source_sha256": "9d695b131ec5f24fc5c4a9539574c7a55ceadd30e50cd22b476c19375ebfd026",
+      "features": [
+        "carrier",
+        "categorical_arrival_hour",
+        "destination",
+        "numeric_arrival_minute",
+        "numeric_day_of_month",
+        "numeric_day_of_week",
+        "numeric_departure_minute",
+        "numeric_month"
+      ],
+      "encoding": null,
+      "representation": {
+        "components": 2,
+        "kind": "lda",
+        "scope": "all"
+      },
+      "policy": null
+    },
+    {
+      "study": "2026-12-06-staged",
+      "model": "lightgbm",
+      "source": "docs/model-development/experiments/2026-12-06-staged/selection-summary.json",
+      "source_sha256": "9d695b131ec5f24fc5c4a9539574c7a55ceadd30e50cd22b476c19375ebfd026",
+      "features": [
+        "carrier",
+        "categorical_arrival_minute",
+        "cyclic_arrival_hour",
+        "cyclic_day_of_month",
+        "cyclic_day_of_week",
+        "cyclic_departure_hour",
+        "cyclic_departure_minute",
+        "destination"
+      ],
+      "encoding": null,
+      "representation": {
+        "components": 2,
+        "kind": "lda",
+        "scope": "all"
+      },
+      "policy": null
+    },
+    {
+      "study": "2026-12-06-compact",
+      "model": "forest",
+      "source": "docs/model-development/experiments/2026-12-06-compact/selection-summary.json",
+      "source_sha256": "6e73e7e1544403d978a042ba79f13265330353e38079925c3164343e64f1025f",
+      "features": [
+        "carrier",
+        "cyclic_day_of_month",
+        "cyclic_day_of_week",
+        "cyclic_month",
+        "destination",
+        "distance",
+        "numeric_arrival_hour",
+        "numeric_arrival_minute",
+        "numeric_departure_hour",
+        "numeric_departure_minute",
+        "origin",
+        "scheduled_duration"
+      ],
+      "encoding": {
+        "arrival": "numeric",
+        "calendar": "cyclic",
+        "departure": "numeric"
+      },
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "policy": "class_balanced"
+    },
+    {
+      "study": "2026-12-06-compact",
+      "model": "xgboost",
+      "source": "docs/model-development/experiments/2026-12-06-compact/selection-summary.json",
+      "source_sha256": "6e73e7e1544403d978a042ba79f13265330353e38079925c3164343e64f1025f",
+      "features": [
+        "carrier",
+        "cyclic_arrival_time",
+        "cyclic_departure_time",
+        "destination",
+        "distance",
+        "numeric_day_of_month",
+        "numeric_day_of_week",
+        "numeric_month",
+        "origin",
+        "scheduled_duration"
+      ],
+      "encoding": {
+        "arrival": "time_of_day",
+        "calendar": "numeric",
+        "departure": "time_of_day"
+      },
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "policy": "class_weighted"
+    },
+    {
+      "study": "2026-12-06-compact",
+      "model": "lightgbm",
+      "source": "docs/model-development/experiments/2026-12-06-compact/selection-summary.json",
+      "source_sha256": "6e73e7e1544403d978a042ba79f13265330353e38079925c3164343e64f1025f",
+      "features": [
+        "carrier",
+        "categorical_departure_hour",
+        "categorical_departure_minute",
+        "cyclic_arrival_time",
+        "destination",
+        "distance",
+        "numeric_day_of_month",
+        "numeric_day_of_week",
+        "numeric_month",
+        "origin",
+        "scheduled_duration"
+      ],
+      "encoding": {
+        "arrival": "time_of_day",
+        "calendar": "numeric",
+        "departure": "categorical"
+      },
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "policy": "class_weighted"
+    },
+    {
+      "study": "2026-12-07-four-models",
+      "model": "balanced_forest",
+      "source": "docs/model-development/experiments/2026-12-07-four-models/selection-summary.json",
+      "source_sha256": "344fa59e9916aba50fdf8ff6b3c0a18082b8c0d0b84966d705a71e5f412ac4d2",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "hour",
+          "name": "cyclic_arrival_hour",
+          "offset": 0,
+          "period": 24,
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "minute",
+          "name": "cyclic_arrival_minute",
+          "offset": 0,
+          "period": 60,
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "minutes_since_midnight",
+          "name": "cyclic_departure_time",
+          "offset": 0,
+          "period": 1440,
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "day",
+          "name": "numeric_day_of_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "weekday",
+          "name": "numeric_day_of_week",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "month",
+          "name": "numeric_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "cyclic",
+        "calendar": "numeric",
+        "departure": "time_of_day"
+      },
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "policy": "natural"
+    },
+    {
+      "study": "2026-12-07-four-models",
+      "model": "catboost",
+      "source": "docs/model-development/experiments/2026-12-07-four-models/selection-summary.json",
+      "source_sha256": "344fa59e9916aba50fdf8ff6b3c0a18082b8c0d0b84966d705a71e5f412ac4d2",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "day",
+          "name": "categorical_day_of_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "weekday",
+          "name": "categorical_day_of_week",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "month",
+          "name": "categorical_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "hour",
+          "name": "numeric_arrival_hour",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "minute",
+          "name": "numeric_arrival_minute",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "hour",
+          "name": "numeric_departure_hour",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "minute",
+          "name": "numeric_departure_minute",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "numeric",
+        "calendar": "categorical",
+        "departure": "numeric"
+      },
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "policy": "class_balanced"
+    },
+    {
+      "study": "2026-12-07-four-models",
+      "model": "extra_trees",
+      "source": "docs/model-development/experiments/2026-12-07-four-models/selection-summary.json",
+      "source_sha256": "344fa59e9916aba50fdf8ff6b3c0a18082b8c0d0b84966d705a71e5f412ac4d2",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "hour",
+          "name": "cyclic_arrival_hour",
+          "offset": 0,
+          "period": 24,
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "minute",
+          "name": "cyclic_arrival_minute",
+          "offset": 0,
+          "period": 60,
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "day",
+          "name": "cyclic_day_of_month",
+          "offset": 1,
+          "period": "days_in_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "weekday",
+          "name": "cyclic_day_of_week",
+          "offset": 1,
+          "period": 7,
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "month",
+          "name": "cyclic_month",
+          "offset": 1,
+          "period": 12,
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "hour",
+          "name": "numeric_departure_hour",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "minute",
+          "name": "numeric_departure_minute",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "cyclic",
+        "calendar": "cyclic",
+        "departure": "numeric"
+      },
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "policy": "class_weighted"
+    },
+    {
+      "study": "2026-12-07-four-models",
+      "model": "lightgbm",
+      "source": "docs/model-development/experiments/2026-12-07-four-models/selection-summary.json",
+      "source_sha256": "344fa59e9916aba50fdf8ff6b3c0a18082b8c0d0b84966d705a71e5f412ac4d2",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "hour",
+          "name": "cyclic_arrival_hour",
+          "offset": 0,
+          "period": 24,
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "cyclic",
+          "extract": "minute",
+          "name": "cyclic_arrival_minute",
+          "offset": 0,
+          "period": 60,
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "day",
+          "name": "numeric_day_of_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "weekday",
+          "name": "numeric_day_of_week",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "hour",
+          "name": "numeric_departure_hour",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "minute",
+          "name": "numeric_departure_minute",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "month",
+          "name": "numeric_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "cyclic",
+        "calendar": "numeric",
+        "departure": "numeric"
+      },
+      "representation": {
+        "kind": "none",
+        "scope": "numeric"
+      },
+      "policy": "class_weighted"
+    },
+    {
+      "study": "2026-12-08-categorical",
+      "model": "lightgbm",
+      "source": "docs/model-development/experiments/2026-12-08-categorical/selection-summary.json",
+      "source_sha256": "ce6b62b8eec15ab8d08ada07b7acc7064996a58543e8f3ce873423a4e681684e",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_arrival_hour",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_arrival_minute",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "day",
+          "name": "categorical_day_of_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "weekday",
+          "name": "categorical_day_of_week",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_departure_hour",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_departure_minute",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "month",
+          "name": "categorical_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "categorical",
+        "calendar": "categorical",
+        "departure": "categorical"
+      },
+      "representation": null,
+      "policy": "class_weighted"
+    },
+    {
+      "study": "2026-12-08-categorical",
+      "model": "catboost",
+      "source": "docs/model-development/experiments/2026-12-08-categorical/selection-summary.json",
+      "source_sha256": "ce6b62b8eec15ab8d08ada07b7acc7064996a58543e8f3ce873423a4e681684e",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_arrival_hour",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_arrival_minute",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "day",
+          "name": "categorical_day_of_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "weekday",
+          "name": "categorical_day_of_week",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_departure_hour",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_departure_minute",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "month",
+          "name": "categorical_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "categorical",
+        "calendar": "categorical",
+        "departure": "categorical"
+      },
+      "representation": null,
+      "policy": "class_balanced"
+    },
+    {
+      "study": "2026-12-08-categorical",
+      "model": "extra_trees",
+      "source": "docs/model-development/experiments/2026-12-08-categorical/selection-summary.json",
+      "source_sha256": "ce6b62b8eec15ab8d08ada07b7acc7064996a58543e8f3ce873423a4e681684e",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_arrival_hour",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_arrival_minute",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "day",
+          "name": "categorical_day_of_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "weekday",
+          "name": "categorical_day_of_week",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_departure_hour",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_departure_minute",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "month",
+          "name": "categorical_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "categorical",
+        "calendar": "categorical",
+        "departure": "categorical"
+      },
+      "representation": null,
+      "policy": "class_weighted"
+    },
+    {
+      "study": "2026-12-08-categorical",
+      "model": "balanced_forest",
+      "source": "docs/model-development/experiments/2026-12-08-categorical/selection-summary.json",
+      "source_sha256": "ce6b62b8eec15ab8d08ada07b7acc7064996a58543e8f3ce873423a4e681684e",
+      "features": [
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_arrival_hour",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_arrival_minute",
+          "source": "CRS_ARR_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "day",
+          "name": "categorical_day_of_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "weekday",
+          "name": "categorical_day_of_week",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "hour",
+          "name": "categorical_departure_hour",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "minute",
+          "name": "categorical_departure_minute",
+          "source": "CRS_DEP_TIME"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "month",
+          "name": "categorical_month",
+          "source": "FL_DATE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "destination",
+          "source": "DEST"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "distance",
+          "source": "DISTANCE"
+        },
+        {
+          "encoding": "categorical",
+          "extract": "identity",
+          "name": "origin",
+          "source": "ORIGIN"
+        },
+        {
+          "encoding": "numeric",
+          "extract": "identity",
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME"
+        }
+      ],
+      "encoding": {
+        "arrival": "categorical",
+        "calendar": "categorical",
+        "departure": "categorical"
+      },
+      "representation": null,
+      "policy": "natural"
+    },
+    {
+      "study": "production release r47876601339-1",
+      "model": "tree42/v11",
+      "source": "GitHub artifact16088226709 feature_config.json",
+      "features": [
+        {
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "origin",
+          "source": "ORIGIN",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "destination",
+          "source": "DEST",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME",
+          "extract": "identity",
+          "encoding": "numeric"
+        },
+        {
+          "name": "distance",
+          "source": "DISTANCE",
+          "extract": "identity",
+          "encoding": "numeric"
+        },
+        {
+          "name": "month",
+          "source": "FL_DATE",
+          "extract": "month",
+          "encoding": "cyclic",
+          "period": 12,
+          "offset": 1
+        },
+        {
+          "name": "day_of_month",
+          "source": "FL_DATE",
+          "extract": "day",
+          "encoding": "cyclic",
+          "period": "days_in_month",
+          "offset": 1
+        },
+        {
+          "name": "day_of_week",
+          "source": "FL_DATE",
+          "extract": "weekday",
+          "encoding": "cyclic",
+          "period": 7,
+          "offset": 1
+        },
+        {
+          "name": "departure_time",
+          "source": "CRS_DEP_TIME",
+          "extract": "minutes_since_midnight",
+          "encoding": "cyclic",
+          "period": 1440,
+          "offset": 0
+        },
+        {
+          "name": "arrival_time",
+          "source": "CRS_ARR_TIME",
+          "extract": "minutes_since_midnight",
+          "encoding": "cyclic",
+          "period": 1440,
+          "offset": 0
+        }
+      ]
+    }
+  ],
+  "research_source_files": {
+    "laia_flights/features/historical_rates.py": {
+      "sha256": "40ddb4aeac08ea903f305b09e4fb7acf6ac76948bb8b0a779b04ef101039672e",
+      "ref": "70b7675"
+    },
+    "laia_flights/features/probabilistic_history.py": {
+      "sha256": "e1641bac4e8e982c5fb3eb768b02743b95dd1632eaab128cd8c151b1522da8f2",
+      "ref": "70b7675"
+    },
+    "laia_flights/features/hierarchical_priors.py": {
+      "sha256": "cd731e366896c1dda7ec50b2a38fd405900f1254da1d3aab690086fd526e0a65",
+      "ref": "70b7675"
+    },
+    "laia_flights/features/hierarchical_context.py": {
+      "sha256": "fa1d114bbbdeb8ec7b566fa5097c1523ca85618e8b0fd6aea4235257fdab6304",
+      "ref": "70b7675"
+    },
+    "laia_operational/features.py": {
+      "sha256": "9d97f6dbcbc2557a978e8f55f2e522208713415a1477752b84d59da255a00de2",
+      "ref": "70b7675"
+    },
+    "laia_operational/priors.py": {
+      "sha256": "d4732f8e8bd3f0eb0dc438548f0f1a91ea1df4fde385f2c462416a071c7a027f",
+      "ref": "70b7675"
+    },
+    "laia_operational/context.py": {
+      "sha256": "397eb6a27c3828356185a81394033626b5965ddc5d247376e8622a28c640bf0f",
+      "ref": "70b7675"
+    },
+    "models/operational-release/feature_config.json": {
+      "sha256": "30f7f1c702ebc4774c7cc24f8653bac6a33ccbd4828373177a69b7c01fdd4e9a",
+      "ref": "70b7675"
+    }
+  },
+  "historical_blocks": {
+    "H10": {
+      "names": [
+        "HISTORY_ROUTE_P_ON_TIME",
+        "HISTORY_ROUTE_P_MODERATE_DELAY",
+        "HISTORY_ROUTE_P_SEVERE_DELAY",
+        "HISTORY_ROUTE_COUNT",
+        "HISTORY_ROUTE_UNAVAILABLE",
+        "HISTORY_ROUTE_TIME_P_ON_TIME",
+        "HISTORY_ROUTE_TIME_P_MODERATE_DELAY",
+        "HISTORY_ROUTE_TIME_P_SEVERE_DELAY",
+        "HISTORY_ROUTE_TIME_COUNT",
+        "HISTORY_ROUTE_TIME_UNAVAILABLE"
+      ],
+      "derivation": "six-hour route/time bins, available natural outcomes, alpha2 support5, route/global fallback"
+    },
+    "H3": {
+      "names": [
+        "HISTORY_P_ON_TIME",
+        "HISTORY_P_MODERATE_DELAY",
+        "HISTORY_P_SEVERE_DELAY"
+      ],
+      "derivation": "kernel60min departure/20min duration, strength10, global-origin-originmonth-route-routeweekday-routeweekdaymonth"
+    },
+    "H8": {
+      "names": [
+        "prior_route_moderate_delay",
+        "prior_route_severe_delay",
+        "prior_carrier_origin_moderate_delay",
+        "prior_carrier_origin_severe_delay",
+        "prior_origin_hour_moderate_delay",
+        "prior_origin_hour_severe_delay",
+        "origin_hour_severe_rate_30d",
+        "origin_arrival_delay_volatility_14d"
+      ],
+      "derivation": "30day priors smoothing10; origin/hour severe rate;14day populationSD daily origin-local mean arrival delays"
+    },
+    "X8": {
+      "names": [
+        "origin_scheduled_departures",
+        "origin_scheduled_arrivals",
+        "destination_scheduled_departures",
+        "destination_scheduled_arrivals",
+        "origin_departure_delay_mean_2h",
+        "departure_minute_sin",
+        "departure_minute_cos",
+        "days_to_us_federal_holiday"
+      ],
+      "derivation": "plus/minus1hour counts,preceding2hour mean,minute1440sincos,absolute actualholiday distance"
+    }
+  },
+  "earlier_sources": {
+    "frozen_textual_logistic": "docs/feature-engineering/6_L03_HOLDOUT_TEST_RESULTS_2026-11-07.md",
+    "november_logistic": "docs/feature-engineering/8_FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md",
+    "three_family_temporal": "docs/model-development/experiments/2026-12-07-temporal-large/REPORT.md"
+  },
+  "unverified_exact_schemas": [],
+  "recovered_early_pilots": {
+    "source_commit": "3f5765d8005574ccd830b41b15dea424d1a5ec09",
+    "recovery_kind": "logical schemas recovered from pinned source and dated run records; original ignored fitted artifacts absent",
+    "source_hashes": {
+      "configs/flight_features.json": "c0d62592721d5279a2af1fd73823584315f92cb24685cd573b2ce5fba750d7fa",
+      "laia_flights/model.py": "aacac4dc23629fa89bba13127c9609db23049810f69856c464bef9efdd90f7d0",
+      "laia_flights/experiments.py": "3b313a53586270e940ae7f5d994ef76327fda49fa39c1491d840c129edbb2782",
+      "scripts/train_flights.py": "9c29b3eec480e5bba51ddb8cbdf567efcf5206a1ee1d48060b07b2daba8193a6"
+    },
+    "acquisition_logistic": {
+      "profile": "cyclical",
+      "features": [
+        {
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "origin",
+          "source": "ORIGIN",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "destination",
+          "source": "DEST",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME",
+          "extract": "identity",
+          "encoding": "numeric"
+        },
+        {
+          "name": "distance",
+          "source": "DISTANCE",
+          "extract": "identity",
+          "encoding": "numeric"
+        },
+        {
+          "name": "year",
+          "source": "FL_DATE",
+          "extract": "year",
+          "encoding": "numeric"
+        },
+        {
+          "name": "month",
+          "source": "FL_DATE",
+          "extract": "month",
+          "encoding": "cyclic",
+          "period": 12,
+          "offset": 1
+        },
+        {
+          "name": "day_of_month",
+          "source": "FL_DATE",
+          "extract": "day",
+          "encoding": "cyclic",
+          "period": "days_in_month",
+          "offset": 1
+        },
+        {
+          "name": "day_of_week",
+          "source": "FL_DATE",
+          "extract": "weekday",
+          "encoding": "cyclic",
+          "period": 7,
+          "offset": 1
+        },
+        {
+          "name": "departure_time",
+          "source": "CRS_DEP_TIME",
+          "extract": "minutes_since_midnight",
+          "encoding": "cyclic",
+          "period": 1440,
+          "offset": 0
+        }
+      ],
+      "pipeline": [
+        "DictVectorizer(sparse=True)",
+        "MaxAbsScaler",
+        "LogisticRegression(max_iter=1000,random_state=42)"
+      ],
+      "selection": "fixed ingestion baseline; no feature selection",
+      "run_record": "docs/feature-engineering/1_ACQUISITION_AND_PILOT_EVIDENCE.md",
+      "recorded_predictor_sha256": "d9257b1603dc35990a2ec4d2c9d59497596b161721dfbf38eea9358fa3fae931"
+    },
+    "numeric_pca95_tree": {
+      "profile": "numeric",
+      "features": [
+        {
+          "name": "carrier",
+          "source": "OP_UNIQUE_CARRIER",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "origin",
+          "source": "ORIGIN",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "destination",
+          "source": "DEST",
+          "extract": "identity",
+          "encoding": "categorical"
+        },
+        {
+          "name": "scheduled_duration",
+          "source": "CRS_ELAPSED_TIME",
+          "extract": "identity",
+          "encoding": "numeric"
+        },
+        {
+          "name": "distance",
+          "source": "DISTANCE",
+          "extract": "identity",
+          "encoding": "numeric"
+        },
+        {
+          "name": "year",
+          "source": "FL_DATE",
+          "extract": "year",
+          "encoding": "numeric"
+        },
+        {
+          "name": "month",
+          "source": "FL_DATE",
+          "extract": "month",
+          "encoding": "numeric"
+        },
+        {
+          "name": "day_of_month",
+          "source": "FL_DATE",
+          "extract": "day",
+          "encoding": "numeric"
+        },
+        {
+          "name": "day_of_week",
+          "source": "FL_DATE",
+          "extract": "weekday",
+          "encoding": "numeric"
+        },
+        {
+          "name": "departure_hour",
+          "source": "CRS_DEP_TIME",
+          "extract": "hour",
+          "encoding": "numeric"
+        },
+        {
+          "name": "departure_minute",
+          "source": "CRS_DEP_TIME",
+          "extract": "minute",
+          "encoding": "numeric"
+        }
+      ],
+      "numeric_before_constant_filter": [
+        "scheduled_duration",
+        "distance",
+        "year",
+        "month",
+        "day_of_month",
+        "day_of_week",
+        "departure_hour",
+        "departure_minute"
+      ],
+      "constant_filter": "drop numeric fields with zero training range; January2022 year/month constant",
+      "categorical_branch": [
+        "carrier",
+        "destination",
+        "origin"
+      ],
+      "pipeline": [
+        "training-only StandardScaler on nonconstant numeric fields",
+        "full-SVD PCA; smallest prefix reaching95% training explained variance",
+        "append separate training-fitted DictVectorizer categorical branch",
+        "DecisionTreeClassifier(max_depth=6,min_samples_leaf=10,random_state=42)"
+      ],
+      "selection": "validation macro-F1 provisional leader among4encodings\u00d76representations\u00d73models; no H/AUC subset in this PCA arm",
+      "run_record": "docs/feature-engineering/5_L03_PILOT_RESULTS_2026-10-25.md",
+      "unrecovered_fitted_state": [
+        "PCA retained component count",
+        "PCA loadings",
+        "category vocabulary"
+      ]
+    }
+  }
+}

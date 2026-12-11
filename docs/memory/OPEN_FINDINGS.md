@@ -1,5 +1,30 @@
 # Open findings and follow-up register
 
+## Workflow coverage gaps now explicit — 11 December 2026 — @jnmonsanto
+
+README/CI guide explicitly document no main-targeting PR CI, disabled live
+Delivery/Deployment and local-only moderation/hosted admission changes.
+Live default-branch files still contain older PR CI and no moderation YAML
+(read-only16:59 check). These are not fixed or enabled by documentation.
+
+## Public-repository prerequisites — 11 December 2026 — @jnmonsanto
+
+Collaborator-only moderation and trusted-base hosted CI admission implemented
+locally at requester approval; not published or live-tested. Before public
+exposure, integrate moderation on default branch and CI gate on every enabled
+target branch, review remaining workflow/runner trust settings and rotate
+exposed credentials. Local credential deletion does not remove Git history.
+No visibility change, credential rotation or history rewrite authorized here.
+
+## Codex handoff clarification — 11 December 2026, 16:40 UTC — @jnmonsanto
+
+The final report is now 39 pages/14 figures per latest authoring records
+(39 pages independently checked); earlier 38-page/13-figure notes are historical.
+Documentation was committed/pushed as `72564e2`; PR #53 remains open/draft
+according to this sync's read-only GitHub check. Credential removal remains
+local/uncommitted; remote/history removal is not established. Latest recorded
+production evidence remains tree/seed42/MLflow11, not a fresh VM inspection.
+
 ## Scientific report and shared visual comparison — 11 December 2026 — @jnmonsanto
 
 Report/README revision completed locally and in Overleaf. Remaining limitations are scientific/operational: reused validation/Q4 selection, no new-modelQ4 or historical-model rollout, stateful feature-store parity/latency/retention/recovery and currentVM verification. Preserve dated release distinctions. See [coverage and evidence](REFRESH_2026-12-11_REPORT_REVISION.md).
