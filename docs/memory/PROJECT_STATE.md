@@ -1,5 +1,31 @@
 # Current project state
 
+## Monitoring flight-date fix on VM3 — commit proposed; awaiting approval — 2026-12-11 — brunodu
+
+- PR #56 (`390208d`) was approved and merged into `develop` by jnmonsanto
+  (merge `49b7726`, 2026-12-11 20:19 UTC); the develop push CI passed. Its own
+  `pull_request_target` CI runs ended in `startup_failure` (cause not found;
+  `main` already had the new workflows); a manual CI run on `390208d` passed.
+- Deployed to VM3 on 2026-12-11 at about 20:39 UTC: image
+  `sha256:6aef0699…` built from `49b7726`, release
+  `/opt/laia/monitoring/releases/20261211-49b7726` (develop's
+  `deploy/monitoring` plus the local, not yet committed new-IP files), six healthy
+  containers, healthz 200, ledger version 4. Online backup before the switch:
+  `/srv/laia/monitoring-backups/flight-date-vm3-20261211-203606` (566 requests,
+  566,000 predictions, integrity ok). The previous release `20261125-ccb85f0` and
+  image `sha256:0dc2d281…` are kept for rollback.
+- Class-share metrics work in both modes. The live flight-date table failed:
+  the `GROUP BY` sorted every retained row in a temporary file and the container's
+  `/tmp` is a 64 MB tmpfs (`database or disk is full`). Reproduced locally with the
+  same limits; the earlier local simulation had run without them.
+- Fix on `fix/monitoring-flight-date-streaming` (from `49b7726`): stream the rows and
+  count them in Python; a regression test checks the query plan has no temporary
+  B-tree or automatic index. 306 monitoring tests, ruff and mypy pass; under VM3
+  limits (read-only root, 64 MB `/tmp`, 512 MB, 0.5 CPU) the new code returns the
+  same 1,029 live groups as the old query, in about 3.4 s.
+- After merge the image must be rebuilt and VM3 redeployed with the same
+  prepare/switch procedure. The new-IP files still need their own PR.
+
 ## Monitoring class-share comparison and flight-date performance — commit approved; outcome pending — 2026-12-11T19:46:10+00:00 — brunodu
 
 brunodu approved commit, push and a PR into `develop` for branch
