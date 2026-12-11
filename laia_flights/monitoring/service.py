@@ -2,12 +2,14 @@
 from datetime import datetime, timedelta, timezone
 import hmac
 import json
+import logging
 import math
+import sqlite3
 from threading import Event, Thread
 
 from flask import Flask, Response, jsonify, request
 
-from laia_flights.monitoring.report import build_report, percentile
+from laia_flights.monitoring.report import build_report, flight_date_report, percentile
 from laia_flights.monitoring.store import LIVE_RETENTION_SECONDS, MODES, SANDBOX_RETENTION_SECONDS
 from laia_flights.monitoring.store import retention_cutoffs, utc_timestamp
 from laia_flights.monitoring.transport import MAX_LABEL_EVENTS, MAX_REQUEST_BYTES, validate_token
@@ -70,6 +72,15 @@ def report_for(store, *, start=None, end=None, as_of=None, baseline_start=None,
     report["generated_at"] = cutoff
     report["mode"] = mode
     report["last_event_at"] = last_event_at
+    # Per flight date covers all retained data, not the sliding window, so a date never shows a partial count.
+    try:
+        counts = store.flight_date_counts(mode=mode, as_of=cutoff, model_version=model_version)
+    except sqlite3.Error:
+        # Display-only view: its failure must not stop the main report from refreshing.
+        logging.getLogger(__name__).exception("Flight date report failed")
+        report["flight_dates"] = None
+    else:
+        report["flight_dates"] = flight_date_report(counts, minimum_support=report["thresholds"]["minimum_support"])
     return report
 
 
@@ -82,6 +93,16 @@ def _sample(name, value, labels=None):
         suffix = "{" + ",".join(f"{k}={json.dumps(str(v), ensure_ascii=False)}"
                                 for k, v in sorted(labels.items())) + "}"
     return f"{name}{suffix} {float(value):.12g}\n"
+
+
+def _class_shares(metrics, labels, name="laia_monitor_class_share"):
+    """Predicted and actual class shares over the same labelled rows, so the two compare directly."""
+    matrix = metrics["confusion_matrix"]  # rows are actual classes, columns are predicted classes
+    total = sum(map(sum, matrix))
+    return [_sample(name, count / total, dict(labels, source=source, **{"class": label}))
+            for source, counts in (("predicted", [sum(column) for column in zip(*matrix)]),
+                                   ("actual", [sum(row) for row in matrix]))
+            for label, count in zip(metrics["class_order"], counts)]
 
 
 def prometheus_metrics(report):
@@ -116,8 +137,20 @@ def prometheus_metrics(report):
             if group.get("metrics"):
                 for field in ("macro_f1", "severe_recall"):
                     lines.append(_sample("laia_monitor_" + field, group["metrics"][field], labels))
+                lines.extend(_class_shares(group["metrics"], labels))
         for field, drift in model["drift"].get("fields", {}).items():
             lines.append(_sample("laia_monitor_drift_score", drift.get("value"), dict(identity, field=field)))
+    for model in report.get("flight_dates") or []:
+        identity = dict(mode, model_version=model["model_version"], config_sha256=model["config_sha256"])
+        for flight_date, group in model["dates"].items():
+            labels = dict(identity, flight_date=flight_date)
+            lines.append(_sample("laia_monitor_flight_date_predictions", group["prediction_count"], labels))
+            lines.append(_sample("laia_monitor_flight_date_labeled_predictions", group["n"], labels))
+            lines.append(_sample("laia_monitor_flight_date_label_coverage", group["label_coverage"], labels))
+            if group["metrics"]:
+                for field in ("accuracy", "macro_f1", "severe_recall"):
+                    lines.append(_sample("laia_monitor_flight_date_" + field, group["metrics"][field], labels))
+                lines.extend(_class_shares(group["metrics"], labels, "laia_monitor_flight_date_class_share"))
     for alert in report["alerts"]:
         labels = {k: alert.get(k) or "" for k in
                   ("kind", "scope", "group", "model_version", "config_sha256", "metric")}

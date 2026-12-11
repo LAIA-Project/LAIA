@@ -144,6 +144,23 @@ def test_dashboard_preserves_windowed_gauges_and_missing_data():
     assert any("laia_monitor_severe_recall" in expr for expr in expressions)
     assert any("laia_monitor_label_coverage" in expr for expr in expressions)
     assert any('laia_monitor_fallback_ratio{mode="$mode",' in expr for expr in expressions)
+    for source in ("predicted", "actual"):
+        assert any("laia_monitor_class_share" in expr and f'source="{source}"' in expr for expr in expressions)
+    # The per-date table merges queries into one row per date, so every query must keep the same labels.
+    table = next(panel for panel in panels if panel["title"] == "Performance by flight date")
+    assert all(target["format"] == "table" and target["instant"] for target in table["targets"])
+    assert all("laia_monitor_flight_date_" in target["expr"] for target in table["targets"])
+    assert all("without (class, source)" in target["expr"]
+               for target in table["targets"] if "class_share" in target["expr"])
+    # Scraped series also carry instance and job; only the date may remain as a label column.
+    hidden = next(step for step in table["transformations"] if step["id"] == "organize")["options"]["excludeByName"]
+    assert {"instance", "job", "mode", "model_version", "config_sha256", "Time"} <= {k for k, v in hidden.items() if v}
+    # Inserting a section must not leave panels on top of each other.
+    boxes = [panel["gridPos"] for panel in dashboard["panels"]]
+    assert not any(a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and
+                   a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]
+                   for i, a in enumerate(boxes) for b in boxes[i + 1:])
+    assert len({panel["id"] for panel in panels + rows}) == len(panels + rows)
     # A high fallback ratio means most rows bypassed the model, so colours must worsen upwards.
     fallback = next(panel for panel in panels if "laia_monitor_fallback_ratio" in panel["targets"][0]["expr"])
     steps = fallback["fieldConfig"]["defaults"]["thresholds"]["steps"]
