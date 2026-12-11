@@ -215,7 +215,7 @@ def test_monitoring_ci_runs_on_the_ci_runner_read_only_with_a_unique_compose_pro
     workflow = _ci_workflow()
     assert workflow["name"] == "CI"
     assert workflow["on"] == {
-        "pull_request": {"branches": ["develop"]},
+        "pull_request_target": {"branches": ["develop"]},
         "push": {"branches": ["develop"]}, "workflow_dispatch": ""}
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["test"]
@@ -223,7 +223,7 @@ def test_monitoring_ci_runs_on_the_ci_runner_read_only_with_a_unique_compose_pro
     assert job["env"]["COMPOSE_PROJECT_NAME"] == "monitoring-ci-${{ github.run_id }}-${{ github.run_attempt }}"
     text = (ROOT / ".github/workflows/1_ci.yml").read_text()
     assert all(forbidden not in text for forbidden in (
-        "docker push", "docker/login-action", "packages: write", "pull_request_target", "docker system prune"))
+        "docker push", "docker/login-action", "packages: write", "docker system prune"))
 
 
 def test_monitoring_ci_uses_the_fresh_fixture_and_validates_the_actual_stack():

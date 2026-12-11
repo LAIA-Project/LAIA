@@ -1,5 +1,15 @@
 # Configuration-driven model and feature experiments
 
+> **Historical November engine guide.** For current commands, local/VM
+> responsibilities, chronological populations and the complete rationale from
+> top-k through temporal and later operational studies, use the
+> [lifecycle guide](../planning/PROJECT_LIFECYCLE.md).
+> Current Delivery evaluates frozen local artifacts through
+> `scripts.training.frozen_delivery`; the VM-training statements below describe
+> the earlier configurable route, not fitting performed by today's workflow.
+> The current notebook has descriptive cells plus final local training/export
+> cells; it no longer exports its old shortlist/top-k policy.
+
 Requester: **jnmonsanto, 7–8 November 2026**. Shared chronological evaluation
 is implemented through Stage 3. MLflow registration requires explicit opt-in;
 no deployment or final-test selection occurs from a local research run. Approved

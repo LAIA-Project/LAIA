@@ -1,0 +1,6 @@
+outs:
+- md5: 9bbc77be23b08a37d0aa2b28f8100f64.dir
+  size: 3830857
+  nfiles: 5
+  hash: md5
+  path: operational-cascade

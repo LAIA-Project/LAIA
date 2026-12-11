@@ -1,5 +1,1666 @@
 # Current project state
 
+## Full-scope publication approved; outcome pending — 11 December 2026 — @jnmonsanto
+
+Requester approved the exact 46-path proposal and normal push to
+`origin/final-steps`, updating PR #53 without merging. Message:
+`chore: finalize report, CI safeguards and artifact provenance`; no trailer.
+Pre-commit checks: 14 focused tests pass, path allowlist matches, no detected
+credential-pattern matches in pending text/ZIP members. Historical credentials
+are not purged by their current-file deletion. Commit/push results and final
+checkout status remain pending at the logging cutoff and require next-turn backfill.
+
+## Full-scope commit proposal rechecked — 11 December 2026, 18:34 UTC — @jnmonsanto
+
+Live `final-steps` and remote head remain `72564e2`; PR #53 remains open/draft
+to `develop`. All 46 pending paths match the existing full-scope allowlist.
+Focused policy checks rerun: 14 passed, 45 deselected. The broader earlier
+missing-`joblib` limitation is unchanged. Exact proposed message:
+`chore: finalize report, CI safeguards and artifact provenance`, without
+co-author trailer per the recorded request. Awaiting explicit approval before
+staging/commit/push; no merge requested. See the [proposal](../planning/REPORT_COMMIT_PROPOSAL_2026-12-11.md).
+
+## Early pilot schemas recovered — 11 December 2026 — @jnmonsanto
+
+The current24-page report includes23model/versionfeature rows. Both earlypilotlogicalschemas are recovered from pinnedsource/datum records; fittedPCA/vocabulary state remains unavailable. This supersedes earlier unknownlogicalschema notes. Overleaf/rootPDF/sourcepackage synchronized; changes uncommitted.
+
+## Current report — exact features,24pages — 11 December 2026 — @jnmonsanto
+
+The latest report has fivechapters,16tables and15visualassets. Table4 lists21model/versionfeaturedefinitions andselectionroutes; Table5 expands history/context. Earlier23/35/39pageentriesarehistory. Overleaf/rootPDF/sourcepackage synchronized. Twoearlypilotschemasremain explicitlyunverified; no commit/push.
+
+## Current report — 23 pages — 11 December 2026 — @jnmonsanto
+
+The latest report uses the five assignment topics,17tables and15visualassets. It supersedes the35/39-page snapshots below. See [current report guide](../report/README.md). Overleaf/rootPDF/sourcepackage synchronized; changes uncommitted.
+
+## Workflow documentation refreshed — 11 December 2026 — @jnmonsanto
+
+README/CI guide now cover all five local workflow definitions, purposes,
+per-job hosted/VM placement and explicit commit/push/PR/merge/manual event
+matrices for develop/main. No main-targeting PR CI is configured. Live 16:59
+GitHub reads confirm private/main, active CI/Staging, disabled Delivery/
+Deployment, absent moderation and older published PR CI. Documentation clearly
+separates local policy changes from live enforcement. 240 local links/anchors
+pass; all workflow/runner labels covered; prior code/test bytes unchanged.
+
+## Local external-PR policy — 11 December 2026 — @jnmonsanto
+
+Implemented requested collaborator-only PR handling, plus explicitly approved
+self-hosted CI gate. New hosted moderation workflow closes opened/reopened
+non-collaborator PRs without checkout; trusted-base CI checks collaborator
+status on a hosted runner before either VM job checks out PR code. Unknown
+authors/API failures cannot reach those jobs. Push/manual behavior preserved.
+Six implementation/test/documentation paths changed; 16 focused tests and
+workflow lint passed. Uncommitted/unpublished; no visibility or remote change.
+Credential history still requires separate remediation before public exposure.
+
+## Copilot synchronized with Codex records — 11 December 2026, 16:40 UTC — @jnmonsanto
+
+Current local HEAD is `72564e2117e74438cffba80e5732cec7869ef16a`
+on `final-steps`. This documentation/report commit was published according
+to the recorded push verification. A fresh read-only GitHub check confirms
+[PR #53](https://github.com/LAIA-Project/LAIA/pull/53) remains open/draft,
+targeting `develop` at that exact head. The final local report has **39 pages**
+and the latest authoring records describe **14 figures**; older 38-page/
+13-figure summaries below are superseded.
+
+The latest recorded GitHub deployment investigation identifies Decision Tree,
+seed 42, MLflow version 11; this sync did not probe the live VM or repeat
+deployment inspection. ExtraTrees/version 13 remains separate Q4/staging
+evidence; historical/cascade research was not released.
+
+The explicit subsequent credential-removal request was executed locally:
+the credential file is absent, its deletion is uncommitted, and GitHub/history
+were not purged. Do not restore it from older preservation instructions.
+Data/model pointers and existing memory work remain uncommitted; index empty.
+See [sync log](interactions/2026-12-11.md#copilot-codex-sync-20261211-1640--jnmonsanto).
+No source, model, infrastructure or remote mutation in this refresh.
+
+## Documentation commit awaiting approval — 11 December 2026 — @jnmonsanto
+
+Current deliverable is the **39-page** report with **14 figures**, including the section 7.1 VM table/connection schematic; earlier 38-page/13-figure entries below are dated history. Root `report.pdf` matches the downloaded Overleaf PDF. [Commit proposal](../planning/DOCUMENTATION_COMMIT_PROPOSAL.md) covers documentation/report/related records only on `final-steps`; four existing data/model-pointer paths are excluded and will remain dirty. No staging, commit or push performed. No co-author trailer requested.
+
+## Copilot context synchronized after Codex report work — 11 December 2026 — @jnmonsanto
+
+Loaded Codex's report reconciliation, authoring/completion log, report guide,
+current README and shared state. Independently verified all 50 report-checkpoint
+files and 97 local manifest rows; package/source/13-figure parity and 52 rendered
+contents items pass. The current report is 38 pages, not the superseded draft.
+Live Overleaf compile/persistence remains Codex's recorded verification, not
+a new browser check. No report, README, model or deployment changes in this sync.
+
+## Scientific report and shared visual comparison — 11 December 2026 — @jnmonsanto
+
+Reconciled README and38-page final scientific report with the retained production tree/version11, separate ExtraTrees/version13 Q4/staging and unreleased historical/cascade work. Both include13shared figures, feature tables, curves, matched controls and selection-bias limits. Live Overleaf updated and persists after reload;Errors0/Warnings2. No liveVM/prod change. See [reconciliation](REFRESH_2026-12-11_REPORT_REVISION.md).
+
+## Probabilistic research retained, not released — 11 December 2026 — @jnmonsanto
+
+Requester confirmed the final release decision: insufficient time to
+confidently commission changed CI/CD, DVC/history, monitoring, stateful
+serving and complete the new model's Q4 test. The existing production model
+was retained; the research branch was not promoted to staging/production.
+Candidate/October-seed storage did occur and must not be confused with rollout.
+
+The supplied 50-page old probabilistic report was analyzed against pinned
+70b7675 research reports. README now contains five architecture/results/
+cost tables, chronological rationale, availability/cold-start rules,
+local-vs-Q4/seed-mean-vs-artifact/policy-selection distinctions, blockers and
+qualified future potential. Cascade lost matched macro-F1 to flat LightGBM;
+0.426893 remains in-sample policy selection. No predicted future gain.
+
+Fresh read-only GitHub evidence resolves the last successful production
+record: Deployment47880120419, release r47876601339-1, tree seed42, MLflow
+version11, SHA d22340b828e96196312d28f99481aabf11686ff33ab5ee9c30971ed72b302edb.
+Its exact artifact Q4 macro-F1 is 0.33267561745383517, not the legacy tree
+family mean 0.3313262001399394. ExtraTrees45/version13 remains separate
+Q4/staging evidence, not successful production evidence. No live VM probe.
+See [production evidence](snapshots/2026-12-11-probabilistic-production-evidence.json).
+
+README/lifecycle documentation only, plus mandatory records; source, PDF,
+models, DVC/VM state and remote configuration unchanged. No training/Q4 run,
+commit/push/deployment. Earlier pending-release research notes are historical.
+
+## README scientific presentation — 11 December 2026 — @jnmonsanto
+
+README now uses neutral experiment/implementation descriptions rather than
+requester or contributor activity attribution; the project-team roster and
+scientific provenance/limitations remain. Its single contents list is at the
+top and links all 40 sections/subsections in order. Navigation/wording and
+whitespace checks passed. No implementation or remote change.
+
+## CI placement rationale clarified — 11 December 2026 — @jnmonsanto
+
+Requester clarified that VM-hosted CI was chosen for paid GitHub usage
+avoidance and security. README, lifecycle, CI summary and runner decision now
+explain hosted Actions compute allowance/overage rather than authentication
+token fees, plus private execution/network/credential control and the
+persistent-runner PR-code risk. No invoice or current hardening was verified.
+This is distinct from the VM-capacity-driven move of model search to local
+execution. Documentation only; no workflow, VM or Git publication changes.
+
+## VM1 DVC synchronized — 11 December 2026 — @jnmonsanto
+
+User expressly authorized VM1 DVC publication, then selected the original
+verified local development manifest, both existing operational/historical
+research bundles, and remote-only Q4 verification. DVC 3.67.1 add/push
+succeeded, nine objects pushed. Current development directory:
+`08116058b4c7526c5507bd1b79190e55.dir`, 587,762,597 bytes/22 files.
+All 21 ZIPs were already identical; only manifest provenance changed.
+
+Operational/research directory hashes remain respectively
+`9bbc77be23b08a37d0aa2b28f8100f64.dir` and
+`96f28628304a9581933c38767f291e6c.dir`; local pointers now exist on
+final-steps, without importing their later-branch code or adopting a release.
+Local/remote status for these three targets returned `{}`; actual local
+development-input adapter passed. Independent VM1 hashing verified all 38
+unique file objects/five directory objects including unchanged Q4 and the
+preserved previous development version. No Q4 pull/scoring, model load,
+training, GC, Git commit/push, workflow or deployment.
+
+Current store access is verified for the authorized SSH account, not runner
+service identity, monitoring/MLflow commissioning or backup status.
+Pointers/docs remain uncommitted; other Git checkouts still select their old
+pointers. See [current versions](../dvc/0_SETUP_AND_USAGE.md#current-synchronized-versions--11-december-2026)
+and [verification evidence](snapshots/2026-12-11-dvc-sync-remote.json).
+
+## Documentation and release evidence audit — 11 December 2026 — @jnmonsanto
+
+On `final-steps` at `264dc08`, documentation now joins the complete notebook /
+top-k / staged / compact / temporal history with the later branch-qualified
+history/cascade work. Start at the [lifecycle guide](../planning/PROJECT_LIFECYCLE.md)
+for rationale, exact periods, runnable local commands, tests and tool integrations.
+This branch does not contain the later operational implementation at `70b7675`;
+carried-over entries below remain attributed history, not current source state.
+
+Fresh read-only GitHub evidence supersedes pending mixed-release notes:
+Delivery 48111304768 and Staging 48114740458 succeeded on 8 December.
+ExtraTrees45 won frozen Q4 evaluation over 1,725,357 flights, macro-F1
+0.3519296614; candidate evidence records MLflow flight-delay-model version 13.
+The earlier latest Deployment 48107944920 failed its identical-staged-content
+gate. As observed on 11 December, CI/Staging are active and Delivery/Deployment
+are disabled manually. This does not establish a current production model,
+MLflow alias or VM service; no VM was contacted.
+
+DVC's verified development-input adapter exists, but completed original-ZIP
+studies/later replay are not a DVC training DAG. Local search/fitting/validation
+is separate from VM1 no-fit Q4 release testing and subsequent Staging smoke.
+The 0.426893 later cascade score is reused-label policy selection, not an
+independent test or a model available on this branch.
+
+Final validation passed: 355 local links/anchors across 13 narrative documents,
+seven pinned cross-branch targets and whitespace checks. Scoped checkpoint:
+12 existing documents modified, one lifecycle guide added, 64 covered paths
+unchanged; implementation/config/workflow/test/notebook bytes remain at HEAD.
+An attempted compact dry-run with system Python stopped at missing `joblib`;
+no data/training/dependency installation occurred. No code/workflow/model,
+VM, commit, push or remote configuration was changed.
+
+## Branch context — 11 December 2026 — @jnmonsanto
+
+The current branch `final-steps` starts at develop commit `264dc08`.
+Later entries below describe work on the separate
+`feat/probabilistic-delay-features` branch and do not imply that its code
+exists on `final-steps`.
+
+## Publication verified — 11 December 2026 — @jnmonsanto
+
+Commit `70b767570fb463a7fd5ea9194c7ae02c26459b39` was pushed to
+`origin/feat/probabilistic-delay-features`; remote and local hashes matched.
+The prior clean status preceded mandatory backfill, which now modifies memory.
+The latest direct-release work remains unfinished with three prior test
+failures.
+
+## Publication preparation — 11 December 2026 — @jnmonsanto
+
+The user approved committing all 261 nonignored changed paths, including the
+generated operational-release bundle, on `feat/probabilistic-delay-features`
+and pushing that branch to `origin`. Commit and push outcomes are pending.
+The most recent direct-release changes remain unfinished; the preceding
+focused run reported 98 passed, 3 failed and 1 skipped.
+
+## Lifecycle documentation reconciliation — 11 December 2026 — @jnmonsanto
+
+The [lifecycle guide](../planning/PROJECT_LIFECYCLE.md) now connects the
+initial feature and logistic studies through the operational cascade, with
+commands, chronological boundaries, DVC, CI, no-fit Q4, serving, monitoring
+and release gates. README and the DVC, CI/CD, monitoring and search guides
+now distinguish current local implementation from older workflows; obsolete
+notebook training instructions were corrected. A local compact dry-run
+reported 48 recipes, 1,625 maximum fit attempts and 15 validation
+evaluations. A 304-link/anchor check and scoped whitespace checks passed.
+No release or experiment was run. Existing commit/push proposal was
+superseded and needs refreshed scope and explicit approval.
+
+## VM1 Q4 seed provision — 11 December 2026 — @jnmonsanto
+
+José authorized VM1 Q4 seed provisioning and two GitHub variables. The
+422 MiB October seed was transferred and verified at
+`/srv/laia/operational-q4/october-seed.sqlite`, SHA-256
+`c537d10a2093db2269290fb6a7840205415daf3908b07756b5d2c0a950a9c467`.
+The shared results directory is `/srv/laia/operational-q4/results`; both
+repository variables reference these paths. ACLs allow the training runner
+to write and the staging runner and container UID 10001 to read the
+appropriate files. Local Q4 workflow source now unmasks the exported
+January seed's inherited read ACL. Q4 has not run and actual runner access
+has not been exercised. VM1 had about 11 GiB free before transfer; capacity
+for a complete Q4 run remains unknown.
+
+## Local release-chain integration — 11 December 2026 — @jnmonsanto
+
+Local workflows connect the DVC Q4 evaluation to Delivery, Staging and
+main Deployment using source/candidate/seed evidence, MLflow and an
+operational API/shipper rollout with attempted rollback. The legacy jobs
+are disabled in the local checkout. José authorized disabling the live
+Delivery and Deployment workflows; GitHub reported both
+`disabled_manually`, while Staging remained active. No Q4 evaluation, seed transfer,
+VM rollout, Git commit or push occurred. Bootstrap ordering, real
+monitoring delivery, VM readiness, Q4 duration and the unmet
+populated-history latency target remain unresolved. See the
+[work plan](../model-development/OPERATIONAL_CASCADE_WORKPLAN.md#local-release-chain-integration--11-december).
+
+## DVC candidate publication — 11 December 2026 — @jnmonsanto
+
+After VM1 DVC permissions changed, the previously authorized candidate-only
+push succeeded (six objects); DVC subsequently reported the local candidate
+cache and remote in sync. `models/operational-cascade.dvc` remains
+untracked. Q4 DVC status reported its files as remote-only; Q4 archives were
+not pulled or evaluated. The local DVC-backed Q4 workflow now requires the
+separately verified history seed and produces release evidence. Focused
+tests passed, but the workflow is uncommissioned and Delivery, Staging
+and Deployment remain unwired. The live default-branch legacy Delivery
+is still enabled. A follow-up tracking validation edit initially denied by
+an SDK hook error was retried after José's continuation request and passed
+focused checks.
+
+José selected the GitHub route and January 2024 replay. Locally, trusted
+`develop` CI pulls the candidate from DVC, and Q4 can export a
+cutoff-safe January seed from its checkpointed callback ledger without
+refitting or rerunning predictions. Synthetic cutoff tests pass, but Q4,
+the seed export and its Delivery/Staging/Deployment handoff have not run
+on the VM. Full deployment and populated-history latency remain unverified.
+
+## Overleaf synchronization — 11 December — José Nuno Monsanto
+
+Read-only reconciliation of recent experiment and operational evidence is recorded in
+[the report refresh](REFRESH_2026-12-11_REPORT.md). The latest 0.426893 macro-F1
+is in-sample policy selection on reused validation labels; it is not an independent
+test. Live Overleaf source was updated and survived a reload; its 37-page PDF compiles
+with zero errors and two package warnings. The November detail is labelled historical. Existing implementation
+work and unfinished release integration are preserved.
+
+
+## Operational release admission preparation — 11 December 2026 — @jnmonsanto
+
+José specified full Q4 evaluation before Staging and deployment from
+`main`. Local work added Q4 report/evidence artifact generation and
+source/run/candidate/data/seed admission checks, including successful
+same-source CI provenance. Delivery, Staging and Deployment are **not
+yet connected** to the cascade or these checks; the legacy Delivery job
+remains disabled. The Q4 workflow has not been dispatched. The measured
+72.636-second populated-history request and January history handoff remain
+unresolved; an eight-hour Q4 overrun is only a risk, not a measurement.
+No commit, push or deployment has occurred. See the latest interaction log
+and [limited checkpoint](snapshots/2026-12-11-release-admission.tsv).
+Read-only inspection found the three GitHub runner services online, with
+runner accounts in the Docker group and release-directory ACLs. The SSH
+account could not inspect Docker containers; José chose to skip that
+inspection. The live services and operational monitoring remain unverified.
+
+## Seed-enabled local preparation — 11 December 2026 — @jnmonsanto
+
+The optional separately verified historical seed, seed-aware direct serving
+and chronological synthetic Q4 replay are implemented locally. The seed
+is separate from actual monitoring predictions and binds to the candidate,
+config, timezone and operational database. Synthetic focused checks passed;
+see the [work plan](../model-development/OPERATIONAL_CASCADE_WORKPLAN.md#seed-enabled-local-continuation--11-december).
+The README now describes the development sequence, entry points, direct
+architecture and seed limitations. A new local image was built and passed
+an isolated unseeded real-candidate smoke; the older exported image does not
+include the seed adapter. An August–September development seed build was
+started; its completion and coverage were not yet verified at this entry.
+No Q4 data, VM, remote Git operation or deployment was used. Production
+history availability, realistic latency, monitoring and the actual release
+workflow integration remain open.
+
+Subsequent seed verification found 550,398 rows and SQLite integrity
+`ok` in `../../artifacts/operational-direct-2026-12-11/history-seed-2023-10-01.sqlite`,
+SHA-256 `c537d10a2093db2269290fb6a7840205415daf3908b07756b5d2c0a950a9c467`.
+Its build exited with a temporary-directory cleanup error after creating
+the file; the verified-empty residue was removed and the cleanup mechanism
+was changed and tested on the same filesystem. The seed's receipt times
+are simulated; it does not supply January 2024 history or establish Q4
+evaluation, deployment or realistic performance.
+
+An isolated local seeded real-candidate smoke returned HTTP 200 for one
+synthetic flight in 72.636 seconds (one CPU, 3 GiB container limit,
+550,398-row seed), exceeding the 30-second target. This confirms a release
+blocker rather than production readiness; it is not a full Q4 or VM test.
+
+The local Q4 evaluator also supports a separately trusted three-archive
+SHA-256 manifest, checked before and after evaluation, as an alternative to
+DVC. A separate manual direct-Q4 workflow uses the Git candidate, verified
+seed and reviewed manifest; it is not commissioned or dispatched. Synthetic
+three-month tests passed. Delivery/Staging/Deployment remain unintegrated;
+Q4-to-January handoff, latency and production-history availability remain
+open. See the [operational work plan](../model-development/OPERATIONAL_CASCADE_WORKPLAN.md#seed-enabled-local-continuation--11-december).
+
+## Direct candidate handoff prepared locally — 11 December 2026 — @jnmonsanto
+
+José requested preparation without DVC and a README chronology. The README
+now covers the historical-feature studies, two-stage model, selected
+decision policy, validation and release limits. The tested local image was
+exported as `../../artifacts/operational-direct-2026-12-11/operational-image.tar`
+(SHA-256 `8cf7656b912fe7feb0995c6072de3fd15962c5f2f075727a5f36496952822c9c`);
+archive runtime configuration and layer diff IDs match the local image.
+The candidate bundle remains separate. Destination transfer, VM image
+loading, deployment, traffic switch and the remaining acceptance gates have
+not been completed; see `../model-development/OPERATIONAL_CASCADE_WORKPLAN.md`.
+
+The original image predates the assignment request adapter. Its successor,
+`../../artifacts/operational-direct-2026-12-11/operational-image-assignment.tar`,
+SHA-256 `014bd62d57cd1863a3d8802cc6791bae664788206b2d76c595a8d1fe558c9465`,
+was rebuilt locally and tested with the real frozen candidate. Metadata-free
+assignment requests now default to live with generated unique IDs as José
+selected; explicit invalid metadata remains rejected. This local fix does
+not yet integrate the operational model into the GitHub release workflows.
+José subsequently selected a Git handoff. A verified bundle was prepared in
+`../../models/operational-release/`, and CI source gained an isolated real
+candidate smoke check. These changes remain uncommitted; Delivery, Staging
+and Deployment still require cascade-specific integration and commissioning.
+
+The 500,001-event synthetic prototype benchmark has completed: 1,000 feature
+rows matched; original/materialized feature assembly took 62.854/31.943
+seconds, excluding HTTP and model inference. One-time materialization took
+7,688.526 seconds. The prototype is not integrated and does not demonstrate
+the 30-second end-to-end target. See the operational work plan.
+
+## VM1 DVC publication blocked — 11 December 2026 — @jnmonsanto
+
+José authorized pushing only the selected operational candidate to the
+configured VM1 DVC remote. After verifying the SSH host and confirming
+the VM account, DVC could read remote status but the push failed with
+permission denied. The account is not a member of the `laia-data` group;
+the remote cache directory is group-owned by `laia-data` and not writable
+by the account. Remote status reported all five candidate files and their
+directory object as new, so publication has not been verified. No Git
+commit/push, Q4 dispatch or deployment occurred. Resolve access through
+an authorized administrator or an already authorized account; do not make
+the DVC store world-writable.
+
+## Real-model local batch check — 11 December 2026 — @jnmonsanto
+
+The actual operational candidate returned 1,000 classifications for
+generated synthetic flights in 0.2675 seconds, using a one-CPU, 1-GiB
+local container with empty history. Six focused synthetic backup,
+shipper/retention-guard and metrics tests passed. This is not a
+populated-history or VM latency measurement and does not resolve safe
+retention, capacity or VM recovery. See
+`../model-development/OPERATIONAL_CASCADE_WORKPLAN.md`.
+
+## Local operational candidate DVC pointer — 11 December 2026 — @jnmonsanto
+
+The selected-policy candidate is locally DVC-tracked at
+`../../models/operational-cascade.dvc` and
+`../../models/operational-cascade/`, with DVC 3.67.1 status up to date.
+The directory object and five cached files were checked against the
+candidate; the trusted loader and exact policy also passed. A six-flight
+generated synthetic partial run exercised the real candidate through the
+no-fit evaluator; ten targeted tests passed. No real Q4 data or VM was
+used and no DVC push or publication occurred. The pointer and ignore
+change are unstaged, and original training data lacks verified DVC lineage.
+Delivery remains disabled and the other release gates remain open. See
+`../model-development/OPERATIONAL_CASCADE_WORKPLAN.md`.
+
+## Minimum local deployment preparation — 11 December 2026 — @jnmonsanto
+
+The selected-policy candidate was packaged without fitting or publication
+at `../../artifacts/operational-policy-bundle-2026-12-11/`, including its
+verified airport mapping and `bundle.json` hashes. Its trusted report
+SHA-256 is `87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0`.
+The existing local operational image loaded this real candidate and
+passed a one-flight synthetic smoke for health, classification, indexed
+callback, authenticated metrics and queue, and persistence/idempotence
+after restart. Compose configuration and six targeted tests passed. This
+does not validate populated-history latency, VM deployment or operational
+readiness. Feature-store performance, retention/capacity, VM monitoring
+and recovery, no-fit evaluation/lineage and release integration remain
+open; see `../model-development/OPERATIONAL_CASCADE_WORKPLAN.md`.
+No VM transfer, publication, deployment, commit or push occurred.
+
+## Locally installed decision policy — 11 December 2026 — @jnmonsanto
+
+At José's request, the selected multiplier policy
+`[1, 3.5, 6.481417095341909]` was installed without refitting in a new
+local candidate at `../../artifacts/operational-policy-2026-12-11/`.
+Its report SHA-256 is
+`87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0`.
+The original recovered candidate is unchanged. The trusted loader
+verified the new candidate; probabilities were unchanged and the expected
+confusion matrix was reproduced. Macro-F1 0.42689 was measured on the
+same 2023 examples used to select the policy, not an independent test.
+Coverage scenarios were rescored; original recovery limitations remain.
+No serving default, VM, deployment, publication, commit or push changed.
+See `../model-development/experiments/2026-12-11-operational-decision-diagnostic.md`.
+
+## Interrupted replay recovery — 11 December 2026 — @jnmonsanto
+
+José requested continuation without repeating the four-hour cutoff. At
+01:57 UTC, a separate local recovery and automatic training/validation
+pipeline started as detached shell `2622`; the Python recovery process
+was verified alive with a 48-GiB address-space limit. It does not impose
+an overall deadline. The original partial files remain untouched.
+Thirteen targeted tests passed, including uninterrupted/recovered parity
+with a very late arrival; Ruff and mypy passed. Recovery first verifies
+input hashes, membership, history and replayed overlap. The original
+operational source hash at replay startup and exclusion counters were not
+persisted; this limitation is recorded in recovery evidence. At about
+02:13 UTC recovery completed with 200,000/10,000/10,000/10,000 partition
+rows and 101 rows in each coverage scenario; 882 overlapping partition
+rows and 90 overlapping coverage rows were checked. Prepared evidence
+SHA-256 is `28cfcb922d23b7bd57a7d600630ca6b842ee45bf68bcd9c21d06eeee460c7eb3`.
+The automatic training and validation completed at 02:12:56 UTC. On
+10,000 natural-prevalence validation flights accuracy was 0.7662 and
+macro-F1 0.3514; all 755 severe cases were missed (zero severe recall).
+Model, feature configuration and prepared-evidence hashes matched the
+candidate report. This candidate is not suitable for deployment. See
+`../model-development/experiments/2026-12-11-operational-recovery.md`. Log:
+`/home/jnmonsanto/.copilot/session-state/f3ba37d3-85b4-4014-8b42-92a750957c18/files/operational-recovery-2026-12-11.log`.
+No VM transfer, Q4 execution, publication, commit or push occurred.
+
+The isolated feature-store benchmark completed at 04:25:50 UTC. At
+500,001 concentrated synthetic events, all 1,000 feature rows matched;
+the original restricted path took 62.854 seconds and materialized first
+and repeat reads took 31.943 and 32.526 seconds. Those feature-only times
+exceed 30 seconds and exclude model inference and HTTP. Adding the final
+400,001 events took 7,688.526 seconds at low priority; peak RSS was
+2,422,300 KiB. This prototype is not integrated or production-ready.
+
+## Operational serving and active local replay — 10 December 2026 — @jnmonsanto
+
+At 01:50 UTC on 11 December, the authorized local run exited with
+`TimeoutExpired` at its four-hour limit during feature replay. The last
+logged flight date was 24 September 2023; fitting and validation did not
+start. Partial feature files remain under
+`../../artifacts/operational-local-2026-12-10/features/`; no completed
+candidate or run report was observed. See the later recovery entry above.
+
+At 01:48 UTC on 11 December, an operational Compose template was added with
+explicit resource limits, loopback binding and external candidate/state
+and metrics-token mounts. A local no-fit synthetic candidate passed
+Compose health, authenticated metrics, 1,000-row classification and
+restart persistence. A separate optional operational-store HTTPS shipper
+override passed configuration parsing only; the monitoring image and
+endpoint were not run. Nine focused tests, Ruff and mypy passed. VM
+integration, realistic latency, recovery and release remain unverified.
+
+At 01:39 UTC on 11 December, the separate materialized-event prototype
+included a bounded SQLite index; 24 API/ingestion tests covered selection
+parity, atomic batch failures, simultaneous retries, old history and backup
+during an uncommitted write. Ruff and mypy passed. It is not integrated with
+the operational callback ledger; safe production retention, recovery,
+concurrency and large-scale performance remain open. Replay had reached
+27 August 2023; fitting had not begun.
+
+At 01:24 UTC on 11 December, an isolated materialized-event codec prototype
+passed event/feature parity, duplicate/conflict, provenance and DST fold
+tests. A single 2,000-event synthetic microbenchmark measured 0.061 s
+SQLite read plus decode versus 0.145 s original in-memory decode after
+0.194 s up-front materialization; no cold-disk, full-request, actual-model
+or VM claim is justified. It is not integrated into the operational store
+or active run. Twenty API/ingestion tests, Ruff and mypy passed. Replay
+had reached 23 July 2023; fitting had not begun.
+
+At 01:13 UTC on 11 December, the exact local CI operational image build
+and no-fit smoke passed with the latest factory, including metrics
+authentication, zero-initialization, promtool parsing and callback retry
+after restart. A synthetic empty-history 1,000-row request took 0.117 s;
+this is not a real-model or VM latency result. Monitoring configuration
+tests are now included in the CI no-fit selection; 28 targeted tests and
+workflow lint passed. Replay had reached 26 June 2023; fitting had not begun.
+
+On 11 December local operational alert rules for HTTP server errors,
+classifications exceeding 30 seconds of application processing and queue
+inspection failures passed Prometheus rule tests for firing and resolution.
+The latest empty and populated factory metrics passed promtool; 179 selected
+no-fit and monitoring tests passed with Ruff and mypy. VM scraping, routing
+and production thresholds remain unverified. At 01:05 UTC replay had reached
+7 June 2023; fitting had not started.
+
+On 11 December an optional authenticated operational `/metrics` exporter
+was added outside the active hashed source trees. It counts HTTP responses
+and durations independently of durable prediction records and reports queue
+availability. It is disabled without a read-token file; counters are
+process-local, not durable, and actual VM scraping and alerts are unverified.
+The full operational image was built locally and its synthetic 1,000-row
+request and authenticated metrics passed `promtool check metrics`. At
+00:54 UTC replay had reached 11 May 2023; fitting had not started.
+
+On 10 December, a synthetic operational backup/restore check preserved
+history-derived features, saved predictions and callback idempotency.
+Separately, generic wall-clock monitoring retention deleted an event
+still inside the target's flight-event window; do not apply that cleanup
+to the operational database. Safe retention and capacity management are
+unresolved; backup under concurrent writes and VM recovery remain untested.
+The local monitoring CLI now protects operational shipping from generic
+cleanup, requires an initialized database in `--operational-store` mode,
+and refuses to run the central monitoring server against that database.
+Synthetic prediction/label shipping and retry tests passed; the VM wiring,
+direct-prune protection and long-term retention policy remain unresolved.
+An isolated cache change reduced repeat decoding of 100,001 synthetic
+events with capacity 50,000 from 12.269 to 6.997 seconds, while preserving
+repeat event results. The prototype is not integrated; cold starts,
+snapshot memory, concurrency and real inference remain unverified. The
+expanded no-fit CI suite passed 127 tests; Ruff and mypy passed. After
+refining delayed-label ordering and using loopback HTTP, 37 operational API
+and monitoring integration tests and Ruff passed.
+
+At 23:38 UTC, the run remained alive and replay had reached 27 October
+2022; fitting and validation had not started. An isolated raw-row cache
+prototype measured 17.379 seconds warm for history reading, decoding and
+1,000 feature rows, excluding inference, while cold decoding alone took
+57.186 seconds for 500,001 concentrated synthetic events; peak RSS was
+1,901 MiB. Exact event and feature
+parity passed on 100,001 synthetic events. This prototype is not connected
+to serving; cold start, bounded-cache behavior and real-model/VM latency
+remain unresolved. See the operational work plan for limitations.
+
+At 22:59 UTC replay remained active and had reached 18 July 2022; fitting
+had not started. The new isolated Gunicorn image was built locally with
+Python 3.10.20 and the same recorded model-library versions as the running
+training environment. A no-fit synthetic container served 1,000 instances
+and persisted a callback across restart; selected CI tests passed 119,
+with Ruff, mypy (125 files) and actionlint passing. With 100,001 synthetic
+history events the same-sized batch took 12.94 seconds. At 500,001 events
+and 64-MiB container `/tmp`, SQLite exhausted temporary storage and
+returned HTTP 503. With 1 GiB temporary space the same-size batch completed
+in 65.439 seconds, exceeding 30 seconds. The history is concentrated
+synthetic data, not proof of actual model or VM latency, but exposes an
+unresolved release blocker. Do not treat the image as production-ready.
+
+The standalone operational API now shares feature assembly with replay and
+uses the monitoring SQLite database for predictions, delayed callbacks and
+an indexed arrival history. It preserves live/sandbox isolation, retry
+results and monitoring events, and tests nulls, unseen origins and
+callback exclusions. A trusted candidate loader checks the report, model,
+configuration, runtime, source and timezone hashes before deserialization.
+A synthetic local cascade served 1,000 requests within 30 seconds; this is
+not a populated-history or VM benchmark. Retention and production
+deployment remain unresolved.
+
+The authorized local replay/train process started around 21:50 UTC as
+detached shell `2356`, with output under
+`../../artifacts/operational-local-2026-12-10/`. At 22:15 UTC it was
+replaying 29 March 2022, with no fit or validation results yet; check
+the process and console before reporting its current status. The process
+uses eight model threads, a 48-GiB child address-space ceiling and a
+four-hour deadline. Do not edit `laia_flights/` or `laia_operational/`
+while it runs; source identity is checked before completion.
+
+An inference-only Q4 evaluator and synthetic chronological test now exist.
+It requires a clean local DVC Q4 target and an independently trusted
+candidate report for full runs. DVC 3.67.1 clean/modified checks passed
+against a temporary synthetic local target in an isolated environment;
+real Q4 data were not tested. A manually dispatched VM Q4 workflow and
+local candidate packager were added but have not run with an actual
+candidate or on a VM. The existing Delivery workflow remains disabled.
+The expanded no-fit CI selection passed 115 tests locally; full Ruff,
+mypy (122 files) and actionlint passed. No VM access, actual Q4 test,
+remote publication, commit or push occurred.
+
+## Earlier operational replay checkpoint — 10 December 2026 — @jnmonsanto
+
+The operational BTS adapter, day-ordered replay, feature materializer,
+callback ledger and one-cascade local training entrypoint now exist. A
+33-day non-Q4, no-fit benchmark processed 570,998 source rows and 100
+targets in 121.77 seconds, with 1,385 MiB peak RSS; this does not establish
+full-run performance. At that earlier checkpoint, synthetic cascade
+training worked but no real operational run had started. The runner's address-space ceiling is
+`RLIMIT_AS`, not an RSS measurement.
+
+The no-fit CI selection passed locally (100 tests); full Ruff and mypy
+passed. Seven focused runner/training
+tests passed, including synthetic missing-numeric and unseen-category
+model inputs; these do not verify the HTTP request contract. The previous
+frozen research artifacts and source hash match their manifest. Their
+smoke test could not run in the available Python 3.10 environment because
+the recorded runtime requires Python 3.12.13.
+
+At that checkpoint, serving/replay equivalence, missing-field and unknown-timezone behavior,
+transactional monitoring, trusted DVC release, VM Q4 inference and batch
+latency remain unverified or unimplemented. No VM access, Q4 testing,
+deployment, publication, commit or push occurred.
+
+## Operational prior foundation - 10 December 2026 - @jnmonsanto
+
+The new [operational arrival-prior calculator](../../laia_operational/priors.py)
+reuses the established research prior formulas while separating evaluator
+receipt time from historical event time. It isolates modes, admits only
+earlier flight dates and strictly earlier receipts, and uses scheduled
+departure as an event-time upper bound. This bound is not evidence of the
+evaluator's unknown logical request time. At that earlier checkpoint, the
+calculator had not yet been wired to replay or measured. Python 3.10
+no-fit CI selection then passed 79 tests; full Ruff and mypy passed.
+
+## Local training and VM Q4 test clarification - 10 December 2026 - @jnmonsanto
+
+José clarified that training and validation are local, while testing on the
+last quarter is intended to run on the VM. No model fitting is permitted on
+the VM, including synthetic fitting. The local Delivery workflow is
+temporarily disabled because it currently tests and publishes the older
+frozen-finalist bundle, not the new operational cascade; this is not a
+restriction on VM Q4 testing. The cascade's replay, serving and VM test
+integration remain incomplete. Q4 was used in earlier project evaluations,
+so it must not be described as a previously untouched independent holdout.
+
+## Day-ordered cascade adaptation started - 10 December 2026 - @jnmonsanto
+
+José approved a separate day-ordered replay and local retraining of one
+LightGBM/CatBoost cascade, with up to 48 GiB RAM and four hours' elapsed
+runtime. Training and development validation must run locally; the intended
+last-quarter test runs on a VM without fitting. The evaluator's
+page says live traffic proceeds in chronological windows without repeats,
+and outcomes are delivered after its request's last flight date; sandbox
+repeats a fixed January 2024 sample and delivers outcomes immediately.
+Exact request lead times and flight coverage remain unknown.
+
+The cascade-only fitting helper
+[`hierarchical_single.py`](../../scripts/training/hierarchical_single.py)
+fits the calibrated cascade without the existing paired runner's flat
+comparator. Availability, ledger and initial prior-calculation foundations
+also exist, but are not integrated. Seven hierarchical research tests and
+Ruff passed; the old frozen cascade smoke contract passed. The day-ordered feature replay,
+serving/store integration, performance checks and retraining are **not yet
+implemented or run**. Preserve existing models and the separately approved
+10%/50%/100% bounded sensitivity checks; do not claim production readiness.
+
+## Hierarchical research CI preparation - 10 December 2026 - @jnmonsanto
+
+José selected all five cascade seeds and DVC storage for a separate CI
+integration, without deployment. A local DVC pointer and cache contain the
+five original models, feature configuration and report; no DVC upload has
+occurred. CI pull requests check metadata without deserializing models, while
+an opt-in manual `develop` job can pull and verify trusted artifacts and
+synthetic predictions in the recorded runtime. See
+[CI notes](../cicd/HIERARCHICAL_RESEARCH_CI.md). Existing Delivery and
+release guards remain separate.
+
+Local model hash/provenance and inference checks passed, as did eight final
+focused tests, Ruff and mypy. A wider focused run passed 28, skipped one and
+excluded one existing legacy-delivery test; that test previously failed in
+this dirty checkout with `Invalid all-seed validation summary`. No GitHub
+workflow was dispatched, Q4 accessed, deployment made or model retrained.
+
+## Full hierarchical research comparison completed - 10 December 2026 - @jnmonsanto
+
+The cache-only recovery completed all five flat and hierarchical seeds.
+On the same 10,000 validation flights, mean macro-F1 is 0.406953 flat
+versus 0.404415 hierarchical; severe recall is 7.95% versus 8.77%.
+Both miss most severe flights. The [full report](../model-development/experiments/2026-12-10-hierarchical-full.md)
+records precision, false alerts, historical comparisons, provenance and
+simulation limits. Ten model hashes and five seed records matched the report.
+The successful retry used one thread; the earlier native crash remains
+unexplained. Outputs are local research only, not release approved.
+
+### Earlier execution history
+
+José approved a five-seed production-scale research comparison: up to
+200,000 January–September 2022 training flights, separate late-2022
+calibration/decision samples and 10,000 January–September 2023 validation
+flights, matched flat comparator and previous validation identities where
+eligible. At 12:09:33 UTC the bounded research command started in attached
+shell session `2152`, output `artifacts/hierarchical-full-2026-12-10/`.
+At 14:39 UTC it had indexed all 11,843,885 source rows and materialized all
+47 feature batches, then failed before the first fit because CatBoost thread
+settings bypassed the execution context. No full-run model or validation
+result exists. The 6.7-GiB index and partition hashes are preserved for a
+verified recovery attempt. At 14:45:18 UTC the corrected recovery started
+as attached shell session `2165`, with the original 18:09:33 UTC deadline;
+at 14:47:21 it had passed initial index checks and reached feature batch 1
+of 47. By 16:26 it reconstructed all four partition hashes exactly and
+saved checksummed partition caches; seed 42 training then exited with code
+139 (native crash, cause not yet determined). No full-run model or validation
+result exists. Check the live process, console and report before asserting its status. The approved limit is
+8 cores, 16 GiB address space and six hours; Q4 2023 is excluded.
+
+The new disk-indexed replay passed 23 focused tests and exactly reproduced
+all 9,000 real pilot examples. It has not yet been validated at full scale
+and its index is not resumable. Final BTS schedules/receipts are simulated,
+2022 initial history is incomplete, and aircraft/weather/live queues remain
+unavailable. The validation identities were independently reconstructed and
+matched the prior population digests, but the new sampler may replace
+ineligible targets and records whether the final population still matches.
+
+## Reduced-input real BTS pilot - 10 December 2026 - @jnmonsanto
+
+José authorized and the assistant completed a bounded, single-seed paired
+training/validation pilot. The [report](../model-development/experiments/2026-12-10-hierarchical-pilot.md)
+records design, metrics and constraints. On the same 2,000 January 2023
+flights, flat LightGBM macro-F1 was 0.4090 and severe recall 31.79%;
+the hierarchical model scored 0.3692 and 6.07%, respectively. This is not a
+production comparison or representative full-year assessment. Results use
+optimistic simulated schedule/event availability and incomplete prior history.
+An initial run exposed a BTS departure-delay alias bug; it was corrected,
+21 focused tests and Ruff passed, and the original invalid output was
+preserved. The corrected report and model checksums were verified. No Q4,
+deployment, publication, commit or push occurred.
+
+## Reduced-input hierarchical research path - 10 December 2026 - @jnmonsanto
+
+José requested implementation of the entire alternative, following approval
+of a two-hour cutoff, already-received departures, simulated BTS inputs and a
+16-value additional feature inventory. Implemented the separate
+[offline research CLI](../../scripts/training/run_hierarchical_research.py):
+bounded BTS replay, point-in-time prior and context features, paired flat
+LightGBM and LightGBM/CatBoost cascade fitting, distinct chronological
+calibration/decision/evaluation periods, probability metrics and separate
+research-only output. The [plan](../model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md)
+describes exact semantics, simulated availability and limitations.
+
+Synthetic end-to-end testing passed. A combined research/compact/history/
+serving run passed 111 tests before final focused adjustments; the final
+18 new focused tests passed with warnings as errors. Ruff and mypy passed on
+the new modules. The CLI help ran without data. No real-data experiment,
+deployment, publication, commit or push occurred.
+
+**Not the full production architecture:** as-of aircraft assignments,
+historical weather forecasts and live queue feeds are unavailable; final BTS
+schedule publication/receipt are optimistic simulations, not evidence of
+historical availability. The alternative is not integrated into ordinary
+serving, monitoring, DVC/MLflow or Delivery. Its in-memory replay has no
+full-scale performance, resume or production-readiness evidence. Existing
+pipelines and defaults were not changed.
+
+## Alternative implementation started - 10 December 2026 - @jnmonsanto
+
+José authorized a separately selectable implementation and approved a
+two-hour cutoff, already-observed departure events before arrival, synthetic
+and reduced-input research, and a 16-value additional feature inventory.
+Exclude aircraft features until an as-of assignment is verified; BTS
+schedules and receipts are simulations and weather/queue feeds are missing.
+The [plan](../model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md)
+records the choices and limits. The standalone-only status described below
+is superseded by the reduced-input research path above.
+
+Added [hierarchical classifier](../../laia_flights/models/hierarchical.py)
+and [focused tests](../../tests/training/test_hierarchical_classifier.py).
+The conditional classifier is an uncalibrated, standalone building block,
+not a completed alternative pipeline. Four focused tests and a 44-test
+combined cascade/compact run passed; Ruff and mypy passed on the new module
+(Ruff also checked its tests). BTS feature/replay wiring, calibration,
+threshold selection, paired evaluation, serving and release remain unfinished.
+No real-data experiment, deployment or external write occurred.
+
+## Hierarchical architecture plan and project narrative - 10 December 2026 - @jnmonsanto
+
+José requested a complete plan for historical priors, operational state,
+point-in-time features, a LightGBM/CatBoost cascade, calibration and decision
+policy, plus a narrative since the last merged PR. The
+[plan](../model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md)
+and [narrative](../model-development/PROJECT_EVOLUTION_SINCE_PR_52.md) are
+local documentation, not evidence that the proposed architecture is
+implemented. Cutoff, as-of data sources, live departure-observation policy,
+feature inventory and acceptance criteria remain open. The plan retains the
+existing batch class contract while specifying a compatible probability
+interface and separate release approval. The narrative distinguishes #52
+(latest merged overall) from #51 (local develop base), and local research from
+deployed evidence. No new experiment, source/configuration change or
+publication was performed for this request.
+
+José subsequently asked that the proposed pipeline remain an alternative
+rather than a substitution. The plan now explicitly preserves the ordinary
+and history-research paths, defaults and contracts, with separate
+configuration/artifact identity and regression gates. Source inspection
+shows history training is opt-in and ordinary serving remains separate;
+this is not a fresh end-to-end rerun or proof that all dirty shared changes
+are behaviorally identical to a historical release.
+
+## Kernel-history comparison completed - 10 December 2026 - @jnmonsanto
+
+The fixed-recipe 200k-row LightGBM comparison completed locally: baseline
+`artifacts/kernel-study-baseline-2026-12-10-v4` and two-classifier history
+`artifacts/kernel-study-history-2026-12-10-v4`. Both use four chronological
+2022 windows and the same 10,000 January-September 2023 validation flights.
+The history run's pairing check verified matching populations and provenance.
+Both classifier arms were present and trained in all five checksum-verified
+seed artifacts; every final 200k training row had a history probability
+vector. Validation fallback/route-support distributions were not measured.
+
+Five-seed means, baseline -> history: macro-F1 0.383985 -> 0.386398;
+accuracy 53.41% -> 54.334%; severe precision 12.824% -> 13.256%;
+severe recall 43.311% -> 43.841%; severe AP 0.128582 -> 0.135935;
+log loss 1.018617 -> 1.011377. Seed 42 is selected for each arm. The
+selected history model raises severe true positives 327 -> 331 while reducing
+false severe alerts 2,223 -> 2,166 on this sample. The improvement is small
+and 86.74% of its severe alerts remain false; it is not proof of a useful or
+generalizable improvement. The implementation uses three numeric probability
+columns, not one scalar, and a matched base/history classifier.
+
+The last verified deployment record identifies a tree, not the prepared
+LightGBM, and the live service was not checked. On the identity-matched
+validation sample the tree scored macro-F1 0.324825, accuracy 75.96%,
+severe precision 16.67%, and recall 1.19%. The earlier prepared LightGBM
+selected seed scored macro-F1 0.386320 and severe recall 41.325% on its
+saved validation sample; its row identity versus this run has not been
+independently proven. These are development/model-selection observations,
+not independent test results. Q4 was not used in this study.
+
+Actual-arrival eligibility exclusions and the further narrow scheduled-duration
+exclusion are recorded in the [interaction log](interactions/2026-12-10.md).
+The history run took 1h31m08s with peak RSS 10,375,716 KiB; baseline took
+34m47.74s. No deployment, publication, commit, push or VM transfer occurred.
+
+## Matched history predictor integration verified - 9 December 2026 - @jnmonsanto
+
+The opt-in matched predictor now routes complete, finite, normalized
+`HISTORY_P_ON_TIME`, `HISTORY_P_MODERATE_DELAY` and
+`HISTORY_P_SEVERE_DELAY` rows to its history member. Rows with no history use
+the base member, which is trained on all fit rows; the history member trains
+only when eligible rows cover all configured classes. Fit-budget planning
+accounts for both models. Durable receipts require scheduled duration and
+retain it in history seeds. These changes remain local and uncommitted; they
+do not approve release or production activation.
+
+Updated stale regression fixtures/assertions for kernel parameters, scheduled
+duration, v2 history-store schemas, and probability distributions. Added an
+explicit result-list annotation in
+[historical_rates.py](../../laia_flights/features/historical_rates.py) after
+mypy identified an inference mismatch. Verification: 365 focused
+training/history/serving/backup/integration tests passed; after the annotation
+change, 106 kernel/history tests passed. Ruff passed on the affected source and
+test files; configured mypy passed for 86 source files. The first test command
+selected Python 3.14 and could not build SciPy without a Fortran compiler;
+re-running under Python 3.12 succeeded. No complete repository suite,
+real-data experiment, deployment or publication was run.
+
+`git diff --check` reports one trailing-space line in the already-dirty
+8 December interaction log; it was not changed. At 23:02 UTC the checkout
+remained on `feat/probabilistic-delay-features`, HEAD
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`, with 31 modified and 60 untracked
+paths, nothing staged and zero special index flags. No commit, push or remote
+operation occurred. The bounded four-file checkpoint is
+[matched-history-regressions.tsv](snapshots/2026-12-09-matched-history-regressions.tsv).
+Final post-recording check at 23:04:40 UTC: 31 modified and 61 untracked paths,
+none staged and zero special index flags. The extra untracked path is the new
+bounded regression checkpoint; the pre-recording snapshot above correctly
+retains its earlier count.
+
+## Paired LightGBM study complete: marginal benefit - 9 December 2026 - @jnmonsanto
+
+José approved the two prepared real-data arms and comparison report after
+requesting acceleration. Both new `paired-phase-a-*-2026-12-09-1630` runs
+exited 0: baseline 16:56:56 UTC, history 18:03:25 UTC. Combined outer wall
+time **94m13.84s**, **38 journaled classifier fits**, **30 validation
+evaluations**. All study fits GPU, single attempt/no fallback. Eight duplicate
+tuning-fold tasks reused. Preserved previous outputs/released weights.
+
+At the predesignated 200k size, five-seed mean macro-F1 **0.380738 → 0.382592**,
+severe precision **12.42% → 12.76%**, recall **42.38% → 47.55%**, accuracy
+**53.31% → 51.99%**. Selected baseline seed 45/history seed 42, not the means.
+History took **2.39×** baseline wall time and still produces ~87% false severe
+alerts. Macro-F1 regressed at 50k/100k and in the December screening holdout;
+severe AP did not improve and log loss worsened at 200k.
+
+[Completed report and derived evidence](../model-development/experiments/2026-12-09-paired-history/REPORT.md)
+record protocol, all sizes/seeds, pairing, timings and limitations.
+Both complete bundles independently passed byte/audit/configuration checks;
+pairing verification reproduced the saved shared-population hash. Same
+10,000 validation flights and base inputs/labels. All 63 recorded source
+hashes per arm and 22 prior implementation checkpoint paths remain unchanged.
+
+All 21 ZIP hashes verified before launch; original local inputs, not DVC
+lineage. Q4 excluded; Jan–Sep 2023 is iterative validation, not an independent
+final test. Seed SD is not temporal uncertainty. Aggregate history accounting
+covers 11,550,058 admitted events; target-level support/cold-start/fallback
+histograms and peak resources are unmeasured.
+
+Recommendation (not user approval): retain the released baseline, pause
+additional history-store production build-out and agree the recall/false-alert
+acceptance criterion before another study. Research release guard still
+refuses standalone deployment. No source/configuration changes, new experiment,
+VM transfer, MLflow publication, deployment, commit or push during reporting.
+
+## Pinned post-backup receipt reconciliation - 9 December 2026 - @jnmonsanto
+
+José approved surviving-ledger reconciliation into a fresh location, never
+activation. New `capture-receipts` snapshots only the surviving monitor,
+including committed WAL, to a standalone checksum-pinned file. New
+`reconcile-receipts` privately verifies that snapshot and the old coordinated
+backup, checks producer/overlapping receipt/audit lineage and model/seed/
+timezone/schema compatibility, and combines the entire surviving ledger
+with old histories. Restores missing accepted effects in availability order
+before pending events; original receipt times, blocked records and audits
+are retained. Replay budgets/storage failures/accepted-truth contradictions
+refuse publication. Shared validation and marker-last fresh-directory
+publication are reused. No predictor load or outbox initialization.
+
+35 targeted backup/reconciliation/actual synthetic model/seed/HTTP/CLI tests,
+Ruff and mypy (85 files) passed; one additional test-only caller-source-
+replacement regression passed independently afterward. This is staged recovery only:
+`activation_permitted=false`, `post_snapshot_receipts_reconciled=false`.
+Final producer quiescence, final snapshot/gap verification, operator cutover
+and realistic zero-loss/crash/rollback evidence remain separate authorized
+operations. Unknown lost receipts cannot be recreated from an old backup.
+No operational recovery/service action, real-data run, dependency install,
+external write, commit or push. Prior work remains preserved.
+
+Remaining: actionable incidents/coverage/freshness metrics; production
+minimal packaging/WSGI/loader admission; authenticated/protected operators/
+clocks; concrete migrations when needed; host commissioning, load/crash/
+durability/rollback proof; real-data paired study and acceptance/release
+review. See [policy and limits](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#pinned-post-backup-receipt-reconciliation--9-december-2026).
+
+## Uninstalled historical research supervision - 9 December 2026 - @jnmonsanto
+
+José approved local Linux systemd templates, not installation/activation.
+Added independent API/replay units and one protected shared JSON array of
+existing research CLI arguments. `scripts.monitoring.history_service`
+offers `check`, `serve`, `replay`, requiring absolute paths and restrictive
+configuration ownership/permissions. Shared admission verifies trusted
+manifest/seed/timezone/model binding and existing schemas/outbox without
+initialization, model load or recovery. Configuration help cannot falsely
+exit as a successful precheck. API retains private verified-byte loading;
+worker retains original receipt availability, bounded/fair recovery and
+restored SIGINT/SIGTERM handlers. Ordinary startup/production guards remain.
+
+49 targeted runtime/ingestion/synthetic paired integration tests passed;
+Ruff and mypy (84 source files) passed. Two units passed offline systemd
+syntax verification with only the unavailable install interpreter replaced
+in temporary copies. No actual service manager, restart/stop/host-layout
+commissioning, real-store/model/data operation, install/build/deployment,
+dependency change, commit or push occurred. Existing local work is preserved.
+
+Remaining: authorized commissioning/operational evidence, production minimal
+packaging/WSGI/loader admission, authenticated/protected operators and clocks,
+post-backup receipt reconciliation, concrete migrations when needed, incident/
+coverage/freshness metrics, load/crash/durability/rollback and real-data paired
+evaluation/release review. Research supervision templates do not close these
+production gates. See [policy and limits](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#uninstalled-research-supervisor-templates--9-december-2026).
+
+## Loopback-only historical research runtime - 9 December 2026 - @jnmonsanto
+
+José approved a separate research CLI, not a change to ordinary/production
+startup. `scripts.monitoring.history_serve` requires explicit acknowledgement,
+loopback IP literal, trusted manifest pin, seed/timezone/model binding and
+already initialized stores/outbox. It verifies/copies the selected predictor
+blob into a private spooled stream before joblib loading, rechecks readiness
+and rejects mismatched configuration. Source replacement after copying cannot
+change deserialized bytes; both memory/disk-spooled cases are tested.
+
+Wires shared historical prediction and callback ingestion without initializing
+stores, backfilling the outbox or starting a worker. New ingestor
+`initialize_outbox=False` preserves its default elsewhere. Actual server
+clock applies; old BTS requests remain rejected. Optional protected metrics
+work. This requires the research environment/training modules and is not
+production WSGI/minimal-image packaging or release admission.
+
+419 related regression tests passed, including actual newly fitted synthetic
+bundle/seed/CLI/HTTP parity and retained frozen/Delivery guards; final
+overlapping 13-case runtime follow-up, Ruff and mypy (83 files) passed.
+No operational listener/service, non-synthetic predictor load, real-data run,
+dependency install, external write, deployment, commit or push occurred.
+Ordinary entrypoint is unchanged; prior dirty work is preserved and unstaged.
+
+Next gates: production loader/release packaging and supervised installation,
+authenticated/protected operations/trusted clocks, receipt reconciliation
+and concrete migrations when needed, actionable incidents/coverage/freshness,
+realistic load/crash/durability/rollback evidence and authorized real-data
+paired evaluation. Production release remains blocked.
+See [runtime command/policy/evidence](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#loopback-only-historical-research-runtime--9-december-2026).
+
+## Non-destructive schema lifecycle - 9 December 2026 - @jnmonsanto
+
+José approved required-layout/compatibility admission, new-location-only
+upgrades and rejection of automatic/destructive downgrades. Monitoring v4/
+history v1 remain unchanged; no concrete migration or speculative header
+bump was needed. Existing store handles recheck required structure; history
+also verifies namespace/version inside write and feature snapshots. Serving/
+archive validation share these checks. Partial outboxes are not repaired.
+
+Schema incompatibility is a distinct retryable storage failure: callback
+receipts stay pending with original availability; worker retries/logs;
+central ingestion returns logged 503 rather than invalid-delivery 400.
+The read-only `schema-plan` verifies a pinned backup, requires a fresh
+destination and reports compatible current schemas/no migration/no store
+write/no activation. Unsupported source/target versions and destructive
+downgrades fail explicitly. Post-backup receipt reconciliation remains a
+mandatory separate operational gate, not implemented or proved by a plan.
+
+405 affected regression tests passed; final overlapping 25-case central
+integration run, Ruff and mypy (82 files) passed after the final source edit.
+Includes actual synthetic model/seed/HTTP/archive/CLI admission and unchanged
+post-backup receipts. No real migration/recovery, operational service action,
+real-data run, dependency install, external write, commit or push occurred.
+Prior local work remains preserved and unstaged.
+
+Remaining: concrete migration/rollback transforms when needed, post-backup
+receipt recovery/reconciliation, authenticated operators/protected paths/
+trusted clocks, actionable incidents/coverage/freshness, realistic capacity/
+crash/durability evidence, runtime/model-loader/release packaging and
+supervised installation. Research-only deployment guards remain intact.
+See [schema policy/commands/limits](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#non-destructive-schema-lifecycle-admission--9-december-2026).
+
+## Coordinated historical backup/restore - 9 December 2026 - @jnmonsanto
+
+Implemented the approved bounded writer pause across monitoring/live/sandbox
+and restore only into a new destination. The existing operator CLI now provides
+`backup`, `verify-backup`, `restore-backup`. Capture uses one cooperative
+deadline (default 5 seconds), includes committed WAL data, and validates
+integrity, schemas, complete model/configuration/seed bindings, applied
+receipt consistency and remediation links. Archive is checksum-pinned and
+no-overwrite; restore publishes completion metadata last and never activates
+stores. Source journal modes remain unchanged; recovered portable snapshots
+are DELETE-journal files. Missing stores are not initialized by preflight.
+
+389 affected regression/integration tests passed, including actual newly
+fitted synthetic model/seed/HTTP/CLI restore parity, pending-after-history-
+commit replay, immutable conflicts, WAL and failure/no-overwrite checks.
+Ruff and configured mypy (82 files) passed. This does not prove hard-real-time
+pause bounds, production capacity, kill/power-loss recovery or real-store
+backup/restore/rollback. No real-data run, actual operational backup/restore,
+service operation, deployment, dependency install, commit or push occurred.
+Extensive prior local work remains preserved and unstaged.
+
+Remaining: migration/downgrade, authenticated operator controls/protected
+paths/trusted clocks, actionable coverage/freshness/incidents, realistic
+load/crash/durability/rollback exercises, runtime/model-loader/release packaging
+and supervised worker installation. Research-only deployment guards remain.
+See [backup contract/commands](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#coordinated-history-backup-and-new-location-restore--9-december-2026).
+
+## Historical outbox recovery and remediation - 9 December 2026 - @jnmonsanto
+
+Added bounded replay worker and model-bound operator CLI. On explicit start,
+the worker recovers pending events immediately and polls fair fixed-high-water
+sweeps; failing rows/new arrivals do not starve other namespaces or older
+retries. Storage and acknowledgement failures retain pending receipts.
+Model/history validation runs inside history writes. Existing initialized
+monitor/history connections no longer recreate missing databases; constructors
+retain explicit new-store creation.
+
+José approved audited replacement receipts at remediation time. Only
+known-identity/time unresolved-schedule or history-conflict records qualify;
+operator cannot edit identity, classification or outcomes. Original blocked
+events remain unchanged. Audit plus pending replacement is one idempotent
+transaction. New successful labels are unavailable until strictly after the
+new receipt; same-label seeds keep legitimate earlier activation availability,
+and conflicting truth cannot be overwritten.
+
+373 monitoring/serving/history/paired integration tests passed; final 20-case
+ingestion run verifies remediation cutoff ties and immutable conflicting truth.
+Ruff and mypy (81 files) passed. Synthetic model/seed/HTTP/outbox/bound worker
+CLI path is verified, not real-data/production recovery or power-loss evidence.
+
+Nothing is automatically installed or started by the API/runtime. CLI provides
+`replay`, `remediate`, `status`; supervisor/service integration remains open.
+Raw blocked metrics include retained originals and are not an unresolved
+incident count. Actor is asserted, not authenticated. Migration/downgrade,
+access controls, trusted clocks, coverage/freshness/incident reporting,
+backup/restore, realistic performance/crash/rollback and complete release
+packaging remain open; research-only guards remain. No real-data seed,
+experiment, worker/service start, deployment, dependency install, commit/push.
+See [recovery contract and commands](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#bounded-recovery-and-audited-remediation--9-december-2026).
+
+## Opt-in historical prediction serving - 9 December 2026 - @jnmonsanto
+
+Implemented `HistoryServing` and `create_app(..., history=...)`: resolve
+canonical identity/schedule, query internal historical features and retain
+ordered/chunked predictions. José approved explicit rejection of missing/
+unresolvable context, explicit live/sandbox mode, server receipt cutoff and
+rejection at/after departure. Future receipts and self-outcomes are excluded.
+Client-supplied history fields are rejected. Valid empty history uses trained
+cold-start values; invalid history-aware context/input rejects the batch.
+Ordinary models retain the existing API/fallback contract.
+
+Startup, health and lookup verify required activated-store compatibility,
+expected complete model binding/options, loaded configuration, namespace,
+seed pins and timezone identity; missing/incompatible state fails explicitly.
+Lookup binding is checked inside the feature read snapshot. Ingestion must
+share paths/timezones and uses the same schedule resolver. Existing label
+outbox updates affect historical context, not model weights.
+
+Validation: 183 affected tests passed; final nine-test serving rerun verifies
+2+1-row predictor chunking. Final readiness/seed/API run: 12 passed after
+adding missing-history/receipt-table rejection; Ruff and mypy (79 files)
+passed again. Includes actual
+newly fitted synthetic seed-to-HTTP predictor parity, live callback evolution,
+strict cutoff/self-exclusion/isolation and no silent storage fallback.
+
+This is library-only integration, not enabled by `flight_app` or a deployment.
+Trusted loader must verify predictor artifact bytes and supply binding from
+the verified release, not infer trust from mutable live metadata. Readiness
+does not establish coverage/freshness or full integrity. Historical BTS replay
+is rejected by this live policy; a simulation clock/evaluation contract is
+still separate. Recovery/remediation, clock/coverage policy, migrations,
+backup/restore, access controls, realistic performance/crash/rollback and
+full runtime/release packaging remain open. Research-only guards remain.
+No real-data seed, experiment, deployment, commit or push.
+See [serving contract](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#opt-in-history-aware-classification--9-december-2026).
+
+## Model-bound historical seeds - 9 December 2026 - @jnmonsanto
+
+Implemented `scripts/training/history_seed.py`: reconstruct full canonical
+identities from pinned development inputs, prove equality with verified
+immutable training history and bind the selected model/configuration,
+manifest, feature/source/timezone identities and history options. Build and
+activation publish complete new databases without overwriting existing
+paths. Shared eligibility and event validation are reused; transactional
+streaming batches roll back completely on malformed/interrupted input.
+
+José approved `activation_time`: simulation seeds retain simulated
+actual-arrival availability/outcomes; new live/sandbox stores admit seeded
+labels only at explicit activation. Simulated timestamps remain provenance,
+not observed live outcomes. Later same-label callbacks remain compatible,
+and release-binding verification permits subsequent valid live updates.
+
+Validation: 178 directly affected tests passed; focused Ruff, configured
+mypy (78 files) and CLI help passed. A final seed/resume run passed 19 tests
+(including the already-covered synthetic seed case, now asserting identical
+rebuild SHA-256); final focused Ruff passed. No real-data seed, experiment, deployment,
+dependency installation, commit or push occurred. Existing local work is
+preserved on `feat/probabilistic-delay-features`, HEAD `264dc08`.
+
+This is fresh-store-only activation, not migration/merge. Trusted-clock
+enforcement, pre-activation queued-callback remediation, full-scale costs,
+`/classify`, readiness, automatic outbox recovery and operational hardening
+remain open. Research-only release guards remain. Next serving integration
+must preserve point-in-time semantics and the public batch contract.
+See [seed contract and CLI](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#model-bound-seeds-and-fresh-store-activation--9-december-2026).
+
+## Corrected mixed-feature paired presets - 9 December 2026 - @jnmonsanto
+
+Both `paired-phase-a` presets now match the released mixed-feature LightGBM:
+numeric calendar/departure, cyclic arrival, class weighting, robust scaling,
+no projection and the exact 100-estimator catalog recipe. The only preset
+differences are history features and enhanced rolling holdouts; normalized
+protocols are identical. One grid point equals the retained baseline, so neither arm can
+choose a different hyperparameter recipe. Five final seeds, 50k/100k/200k
+curves, four chronological windows and natural 2023 validation are preserved.
+
+Per-arm caps: 17 candidate runs, 46 GPU/CPU attempts (23 CPU-only fits), with
+15 final refits/evaluations. History-aware planning now explicitly reports
+research-only output and zero VM candidates. No real-data study was started;
+earlier categorical artifacts and the current released weights are unchanged.
+Use fresh outputs, matching pinned time-aware supervision and the same
+source/runtime for a separately authorized paired study. Matching released
+configuration does not promise identical samples, predictions or scores.
+
+Validation: 72 temporal/history/resume tests passed; both data-free CLI
+dry-runs, Ruff and mypy (77 source files) passed. Next gate: separately
+authorized real-data paired evidence/resource measurement. Production
+seeding/serving and recovery/hardening remain open. See the
+[preset contract](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#corrected-paired-mixed-feature-presets--9-december-2026).
+
+## Mandatory paired research-export gate - 9 December 2026 - @jnmonsanto
+
+History-aware public compact export now requires `--paired-baseline` (or
+`paired_baseline_path`) referencing a complete validated time-aware baseline.
+Missing/selected-only baseline, protocol mismatch and source/runtime mismatch
+fail before output creation. Generated paired populations and selected
+recipes must match before final refits. Manifest checks bind and cross-check
+population/provenance/history evidence; checkpoint identity pins baseline
+audit bytes, including both completion rechecks.
+
+Synthetic public baseline/enhanced export and fit-free resume pass. Source,
+protocol, same-size population and audit-content mismatches are rejected.
+History-aware bundles are research-only and cannot generate VM candidates;
+ordinary time-aware bundles preserve their audits. Frozen release preparation
+and Delivery enforce the same history guard before output/Q4/model loading.
+Expanded regression: 139 passed, one skipped; additional frozen-handoff and
+legacy tests: 14 passed, one skipped. The paired pipeline was rerun after
+adding packaging guards; Ruff and mypy passed (77 source files).
+
+The previous blanket research-export block is superseded by these mandatory
+checks, not by production approval. No real-data pair is verified; mixed-
+feature comparison presets still need correction. Production seeding/model
+binding, `/classify`, outbox recovery and operational hardening remain open.
+No experiment, deployment, commit or push occurred. See the
+[current gate and remaining checklist](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#mandatory-paired-research-export-gate--9-december-2026).
+
+## Paired population evidence - 9 December 2026 - @jnmonsanto
+
+Time-aware compact runs now record paired-population evidence for natural
+and balanced 2022 folds, holdouts, final reservoirs, learning curves and
+validation. Ordered identities, labels/base predictors, supervision, quotas,
+source/runtime/timezone provenance, seeds and selected model recipes are
+compared by a programmatic verifier; added history values are excluded.
+Baseline CLI sampling can opt into pinned time-aware supervision using both
+airport mapping and explicit SHA arguments, without enabling history
+predictors. Defaults/presets are unchanged.
+
+Synthetic independently sampled arms match; equal-size changes to flights,
+labels, predictors, order, cutoffs, curve rows, validation labels, seeds,
+weighting and source identity fail. Expanded regression: 121 passed, one
+skipped; Ruff and mypy passed (77 source files).
+The verifier is not yet required by public export or release validation;
+the export guard remains. No real-data pair is verified, categorical presets
+remain unsuitable as the released mixed-feature comparator, and no
+experiment, deployment, commit or push occurred.
+
+## Internal historical finalist validation - 9 December 2026 - @jnmonsanto
+
+The internal compact exporter now attaches rolling 2023 natural-history
+features after saving the 2022 selection. Optional canonical identity
+retention preserves the natural validation reservoir and keeps identity out
+of predictor records. Ordered identity/base-record/label evidence is recorded
+separately from history values in validation audit files; missing/duplicate
+identity and identity/predictor conflicts fail explicitly. This is evidence
+for future pairing, not proof that the two study arms match.
+End-of-run identity checks now forward the initial history inputs.
+
+A synthetic internal pipeline exercises tree fitting and every final seed,
+selection-before-validation, receipt updates, unchanged base rows and the
+final identity check. The expanded sampler/training regression passed 138
+tests; Ruff and mypy passed (77 source files). Public history-aware export
+remains guarded pending full 2022/2023 population pairing and release
+verification. No real-data experiment, deployment, commit or push occurred.
+
+## Experiment history wiring - 9 December 2026 - @jnmonsanto
+
+The experiment CLI accepts `--history-store` for natural-history compact
+experiments and forwards it to the guarded exporter and sampler. Configuration
+supports boolean `compact_search.rolling_holdout_history`, requiring
+natural-history features; existing presets/defaults are unchanged.
+Checkpoint identity verifies a supplied immutable store and binds logical
+content, source/configuration, airport mapping, timezone data, availability
+policy and holdout cutoff. Natural-history checkpoints require the mapping.
+This is preparatory wiring: the public export guard remains, and rolling
+2023 finalist validation and population pairing are still pending. No run or
+deployment occurred. Targeted history/configuration/resume tests passed 73;
+DVC/generic compatibility passed 33 with one skipped; Ruff and mypy passed
+(77 source files).
+
+## Opt-in rolling 2022 holdouts - 9 December 2026 - @jnmonsanto
+
+The programmatic sampler and single-query attachment helper support
+`rolling_holdout_history=True`; the default remains frozen at fit. Rolling
+holdout features use each target's scheduled departure and simulated arrival
+availability; model-fit admission remains unchanged. This is not wired into
+experiment configuration or export, and paired identity and release
+safeguards remain open. The expanded synthetic regression passed 161 tests,
+focused Ruff passed and configured mypy passed 77 source files. No real-data
+experiment ran.
+
+## Rolling validation research helper - 9 December 2026 - @jnmonsanto
+
+`rolling_validation_history` computes per-departure historical model inputs
+for explicitly supplied 2023 validation schedules from a temporary eligible
+natural-history population, including simulated validation receipts. It is
+for use only after selection: it reads validation outcomes. Synthetic tests
+cover strict ties, early-arrival self-exclusion, order, missing/duplicate
+targets and Q4 rejection. It is not connected to finalist export or serving;
+paired sampling/identity and run provenance remain open and the export guard
+is unchanged. An expanded regression passed 159 tests, focused Ruff passed
+and configured mypy passed 77 source files. No real-data experiment ran.
+
+## Model deployment must carry historical context - 9 December 2026 - @jnmonsanto
+
+José specified that a future history-aware model must reach production with
+the historical context used to derive training features and then incorporate
+eligible live labels. This is a requirement, not a completed deployment.
+The verified offline 2022 store and writable live/sandbox event stores remain
+separate; no seed/import or model/snapshot binding exists. The offline table
+does not retain the complete canonical identity and provenance required by
+the writable event-store API, so copying database rows is not a verified
+import. See the [implementation plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#implementation-todo--production-history-and-training-integration).
+Model parameters should remain fixed while shared historical features are
+recomputed from time-safe evolving history, unless retraining is separately
+implemented and authorized.
+
+## Opt-in callback history ingestion - 9 December 2026 - @jnmonsanto
+
+José chose to retain unresolved history events and acknowledge a callback
+after durable monitoring/outbox commit even when the history store is down.
+An opt-in `HistoryIngestor` now joins `/labels` monitoring receipts to
+namespace-isolated writable history stores via a transactional, independent
+outbox. It retains actual callback receipt time, stable event identity and
+minimal eligibility context; errors and unresolved inputs remain pending or
+blocked, and repeated delivery has one history effect. Callback replay is
+bounded to 100 events; authenticated metrics report outbox states.
+
+This is local prototype code, not enabled by default or deployed. No worker
+automatically drains or resumes the queue; blocked-event remediation and
+availability-time policy remain open. Pre-activation callback receipt times
+are not reconstructed, and old unmatched callbacks are unrecoverable from
+the existing ledger. Production schema migration/downgrade, retention,
+backups, process/power crash validation, trusted clock, coverage and alerting
+still need work; `/classify` remains disconnected. Synthetic tests passed 251
+across history, monitoring, serving and sampling; Ruff and configured mypy
+(77 source files) passed. No experiment or deployment occurred.
+
+## Shared history features and holdout alias fix - 9 December 2026 - @jnmonsanto
+
+The writable prototype's batch model-feature lookup now uses the same
+forward-chaining calculations and field mapping as the training sampler.
+Synthetic comparisons cover sampled training/final/holdout rows, strict ties,
+self-exclusion, early arrival, cold start, origin/global fallback and one
+consistent SQLite read snapshot. The lookup is not connected to serving and
+its online cost is unmeasured.
+
+The parity test exposed a pre-existing aliasing bug: a flight shared between
+holdout and final training could have holdout features overwritten with values
+from its later departure cutoff, and holdout metadata could overwrite final
+availability metadata. Both attachment paths now isolate population rows and
+records; holdout metadata is separate. Current holdout behavior remains
+frozen at fit time, not rolling. Final synthetic regression: 162 tests passed;
+a prior expanded run including compact search passed 193. Ruff and configured
+mypy (76 source files) passed. No experiment or deployment was performed.
+Existing enhanced results must not be inferred from these synthetic checks.
+
+## Writable event-store prototype - 9 December 2026 - @jnmonsanto
+
+The local, namespace-bound SQLite prototype in
+[`history_events.py`](../../laia_flights/features/history_events.py) stores
+canonical identity, origin-local schedule, label, explicit availability,
+optional outcome time and provenance. It provides transactional duplicate and
+conflict handling, bounded receipt replay and shared natural-history queries.
+It preserves the first accepted availability, rejecting earlier subsequent
+receipts and corrections. Tests cover synthetic point-in-time parity, restart,
+injected write rollback and concurrent retries: 157 focused tests passed;
+Ruff and configured mypy (76 source files) passed.
+
+It is not integrated into training or serving and is not production-ready.
+The caller supplies timestamps; trusted live receipt capture, outbox,
+correction policy, migration, backup, crash/power-loss and capacity testing
+remain open. No real-data experiment, VM action, commit, push or deployment
+was performed. Source changes can invalidate the offline store's source hash.
+
+## Paired-history experiment correction - 9 December 2026 - @jnmonsanto
+
+The history-enabled retry's worker was no longer present at 01:16 Lisbon;
+its original shell output and exit reason are unavailable, and its initial
+checkpoint still says running with zero tasks. This is not a completed result.
+Earlier claims that this retry had reached fitting were unsupported.
+
+The completed baseline is not yet a valid paired comparison: its configuration
+uses the categorical LightGBM follow-up, whereas the mixed-feature study had
+the higher 200k mean macro-F1. The baseline did not enable the history-aware
+time gating used in the enhanced configuration, so identical populations
+have not been established. The experimental SQLite estimates also require
+scheduled departure as well as availability before admitting a historical
+flight, contrary to the approved immediate-arrival simulation for early
+arrivals. Its in-memory history and whole-store fingerprints need further
+scalability and point-in-time verification. Do not rely on the current
+enhanced path or start another comparison until these gates are addressed.
+The earlier natural-history integration and smoke entries below describe
+limited tests, not end-to-end readiness.
+
+**Later correction:** single-query and batch estimators now admit labels
+strictly by availability and exclude the target; single-query snapshot
+fingerprints exclude future and target rows. Sampling retains origin-local
+scheduled clocks for time buckets. Targeted tests passed (95), as did Ruff
+and configured mypy (73 files). This does not resolve in-memory scalability,
+2023 feature generation, paired-population identity, cache/resume or durable
+storage. José requested a durable reusable history store after fixing the
+integration; it has not yet been implemented.
+
+**Further progress:** batch history reads now stream from SQLite without the
+per-flight Python dictionary or sorted copy. Eligible malformed timing raises
+instead of being silently omitted, and the temporary store is closed on
+sampling failure. Natural-history finalist export now fails early until its
+validation features and paired population are verified. A focused suite
+passed 111 tests; Ruff and mypy (73 files) passed. This is not a measured
+real-scale bound, a completed integration, or a durable store.
+
+## Local durable history prototype - 9 December 2026 - @jnmonsanto
+
+A verified, immutable local SQLite store can now be built from development
+files and reopened read-only for programmatic historical estimates and
+`sample_training` reuse without rebuilding the 2022 natural population.
+It binds source bytes, feature config, airport mapping, timezone data and
+project Python sources, verifies logical content and SQLite integrity, and
+publishes atomically without overwriting an existing file. See the
+[feature-store plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#durable-local-history-store--9-december-2026).
+This is not yet a production feature store: 2023 label history, `/labels`,
+online updates, experiment-CLI wiring, paired validation, resume binding,
+capacity, backup and deployment remain open. No real-data store or new model
+experiment was run. The final focused regression suite passed 119 tests;
+Ruff and configured mypy (75 source files) passed.
+
+## Natural-history audit and early-arrival limitation - 8 December 2026 - @jnmonsanto
+
+The post-resolver 2022 manifest-verified archive audit found 6,532,012 valid
+histories, no invalid histories and no duplicate identities; measured
+fit-boundary exclusions and resource use are in the
+[plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#natural-history-audit---8-december-2026).
+Separately, 47 of 6,532,012 finite-timing eligible rows had simulated arrivals
+before their scheduled departures; overlap with the nine ambiguous schedules
+is unknown. A synthetic counterexample exposed a delay in the original
+historical fold builders. Both fold builders now admit early arrivals for
+other flights while excluding each target's own outcome from its rate and
+version-3 fingerprint; focused tests include rolling/frozen holdouts and
+reference parity. They remain in-memory research foundations, not an
+integrated scalable pipeline.
+No model experiment, VM access or deployment occurred.
+
+## Opt-in natural-history training integration - 8 December 2026 - @jnmonsanto
+
+`NaturalHistoryStore` is now SQLite-backed and synthetic-tested for cold starts,
+strict cutoffs, target exclusion, fallback groups and order-independent
+fingerprints. `sample_training` accepts explicit opt-in route/route-time
+history settings with a timezone mapping; it builds natural history before
+reservoir/balance selection, attaches model-compatible fields and reports the
+feature-config hash. The default and existing experiment entry point remain
+unchanged. Focused tests passed 91; the broader suite passed 529 before this
+wiring and is rerunning. No model experiment ran.
+
+## Real-data smoke and runner mapping - 8 December 2026 - @jnmonsanto
+
+The experiment runner now accepts `--airport-timezones` and optional
+`--airport-source-sha256`, requiring a matching pinned mapping for opt-in
+natural-history configs and rejecting missing/mismatched mappings. Targeted
+CLI/history tests passed 51, the broad suite passed 543. A bounded January
+2022 real-row smoke admitted 503,529 eligible histories and produced a finite
+route estimate for a target; it did not fit models or open Q4. The 21-archive
+full smoke was stopped after 41 minutes as not bounded enough for a first
+gate. This closes the explicit mapping/real-row smoke blocker; cache/resume,
+real-scale resource and paired experiment gates remain open.
+
+## Compact recipe integration - 8 December 2026 - @jnmonsanto
+
+The compact-search schema and policy now accept an opt-in
+`natural_history_features` configuration with alpha, minimum support, route
+and route/coarse-time groups and a pinned airport-source SHA-256. Compact
+model specs append the historical fields only for that opt-in configuration;
+default specs are unchanged. Local finalists requires an explicitly supplied
+pinned `AirportTimezones` mapping and rejects hash mismatches. Targeted recipe
+and sampling tests passed 119; no model experiment ran.
+
+At José's request, a November 2022 investigation tested the nine ambiguous
+schedules against BTS scheduled arrival and elapsed time. All nine yielded
+one consistent departure instant using the pinned airport mapping and local
+tzdb, without using outcomes to choose the instant. José approved this
+same-source conditional inference; it is now implemented in the BTS adapter,
+with explicit errors for unresolved cases, and both adapter paths resolved the
+nine. This is not independently verified ground truth. The post-resolver
+full audit accepted all nine. Details and remaining checks are in the
+[plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#natural-history-audit---8-december-2026).
+
+## Supervision gating and fold-boundary decision - 8 December 2026 - @jnmonsanto
+
+The plan now reflects the requested ordering, including a production feature
+store as a deliverable. A synthetic-tested `supervision_at_fit` helper admits
+only labels available strictly before a global fit instant; it is not wired
+into training. Existing local-calendar-date windows overlap across time zones:
+the plan documents a Los Angeles/Guam counterexample. José chose to retain
+local-date holdouts, fit at an early global instant and simulate prediction at
+scheduled departure. The fit instant must precede the full holdout population;
+late training departures and unavailable labels must be excluded and counted.
+Synthetic-tested helpers can resolve a schedule without outcomes and compute
+the fit boundary from a caller-supplied complete holdout, counting excluded
+departures and unavailable labels. An opt-in compact sampler now uses these
+semantics before reservoir sampling, rejecting duplicate eligible 2022 flight
+identities and retaining timing as non-predictor metadata. A boundary-only
+audit of 21 verified development archives succeeded; cutoffs are in the
+[plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#42-split-specific-rules).
+The option is not connected to the training entry point, rates are not
+computed and the full sampler has not been run on real data. No model
+experiment, VM operation or deployment was performed.
+
+## Historical airport timezone coverage - 8 December 2026 - @jnmonsanto
+
+A hash-pinned airport CSV loader and development-origin coverage audit now
+exist, with focused tests. The 2023-12-30 `airportsdata` snapshot maps all
+11,843,885 rows and 372 origin codes in the 21 hash-verified development
+archives; this checks coverage, not identity or historical timezone accuracy.
+A 2026 snapshot lacks PBI after the airport's later code change. The 25 other
+origins with differing zone names had identical minute-by-minute offsets
+during the audited interval under local tzdb `2026f`. Source hashes, caveats
+and validation details are in the [plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#airport-mapping-coverage-audit---8-december-2026).
+Feature training, serving, coverage of timing failures and independent mapping
+verification remain open. No model experiment, VM access or deployment ran.
+
+## BTS historical row adapter - 8 December 2026 - @jnmonsanto
+
+Added a synthetic-tested [row adapter](../../laia_flights/data/historical_rates.py)
+for simulated arrival receipts. It checks permitted development dates before
+outcome access, reuses existing label and scheduled-flight identity rules, and
+requires caller-supplied origin IANA zones. Invalid, ineligible, unresolved and
+ambiguous rows fail explicitly. This is not integrated into CSV streaming,
+training or serving; a verified versioned timezone mapping and a population
+coverage audit remain open. No real-data experiment, VM access or deployment
+was performed. Related regressions passed 248 tests; Ruff and configured mypy
+passed (71 files).
+
+## Simulated outcome receipt and cold start - 8 December 2026 - @jnmonsanto
+
+User superseded the earlier verified-only availability decision: treat current
+flight labels as final, start historical features with an explicit unavailable
+state, and simulate receipt of outcomes to update history over time. User
+selected simulated receipt immediately after actual arrival. The synthetic
+research implementation now represents
+empty history with `None` probabilities and zero count and optionally advances
+holdout history after simulated label availability, without refitting the
+model. It can calculate simulated arrival from a timezone-resolved scheduled
+instant, departure delay and actual elapsed duration, and rejects ambiguous or
+nonexistent local DST times. A trustworthy airport-to-timezone mapping and full
+BTS ingestion remain missing. It is not connected to training or serving. The existing `/labels`
+endpoint records outcome callbacks for monitoring, but does not update the
+feature store. It is linked to predictions, so online population coverage,
+deduplication and missing flight identity need design before integration.
+Latest targeted regressions passed 117 tests; Ruff and project-wide mypy
+passed (70 files). No real-data experiment, VM access or deployment was
+performed.
+
+## Probability-feature implementation: verified availability chosen - 8 December 2026 - @jnmonsanto
+
+User requested implementation of the planned phase and removal of the plan
+pointer from README; the pointer was removed. The existing 2022 BTS archives
+do not establish per-label availability times. A BTS release-history search
+found a marketing-carrier page, not evidence for the operating-carrier table;
+the operating table release-history fetch timed out. User chose `verified`: implement timestamp-only foundations and do not invent
+BTS publication dates. That original decision was later superseded as recorded
+above. A synthetic-tested, in-memory historical-rate
+foundation now exists in `laia_flights/features/historical_rates.py` with
+focused tests; see the [plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md)
+for its contract and limitations. The caller must establish eligibility and
+availability provenance; the source string is not proof. Final verification:
+95 targeted tests passed, Ruff passed and project-wide mypy passed for 70
+source files. A real-data simulation still requires an agreed receipt policy
+and implementation, not verified historical BTS release timestamps. Training,
+serving and release integration, scalable processing, the prediction clock
+and store milestones remain incomplete. The plan's separate
+experiment and VM/store-installation approvals still apply.
+
+On continuation, added a synthetic fold-reference implementation: per-row
+training cutoffs and a fixed fit-boundary holdout snapshot, with snapshot
+fingerprints and boundary/duplicate checks. It materializes and rescans
+history for each training row and is not suitable for real-data scale.
+Callers must still prove eligibility, label availability and fit-supervision
+timing. It is not integrated into the training pipeline. At that point,
+the targeted feature/compact regression passed 98 tests; Ruff and mypy
+passed (70 source files).
+
+The next continuation added a separate incremental synthetic fold path, with
+the same rate/fallback logic, strict time boundaries and frozen holdout, and a
+distinct version-2 snapshot fingerprint. It sorts and retains history in
+memory; production-scale RAM and runtime are not established. In a single
+local synthetic comparison of 1,000 historical flights and 250 training
+targets, reference and incremental rates matched and elapsed times were
+3.072 s and 0.019 s respectively. This is not a real-data performance claim.
+The existing reference is retained for comparison. No training/serving
+integration or real-data experiment was performed. The latest feature/compact
+regressions passed 105 tests; Ruff and project-wide mypy passed (70 files).
+
+On an earlier continuation, obtained the official FGJ reporting-carrier
+release-history page and recorded 2021–2022 monthly first-release dates in the
+[plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#availability-investigation-8-december-2026).
+This corrects the earlier inability to fetch the operating-table page. It
+does not verify that today's ZIP labels equal those originally released, and
+the 2022-08 release row is blank. Historical first releases and revisions
+are evidence, not requirements under the subsequently chosen final-value
+simulation. Model-fit label timing and warm-up still need a simulated policy.
+No simulation or real-data experiment was run.
+
+## Historical probability feature and feature-store plan - 8 December 2026 - @jnmonsanto
+
+User requested a thorough phased development plan and a documentation-based
+VM placement assessment, not implementation or VM access.
+[Plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md) covers
+route/coarse-time then weekday/month/time groups, natural-population smoothing,
+label-availability and point-in-time safeguards, paired experiments and a
+local table/optional Feast proof of concept. VM1 is only a provisional
+store host candidate; current free CPU, memory and disk are unknown without
+an authorized live audit. The 24 October free-space report is historical.
+No feature, experiment, store or infrastructure operation was performed.
+
+## Probabilistic feature research branch - 8 December 2026 - @jnmonsanto
+
+User requested a task branch and discussion of historical class-probability
+features and feature stores, not implementation. Created local
+`feat/probabilistic-delay-features` from verified origin/develop 264dc083,
+preserving both uncommitted memory files byte-for-byte and their H index flags;
+nothing staged or pushed. Candidate approach: chronological, label-availability
+aware, smoothed historical multiclass rates with training-only construction,
+natural prevalence and versioned serving snapshots. These are proposals, not
+implemented features or evidence of improved model performance. Production
+Deployment 48107944920 remained failed attempt 1 when checked.
+
+## Delivery and Staging succeeded; Deployment rerun pending - 8 December 2026 - @jnmonsanto
+
+Delivery 48111304768 and Staging 48114740458 succeeded. Delivery's finalist
+evaluation, image push and report upload steps succeeded; Staging's smoke
+checks, persistent staging replacement, MLflow approval and validated-release
+upload steps succeeded. GitHub lists unexpired staging artifact 16191579855,
+named for tree 67173a1b75e3919455309712a08002b4f0189209, matching the current
+main and develop tree. This verifies artifact metadata, not independent
+inspection of its content or current service state. Deployment 48107944920
+remains failed attempt 1; production rollout has not been verified. A rerun
+can apply the normal release-chain checks; no workflow rerun was initiated.
+
+## Delivery rerun in progress - 8 December 2026 - @jnmonsanto
+
+At approximately 17:03 Lisbon, develop push CI 48102274074 attempt 2 had
+succeeded and triggered Delivery 48111304768. Delivery had passed frozen
+bundle verification and Q4 archive retrieval, and was evaluating finalists;
+its completion, image publication and subsequent Staging are not established.
+Deployment 48107944920 remained the original failed attempt 1 from 16:36,
+before any rollout. Main and develop still had tree 67173a1b75e3919455309712a08002b4f0189209.
+Wait for Delivery and Staging, then verify the matching staged release before
+a separately authorized Deployment rerun. No remote writes were made.
+
+## Main bootstrap merge and Deployment gate - 8 December 2026 - @jnmonsanto
+
+PR #52 merged develop to main 82d0a021. The live main Delivery definition now
+copies the feature schema. Main and develop 264dc083 have matching tree
+67173a1b75e3919455309712a08002b4f0189209. Deployment 48107944920 failed
+finding a successful unexpired staged release, before rollout. The last
+Delivery failed under the old default-branch definition and Staging skipped.
+Proposed next step is rerunning all jobs of develop push CI 48102274074 under
+the updated main definition, observing Delivery and Staging, then verifying
+matching release provenance before rerunning Deployment. Delivery may evaluate
+Q4 and publish MLflow/image artifacts; Staging may update its service. These
+are proposals only; no rerun, deployment or remote mutation was performed.
+
+## Delivery failure after PR #51 merged to develop - 8 December 2026 - @jnmonsanto
+
+PR #51 merged into develop 264dc083; its push CI 48102274074 passed.
+Delivery 48104670687 failed at frozen-bundle preparation with the same missing
+`/work/configs/flight_features.schema.json`; Staging 48104776828 skipped.
+The live default branch main c0a3c889 still has the old Delivery workspace
+copy command, whereas live develop includes the schema. `workflow_run` uses
+the default-branch definition even when it checks out the tested develop SHA.
+Q4 fetching/evaluation and image publication were skipped. The failure is
+consistent with the expected bootstrap sequencing, not evidence that the
+fixed workflow failed remotely. No merge, rerun or deployment was performed.
+
 ## Delivery schema branch/commit/push approved - 8 December 2026 - @jnmonsanto
 
 User approved creating `fix/delivery-feature-schema` from current origin/develop
@@ -2213,3 +3874,70 @@ Read-only reconstruction/inference confirmed the frozen training population hash
 2026-12-06 — José Nuno Monsanto requested cheaper baseline-window→smallgrid→fivefinalseed protocol. Proposed48structuredencodingrecipes(3calendarstyles×4departure×4arrival),2seasonalchronologicalwindows,top2recipes/family,8gridsettings,onefrozenrecipe×5seeds/family:288+96+15=399fits,15validationinference. Three imbalancepolicies initialcross→975fits. No predictorquantities dropped; mixedcomponent encodings omitted deliberately. Proposed10kactualtraining/window,50kfinal2022training; runtime20–45min(onepolicy)/45–90min(three) isunmeasuredplanningonly,ZIPpreparationalonepreviously~15min. No configuration/code/training changes. See ../model-development/ENCODING_ONLY_SEARCH_PROPOSAL.md.
 
 2026-12-06 — José Nuno Monsanto will run the compact study manually and reportcompletion. Verifiedall21developmentarchivesexist and shellpatterns *_2022_*.zip / *_2023_[1-9].zip matchthemexactly,excludingQ4. TestedtemporaryPythonexists; suggestednewoutput artifacts/compact-full-2026-12-06 doesnotexistyet. No traininglaunchedhere. Aftercompletioncompareper-familyfive-seedmean/sampleSDandvalidation-selectedmacroF1/severerecall withprior artifacts/staged-full-2026-12-06;checkinput/validationprovenance andreportfidelity/policychanges,thenupdateREADME/docs/memory asrequested. Preservecode/config/datawhile running/resuming;mandatorymemory/docsrecordsdo notaltertrainingidentity.
+
+## Report section 7.1 VM table and topology — 11 December 2026 — @jnmonsanto
+
+Added recorded OS/CPU/RAM/disk/IP/runners/services table and inter-VM/release connections schematic, citing allocation/address history. Report is now39pages/14figures (original13shared withREADME); localPDF/LaTeX/ZIP and Overleaf updated. Live compile0errors/2packagewarnings and persisted source verified afterreload; localpages26–27 visually checked. Prior source fingerprint matched before overwrite. No VMprobe/change, codeedit, commit/push. [Checkpoint](snapshots/2026-12-11-report-vm-71.tsv).
+
+## Actual Overleaf downloads added — 11 December 2026 — @jnmonsanto
+
+Saved direct browser downloads underdocs/report: overleaf-export-2026-12-11.pdf(39pages) andoverleaf-source-2026-12-11.zip(17files/14figurePDFs). main.tex/allfigurebytesmatch currentlocalsource;ZIPCRCpasses. ExistinglocalPDF/packagepreserved; actualOverleafPDFdiffersinbytes fromlocalbuild. DownloadwaiterforZIPtimedoutbutexactnewDownloadsfilewasverifiedandcopied. NoGitstaging/commit/push. [Checkpoint](snapshots/2026-12-11-overleaf-download.tsv).
+
+
+## Approved commit execution — 2026-12-11T15:28:21.158278+00:00 — @jnmonsanto
+
+Approval received from @jnmonsanto for exact98-path documentation/report scope and message `docs(report): reconcile project documentation and final report`, plus push to `origin/final-steps`. Execution pending; no co-author trailer. Four excluded data/model-pointer paths will remain dirty. Final outcomes are deferred after the cutoff.
+
+
+## Verified documentation commit and push — 2026-12-11T15:30:32.171238+00:00 — @jnmonsanto
+
+Verified commit72564e2117e74438cffba80e5732cec7869ef16a with exact approved message and98paths, no co-author trailer; pushed to origin/final-steps; independent ls-remote matches. Four excluded data/model-pointer paths preserved. Verification whitespace failure triggered normal logging; postcommit records are local/uncommitted, no extra commit. See daily log for correction of earlier whitespace-pass claim.
+
+
+## Draft documentation PR — 2026-12-11T15:33:35.406493+00:00 — @jnmonsanto
+
+Draft PR #53 created: https://github.com/LAIA-Project/LAIA/pull/53; final-steps→develop, head72564e2117e74438cffba80e5732cec7869ef16a, base264dc083c48dbac084ab24f98b608c66c1a2ca56; onecommit/98files. Documentation/report only; drafttrue, open/unmerged. Local pending pointers and memoryupdates preserved. No newcommit/push/merge.
+
+
+## Current deployed-model evidence — 2026-12-11T16:06:51.934288+00:00 — @jnmonsanto
+
+Fresh read-only GitHub check confirms latestsuccessful production remains tree/seed42/MLflowflight-delay-modelv11, release r47876601339-1, run47880120419 attempt2 (7December~18:00UTC). Three newer deployments failedbefore rollout; noVMprobe. Matching predictorbytes hash verified without loadingjoblib. Evidence:snapshots/2026-12-11-current-deployed-model.json.
+
+
+## VM credential removal — 2026-12-11T16:11:49.599050+00:00 — @jnmonsanto
+
+@jnmonsanto explicitly requested removal of VMcredentials. Removed docs/vm/vm-pws.txt from workingtree withoutreading/hash/backup. Deletionuncommitted; currentHEAD/GitHub/historystillcontainfile. No authorization used forcommit/push/historyrewrite. Earlierstandingpreservation exception overridden for thisrequestedremoval; do not restoreautomatically.
+
+
+## Shorter report and workflow synchronization — 2026-12-11T17:24:25.934646+00:00 — @jnmonsanto
+
+Report synchronized with latest local README/workflow policy and 16:59 evidence;35pages from39,15figures, new Actions event/runner diagram and perhostjobtable. FourauthorstudentIDs andGitHubURL beforeabstract. LocalPDF/package/rootreport and actualOverleafworkflowPDF updated; olderdownloads preserved. LiveOverleaf saved/reloaded/compiled35pages0errors2packagewarnings. No workflow/code/Gitcommit/push/VMchange.
+
+
+## Five-chapter report revision — 2026-12-11T17:43:08.290975+00:00 — @jnmonsanto
+
+Currentreportis23pages, fiveassignmentchapters,17tables/14figureenvironmentsusing15assets.35/39pageentriesarehistory. ShortdirectSTE-inspiredprose, nofullcomplianceclaim. StudentIDs/repoURL retained. Overleafupdated/reloaded/compiled; rootPDFmatchesactualdownload. NoGitcommit/push/VMchange.
+
+
+## Exact feature report table — 2026-12-11T18:03:36.144403+00:00 — @jnmonsanto
+
+Currentreport24pages/fivechapters/16tables/15visualassets. Table4 exactlogicalfeatures+derivation/selection covers21model/versionrows; Table5history/contextblockexpansion. Replacesbroaderfeaturetables. Twoearlypilotschemasexplicitlyunverified. Overleafsaved/reloaded; actual24pagePDFmatchesroot. NoGitcommit/push.
+
+
+## Early pilot logical-schema recovery — 2026-12-11T18:11:14.276946+00:00 — @jnmonsanto
+
+Both previouslyunknown earlypilot logicalschemas recoveredfrom3f5765dprofiles/trainingcode+dated25Octrecords. Table4now23rows;reportstays24pages. Originalignoredartifactsabsent; fittedPCAcount/loadings/vocabularynotrecovered. Overleafsaved/reloaded/compiled24pages2warnings;localPDF/package/rootactualPDFsynced;noGitcommit/push.
+
+
+## Linkable report references — 2026-12-11T18:17:32.804596+00:00 — @jnmonsanto
+
+Reportrepositoryreferencesnowclickable: featureledger/earlyschemasbibitems,fullpaths/permalinksforotherrepoevidence.24pagesunchanged. NewprovenanceJSONGitHublinkexplicitlypendingpublication; noGitcommit/push. Overleaf/local/root/packageupdatedandPDFURIannotationsverified.
+
+
+## Latest report commit proposal — 2026-12-11T18:26:30.357484+00:00 — @jnmonsanto
+
+Latestreportcommitproposal awaitsapproval: docs(report): streamline report and document feature provenance; 28exactpaths in docs/planning/REPORT_COMMIT_SCOPE_2026-12-11.tsv. final-steps72564e2→origin/final-steps afterapprovalupdatesdraftPR53. No co-author trailer; unrelatedcode/README/tests/pointers/credentialdeletionexcluded. No staging/commit/push.
+
+### Full-scope clean-checkout proposal — @jnmonsanto — 2026-12-11T18:31:47.479217+00:00
+
+Supersedes report-only scope: all 46 pending paths are proposed, including workflows/tests, README/CI docs, DVC/model pointers, credential deletion and all memory/report artifacts. Exact message: `chore: finalize report, CI safeguards and artifact provenance`. Branch final-steps at 72564e2; normal push to origin/final-steps updates draft PR53 after explicit approval. No staging/commit/push performed. Changed-policy checks14passed; broader selection35passed/1skipped/1failed(missing joblib). See [proposal](../planning/REPORT_COMMIT_PROPOSAL_2026-12-11.md) and [interaction](interactions/2026-12-11.md). Clean success requires logging cutoff and read-only post-success verification; outcomes deferred for next-interaction backfill.

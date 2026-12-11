@@ -1,0 +1,10 @@
+digraph G { graph [rankdir=TB,bgcolor="white",pad=".12",nodesep=".18",ranksep=".24"]; node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=11,margin=".1,.08"];edge [color="#526877",arrowsize=.65,fontname="DejaVu Sans",fontsize=9];
+ inputs [label="30 matched logical inputs\nSchedule + priors + context"];
+ d [label="DISRUPTION: LightGBM\nd = P(delay >=15min)\n780 encoded dimensions"];
+ s [label="SEVERITY: CatBoost\ns = P(severe | delayed)\nFit on delayed cases\n30 native/numeric columns"];
+ compose [label="Compose exclusive probabilities\non_time=1-d\nmoderate=d(1-s); severe=ds"];
+ cal [label="Logistic calibration\nSeparate October 2022 partition"];
+ policy [label="Multipliers + argmax\nSeparate Nov-Dec policy partition"];
+ result [label="FIVE-SEED MATCHED COMPARISON\nFlat LightGBM: F1 0.406953\nCascade: F1 0.404415\nBoth calibrated; same inputs/partitions",fillcolor="#fff0db"];
+ inputs->d;inputs->s;d->compose;s->compose;compose->cal->policy->result;
+}

@@ -4,7 +4,8 @@ The monitoring implementation and deployment design cover collection, durable tr
 
 The [local operator guide](1_LOCAL_MONITORING.md) describes prediction correlation, label imports and reproducible reports. The checklist below separates code/configuration checks from actual infrastructure acceptance.
 
-**Current documentation reconciliation: 8 December 2026.** The active source
+**Current documentation reconciliation: 11 December 2026, `final-steps` at
+`264dc08`.** The checked-out source
 uses **ledger schema v4**. Monitoring work is attributed to Bruno Su Du
 (`BrunoSuDu`), PRs #24/#31/#36/#38/#39, in the
 [supplied work summary](6_MONITORING_WORK_SUMMARY_PT.md).
@@ -13,6 +14,12 @@ earlier v3 installation; the summary adds the November 24–25 v4 cutover and
 November 30 IP recovery. These are dated operational records, not new VM checks.
 Earlier seven-day model/five-minute service-window descriptions are superseded
 by the mode-specific defaults below.
+
+This is the mixed-feature frozen-release branch, not the operational-cascade
+branch. Carryover memory about later Q4 history seeds, operational serving or
+workflow disabling is not proof of implementation or live state here.
+No VM was accessed, monitoring stack started, model loaded or request sent
+for this audit.
 
 ## Components and trust boundaries
 
@@ -172,6 +179,23 @@ private receiver; no email/chat destination is configured.
 
 Grafana is a visualization client; provisioning it does not establish that the metrics, labels or alert routing are correct. Prometheus rules should express the agreed duration/support requirements, and Alertmanager should group/deduplicate before routing to the configured receiver. A successful alert rule evaluation is separate from demonstrated notification delivery.
 
+### Checked-out Prometheus/Grafana configuration
+
+| Source | Effective configuration / integration |
+| --- | --- |
+| `deploy/monitoring/compose.yaml` | Prometheus `v3.5.0`, Grafana `12.2.0`, Alertmanager `v0.28.1`, blackbox `v0.27.0`; separate persistent volumes. Host publications default to loopback (monitoring 8002, Prometheus 9090, Alertmanager 9093, Grafana 3000). |
+| `prometheus/prometheus.yml` | 15-second scrape/evaluation; central reports and producer metrics use the read-token file; self/exporter scrapes, file-discovered probes/producers/nodes; Prometheus stores 15 days, independently of ledger retention. |
+| `compose.vm.yaml` + `prometheus/prometheus.vm.yml` | Explicit VM3 overlay, not combined with the local overlay: installed immutable monitoring image, HTTPS producer scrape and HTTPS blackbox module, mounted CA and production discovery files. |
+| `grafana/provisioning/datasources/prometheus.yml` | Read-only provisioned datasource UID `laia-prometheus`, internal `http://prometheus:9090`; Grafana does not directly query SQLite, MLflow or DVC. |
+| `grafana/provisioning/dashboards/laia.yml` | File-provisioned noneditable dashboard in `LAIA monitoring`; JSON is `grafana/dashboards/flight-monitoring.json`. Authentication is required; anonymous access/sign-up disabled. |
+| `alertmanager/alertmanager.yml` | Only `local-evidence` receiver, authenticated internal `notification-sink:8003/alerts`; group wait 10 seconds, interval 1 minute, repeat 3 hours; resolved notifications enabled. No email/chat delivery is configured. |
+
+The base Compose file is not a current cross-VM production configuration by
+itself. MLflow tracks releases; DVC versions input/approved exported bytes;
+neither scrapes telemetry, supplies Grafana panels nor automatically versions
+the changing ledger. The [rounds export procedure](../dvc/1_ROUNDS_VERSIONING_GUIDE.md)
+bridges delayed labels to a separately reviewed dataset, not automatic retraining.
+
 ## Deployment integration and acceptance checklist
 
 Use named persistent volumes or explicitly provisioned durable directories, distinct from a runner checkout. Configure container users/permissions, restart behavior, resource limits, scrape/report retention and log rotation. Keep databases internal; expose only approved proxy/viewer/ingestion routes. Store deployment addresses and nonsecret policy in configuration, and keep credential values external. Preserve the existing release provenance and exact model/image identities when adding monitoring hooks.
@@ -221,3 +245,37 @@ an unchecked item here does not mean its local component tests are absent.
 Use synthetic fixtures and approved development/validation data for implementation tests. Do not consume protected final-test outcomes or centralized future evaluation labels to tune alert policy. Local passing tests prove component/integration behavior; VM routing, actual workload, durable host storage and external alert delivery require their own observations.
 
 This monitoring boundary does not authorize automated model promotion, retraining or production rollback based on model metrics. Those control actions need separate quality/promotion policies and reviewed integration. ROC/PR probability metrics, statistical uncertainty, expanded feature/missingness diagnostics and calibrated seasonal references must be documented explicitly if they are added; current label/class-based reports should not be described as already providing them.
+
+## Read-only VM verification still required
+
+No commands in this checklist were executed for this audit. Collect sanitized
+results only after VM inspection is authorized; do not print token files,
+complete container environments or resolved Compose secrets.
+
+1. **VM1:** inspect runner identities/service states, free storage and current
+   staging digest; query MLflow runs/versions/aliases and artifact checksums
+   through authenticated read APIs. Compare release IDs with GitHub run attempts.
+2. **VM2:** use filtered `docker inspect` for image IDs, port bindings, users,
+   resource limits and mount destinations; GET `/health` and `/openapi.json`.
+   Inspect provisioned path ownership/modes without reading credentials.
+   From the matching installed source run
+   `python3 -m scripts.deployment.producer_runtime verify --env-file /etc/laia/config/producer.env --compose-file deploy/monitoring/compose.shipper.yaml`.
+   This inspects local configuration and queue status; it does not start the
+   shipper or demonstrate remote delivery. Inspect label as well as request
+   cursors through the installed monitoring status interface.
+3. **VM3:** query Prometheus `/-/ready`, `/api/v1/targets`, `/api/v1/rules`
+   and `up`/`probe_success`; check effective discovery addresses and certificate
+   SANs against the November IP repair. Query Grafana `/api/health` and the
+   provisioned datasource/dashboard through its authenticated read API.
+4. **End-to-end evidence:** reconcile existing known request/label identities
+   and model/config hashes between spool and central ledger/report at a fixed
+   cutoff; inspect already-recorded firing/resolved receiver evidence. Existing
+   observations can be inspected without inserting synthetic production rows.
+   An active outage/retry/alert exercise is a separately approved mutation.
+5. **Durability/data export:** inspect existing backup verification evidence,
+   cron installation/timezone, export log and CSV/sidecar presence/checksums.
+   Do not run backup/export/restore or install cron as a read-only inspection.
+
+Unknown runtime state must remain unknown until observed. The last supplied
+November checks do not establish December uptime, populated-history latency,
+load capacity, label completeness, backup restorability or current alert delivery.

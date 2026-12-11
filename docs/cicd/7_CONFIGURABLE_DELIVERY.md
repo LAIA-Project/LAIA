@@ -2,8 +2,8 @@
 
 > Notebook default: [compact search](../model-development/COMPACT_SEARCH.md). Latest completed comparison: [categorical follow-up](../model-development/experiments/2026-12-08-categorical/REPORT.md). The [7 December mixed study](../model-development/experiments/2026-12-07-four-models/REPORT.md), not the categorical follow-up, is explicitly prepared as the reviewed default frozen bundle below.
 
-> **Architecture reconciliation, 8 December 2026:**
-> [implemented CI/CD source map](2_CICD_SUMMARY.md) describes the four active
+> **Architecture reconciliation, 11 December 2026 — `final-steps`, `264dc08`:**
+> [implemented CI/CD source map](2_CICD_SUMMARY.md) describes the four checked-out
 > local workflow definitions, identities, artifacts and failure semantics.
 > Current Delivery verifies reviewed frozen bundles and performs Q4 inference;
 > it does not run the historical Stage 6 training/configuration procedures below.
@@ -13,9 +13,68 @@
 > alias update are nonblocking; forwarding verification is local, not a
 > cross-host delivery proof.
 
+The checked-out release is the four-model **mixed-feature** bundle, not the
+categorical follow-up or operational cascade. Later operational candidate,
+history-seed and disabled-workflow records on `feat/probabilistic-delay-features`
+are separate evidence, not the implementation of this branch. Fresh parent-
+supplied GitHub evidence below confirms mixed-release Q4/Staging and current
+manual disabling of Delivery/Deployment. No VM or live MLflow was inspected.
+
+**Reading order:** the frozen-bundle and DVC sections below are current source
+behavior. All sections headed **Historical** retain the earlier rationale and
+commands only. In particular `LAIA_TRAINING_CONFIG`,
+`LAIA_FEATURE_SELECTION_POLICY`, Stage 6 minima and `scripts.training.delivery`
+are not inputs/steps of the current `2_delivery.yml`. Their presence in the
+repository does not mean this release refits models.
 
 Historical requester **jnmonsanto**, Stage 6 approved8 November2026. Implemented and tested
 locally; no workflow published/dispatched, shared MLflow/VM modified or image pushed.
+
+## Verified mixed-release Q4 and Staging — 8 December 2026
+
+Provenance: parent session's **11 December, approximately 13:22–13:26 WET**
+read-only GitHub inspection, including JSON inside successful Delivery's
+`training-report` ZIP artifact **16190499919**, without loading model weights.
+
+[Delivery 48111304768](https://github.com/LAIA-Project/LAIA/actions/runs/48111304768)
+succeeded December 8 at 16:52 UTC; the report selects **`extra_trees`**.
+All four frozen finalists used the same **1,725,357 eligible Q4 rows**:
+
+| Model | Macro-F1 | Severe precision | Severe recall | Accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| ExtraTrees | **0.351930** | 6.7438% | 33.6454% | 57.4862% |
+| LightGBM | 0.348256 | 7.1576% | 30.0696% | 55.9990% |
+| CatBoost | 0.340721 | 6.4055% | 33.2546% | 54.3147% |
+| Balanced RF | 0.328222 | 6.2301% | 43.6503% | 50.3086% |
+
+Rounded display values are from supplied report JSON. These are Q4
+**model-selection** metrics, not an independent final test. ExtraTrees wins
+macro-F1, but severe precision remains low; successful release checks do not
+imply a satisfactory quality threshold was met.
+
+Candidate artifact **16192527180** binds source
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`, tree
+`67173a1b75e3919455309712a08002b4f0189209`, successful develop CI
+**48102274074**, MLflow `flight-delay-model` version **13** /
+run `6f12f60f8cc64fc29ce3d68ffa1a14ea`, and image
+`ghcr.io/laia-project/laia/ml-flask-app@sha256:5788c08b5fd2802b68dc687b66974e28ec226908425c95a2261211d602ab2424`.
+Predictor SHA-256:
+`a3eba2c29b6a741227b310350e2fa45879ef3cdeebcc816db5d03bd88c9fab07`.
+
+[Staging 48114740458](https://github.com/LAIA-Project/LAIA/actions/runs/48114740458)
+succeeded at 17:09 UTC. Earlier
+[Deployment 48107944920](https://github.com/LAIA-Project/LAIA/actions/runs/48107944920)
+failed at 16:36 UTC at **Find staged release with identical content**,
+before that successful Delivery/Staging. No newer Deployment was found among
+the inspected latest runs. This verifies Q4 and Staging, **not successful
+production rollout**, today's running model or current MLflow aliases.
+
+At the December 11 inspection, default branch was `main`; CI/Staging records
+were `active`, Delivery/Deployment `disabled_manually`. Legacy
+`2_continuous_delivery.yml`, `3_continuous_staging.yml`,
+`4_continuous_deployment.yml` registry records also showed `active`, which
+alone establishes no execution. This evidence supersedes pending mixed-release
+Q4 statements; the separate later operational-cascade Q4 remains unrun.
 
 ## Reviewed frozen-bundle input — 7 December 2026
 
@@ -36,7 +95,7 @@ hard-coded family, selected seed or experiment preset is required.
 
 ### Adopt an export
 
-**Explicit local adoption prepared, 8 December 2026 — @jnmonsanto:** the default
+**Adoption recorded 8 December; present in `final-steps` at `264dc08` — @jnmonsanto:** the default
 `configs/finalists/` now contains the December 7 mixed-feature study's four
 validation-selected models: LightGBM42, CatBoost44, ExtraTrees45, BalancedRF46.
 The older logistic/tree default and its ten weight files are removed from the
@@ -52,8 +111,10 @@ Full original study directories remain unchanged. The existing CI/Delivery
 defaults select this bundle without variable/workflow changes; explicit
 `LAIA_FINALIST_MANIFEST` overrides still take precedence.
 
-This is preparation for a separately approved commit/push and later user-created
-PR. PR CI checks the frozen contract; Delivery waits for successful develop-push
+The bundle is now present in this branch's committed source; the original
+preparation alone was not remote-run evidence. The dated section above now
+establishes successful mixed-release Delivery/Staging.
+PR CI checks the frozen contract; enabled Delivery requires successful develop-push
 CI after integration. Original training used local ZIPs, not DVC provenance;
 Delivery's separately versioned Q4 DVC fetch remains unchanged. No direct VM
 transfer, registry publication, variable mutation or deployment is established

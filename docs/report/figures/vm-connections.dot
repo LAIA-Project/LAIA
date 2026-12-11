@@ -1,0 +1,17 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="white",pad=".12",nodesep=".22",ranksep=".5"];
+ node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=11,margin=".1,.1"];
+ edge [color="#526877",arrowsize=.65,fontname="DejaVu Sans",fontsize=9];
+ external [label="GitHub Actions + GHCR\nJob coordination / artifacts / image digests",fillcolor="#f0f0f0"];
+ vm1 [label="VM1: laia-dev\n10.17.0.155\nSelf-hosted CI / frozen Q4 / staging\nMLflow + PostgreSQL / artifacts\nDVC SSH store"];
+ vm2 [label="VM2: laia-prod\n10.17.0.162\nNginx + production Flask API\nDurable SQLite spool\nIndependent shipper"];
+ vm3 [label="VM3: laia-monitor\n10.17.0.152\nAuthenticated event/label ledger\nReports / Prometheus / Grafana\nAlertmanager + private receiver"];
+ clients [label="Evaluator / approved client\nUniversity network or VPN",fillcolor="#f0f0f0"];
+ vm1 -> external [label="outbound HTTPS\njobs, artifacts, images",dir=both];
+ external -> vm2 [label="outbound-initiated HTTPS\njobs + exact staged image",dir=both];
+ vm2 -> vm1 [label="release-time MLflow API\nregistry / alias metadata",style=dashed];
+ clients -> vm2 [label="HTTP /classify\ndelayed /labels"];
+ vm2 -> vm3 [label="authenticated HTTPS\npredictions + delayed labels"];
+ vm3 -> vm2 [label="protected metrics scrape\n+ independent HTTP probe",color="#1b728a"];
+ {rank=same;vm1;vm2;}
+}

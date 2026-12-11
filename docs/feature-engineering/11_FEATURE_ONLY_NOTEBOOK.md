@@ -1,10 +1,46 @@
-# Feature-only notebook and training handoff
+# Feature notebook and local training handoff
 
-> Current local training: [compact encoding/imbalance search](../model-development/COMPACT_SEARCH.md), with 975 CPU fits and five final seeds. Earlier baseline/staged examples below retain their historical or release-specific scope; local exports do not automatically replace reviewed release configuration.
+> Current local training: [compact encoding/imbalance search](../model-development/COMPACT_SEARCH.md),
+> with 975 base fits/1,625 maximum attempts and five final seeds.
+> Read the [complete development history, periods and commands](../planning/PROJECT_LIFECYCLE.md)
+> for top-k, staged, temporal and later branch-specific operational work.
 
+## Current notebook contract — audited 11 December 2026
 
-Requester **jnmonsanto**, Stage 5 approved 8 November 2026. This is a local
-software/documentation change, not a new real BTS experiment or deployment.
+The filename retains its feature-analysis origin; the current notebook is
+**not entirely feature-only**:
+
+- Descriptive cells sample 2022 only: missingness, distributions, associations,
+  encoding boundaries and temporal/airline/origin support. Bounded PCA/LDA
+  diagnostics fit training-only projections, never compact predictor inputs.
+- Final cells invoke `scripts.training.local_finalists.export_finalists`:
+  configured 2022 feature/encoding/policy search, final training and natural
+  January-September 2023 validation. Compact is the default; temporal-large
+  and fixed-categorical are explicit alternatives. No local Q4 or MLflow.
+- Default inputs verify the **21-month development DVC output**, opening only
+  its twelve 2022 archives for descriptive exploration. Explicit
+  `LAIA_NOTEBOOK_INPUTS` is a non-DVC override; provide all development months
+  for the complete predictive workflow. No automatic pull.
+- `LAIA_NOTEBOOK_SAMPLE_LIMIT` controls the descriptive reservoir;
+  the first configured `validation.seeds` value controls its seed, **not**
+  the obsolete `LAIA_NOTEBOOK_SEED` environment variable. Predictive caps,
+  windows and seeds come from the chosen experiment.
+- `LAIA_NOTEBOOK_EXPERIMENT` selects the JSON;
+  `LAIA_NOTEBOOK_OUTPUT_DIR` selects a fresh output. For verified continuation,
+  reuse the exact run identity with `LAIA_NOTEBOOK_RESUME=1`. Keep all journal
+  companions and selected-only/full-export evidence.
+- The old manual shortlist/top-k policy export is absent. Descriptive tests
+  do not eliminate current search candidates.
+
+Use the [local run guide](../planning/PROJECT_LIFECYCLE.md#5-run-local-search--final-training--validation)
+and [current usage](../usage/2_FEATURES_AND_TRAINING.md), rather than applying
+the historical Stage 5 restrictions below to today's final training cells.
+
+## Historical Stage 5 record — 8 November 2026
+
+The following responsibility/acceptance sections describe the feature-only
+refactor requested by **jnmonsanto** at that date. Present-tense statements
+inside this historical record do not override the current contract above.
 
 ## Responsibility boundary
 
@@ -47,7 +83,7 @@ reported **among eligible training flights before predictor exclusion**. Multipl
 field counters can overlap for one flight and must not be added as population
 exclusions. Completed-flight labels remain `<15`, `15–<60`, `≥60` minutes.
 
-The default route requires a manifest containing all 24 months but opens only the
+The historical default required a manifest containing all 24 months but opened only the
 12 configured 2022 training archives. It does not download anything. An explicit
 input subset may include other dates for boundary testing: validation rows are
 withheld before eligibility/label construction; Q4 rows remain protected in the
@@ -77,7 +113,7 @@ from the repository root or notebook directory. Explicit controls:
 | --- | --- |
 | `LAIA_NOTEBOOK_INPUTS` | Optional nonempty JSON array of input paths; explicitly labeled subset, no silent manifest fallback |
 | `LAIA_NOTEBOOK_SAMPLE_LIMIT` | Positive maximum retained training rows, default 2,000 |
-| `LAIA_NOTEBOOK_SEED` | Prespecified reservoir/display seed, default 42 |
+| `LAIA_NOTEBOOK_SEED` | Historical reservoir/display seed control; current seed comes from experiment JSON |
 | `LAIA_NOTEBOOK_OUTPUT_DIR` | Optional fresh output directory; existing directory fails rather than overwriting evidence |
 
 Without a named output directory, execution creates an ignored
@@ -167,7 +203,7 @@ No real BTS notebook run or new best-feature/model claim occurred.
 
 The notebook now defaults to `configs/training/ablations/staged.json`. Its descriptive study retains distributions/violin plots, Kruskal–Wallis H tests, Cramér’s V, Spearman correlation, encoding diagnostics and temporal/subgroup analysis for raw and derived features. The obsolete top-k scoring/policy export and manual raw-feature shortlist interface have been removed. These statistics do not filter the staged search. Legacy selection-policy code/configuration remains for compatibility with earlier experiments. Full staged execution retains five final seeds for XGBoost, LightGBM and random forest and exports one validation-selected artifact per family.
 
-## Current compact study — 6 December 2026
+## Compact study introduced — 6 December 2026
 
 The notebook now defaults to `configs/training/compact.json` and `search_protocol: "compact"`. It keeps all predictor quantities, omits year/PCA/LDA from predictors and compares48 grouped encoding recipes ×three training imbalance policies on two fixed2022 chronological windows. The top2 encoding/policy pairs per family get eight regularization settings, followed by five final seed refits per selected family. CPU cap975fits(864screen+96grid+15final),495candidate/fidelity evaluations,15natural2023validation inference evaluations. Search fits up to10kactualtraining rows/window; final cap50k(49998ifexactthreeclassbalance). Allfive runs and per-class reports/counts are retained; only one validation-selected artifact per family goes into the verifiedthree-candidate VM bundle. A compact BTS experiment has now completed; no VM transfer has occurred (see completed results below).
 

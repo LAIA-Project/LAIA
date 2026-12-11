@@ -1,0 +1,6 @@
+# Observed 2026-12-11T14:17:25.109745+00:00; @jnmonsanto; unreleased probabilistic research documentation.
+# Scope: two narrative documents and unchanged supplied PDF; excludes secrets, model/data bytes, logs and mutable summaries.
+sha256	bytes	path
+58978506b93c2721403cb9c37d8465f62a5d9e1d71582b8bad3f29a222f53a2a	126548	README.md
+637a45e599f25a62fc3d4f297ffc2893d7b434801f09b5881b8dd674517ef3e1	32973	docs/planning/PROJECT_LIFECYCLE.md
+a0dc0c01acab7796660105dee1f9fb1e9ba9d7e6f044a29cfb3e2b3f6cbfa536	537296	Flight_Arrival_Delay_Severity__A_Configuration_Driven_MLOps_System -- OLD VERSION WITH PROBABILISTIC 2 STAGE MODEL.pdf

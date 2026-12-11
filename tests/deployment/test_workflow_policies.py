@@ -20,12 +20,86 @@ def workflow(name):
 
 def test_pr_checks_use_the_ci_runner_and_cannot_publish():
     ci = workflow("1_ci.yml")
-    assert "pull_request" in ci["on"]
+    assert "pull_request_target" in ci["on"]
     assert ci["permissions"] == {"contents": "read"}
-    assert all(job["runs-on"] == ["self-hosted", "flight-training"] for job in ci["jobs"].values())
+    gate = ci["jobs"]["authorize"]
+    assert gate["runs-on"] == "ubuntu-latest"
+    assert all("uses" in step and "checkout" not in step["uses"] for step in gate["steps"])
+    for name in ("test", "finalist-contract"):
+        job = ci["jobs"][name]
+        assert job["runs-on"] == ["self-hosted", "flight-training"]
+        assert job["needs"] == "authorize"
+        assert "needs.authorize.outputs.allowed == 'true'" in job["if"]
+        checkout = next(step for step in job["steps"]
+                        if step.get("uses", "").startswith("actions/checkout"))
+        assert checkout["with"]["ref"] == "${{ github.event.pull_request.head.sha || github.sha }}"
+        assert checkout["with"]["persist-credentials"] == "false"
     text = (ROOT / ".github/workflows/1_ci.yml").read_text()
-    for forbidden in ("docker push", "docker/login-action", "packages: write", "pull_request_target"):
+    for forbidden in ("docker push", "docker/login-action", "packages: write"):
         assert forbidden not in text
+
+
+@pytest.mark.parametrize("filename,job_name", [
+    ("1_ci.yml", "authorize"), ("close_external_prs.yml", "close-pr"),
+])
+@pytest.mark.parametrize("status", [204, 404, 403, 500])
+def test_collaborator_policy_executes_and_surfaces_api_failures(filename, job_name, status):
+    job = workflow(filename)["jobs"][job_name]
+    script = job["steps"][0]["with"]["script"]
+    harness = """
+const assert = require('node:assert/strict');
+const [script, statusText, job] = process.argv.slice(1);
+const status = Number(statusText);
+const outputs = {};
+const updates = [];
+const context = {
+  eventName: 'pull_request_target', repo: {owner: 'team', repo: 'project'},
+  issue: {number: 12}, payload: {pull_request: {user: {login: 'author'}}}
+};
+const github = {rest: {
+  repos: {checkCollaborator: async args => {
+    assert.deepEqual(args, {owner: 'team', repo: 'project', username: 'author'});
+    if (status !== 204) throw Object.assign(new Error('API failure'), {status});
+    return {status};
+  }},
+  pulls: {update: async args => updates.push(args)}
+}};
+const core = {info() {}, warning() {}, setOutput: (key, value) => outputs[key] = value};
+const execute = new (Object.getPrototypeOf(async () => {}).constructor)(
+  'github', 'context', 'core', script);
+(async () => {
+  if (status === 403 || status === 500) {
+    await assert.rejects(execute(github, context, core), error => error.status === status);
+    assert.deepEqual(outputs, {});
+    assert.deepEqual(updates, []);
+    return;
+  }
+  await execute(github, context, core);
+  if (job === 'authorize') {
+    assert.equal(outputs.allowed, status === 204 ? 'true' : 'false');
+    assert.deepEqual(updates, []);
+    context.eventName = 'push';
+    github.rest.repos.checkCollaborator = () => { throw new Error('Unexpected API call'); };
+    await execute(github, context, core);
+    assert.equal(outputs.allowed, 'true');
+  } else {
+    assert.deepEqual(updates, status === 404
+      ? [{owner: 'team', repo: 'project', pull_number: 12, state: 'closed'}] : []);
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+    subprocess.run(["node", "-e", harness, script, str(status), job_name],
+                   check=True, capture_output=True, text=True, timeout=10)
+
+
+def test_external_pr_closure_never_executes_pr_code():
+    policy = workflow("close_external_prs.yml")
+    assert policy["on"] == {"pull_request_target": {"types": ["opened", "reopened"]}}
+    assert policy["permissions"] == {"pull-requests": "write"}
+    job = policy["jobs"]["close-pr"]
+    assert job["runs-on"] == "ubuntu-latest"
+    assert len(job["steps"]) == 1
+    assert job["steps"][0]["uses"] == "actions/github-script@v7"
 
 
 def test_ci_does_not_require_sudo_on_the_self_hosted_runner():
