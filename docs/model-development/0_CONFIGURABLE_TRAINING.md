@@ -1,6 +1,11 @@
 # Configurable chronological flight-model training
 
-> Notebook default: [compact search](COMPACT_SEARCH.md), 975 base fits/five final seeds. Latest completed study: [four-model temporal comparison](experiments/2026-12-07-four-models/REPORT.md), 2,352 actual fits/60 evaluations. DVC inputs are optional through explicit local overrides; supported boosters try GPU first. Local exports do not automatically replace reviewed release configuration.
+> Start with the [complete lifecycle, rationale, split chronology and commands](../planning/PROJECT_LIFECYCLE.md).
+> Notebook default: [compact search](COMPACT_SEARCH.md), 975 base fits/five final
+> seeds. The mixed and fixed-categorical temporal studies are completed;
+> later operational work exists on a separate branch, not integrated here.
+> DVC inputs are optional through explicit local overrides. Local exports do
+> not automatically replace reviewed release configuration.
 
 
 Requester: **jnmonsanto**. Stage 3 implemented locally, **8 November 2026**.
@@ -68,12 +73,14 @@ Verified local joint-search resumption is implemented; bounded local workers and
 - [`ExperimentTracking`](../../scripts/tracking/mlflow_tracking.py): MLflow adapter
   sharing the existing exact-artifact publisher. API serving does not import it.
 
-The old research fold loop is removed. Delivery now invokes this shared engine
-through `scripts.training.delivery`, not the legacy fixed orchestration.
+The old research fold loop was removed. Historical configurable Delivery
+invoked this engine through `scripts.training.delivery`; current VM Delivery
+invokes `scripts.training.frozen_delivery` and does **no fitting**.
 Stages 4–5 subsequently completed contextual moves and the
 [feature-only notebook](../feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md).
-The notebook does not fit or rank model procedures; use this engine for those
-experiments. Legacy fixed tournaments and significance-based selection helpers
+The current notebook's final cells call this local exporter for predictive
+search/fitting/validation; its descriptive cells remain separate. Legacy fixed
+tournaments and significance-based selection helpers
 are retired. The frozen fit remains a local/regression reference, not Delivery policy.
 
 ## Configuration
@@ -96,10 +103,11 @@ groups (including arrival) use the same `drop_sources` exclusion mechanism.
 Different hyperparameters may win for the same procedure in different outer folds.
 That is nested validation, not a global grid tuned on future outer labels.
 
-## Fold-local source selection (explicit per-configuration switch)
+## Historical fold-local top-k selection (retained explicit switch)
 
-The notebook exports a versioned `feature-selection-policy.json` with exploratory
-rankings/provenance. Training does not consume an artifact just because it is
+The older notebook exported a versioned `feature-selection-policy.json` with
+exploratory rankings/provenance; that export has been removed. This legacy
+path is not used by current compact search. Training does not consume an artifact just because it is
 present: every configuration must declare `feature_selection.enabled`; with `true`
 add `policy_path` and set `resources.max_feature_selection_tests`. The path must point to a valid artifact
 compatible with all eight raw sources and the required classes. Missing/invalid/
@@ -126,7 +134,11 @@ Reports/MLflow include source score traces, feature-count curves/frequencies,
 artifact checksum and provenance. Dry-run budgets include added candidates,
 fits and association tests; limits are never increased automatically.
 
-## Exact chronology and seeds
+## Legacy nested chronology and seeds
+
+The following algorithm describes `nested`, not compact's fixed 2022 windows
+or temporal learning curves. Current periods are listed in the
+[lifecycle split table](../planning/PROJECT_LIFECYCLE.md#4-chronology-what-is-fitted-on-which-period-and-why).
 
 1. For each sampling seed, stream the same common eligible-input population for
    every recipe. Preserve prevalence in expectation; do not balance classes.
@@ -199,7 +211,12 @@ Seed SD is descriptive, not a confidence interval. Choosing among many outer
 scores creates selection optimism: the winner's score is **not an unbiased,
 independent final-test result**.
 
-## Family finalists and one exported model
+## Historical VM-training family finalists and one exported model
+
+This retained `selection.q4_comparison` training mode is **not the current VM
+release implementation**. Current Delivery receives reviewed frozen local
+artifacts, restores Q4 and runs inference/MLflow without development fitting,
+final parameter search or a new refit.
 
 Delivery requires `selection.q4_comparison`, exports enabled and pooled
 development. The current baseline declares `{"seed":42}`, with no `max_rows`:

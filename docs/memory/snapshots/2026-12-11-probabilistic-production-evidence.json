@@ -1,0 +1,38 @@
+{
+  "observed_at": "2026-12-11T14:17:25.109745+00:00",
+  "requester": "@jnmonsanto",
+  "scope": "Read-only GitHub release evidence; not a current VM probe",
+  "deployment_run_id": 47880120419,
+  "release_id": "r47876601339-1",
+  "candidate_artifact_id": 16086224722,
+  "report_artifact_id": 16088226709,
+  "model": "tree",
+  "deployment_seed": 42,
+  "model_sha256": "d22340b828e96196312d28f99481aabf11686ff33ab5ee9c30971ed72b302edb",
+  "mlflow": {
+    "run_id": "59724150838746ae8e950ffaf931d8fd",
+    "model_name": "flight-delay-model",
+    "model_version": "11"
+  },
+  "image": "ghcr.io/laia-project/laia/ml-flask-app@sha256:ad6fd320ac84aea8234a8e81a23ab9ac882081f892b388ce4be1a54032ed96c6",
+  "q4_rows": 1725357,
+  "single_artifact_q4_scores": {
+    "macro_f1": 0.33267561745383517,
+    "delay_precision": 0.2214106165902706,
+    "delay_recall": 0.057929636421314885,
+    "delay_f0_5": 0.14152958567577684,
+    "severe_precision": 0.06412610958065504,
+    "severe_recall": 0.005889380841942512,
+    "accuracy": 0.825813440348867
+  },
+  "legacy_family_mean_q4_scores": {
+    "macro_f1": 0.3313262001399394,
+    "delay_precision": 0.23296922029614714,
+    "delay_recall": 0.05027661072553252,
+    "delay_f0_5": 0.13355660535602568,
+    "severe_precision": 0.09094331505197076,
+    "severe_recall": 0.009361163820366857,
+    "accuracy": 0.8305003544194042
+  },
+  "research_branch_commit": "70b767570fb463a7fd5ea9194c7ae02c26459b39"
+}

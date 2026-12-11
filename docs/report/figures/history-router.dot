@@ -1,0 +1,11 @@
+digraph G { graph [rankdir=TB,bgcolor="white",pad=".12",nodesep=".18",ranksep=".24"]; node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=11,margin=".1,.08"];edge [color="#526877",arrowsize=.65,fontname="DejaVu Sans",fontsize=9];
+ prior [label="Prior eligible outcomes\nEvent and receipt before cutoff\nTarget excluded; natural counts"];
+ a [label="TEN-AGGREGATE ARM\nRoute + route/time\n3 probabilities + count + flag\nper group; alpha2, support5"];
+ k [label="KERNEL ARM\nCircular time:60min\nScheduled duration:20min\nHierarchical backoff; mass10"];
+ flat [label="Fixed schedule +10 values\n-> flat LightGBM"];
+ h [label="Schedule +3 probabilities\n-> history LightGBM"];
+ base [label="No history?\n-> fitted schedule-only member"];
+ router [label="KERNEL ROUTER\nCovered: history member\nCold start: schedule member"];
+ prior->a;prior->k;a->flat;k->h;h->router;base->router;
+ k->base [style=dashed];{rank=same;a;k;}{rank=same;flat;h;}
+}

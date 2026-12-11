@@ -1,0 +1,12 @@
+digraph G { graph [rankdir=TB,bgcolor="white",pad=".12",nodesep=".18",ranksep=".24"]; node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=11,margin=".1,.08"];edge [color="#526877",arrowsize=.65,fontname="DejaVu Sans",fontsize=9];
+ a [label="LOGISTIC BASELINE\nEncoded/scaled inputs\n-> linear class logits -> softmax"];
+ b [label="RETAINED DECISION TREE\nEncoded/scaled inputs\n-> recursive splits -> leaf classes"];
+ c [label="RANDOM FOREST\nBootstrap + feature randomness\n-> trees -> average probabilities"];
+ d [label="EXTRATREES\nRandomized split thresholds\n-> trees -> average probabilities"];
+ e [label="BALANCED RANDOM FOREST\nPer-tree balanced sampling\n-> trees -> average probabilities"];
+ f [label="XGBOOST / LIGHTGBM\nEncoded/scaled inputs\n-> additive gradient trees\n-> class probabilities"];
+ g [label="CATBOOST\nNumeric + native categories\n-> boosted trees\n-> class probabilities"];
+ h [label="COMMON FLAT OUTPUT\nThree exclusive class estimates\n-> final class decision\nStaged: optional prior projection"];
+ {rank=same;a;b;} {rank=same;c;d;} {rank=same;e;f;} {rank=same;g;h;}
+ a->c->e->g [style=invis];b->d->f->h [style=invis];
+}

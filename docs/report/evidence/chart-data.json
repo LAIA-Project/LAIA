@@ -1,0 +1,128 @@
+{
+  "scope": "Dated saved evidence; no new fitting/inference. Rounded branch-report values explicitly retained at published precision.",
+  "research_commit": "70b767570fb463a7fd5ea9194c7ae02c26459b39",
+  "paired_comparisons": [
+    [
+      "Ten aggregates",
+      0.380738,
+      0.382592,
+      12.422,
+      12.758,
+      42.384,
+      47.55
+    ],
+    [
+      "Kernel/router",
+      0.383985,
+      0.386398,
+      12.824,
+      13.256,
+      43.311,
+      43.841
+    ],
+    [
+      "Flat vs cascade",
+      0.406953,
+      0.404415,
+      32.26,
+      33.92,
+      7.95,
+      8.77
+    ]
+  ],
+  "q4_single_artifacts": [
+    [
+      "Retained tree42",
+      0.33267561745,
+      6.412611,
+      0.588938
+    ],
+    [
+      "ExtraTrees45",
+      0.3519296614,
+      6.744,
+      33.645
+    ],
+    [
+      "LightGBM42",
+      0.348256,
+      7.158,
+      30.07
+    ],
+    [
+      "CatBoost44",
+      0.340721,
+      6.405,
+      33.255
+    ],
+    [
+      "Balanced RF46",
+      0.328222,
+      6.23,
+      43.65
+    ]
+  ],
+  "aggregate_history_curve": {
+    "sizes": [
+      50,
+      100,
+      200
+    ],
+    "baseline": [
+      0.380027,
+      0.382044,
+      0.380738
+    ],
+    "history": [
+      0.369063,
+      0.381391,
+      0.382592
+    ]
+  },
+  "operational_confusion_matrices": [
+    [
+      [
+        7473,
+        320,
+        0
+      ],
+      [
+        1263,
+        189,
+        0
+      ],
+      [
+        683,
+        72,
+        0
+      ]
+    ],
+    [
+      [
+        6037,
+        1000,
+        756
+      ],
+      [
+        807,
+        406,
+        239
+      ],
+      [
+        402,
+        150,
+        203
+      ]
+    ]
+  ],
+  "sources": [
+    "docs/model-development/experiments/2026-12-06-staged/results.json",
+    "docs/model-development/experiments/2026-12-06-compact/results.json",
+    "docs/model-development/experiments/2026-12-07-four-models/learning-curve.csv",
+    "docs/model-development/experiments/2026-12-08-categorical/learning-curve.csv",
+    "artifacts/temporal-large-2026-12-07/learning_curve.json",
+    "docs/memory/snapshots/2026-12-11-probabilistic-production-evidence.json",
+    "docs/planning/PROJECT_LIFECYCLE.md",
+    "pinned research reports at 70b7675"
+  ]
+}

@@ -1,6 +1,6 @@
 # MLflow integration for develop Delivery and Staging
 
-> **Superseding architecture, 8 December 2026:**
+> **Source audit, 11 December 2026 — `final-steps` at `264dc08`:**
 > [implemented CI/CD](2_CICD_SUMMARY.md) and
 > [reviewed frozen-bundle admission](7_CONFIGURABLE_DELIVERY.md) describe the
 > current workflow. `LAIA_FINALIST_MANIFEST` selects the embedded experiment;
@@ -10,7 +10,150 @@
 > production alias update is best-effort after rollout/forwarding checks.
 > Historical IPs and original claims below are not current configuration advice.
 
-Requester: jnmonsanto. Local implementation on `codex/mlflow-actions`; no commit,
+This branch's release is the four-model December 7 mixed-feature bundle,
+not the operational cascade from `feat/probabilistic-delay-features` (`70b7675`).
+Shared memory about that later branch's Q4 seed/candidate workflows does not
+supersede the four workflow definitions checked out here. No live MLflow or VM
+was queried. The parent supplied the dated read-only GitHub evidence below;
+this worker made no additional remote requests.
+
+## Supplied live release evidence — 11 December 2026
+
+Parent-session inspection at approximately **13:22–13:26 WET** verified
+successful [Delivery 48111304768](https://github.com/LAIA-Project/LAIA/actions/runs/48111304768)
+(December 8 16:52 UTC) and
+[Staging 48114740458](https://github.com/LAIA-Project/LAIA/actions/runs/48114740458)
+(17:09 UTC). This establishes completed mixed-release Q4 and Staging,
+superseding earlier pending statements for that release only.
+
+Candidate artifact **16192527180** binds:
+
+| Identity | Recorded value |
+| --- | --- |
+| Source / tree | `264dc083c48dbac084ab24f98b608c66c1a2ca56` / `67173a1b75e3919455309712a08002b4f0189209` |
+| Upstream CI | `48102274074`, develop, success December 8 |
+| Winner | `extra_trees`, from report artifact **16190499919** |
+| MLflow | `flight-delay-model`, version **13**, run `6f12f60f8cc64fc29ce3d68ffa1a14ea` |
+| Predictor SHA-256 | `a3eba2c29b6a741227b310350e2fa45879ef3cdeebcc816db5d03bd88c9fab07` |
+| Image | `ghcr.io/laia-project/laia/ml-flask-app@sha256:5788c08b5fd2802b68dc687b66974e28ec226908425c95a2261211d602ab2424` |
+
+The report's common Q4 population contains **1,725,357 rows**; ExtraTrees
+macro-F1 is **0.35192966138611564**. See
+[all-family results](7_CONFIGURABLE_DELIVERY.md#verified-mixed-release-q4-and-staging--8-december-2026).
+Evidence was read as ZIP JSON, without model loading. It records release-time
+registry references, not a fresh query confirming current artifacts or aliases.
+
+[Deployment 48107944920](https://github.com/LAIA-Project/LAIA/actions/runs/48107944920)
+failed earlier, December 8 16:36 UTC, at **Find staged release with identical
+content**. No newer Deployment was found among the inspected latest runs;
+successful production rollout is not evidenced. At inspection, default branch
+was `main`; CI and Staging were `active`, Delivery and Deployment
+`disabled_manually`. Legacy `2_continuous_delivery.yml`,
+`3_continuous_staging.yml`, `4_continuous_deployment.yml` records were `active`,
+without an execution claim. Later operational-cascade Q4 remains unrun.
+
+## Current configuration and dependencies
+
+| Kind | Name | Checked-out use |
+| --- | --- | --- |
+| Repository variable | `MLFLOW_TRACKING_URI` | Required HTTP(S) tracking/registry endpoint, no embedded credentials/query/fragment. The workflow supplies no default. |
+| Repository variable | `MLFLOW_EXPERIMENT_NAME` | Required experiment name; Delivery creates it if absent on the server. |
+| Repository variable | `MLFLOW_MODEL_NAME` | Required registered-model name; only the selected winner becomes a version. |
+| Repository variable | `LAIA_FINALIST_MANIFEST` | Optional reviewed tracked manifest, default `configs/finalists/manifest.json`; its embedded experiment controls release admission. |
+| Secrets | `MLFLOW_TRACKING_USERNAME`, `MLFLOW_TRACKING_PASSWORD` | Required authenticated API/client access; step-scoped, not runtime-image inputs. Never put values in command examples or records. |
+
+`LAIA_TRAINING_CONFIG`, `LAIA_FEATURE_SELECTION_POLICY`, old `MODEL_MIN_*`
+and `MODEL_SELECTION_MODE` do not configure current frozen Delivery.
+The [historical November IP recovery](../monitoring/6_MONITORING_WORK_SUMMARY_PT.md)
+reports an updated GitHub tracking URI after VM1 moved to `10.17.0.155`;
+the old `.202` URL below is not a recommended value. Verify the actual variable,
+proxy route, authenticated runner/container connectivity and server allowed-hosts
+without changing them.
+
+[`requirements-tracking.txt`](../../requirements-tracking.txt) pins optional
+`mlflow-skinny==3.16.0`. This is a **client** pin, not evidence of the live
+server version or PostgreSQL/artifact-store health. The API runtime does not
+need MLflow credentials/client/network access: it loads the exact model/config
+bytes packaged into its image, never a mutable registry alias at startup.
+HTTP is explicitly accepted for the VPN tracking route; production telemetry's
+HTTPS/CA requirement is a different integration.
+
+## Current frozen evaluation and registry lineage
+
+1. Successful same-repository CI **push** on `develop` admits Delivery and
+   pins its tested SHA. The authenticated preflight uses
+   `scripts.tracking.mlflow_tracking check` (an experiment-search API read,
+   despite HTTP POST). There is no silent local-store fallback.
+2. Verify/stage the frozen bundle before pulling Q4 through DVC 3.67.1.
+   Current `best_validation` evaluates one validation-selected seed per family;
+   legacy bundles average declared seeds. No VM fitting, feature/grid/seed
+   search or score minimum is applied by `frozen_delivery.py`.
+3. Rank Q4 macro-F1, delayed precision, severe recall, then model name. Q4
+   chooses the winning family: it is **selection evidence**, not an untouched
+   independent final test, regardless of historical `test.*` naming.
+4. [`track_results`](../../scripts/training/frozen_delivery.py) creates one
+   MLflow run per finalist. Current runs log `q4_selected.*`,
+   `q4_seed_<seed>.*`, all `validation_seed_<seed>.*`, `validation_mean.*`,
+   `validation_std.*` and a `q4/<model>-q4.json` report. Legacy uses
+   `q4_mean.*`. Finalist reports include experiment/population evidence;
+   this is not automatic upload of every local search task.
+5. Only the exact winner publishes `model/predictor.joblib`,
+   `model/feature_config.json` and `model/report.json`, then registers a
+   READY version with source `runs:/<run-id>/model`. This is a generic artifact
+   bundle, **not an MLflow pyfunc model**. Nonwinning predictor weights are not
+   all uploaded by this tracking path.
+6. Candidate JSON pins run ID, model name/version, model/config SHA-256,
+   source SHA/tree, CI/Delivery attempt and GHCR digest. Model-version tags bind
+   release/source/predictor/config and status. `laia.q4_dvc_md5` records
+   the checked-out Q4 pointer on runs and the version;
+   `laia.q4_population_sha256` on the version fingerprints population metadata,
+   separately from archive bytes/DVC MD5. Current run tags additionally record
+   selected seed/predictor and Q4's model-selection role.
+
+The winner's `test.macro_f1` is the deployed member's Q4 metric, not a second
+test. Local completed mixed/categorical studies used original ZIPs by explicit
+choice, without DVC lineage; optional local DVC verification does not relabel
+those runs or automatically register them. See [DVC input modes](../dvc/0_SETUP_AND_USAGE.md#local-searchtrainingvalidation-input-mode).
+
+## Current approval gates and failure limits
+
+Staging rechecks the release chain and READY version's run/source/release/model
+and optional config tags. Only successful image checks, smoke/cleanup,
+persistent service replacement and record persistence permit the exact version's
+`staging` alias update; registry-client cleanup must also pass before publishing
+`staged-<tree>`. A service may be healthy while registry approval fails:
+Docker/MLflow/artifact operations are not a transaction.
+
+Main Deployment uses the already-staged **same-tree digest**, without training
+or rebuild. Regression comparison uses the production alias, available
+`test.macro_f1`/historical Q4 metric and matching population fingerprints.
+Lower quality or unavailable comparison is a **warning**, never a veto.
+The exact-version `production` alias is attempted only after rollout and local
+forwarding verification, but `continue-on-error` makes that update best-effort.
+Consequently alias state is not definitive deployment truth, nor is passing
+local forwarding proof of VM3 receipt. Inspect run conclusion, deployment record,
+running image and telemetry together.
+
+## Checks still needed, not performed here
+
+With separately authorized read-only access, verify authenticated experiment
+search from the actual runner/container network; tracking/server/artifact-store
+availability; finalist runs and metric roles; registered winner's READY state,
+artifact checksums and candidate reference; and exact staging/production aliases.
+Record run/version/digest and observation time, never credentials. Inspect the
+live four-workflow state again when acting; the dated snapshot above does not
+establish default-branch definition parity or continued enablement. Do not
+invoke `approve-staging`, `approve-production`, training or workflow dispatch as
+an inspection: those write registry/release state.
+
+## Historical implementation record — November 2026
+
+Everything below preserves the earlier chronology, configuration and test
+commands, **not current operating instructions or validation rerun for this
+audit**. Training-on-Delivery, fixed-logistic claims, `.202` and the old required
+variable table are superseded by the current sections above.
+
+Historical requester: jnmonsanto. Local implementation on `codex/mlflow-actions`; no commit,
 push, GitHub settings change, workflow dispatch or VM change performed.
 
 ## Frozen baseline update — 7 November 2026
@@ -88,7 +231,7 @@ must succeed. A registry failure after a healthy rollout may leave staging runni
 but blocks validated-release publication; this is not a transaction across Docker
 and MLflow. Main promotion remains separate and does not retrain the model.
 
-## Required repository configuration
+## Historical required repository configuration
 
 | Kind | Name | Value |
 | --- | --- | --- |
@@ -122,7 +265,7 @@ step-scoped and absent from serving images.
 - `tests/tracking/test_mlflow_pipeline.py`, `tests/tracking/test_mlflow_http.py`: selection, failure,
   policy, lineage, runtime-config parity and actual HTTP/SDK contract checks.
 
-## Rollout and verification
+## Historical rollout and verification
 
 Repository default-branch workflow_run definitions need coordinated reviewed
 publication. Updating only develop may leave Delivery/Staging running older

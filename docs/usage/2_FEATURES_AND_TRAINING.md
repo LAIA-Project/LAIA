@@ -1,11 +1,20 @@
 # Feature analysis, experiments and one final model
 
-> Notebook default: [compact search](../model-development/COMPACT_SEARCH.md), 975 base fits/1,625 maximum attempts. Latest completed study: [four-model temporal report](../model-development/experiments/2026-12-07-four-models/REPORT.md), 2,352 actual fits/60 evaluations. DVC is optional via explicit local overrides; supported boosters try GPU first. Local exports do not automatically replace reviewed release configuration.
+> Start with the [complete lifecycle, rationale, periods and run commands](../planning/PROJECT_LIFECYCLE.md).
+> Notebook default: [compact search](../model-development/COMPACT_SEARCH.md),
+> 975 base fits/1,625 maximum attempts. The four-model temporal and categorical
+> follow-up are completed studies; later operational work is on a separate
+> branch, not integrated in this checkout. Local exports do not automatically
+> replace reviewed release configuration.
 
 
 Created 8 November 2026; current protocol clarified 6 December 2026. Responsibilities:
-**notebook = exploratory evidence plus local 2022 training/pre-Q4 validation;
-VM Delivery = frozen-finalist Q4 evaluation and MLflow release tracking**.
+**notebook/CLI = exploratory evidence plus local 2022 training/pre-Q4 validation;
+VM1 Delivery = frozen-finalist Q4 evaluation and MLflow release tracking**.
+VM limitations motivated moving search/fitting off the shared VM.
+The `flight-staging` job on that same VM then checks the image/API; it does not
+perform a second training or Q4 selection. See the
+[precise periods and reasons](../planning/PROJECT_LIFECYCLE.md#4-chronology-what-is-fitted-on-which-period-and-why).
 
 ## Completed four-model temporal step — 7 December 2026
 
@@ -39,7 +48,10 @@ deferred DVC restoration. It claims no DVC lineage. The
 [report](../model-development/experiments/2026-12-07-four-models/REPORT.md)
 and [60 seed rows](../model-development/experiments/2026-12-07-four-models/per-seed.csv)
 record exact encodings, parameters, supports, metrics, backend/runtime and
-provenance. All artifacts remain local and unadopted.
+provenance. The four selected mixed-study artifacts were subsequently adopted
+into the reviewed source bundle in
+[`configs/finalists/`](../../configs/finalists/); other study outputs remain
+local diagnostics. Source adoption does not prove deployment.
 
 ## Joint exhaustive experiment — 6 December 2026
 
@@ -66,6 +78,15 @@ standalone research, not joint mode or the current frozen Delivery workflow.
 ## 1. Acquire and preserve data
 
 ### Restore the reviewed development version
+
+**11 December synchronization:** the current local pointer uses the original
+experiment manifest, directory MD5 `08116058b4c7526c5507bd1b79190e55.dir`.
+All 21 ZIP bytes match the earlier remote snapshot; only manifest provenance
+changed. Development and model objects are verified on VM1, while Q4 is
+unchanged. See the [version/evidence table](../dvc/0_SETUP_AND_USAGE.md#current-synchronized-versions--11-december-2026).
+Local pointer changes still need separate Git publication before other
+checkouts can select them. Old checkpoints cannot be resumed against a new
+pointer merely because the archives match.
 
 Raw BTS bytes are now versioned with DVC. Follow the
 [DVC setup guide](../dvc/0_SETUP_AND_USAGE.md) to install the pinned client and
@@ -176,24 +197,35 @@ numeric-profile report. Different effect measures are not ranking scores;
 coordinate-wise sin/cos tests are not a joint circular test. Actual fold-fitted
 dimensions and predictive performance remain the training engine's responsibility.
 
-The last cell may export a manually reviewed shortlist: fill `REVIEWER` and a
-`consider`/`exclude` decision plus rationale for **each of the eight raw sources**.
-No automatic cutoff adopts features. A shortlist is not a model config;
-translate reviewed hypotheses into separate controlled `drop_sources`
-experiment files and evaluate their combined effects.
+No automatic effect-size/p-value cutoff adopts features. Source-removal
+hypotheses belong in separately reviewed experiments and require joint
+predictive evaluation; the notebook no longer has a `REVIEWER` shortlist cell.
 
-The notebook also automatically exports `feature-selection-policy.json` beside
-the descriptive evidence. It records versioned scoring settings, data/source/
-feature-contract provenance, exploratory source rankings for all twelve
-date/clock encodings and suggested top-1…top-8 subsets. Those exploratory
-suggestions do not become training choices. To opt in, review/copy the artifact
-into `configs/training/`, set `feature_selection.policy_path` to that exact
-path, and explicitly budget `resources.max_feature_selection_tests`.
+The former manual shortlist and `feature-selection-policy.json`/top-k export
+were removed. Legacy engine selection remains available for historical
+experiments; current notebook statistics do not filter compact candidates.
+See the [top-k rationale and its limits](../planning/PROJECT_LIFECYCLE.md#ranked-top-k-useful-diagnostic-incomplete-subset-search).
 
-The notebook does **not** fit classifiers/scalers/PCA/LDA, rank models, grid-search,
-register MLflow or score held-out validation/test outcomes.
+Training-only PCA/LDA cells fit bounded descriptive projections. The final
+notebook section then calls the same local finalist exporter as the CLI:
+it searches 2022 encodings/policies/parameters, refits final seeds, scores
+January-September 2023 and verifies bundles. It never scores Q4 or registers
+MLflow. To run the complete workflow, provide all verified development inputs;
+the one-archive subset example above is for descriptive work and cannot
+satisfy the final training/validation windows.
 
-## 3. Predictive experiments
+For a complete CLI run, use either input command in section 1 above after:
+
+```bash
+python -m scripts.training.run_experiments \
+  --experiment configs/training/temporal-large.json --dry-run
+```
+
+Repeat the chosen run command with `--resume` only for identical source,
+runtime, configuration, input identities/mode and output. See the
+[end-to-end run instructions](../planning/PROJECT_LIFECYCLE.md#5-run-local-search--final-training--validation).
+
+## 3. Legacy nested predictive experiments (not the compact default)
 
 Validate/count without input reads:
 
@@ -215,7 +247,9 @@ These filenames are placeholders, not shipped samples. Sufficient distinct dates
 and all-class support must exist on both sides of every outer/inner fold.
 Archive size or a valid dry-run does not establish that support.
 
-The shared engine:
+The legacy nested engine below differs from the current compact/temporal
+exporter. In particular, its pooled-development and final-search behavior is
+not performed by current frozen VM Delivery. The shared legacy engine:
 
 1. Reservoir-samples the common eligible completed-flight population for each
    declared seed. Cancelled/diverted/missing-label/invalid-required-input rows are
@@ -232,7 +266,7 @@ The shared engine:
    breaking exact ties by delay precision, severe recall, deterministic name.
 7. Enforces configured minima. No eligible procedure means no final export.
 8. Research without Q4 comparison resamples development with `final_refit_seed`,
-   searches/refits one global winner. Delivery's `selection.q4_comparison`
+   searches/refits one global winner. Historical VM-training `selection.q4_comparison`
    instead selects one complete eligible recipe per model family, runs each
    champion's development-only final search/refit, then freezes all finalists.
 9. Only after freezing, reads shared eligible Q4 flights and evaluates all
@@ -241,7 +275,8 @@ The shared engine:
 
 ### Optional fold-local source selection
 
-Every configuration declares `feature_selection.enabled`; with `true` and a pinned
+This is the retained historical top-k path, not a current notebook export or
+compact-search step. Every configuration declares `feature_selection.enabled`; with `true` and a pinned
 `policy_path` each recipe gains a selector counterpart, with `false` candidate
 generation and training behavior stay fixed-only. A missing block is rejected. Each configured recipe gains a selector
 counterpart while the original is retained. The artifact must describe all eight

@@ -1,17 +1,45 @@
 name: CI
 on:
-  pull_request:
+  pull_request_target:
     branches: [ "develop" ]
   push:
     branches: [ "develop" ]
   workflow_dispatch:
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      allowed: ${{ steps.collaborator.outputs.allowed }}
+    steps:
+      - name: Verify PR author before using internal runners
+        id: collaborator
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName !== 'pull_request_target') {
+              core.setOutput('allowed', 'true');
+              return;
+            }
+            const { owner, repo } = context.repo;
+            const username = context.payload.pull_request.user.login;
+            try {
+              await github.rest.repos.checkCollaborator({ owner, repo, username });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.warning('PR author is not a repository collaborator; internal CI is blocked.');
+              core.setOutput('allowed', 'false');
+              return;
+            }
+            core.setOutput('allowed', 'true');
   test:
+    needs: authorize
+    if: needs.authorize.outputs.allowed == 'true'
     runs-on: [ self-hosted, flight-training ]
     timeout-minutes: 20
     env:
@@ -21,6 +49,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -32,6 +61,10 @@ jobs:
             requirements-dev.txt
             requirements-experiments.txt
             requirements-flight-dev.txt
+      - name: Set up Node for workflow policy tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install dependencies
         run: |
           python -m pip install -r requirements-flight-dev.txt -r requirements-tracking.txt
@@ -147,7 +180,8 @@ jobs:
           if-no-files-found: ignore
 
   finalist-contract:
-    if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+    needs: authorize
+    if: needs.authorize.outputs.allowed == 'true' && github.event_name == 'pull_request_target' && github.base_ref == 'develop'
     runs-on: [ self-hosted, flight-training ]
     permissions:
       contents: read
@@ -156,6 +190,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           lfs: false
       - uses: actions/setup-python@v5

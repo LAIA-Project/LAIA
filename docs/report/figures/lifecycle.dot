@@ -1,0 +1,13 @@
+digraph G { graph [rankdir=TB,bgcolor="white",pad=".12",nodesep=".18",ranksep=".24"]; node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=11,margin=".1,.08"];edge [color="#526877",arrowsize=.65,fontname="DejaVu Sans",fontsize=9];
+ data [label="BTS ZIPs + manifest\nSeparate development and Q4 pointers"];
+ local [label="LOCAL: search / fit / validate\n2022 fitting; Jan-Sep 2023 validation"];
+ review [label="Review frozen bundle\nPredictor / config / audit / hashes"];
+ ci [label="VM1 self-hosted CI\nSoftware + synthetic runtime + contracts"];
+ q4 [label="VM1 Delivery: no-fit Q4\nMLflow exact winner + GHCR digest"];
+ stage [label="VM1 Staging\nIdentity + smoke + persistent API"];
+ prod [label="Reviewed main + same-tree gate\nVM2 exact-digest rollout / rollback"];
+ monitor [label="VM2 spool + shipper\nVM3 delayed-label monitoring"];
+ state [label="RECORDED DISPOSITION\nProduction: retained tree v11\nExtraTrees v13: staging only\nHistory/cascade: separate research",fillcolor="#fff0db"];
+ data->local->review->ci->q4->stage->prod->monitor;
+ monitor->state [style=invis];
+}

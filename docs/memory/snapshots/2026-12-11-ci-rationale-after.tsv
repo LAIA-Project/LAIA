@@ -1,0 +1,7 @@
+# Observed 2026-12-11T13:54:03.745889+00:00; @jnmonsanto; documentation-only CI rationale.
+# Scope: four narrative documents; excludes logs, mutable summaries, secrets, unrelated files and runtime state.
+sha256	bytes	path
+bc213b02e784a4a4429be81ddca6bbaf8698f9e749103e6df9d4ebdd266d6a95	105380	README.md
+d48b4f20cb9e20f796678613c8801e9946054b02fd361dd72d47626ec6c76eee	22248	docs/cicd/2_CICD_SUMMARY.md
+acf9384c8bb8381b266471639156c682c0b7e80aaa6353337b0ba4aef5c31846	3774	docs/cicd/9_CI_ON_SELF_HOSTED_RUNNER_DECISION.md
+44a40312be9299f60bbc564e9fbac389e654149abaea2d7af1f36d89158ce26c	32282	docs/planning/PROJECT_LIFECYCLE.md

@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-12-11T16:06:51.934288+00:00",
+  "requester": "@jnmonsanto",
+  "scope": "fresh GitHub Actions evidence, not live VM probe",
+  "deployment_run_id": 47880120419,
+  "deployment_job_id": 146860078706,
+  "deployment_attempt": 2,
+  "deployment_result": "success",
+  "release_id": "r47876601339-1",
+  "model": "tree",
+  "seed": 42,
+  "mlflow_model": "flight-delay-model",
+  "mlflow_version": "11",
+  "model_sha256": "d22340b828e96196312d28f99481aabf11686ff33ab5ee9c30971ed72b302edb",
+  "candidate_artifact_id": 16086224722,
+  "training_artifact_id": 16088226709,
+  "later_failed_runs": [
+    48107944920,
+    48077425899,
+    47928733095
+  ],
+  "later_failure_step": "Find staged release with identical content",
+  "later_rollout_steps": "skipped",
+  "predictor_bytes_hash_verified": true,
+  "serialized_predictor_loaded": false
+}

@@ -1,0 +1,5 @@
+# Observed 2026-12-11T14:03:21.643361+00:00; @jnmonsanto; README scientific style/navigation.
+# Scope: README only; excludes logs, mutable summaries, secrets and unrelated files.
+sha256	bytes	path
+2185f84b6e953bc9a28854245c2f78b341a8a67f534720e96e076510c1791108	106595	README.md
+# Modified versus 2026-12-11-ci-rationale-after.tsv: bc213b02e784a4a4429be81ddca6bbaf8698f9e749103e6df9d4ebdd266d6a95

@@ -1,0 +1,12 @@
+digraph G { graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.25",ranksep="0.35"]; node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=14,margin="0.12,0.09"]; edge [color="#526877",arrowsize=.7,fontname="DejaVu Sans",fontsize=9];
+ client [label="Client / evaluator"];
+ api [label="VM2 Flask API\n/classify and delayed /labels"];
+ spool [label="VM2 SQLite spool\nCommit predictions before success\n503 if required persistence fails"];
+ ship [label="Independent shipper\nBounded retries; durable ACK checkpoints"];
+ ledger [label="VM3 authenticated event + label ledger\nDeduplicate by ID; preserve mode / row order"];
+ report [label="Windowed reports\nGlobal + airline + origin\nSupport / coverage / fallback / model metrics / drift"];
+ prom [label="Prometheus + independent API probe"];
+ dashboard [label="Grafana dashboards"];
+ alert [label="Alertmanager -> private receiver\nNo automatic retraining / promotion"];
+ client -> api [label="raw schedules; outcomes later"];api -> spool -> ship -> ledger -> report -> prom;prom -> dashboard;prom -> alert;
+}

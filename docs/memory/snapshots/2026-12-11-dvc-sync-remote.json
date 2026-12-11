@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-11",
+  "requester": "@jnmonsanto",
+  "scope": "authorized_dvc_store_sync_not_git_publication_or_release",
+  "dvc_version": "3.67.1",
+  "remote": "vm1",
+  "remote_path": "/srv/laia/dvc-store",
+  "objects_pushed": 9,
+  "local_target_status": {},
+  "remote_target_status": {},
+  "unique_remote_file_objects_hash_verified": 38,
+  "remote_directory_objects_hash_verified": 5,
+  "development_changed_paths": ["manifest.json"],
+  "development_zip_count_unchanged": 21,
+  "targets": [
+    {
+      "pointer": "data/raw/bts.dvc",
+      "md5": "08116058b4c7526c5507bd1b79190e55.dir",
+      "files": 22,
+      "bytes": 587762597,
+      "manifest_sha256": "c9c2ce41c78a86f6d628292ff61d32bf3180018f2fb7bc5be09b601dabd6e2d8",
+      "remote_integrity": "verified",
+      "local_input_adapter": "passed"
+    },
+    {
+      "pointer": "data/raw/bts_q4.dvc",
+      "md5": "07b7308cb761bfa7bf01ac4ed174d5fd.dir",
+      "files": 4,
+      "bytes": 85855288,
+      "manifest_sha256": "0da2308096456a523df5fa296f59aea60b8d4546322ae68bad76a20e56ab77fa",
+      "remote_integrity": "verified",
+      "changed": false,
+      "restored_or_scored_locally": false
+    },
+    {
+      "pointer": "models/operational-cascade.dvc",
+      "md5": "9bbc77be23b08a37d0aa2b28f8100f64.dir",
+      "files": 5,
+      "bytes": 3830857,
+      "trusted_report_sha256": "87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0",
+      "remote_integrity": "verified",
+      "release_adopted": false
+    },
+    {
+      "pointer": "models/hierarchical-research.dvc",
+      "md5": "96f28628304a9581933c38767f291e6c.dir",
+      "files": 7,
+      "bytes": 2186392,
+      "report_sha256": "cfe0d42a20a7a9fc06f9c0768d72eeab87b70721a0e5066659e6692dbf0d2ecd",
+      "remote_integrity": "verified",
+      "role": "historical_offline_research_not_release"
+    }
+  ],
+  "preserved_previous_development": {
+    "md5": "9e4ee93b31efb25dd0b67396f5d10f94.dir",
+    "files": 22,
+    "bytes": 587765209,
+    "manifest_sha256": "b282a27cdd85d42941e211c1612e58ec0440eda8c66298d61f41ad64b4632462",
+    "remote_integrity": "verified"
+  },
+  "remote_objects_deleted": false,
+  "model_deserialized": false,
+  "training_run": false,
+  "git_commit_or_push": false,
+  "workflow_dispatched": false,
+  "deployed": false
+}

@@ -1,0 +1,24 @@
+# Compared with task before snapshot; newly-covered means existing path omitted from earlier scope.
+state	path
+modified	README.md
+modified	data/raw/bts.dvc
+unchanged	data/raw/bts/manifest.json
+unchanged	data/raw/bts_q4.dvc
+modified	docs/dvc/0_SETUP_AND_USAGE.md
+modified	docs/planning/PROJECT_LIFECYCLE.md
+newly-covered	docs/usage/2_FEATURES_AND_TRAINING.md
+added	models/.gitignore
+added	models/hierarchical-research.dvc
+unchanged	models/hierarchical-research/feature_config.json
+unchanged	models/hierarchical-research/hierarchical-seed-42.joblib
+unchanged	models/hierarchical-research/hierarchical-seed-43.joblib
+unchanged	models/hierarchical-research/hierarchical-seed-44.joblib
+unchanged	models/hierarchical-research/hierarchical-seed-45.joblib
+unchanged	models/hierarchical-research/hierarchical-seed-46.joblib
+unchanged	models/hierarchical-research/report.json
+added	models/operational-cascade.dvc
+unchanged	models/operational-cascade/airport_timezones.csv
+unchanged	models/operational-cascade/bundle.json
+unchanged	models/operational-cascade/cascade.joblib
+unchanged	models/operational-cascade/feature_config.json
+unchanged	models/operational-cascade/report.json
