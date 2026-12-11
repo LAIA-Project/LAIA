@@ -1,0 +1,11 @@
+# 2026-12-11T19:46:10+00:00; brunodu; monitoring flight-date commit-preparation snapshot, non-memory paths only; base 50e27cb (origin/develop, fetched 2026-12-11 after PR #55 merge); working-tree bytes in the task worktree; no credentials, secrets, models or mutable memory hashed.
+path	bytes	sha256
+deploy/monitoring/grafana/dashboards/flight-monitoring.json	83667	93e013e846dba3800b64d9bc5c68be0a57c32bc7bbb7341f263e0a01a7448cd8
+docs/monitoring/1_LOCAL_MONITORING.md	32040	62e2f13565a66b22cd6862537eb376e329350f2e91481d7e3ab64c1c1228c3bd
+laia_flights/monitoring/report.py	21955	e06a2e6f44ea6b4c5727ecaad04c3d84498a3d475fb0f21953981779cba1f447
+laia_flights/monitoring/service.py	15931	a2b703fda96ae96acf4b0a5c05e4c7b1c2b3e3be54f2d0c30f86b3a2a25b7117
+laia_flights/monitoring/store.py	41455	9e45753ca5135eb39b496380e6ba07577d15b1145a13a0992722bb60e462840f
+tests/monitoring/test_monitoring_config.py	16272	6b1c3eaa6c1a51938bc63cf51d5b01cc55dcc1a705ebd2bacdf562e2b953682b
+tests/monitoring/test_monitoring_integration.py	29813	6535603a2d6405082dd98416348e96a1c7260cf0fd91c58ac4ed3ef8d4f9e6ef
+tests/monitoring/test_monitoring_report.py	24749	6aca0f64f1c4f91ee68cddd058f56a31b3d86a9c3494b9a9a4c252f75ec40109
+tests/monitoring/test_monitoring_store.py	18112	504ba1ca117cf978d81225adc8bcef956d485b0424bb730740d1640b11cf779f

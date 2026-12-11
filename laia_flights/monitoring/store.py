@@ -644,6 +644,27 @@ class MonitoringStore:
             return [(datetime.fromisoformat(available[:-1]) - datetime.fromisoformat(observed[:-1])).total_seconds()
                     for available, observed in connection.execute(query, parameters)]
 
+    def flight_date_counts(self, *, mode, as_of=None, model_version=None):
+        """Count retained predictions by flight date, predicted class and the label known at as_of.
+
+        SQLite does the grouping, so a per-date view over the whole retention period stays cheap
+        instead of loading every row like a windowed snapshot.
+        """
+        if mode not in MODES:
+            raise ValueError("Invalid monitoring mode")
+        as_of = utc_timestamp(as_of if as_of is not None else datetime.now(timezone.utc))
+        clauses, parameters = ["r.mode = ?", "r.occurred_at <= ?"], [mode, as_of]
+        if model_version is not None:
+            clauses.append("r.model_version = ?")
+            parameters.append(_text(model_version, "model_version"))
+        query = ("SELECT r.model_version, r.config_sha256, json_extract(p.features, '$.FL_DATE') AS flight_date, "
+                 "p.predicted_class, CASE WHEN l.available_at <= ? THEN l.classification END AS label, "
+                 "COUNT(*) AS count FROM requests r JOIN predictions p USING(request_id) "
+                 "LEFT JOIN labels l USING(prediction_id) WHERE " + " AND ".join(clauses)
+                 + " GROUP BY 1, 2, 3, 4, 5")
+        with self._connection() as connection:
+            return [dict(row) for row in connection.execute(query, [as_of, *parameters])]
+
     def snapshot(self, *, start=None, end=None, as_of=None, model_version=None, mode=None, details=True):
         """Read a consistent observation window with only labels known at as_of."""
         as_of = utc_timestamp(as_of if as_of is not None else datetime.now(timezone.utc))

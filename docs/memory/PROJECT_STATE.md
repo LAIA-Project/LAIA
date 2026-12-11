@@ -1,5 +1,32 @@
 # Current project state
 
+## Monitoring class-share comparison and flight-date performance — commit approved; outcome pending — 2026-12-11T19:46:10+00:00 — brunodu
+
+brunodu approved commit, push and a PR into `develop` for branch
+`feat/monitoring-flight-date-performance`, created from `origin/develop` `50e27cb`
+in a separate worktree. The main checkout stays on `fix/leaderboard-review-followups`
+with its unrelated uncommitted VM IP files, untouched.
+
+- Exports `laia_monitor_class_share{class,source}` (predicted versus actual class
+  shares over the same labelled predictions in the model window).
+- Adds display-only `laia_monitor_flight_date_*` gauges from
+  `MonitoringStore.flight_date_counts` (SQLite `GROUP BY` over all retained
+  predictions, 31 newest `FL_DATE`s per model, no alerts; a failure there is logged
+  and does not stop the main report).
+- Grafana: predicted (blue) versus actual (grey) class-share bars and a
+  "Performance by flight date" table. No schema change; VM2 behaviour unchanged.
+- Verified on the develop base: 305 monitoring tests, ruff (whole repository),
+  mypy (69 files). A local run of the central service with VM3-shaped traffic
+  (866,000 live and 144,000 sandbox predictions) matched the 2026-12-11 VM3 check
+  (live macro-F1 0.332 versus 0.318, severe recall 0.006 versus 0.006). On the
+  development PC one all-mode refresh took about 6.5 s, of which flight-date grouping
+  took about 2.1 s; VM3 timing is not measured. The live flight-date cadence on VM3 is
+  unknown; the simulation assumed one date per 6 hours.
+- Delivery and Deployment workflows were `disabled_manually` when checked on
+  2026-12-11. VM3 needs a new monitoring image and dashboard file after merge,
+  which requires separate authorization. Commit hash, push result and PR URL are
+  pending next-interaction backfill.
+
 ## Full-scope publication approved; outcome pending — 11 December 2026 — @jnmonsanto
 
 Requester approved the exact 46-path proposal and normal push to

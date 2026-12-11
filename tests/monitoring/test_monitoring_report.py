@@ -1,10 +1,12 @@
 """Known-answer checks for monitoring, independent of model training or servers."""
+from collections import Counter
 from copy import deepcopy
 import json
+import re
 
 import pytest
 
-from laia_flights.monitoring.report import build_report
+from laia_flights.monitoring.report import build_report, flight_date_report
 
 
 CLASSES = ("on_time", "moderate_delay", "severe_delay")
@@ -201,6 +203,72 @@ def test_hand_calculated_confusion_and_macro_f1():
     assert metrics["accuracy"] == pytest.approx(2 / 3)
     assert metrics["macro_f1"] == pytest.approx(5 / 9)
     assert metrics["severe_recall"] == 1
+
+
+def test_class_shares_compare_predicted_and_actual_on_the_same_labelled_rows():
+    from laia_flights.monitoring.service import prometheus_metrics
+
+    def exported(rows):
+        report = dict(build_report(snapshot(rows), minimum_support=1), mode="live",
+                      generated_at="2023-02-03T00:00:00Z", label_delay_seconds={})
+        return {(m["scope"], m["source"], m["cls"]): float(m["value"]) for m in re.finditer(
+            r'laia_monitor_class_share\{class="(?P<cls>\w+)",[^}]*scope="(?P<scope>\w+)",'
+            r'source="(?P<source>\w+)"\} (?P<value>\S+)', prometheus_metrics(report))}
+
+    pairs = [(CLASSES[0], CLASSES[0]), (CLASSES[1], CLASSES[0]),
+             (CLASSES[2], CLASSES[2]), (CLASSES[2], CLASSES[1])]
+    rows = [prediction(i, label, predicted) for i, (label, predicted) in enumerate(pairs)]
+    # An unlabelled prediction must not skew the predicted share against the labelled actual share.
+    rows.append(prediction(4, predicted=CLASSES[2]))
+    shares = exported(rows)
+    expected = {("predicted", CLASSES[0]): .5, ("predicted", CLASSES[1]): .25, ("predicted", CLASSES[2]): .25,
+                ("actual", CLASSES[0]): .25, ("actual", CLASSES[1]): .25, ("actual", CLASSES[2]): .5}
+    for scope in ("overall", "airline", "origin"):
+        assert {key[1:]: value for key, value in shares.items() if key[0] == scope} == expected
+    # No labels means nothing to compare, not a zero share.
+    assert exported([prediction(0)]) == {}
+
+
+def test_flight_date_scores_match_window_scores_and_dates_stay_bounded():
+    from laia_flights.monitoring.service import prometheus_metrics
+
+    def grouped(rows):
+        keys = Counter((row["model_version"], row["config_sha256"], row["features"].get("FL_DATE"),
+                        row["predicted_class"], row["label"]) for row in rows)
+        return [dict(model_version=model, config_sha256=config, flight_date=day, predicted_class=predicted,
+                     label=label, count=count) for (model, config, day, predicted, label), count in keys.items()]
+
+    def exported(flight_dates):
+        return prometheus_metrics(dict(build_report(snapshot()), mode="live", generated_at="2023-02-03T00:00:00Z",
+                                       label_delay_seconds={}, flight_dates=flight_dates))
+
+    pairs = [(CLASSES[0], CLASSES[0]), (CLASSES[1], CLASSES[0]),
+             (CLASSES[2], CLASSES[2]), (CLASSES[2], CLASSES[1])]
+    rows = [prediction(i, label, predicted) for i, (label, predicted) in enumerate(pairs)]
+    rows.append(prediction(4, predicted=CLASSES[2]))
+    report = flight_date_report(grouped(rows), minimum_support=1)
+    day = report[0]["dates"]["2023-02-01"]
+    # Grouped counts must give exactly the scores the row-by-row window report gives.
+    assert day["metrics"] == build_report(snapshot(rows), minimum_support=1)["models"][0]["overall"]["metrics"]
+    assert (day["status"], day["prediction_count"], day["n"], day["label_coverage"]) == ("evaluated", 5, 4, .8)
+    text = exported(report)
+    identity = 'config_sha256="config1",flight_date="2023-02-01",mode="live",model_version="v1"'
+    assert f"laia_monitor_flight_date_predictions{{{identity}}} 5\n" in text
+    assert f"laia_monitor_flight_date_label_coverage{{{identity}}} 0.8\n" in text
+    assert f'laia_monitor_flight_date_class_share{{class="severe_delay",{identity},source="actual"}} 0.5\n' in text
+    assert f'laia_monitor_flight_date_class_share{{class="severe_delay",{identity},source="predicted"}} 0.25\n' in text
+
+    many = [dict(model_version="v1", config_sha256="config1", flight_date=f"2023-01-{number:02d}",
+                 predicted_class=CLASSES[0], label=None, count=1) for number in range(1, 32)]
+    many.append(dict(many[0], flight_date=None))
+    bounded = flight_date_report(many, max_dates=30)[0]
+    assert list(bounded["dates"])[:2] == ["2023-01-31", "2023-01-30"]
+    assert list(bounded["dates"])[-1] == "__missing__" and len(bounded["dates"]) == 31
+    assert bounded["omitted_dates"] == 1
+    # Dates without labels show counts, never zero scores.
+    assert bounded["dates"]["2023-01-31"]["status"] == "awaiting_labels"
+    assert "laia_monitor_flight_date_macro_f1" not in exported([bounded])
+    assert "laia_monitor_flight_date" not in exported(None)
 
 
 def test_no_actual_severe_examples_is_undefined_not_zero_recall():
