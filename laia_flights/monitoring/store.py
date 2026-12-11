@@ -1,4 +1,5 @@
 """Durable prediction and outcome ledger and producer delivery cursors."""
+from collections import Counter
 from contextlib import closing, contextmanager
 from datetime import date, datetime, timedelta, timezone
 import json
@@ -643,6 +644,29 @@ class MonitoringStore:
         with self._connection() as connection:
             return [(datetime.fromisoformat(available[:-1]) - datetime.fromisoformat(observed[:-1])).total_seconds()
                     for available, observed in connection.execute(query, parameters)]
+
+    def flight_date_counts(self, *, mode, as_of=None, model_version=None):
+        """Count retained predictions by flight date, predicted class and the label known at as_of.
+
+        Rows are streamed and counted here instead of grouped by SQLite: a GROUP BY over the whole
+        retention period sorts every row in a temporary file, which outgrew the 64 MB /tmp of the
+        production container. Only one counter per distinct group stays in memory.
+        """
+        if mode not in MODES:
+            raise ValueError("Invalid monitoring mode")
+        as_of = utc_timestamp(as_of if as_of is not None else datetime.now(timezone.utc))
+        clauses, parameters = ["r.mode = ?", "r.occurred_at <= ?"], [mode, as_of]
+        if model_version is not None:
+            clauses.append("r.model_version = ?")
+            parameters.append(_text(model_version, "model_version"))
+        query = ("SELECT r.model_version, r.config_sha256, json_extract(p.features, '$.FL_DATE'), p.predicted_class, "
+                 "CASE WHEN l.available_at <= ? THEN l.classification END FROM requests r "
+                 "JOIN predictions p USING(request_id) LEFT JOIN labels l USING(prediction_id) WHERE "
+                 + " AND ".join(clauses))
+        with self._connection() as connection:
+            counts = Counter(tuple(row) for row in connection.execute(query, [as_of, *parameters]))
+        keys = ("model_version", "config_sha256", "flight_date", "predicted_class", "label")
+        return [dict(zip(keys, group), count=count) for group, count in counts.items()]
 
     def snapshot(self, *, start=None, end=None, as_of=None, model_version=None, mode=None, details=True):
         """Read a consistent observation window with only labels known at as_of."""

@@ -1207,3 +1207,23 @@ REPORT-COMMIT-APPROVAL-PROPOSAL-20261211 — @jnmonsanto — exactlatestreportpr
 - 2026-12-11T18:34:40+00:00 — @jnmonsanto — f6e998f8: latest proposal/live scope rechecked (46 paths), PR #53 still open/draft, remote/local HEAD match; 14 focused tests pass; explicit commit/push approval requested. [Record](2026-12-11.md#commit-proposal-rechecked--2026-12-11t1834400000--jnmonsanto--f6e998f8).
 
 - 2026-12-11, original approval time unavailable; after 18:34:40 UTC — @jnmonsanto — f6e998f8: explicit commit/push approval, checkpoint refresh and logging cutoff for the 46-path proposal; outcomes pending next-interaction backfill. [Record](2026-12-11.md#approved-publication-and-logging-cutoff--jnmonsanto--f6e998f8).
+- 2026-12-11T19:48:18+00:00 — brunodu — reconciliation: brunodu's 2026-12-11 Claude Code records appended after @jnmonsanto's entries in [2026-12-11.md](2026-12-11.md) (both kept unchanged); the lines below were written in the local checkout; one local line was not repeated: it joined the existing develop entries for 2026-11-24T21:30 and 2026-11-25T00:00 because of a missing newline.
+- 2026-12-11T14:33:52+00:00 — brunodu — [dashboard 预测与实际结果对比（只读分析）](2026-12-11.md).
+- 2026-12-11T14:37–2026-12-11T17:56:28+00:00 — brunodu — [实现 dashboard 预测 vs 实际类别占比（本地，未提交）](2026-12-11.md)：`laia_monitor_class_share` 指标、两个 Grafana 面板、测试与文档；294 个监控测试通过。
+- 2026-12-11T17:58–2026-12-11T18:05:35+00:00 — brunodu — [本地 Docker 预览新面板（合成数据）](2026-12-11.md)：Prometheus/Grafana 预览容器、柱状图名称改为上方显示，dashboard 配置测试 26 个通过。
+- 2026-12-11T18:20–2026-12-11T18:44:57+00:00 — brunodu — [完整方案本地实现：按航班日期的表现表、配色统一（未提交）](2026-12-11.md)：`flight_date_counts` SQL 分组、`laia_monitor_flight_date_*` 指标（不告警）、删除折线图；297 个监控测试通过，本地 Docker 预览正常。
+- 2026-12-11T18:52:35–2026-12-11T19:10:30+00:00 — brunodu — [按 VM3 真实流量本地模拟监控（未提交）](2026-12-11.md)：真实中央服务 + Prometheus 抓取 + 30 天模拟流量，结果与 VM3 接近；修复日期表多出 instance/job 列；整份报告约 6.5 秒，其中按日期约 2.1 秒。
+- 2026-12-11T19:12:32+00:00 — brunodu — [比较两版 dashboard 方案（只读）](2026-12-11.md)：建议保留按航班日期的表现表，时间紧时可只保留统一配色的柱状图。
+- 2026-12-11T19:40:55–2026-12-11T19:44:36+00:00 — brunodu — [选定现方案；fetch（develop→50e27cb，#55 已合并）与提交方案](2026-12-11.md)：补丁在最新 develop 上 305 个监控测试通过；Delivery/Deployment 停用；提出分支 `feat/monitoring-flight-date-performance`，未提交。
+- 2026-12-11T19:46:10–2026-12-11T19:48:18+00:00 — brunodu — [批准与记录截止点：`feat/monitoring-flight-date-performance` 提交、推送、开 PR](2026-12-11.md)：13 个路径，基点 `50e27cb`；提交、推送和 PR 的结果待下一次交互补记。
+- 2026-12-11T20:08:06+00:00 — brunodu — [补记 19:48:18 截止点之后：提交 `390208d`、推送、PR #56](2026-12-11.md)：13 个路径；远程分支与本地一致；PR OPEN/MERGEABLE/REVIEW_REQUIRED，当时尚无 CI 运行。
+- 2026-12-11T20:08:06–2026-12-11T20:10:09+00:00 — brunodu — [重新打开 PR #56；`pull_request_target` CI 启动失败](2026-12-11.md)：手动 CI（`390208d`）通过；PR CI 很可能因默认分支 `main` 上没有新工作流而无法启动；未留言、未改工作流。
+- 2026-12-11T20:11:26+00:00 — brunodu — [更正：前两条最终回复实际用英文发出，补记英文原文；改用中文](2026-12-11.md)。
+- 2026-12-11T20:20:42–2026-12-11T20:23:47+00:00 — brunodu — [PR #56 已合并（`49b7726`）；VM3 部署方案；更正 CI 启动失败的诊断](2026-12-11.md)：develop 的 VM3 配置仍是旧 IP，新镜像多了训练依赖；状态文档已更新；未构建、未连接 VM。
+- 2026-12-11T20:26:41+00:00 — brunodu — [解释 VM3 旧 IP 问题与三种处理办法（只解释）](2026-12-11.md)：建议打包时换上本地新 IP 文件，之后再走 PR。
+- 2026-12-11T20:27:56+00:00 — brunodu — [确认 VM3 部署（第 1 种）不需要新 PR](2026-12-11.md)：develop 合并后的 CI 仍在运行。
+- 2026-12-11T20:29:31–2026-12-11T20:34:33+00:00 — brunodu — [准备 VM3 部署包（镜像 `49b7726`、新 IP 配置、prepare/switch/rollback 脚本）](2026-12-11.md)：镜像 `sha256:6aef0699…`；develop CI 通过；未连接 VM。
+- 2026-12-11T20:36:48–2026-12-11T20:37:27+00:00 — brunodu — [VM3 prepare 结果核对：正常；备份 566 请求/566,000 预测](2026-12-11.md)：发现 12-06 已装的导出 cron 在切换后可能开始运行；给出切换命令。
+- 2026-12-11T20:40:55–2026-12-11T20:42:31+00:00 — brunodu — [VM3 已切换到 `49b7726`；live 按航班日期表因 64 MB tmpfs 失败（本机重现）](2026-12-11.md)：类别占比正常；导出 cron 不受影响；建议改为流式计数并走 PR。
+- 2026-12-11T20:44:49–2026-12-11T20:47:27+00:00 — brunodu — [修复按航班日期分组（逐行计数）并给出提交方案](2026-12-11.md)：分支 `fix/monitoring-flight-date-streaming`；306 个测试通过；VM3 限制下结果与旧查询一致；等待批准。
+- 2026-12-11T20:48:20+00:00 — brunodu — [批准与记录截止点：`fix/monitoring-flight-date-streaming` 提交、推送、开 PR](2026-12-11.md)：6 个路径，基点 `49b7726`；结果待下一次交互补记。

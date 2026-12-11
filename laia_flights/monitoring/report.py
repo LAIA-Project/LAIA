@@ -17,6 +17,8 @@ CLASSES = ("on_time", "moderate_delay", "severe_delay")
 CATEGORICAL_FIELDS = ("OP_UNIQUE_CARRIER", "ORIGIN", "DEST")
 NUMERIC_FIELDS = ("DISTANCE", "CRS_ELAPSED_TIME", "CRS_DEP_TIME")
 LABEL_GRACE_SECONDS = 86400
+MAX_FLIGHT_DATES = 31
+MISSING_GROUP = "__missing__"
 
 
 def _number(value, name, *, minimum=0, maximum=None):
@@ -149,23 +151,60 @@ def _performance(rows, minimum_support, as_of=None, expected_label_delay_seconds
     matrix = [[0 for _ in CLASSES] for _ in CLASSES]
     for row in labeled:
         matrix[CLASSES.index(row["label"])][CLASSES.index(row["predicted_class"])] += 1
+    result["metrics"] = _matrix_metrics(matrix)
+    return result
+
+
+def _matrix_metrics(matrix):
+    """Fixed three-class metrics from a nonempty confusion matrix (rows actual, columns predicted)."""
     support = [sum(values) for values in matrix]
     f1s = []
     for i in range(len(CLASSES)):
         true_positive = matrix[i][i]
         denominator = support[i] + sum(values[i] for values in matrix)
         f1s.append(2 * true_positive / denominator if denominator else 0.0)
-    result["metrics"] = {
+    return {
         "class_order": list(CLASSES),
         "support": dict(zip(CLASSES, support)),
         "class_supported": {name: n > 0 for name, n in zip(CLASSES, support)},
         "confusion_matrix": matrix,
-        "accuracy": sum(matrix[i][i] for i in range(len(CLASSES))) / count,
+        "accuracy": sum(matrix[i][i] for i in range(len(CLASSES))) / sum(support),
         # Macro-F1 always averages the fixed three assignment classes. A missing
         # class has F1=0; class_supported prevents hiding this support limitation.
         "macro_f1": sum(f1s) / len(CLASSES),
         "severe_recall": matrix[2][2] / support[2] if support[2] else None,
     }
+
+
+def flight_date_report(counts, *, minimum_support=30, max_dates=MAX_FLIGHT_DATES):
+    """Performance per flight date (FL_DATE) from grouped store counts.
+
+    Display only: dates never raise alerts, so one bad day cannot multiply notifications.
+    Only the most recent dates are kept to bound metric series; rows without a date
+    (fallback predictions) stay visible as an explicit missing group.
+    """
+    models = defaultdict(dict)
+    for row in counts:
+        group = models[(row["model_version"], row["config_sha256"])].setdefault(
+            row["flight_date"] or MISSING_GROUP, {"total": 0, "matrix": [[0] * len(CLASSES) for _ in CLASSES]})
+        group["total"] += row["count"]
+        if row["label"] is not None:
+            group["matrix"][CLASSES.index(row["label"])][CLASSES.index(row["predicted_class"])] += row["count"]
+    result = []
+    for (model, config), dates in sorted(models.items()):
+        kept = sorted((name for name in dates if name != MISSING_GROUP), reverse=True)[:max_dates]
+        kept += [MISSING_GROUP] if MISSING_GROUP in dates else []
+        entries = {}
+        for name in kept:
+            total, matrix = dates[name]["total"], dates[name]["matrix"]
+            labeled = sum(map(sum, matrix))
+            entries[name] = {
+                "status": "awaiting_labels" if not labeled else (
+                    "insufficient_support" if labeled < minimum_support else "evaluated"),
+                "prediction_count": total, "n": labeled, "label_coverage": labeled / total,
+                "metrics": _matrix_metrics(matrix) if labeled else None}
+        result.append({"model_version": model, "config_sha256": config, "dates": entries,
+                       "omitted_dates": len(dates) - len(kept)})
     return result
 
 

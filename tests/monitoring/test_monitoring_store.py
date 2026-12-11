@@ -1,5 +1,6 @@
 """Verify durable evidence and delayed-label behavior using no project models."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import datetime, timezone
 import math
 import sqlite3
@@ -110,6 +111,52 @@ def test_window_model_and_as_of_filters_are_independent(tmp_path):
     assert len(store.snapshot(as_of=LATER, model_version="model-v2")["predictions"]) == 2
     with pytest.raises(ValueError, match="precede"):
         store.snapshot(start=LATER, end=TIME)
+
+
+def test_flight_date_counts_group_by_date_and_only_show_labels_known_at_as_of(tmp_path):
+    store = MonitoringStore(tmp_path / "monitor.db")
+    first = record(store, "first", mode="live")
+    record(store, "second", mode="live", records=[dict(ROW, FL_DATE="2023-01-02"), {}],
+           classifications=["moderate_delay", "on_time"], fallback=[False, True])
+    record(store, "sandbox", mode="sandbox")
+    record(store, "other-model", mode="live", model_version="model-v2")
+    store.import_labels([label(first[0]), label(first[1], "on_time", "2023-01-03T12:00:00Z")])
+
+    def counts(**changes):
+        rows = store.flight_date_counts(**dict(dict(mode="live", as_of=LATER, model_version="model-v1"), **changes))
+        return sorted((row["flight_date"] or "", row["predicted_class"], row["label"] or "", row["count"])
+                      for row in rows)
+
+    # A label is invisible until its availability time; rows without a date stay countable.
+    assert counts() == [("", "on_time", "", 1), ("2023-01-01", "on_time", "on_time", 1),
+                        ("2023-01-01", "severe_delay", "", 1), ("2023-01-02", "moderate_delay", "", 1)]
+    assert ("2023-01-01", "severe_delay", "on_time", 1) in counts(as_of="2023-01-03T12:00:00Z")
+    assert counts(mode="sandbox") == [("2023-01-01", "on_time", "", 1), ("2023-01-01", "severe_delay", "", 1)]
+    assert {row["model_version"] for row in store.flight_date_counts(mode="live", as_of=LATER)} == {
+        "model-v1", "model-v2"}
+    with pytest.raises(ValueError, match="mode"):
+        store.flight_date_counts(mode="unknown")
+
+
+def test_flight_date_counts_need_no_temporary_sort_or_index(tmp_path, monkeypatch):
+    # In production /tmp is a 64 MB tmpfs: a GROUP BY over the retained live ledger spilled past it
+    # ("database or disk is full"), so the per-date query must stream rows without temporary storage.
+    store = MonitoringStore(tmp_path / "monitor.db")
+    record(store, mode="live")
+    statements = []
+    connect = sqlite3.connect
+
+    def tracing_connect(*args, **kwargs):
+        connection = connect(*args, **kwargs)
+        connection.set_trace_callback(statements.append)
+        return connection
+
+    monkeypatch.setattr(sqlite3, "connect", tracing_connect)
+    assert store.flight_date_counts(mode="live", as_of=LATER)
+    query = next(statement for statement in statements if "FL_DATE" in statement)
+    with closing(connect(tmp_path / "monitor.db")) as connection:
+        plan = [row[-1] for row in connection.execute("EXPLAIN QUERY PLAN " + query, [None] * query.count("?"))]
+    assert not [step for step in plan if "TEMP B-TREE" in step or "AUTOMATIC" in step], plan
 
 
 def test_failed_requests_never_create_predictions(tmp_path):

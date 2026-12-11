@@ -1,0 +1,4 @@
+# 2026-12-11T20:48:25+00:00; brunodu; monitoring flight-date streaming fix commit snapshot, non-memory paths only; base 49b7726 (origin/develop after PR #56 merge); LF-normalised bytes in the task worktree; no credentials, secrets, models or mutable memory hashed.
+path	bytes	sha256
+laia_flights/monitoring/store.py	40986	15169b87ff6e9a6e327337b449ac4d46b6c105595ab5c948a8da9fc141c89a84
+tests/monitoring/test_monitoring_store.py	18863	d8fa57fa0d3973c77055cc8024bc6a416e9a472fff07513520ceb7b85295dbba

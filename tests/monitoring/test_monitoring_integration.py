@@ -248,9 +248,26 @@ def test_real_http_shipping_then_labels_and_authenticated_metrics(tmp_path):
     assert old_retry.status_code == 200 and old_retry.json == {"inserted": 0, "duplicates": 1}
     after = report_for(central, **dict(WINDOW, as_of="2023-03-02T14:00:00Z"))
     assert after["models"][0]["overall"]["metrics"]["accuracy"] == 1
+    dates = after["flight_dates"][0]["dates"]
+    assert sum(group["n"] for group in dates.values()) == after["models"][0]["overall"]["n"]
+    assert all(group["metrics"]["accuracy"] == 1 for group in dates.values() if group["metrics"])
+    assert "laia_monitor_flight_date_accuracy" in prometheus_metrics(after)
     assert after["label_delay_seconds"] == {"p50": 10800, "p95": 10800}
     assert "laia_monitor_severe_recall" in prometheus_metrics(after)
     assert "NaN" not in json.dumps(after, allow_nan=False)
+
+
+def test_flight_date_failure_does_not_block_the_main_report(tmp_path, monkeypatch, caplog):
+    store = MonitoringStore(tmp_path / "central.sqlite3")
+
+    def broken(**_):
+        raise sqlite3.OperationalError("no such function: json_extract")
+
+    monkeypatch.setattr(store, "flight_date_counts", broken)
+    report = report_for(store, **WINDOW)
+    assert report["flight_dates"] is None and report["service"]["request_count"] == 0
+    assert "Flight date report failed" in caplog.text
+    assert "laia_monitor_flight_date" not in prometheus_metrics(report)
 
 
 def test_conflicting_central_label_does_not_block_the_shipper(tmp_path, monkeypatch, caplog):

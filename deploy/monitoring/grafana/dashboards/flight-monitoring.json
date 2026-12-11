@@ -1711,6 +1711,505 @@
       }
     },
     {
+      "id": 41,
+      "type": "bargauge",
+      "title": "Predicted vs actual class share (overall)",
+      "description": "Share of each class among labelled predictions in the model window: what the model predicted (blue) next to what actually happened (grey), on the same flights. Unlabelled predictions are excluded. Pick one model version to avoid mixing models.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "laia-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 7,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "laia_monitor_class_share{mode=\"$mode\",scope=\"overall\",model_version=~\"$model\",class=\"on_time\",source=\"predicted\"}",
+          "legendFormat": "on_time \u00b7 predicted",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "laia_monitor_class_share{mode=\"$mode\",scope=\"overall\",model_version=~\"$model\",class=\"on_time\",source=\"actual\"}",
+          "legendFormat": "on_time \u00b7 actual",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "laia_monitor_class_share{mode=\"$mode\",scope=\"overall\",model_version=~\"$model\",class=\"moderate_delay\",source=\"predicted\"}",
+          "legendFormat": "moderate_delay \u00b7 predicted",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "laia_monitor_class_share{mode=\"$mode\",scope=\"overall\",model_version=~\"$model\",class=\"moderate_delay\",source=\"actual\"}",
+          "legendFormat": "moderate_delay \u00b7 actual",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "laia_monitor_class_share{mode=\"$mode\",scope=\"overall\",model_version=~\"$model\",class=\"severe_delay\",source=\"predicted\"}",
+          "legendFormat": "severe_delay \u00b7 predicted",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "F",
+          "expr": "laia_monitor_class_share{mode=\"$mode\",scope=\"overall\",model_version=~\"$model\",class=\"severe_delay\",source=\"actual\"}",
+          "legendFormat": "severe_delay \u00b7 actual",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "noValue": "No labelled predictions yet",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".* \u00b7 actual"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9FA7B3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "top",
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "maxVizHeight": 26,
+        "minVizWidth": 8,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 14
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 43,
+      "type": "table",
+      "title": "Performance by flight date",
+      "description": "One row per flight date (FL_DATE), newest first, over all retained predictions (30 days for live), not just the model window. Labels arrive later, so recent dates fill in over time: check Labelled first. Mod./Sev. pred and actual are the moderate and severe delay shares among labelled flights, predicted versus real; on_time is the rest. Colours use the same thresholds as the panels above. Display only: dates never raise alerts. Pick one model version to avoid mixing models.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "laia-prometheus"
+      },
+      "gridPos": {
+        "x": 7,
+        "y": 35,
+        "w": 17,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max without () (laia_monitor_flight_date_predictions{mode=\"$mode\",model_version=~\"$model\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "max without () (laia_monitor_flight_date_label_coverage{mode=\"$mode\",model_version=~\"$model\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "max without () (laia_monitor_flight_date_accuracy{mode=\"$mode\",model_version=~\"$model\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "max without () (laia_monitor_flight_date_macro_f1{mode=\"$mode\",model_version=~\"$model\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "max without () (laia_monitor_flight_date_severe_recall{mode=\"$mode\",model_version=~\"$model\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "F",
+          "expr": "max without (class, source) (laia_monitor_flight_date_class_share{mode=\"$mode\",model_version=~\"$model\",class=\"moderate_delay\",source=\"predicted\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "G",
+          "expr": "max without (class, source) (laia_monitor_flight_date_class_share{mode=\"$mode\",model_version=~\"$model\",class=\"moderate_delay\",source=\"actual\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "H",
+          "expr": "max without (class, source) (laia_monitor_flight_date_class_share{mode=\"$mode\",model_version=~\"$model\",class=\"severe_delay\",source=\"predicted\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "I",
+          "expr": "max without (class, source) (laia_monitor_flight_date_class_share{mode=\"$mode\",model_version=~\"$model\",class=\"severe_delay\",source=\"actual\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "laia-prometheus"
+          },
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "config_sha256": true,
+              "mode": true,
+              "model_version": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "flight_date": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7,
+              "Value #H": 8,
+              "Value #I": 9
+            },
+            "renameByName": {
+              "flight_date": "Flight date",
+              "Value #A": "Predictions",
+              "Value #B": "Labelled",
+              "Value #C": "Accuracy",
+              "Value #D": "Macro-F1",
+              "Value #E": "Severe recall",
+              "Value #F": "Mod. pred",
+              "Value #G": "Mod. actual",
+              "Value #H": "Sev. pred",
+              "Value #I": "Sev. actual"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No predictions yet",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 70
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Flight date)$"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "__missing__": {
+                        "text": "no date",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Predictions)$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Labelled|Accuracy|Mod\\. pred|Mod\\. actual|Sev\\. pred|Sev\\. actual)$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Macro-F1)$"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.3
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.4
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Severe recall)$"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.2
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.35
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2013"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Flight date",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
       "id": 40,
       "type": "timeseries",
       "title": "Fallback prediction ratio",
@@ -1721,7 +2220,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 46,
         "w": 24,
         "h": 8
       },
@@ -1799,7 +2298,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 54,
         "w": 24,
         "h": 1
       },
@@ -1816,7 +2315,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 55,
         "w": 12,
         "h": 9
       },
@@ -1896,7 +2395,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 55,
         "w": 12,
         "h": 9
       },
@@ -1976,7 +2475,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 64,
         "w": 12,
         "h": 9
       },
@@ -2056,7 +2555,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 53,
+        "y": 64,
         "w": 12,
         "h": 9
       },
@@ -2122,7 +2621,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 62,
+        "y": 73,
         "w": 24,
         "h": 1
       },
@@ -2139,7 +2638,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 74,
         "w": 10,
         "h": 8
       },
@@ -2219,7 +2718,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 63,
+        "y": 74,
         "w": 14,
         "h": 8
       },
@@ -2293,7 +2792,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 71,
+        "y": 82,
         "w": 24,
         "h": 1
       },
@@ -2310,7 +2809,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 72,
+        "y": 83,
         "w": 12,
         "h": 8
       },
@@ -2391,7 +2890,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 72,
+        "y": 83,
         "w": 12,
         "h": 8
       },
@@ -2474,7 +2973,7 @@
       "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 80,
+        "y": 91,
         "w": 24,
         "h": 1
       },
@@ -2490,7 +2989,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 81,
+            "y": 92,
             "w": 8,
             "h": 8
           },
@@ -2568,7 +3067,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 81,
+            "y": 92,
             "w": 8,
             "h": 8
           },
@@ -2646,7 +3145,7 @@
           },
           "gridPos": {
             "x": 16,
-            "y": 81,
+            "y": 92,
             "w": 8,
             "h": 8
           },
