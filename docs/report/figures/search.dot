@@ -1,0 +1,12 @@
+digraph G { graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.25",ranksep="0.35"]; node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=14,margin="0.12,0.09"]; edge [color="#526877",arrowsize=.7,fontname="DejaVu Sans",fontsize=9];
+ a [label="2022 eligible flights\nShared legal-source population"];
+ b [label="48 encodings x eligible imbalance policies\nFour expanding train -> later holdout windows"];
+ c [label="Train-only vocabulary / robust scaling / weights\nFresh estimator in every window"];
+ d [label="Mean of four holdout macro-F1 scores\nPromote 3 distinct encodings per family"];
+ e [label="8-setting regularization grid\nRetain screened baseline if grid regresses"];
+ f [label="Freeze encoding + policy + parameters\nBEFORE evaluating 2023"];
+ g [label="Fresh nested 2022 samples: 50k / 100k / 200k\nFive classifier seeds 42-46 per size"];
+ h [label="Same natural 10k Jan-Sep 2023 validation\nCurves + class errors + probability metrics"];
+ i [label="Predesignated export size: 200k\nOne validation-selected seed per family\nRetain all 5 seed artifacts + audit"];
+ a -> b -> c -> d -> e -> f -> g -> h -> i;
+}

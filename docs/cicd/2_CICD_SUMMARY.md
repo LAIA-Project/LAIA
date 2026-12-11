@@ -1,13 +1,53 @@
 # Implemented CI/CD architecture
 
-Revised **8 December 2026** for José Nuno Monsanto (`@jnmonsanto`) against the
-four workflow files and called Python helpers in the current working tree.
-This supersedes the initial `4429874` Iris-era overview. It is a source review,
-not a fresh GitHub run, remote-settings inspection or VM acceptance test.
-The checkout includes unpublished changes; in particular Delivery's additional
-baseline-catalog copy must not be assumed present on the default branch.
+Reconciled **11 December 2026** for José Nuno Monsanto (`@jnmonsanto`) against
+`final-steps` at `264dc08`, the four workflow files and called Python helpers.
+This supersedes the initial `4429874` Iris-era overview. Source review and
+the separately supplied live GitHub observations below are distinct evidence;
+neither is a fresh workflow execution or VM acceptance test.
+The baseline-catalog copy is present in this checkout; its presence does not
+establish which workflow definition is active on GitHub's default branch.
 Dated [October commissioning](5_CI_VALIDATION_AND_COMMISSIONING.md) and
 [November training evidence](8_UNIFIED_TRAINING_COMMISSIONING.md) remain history.
+
+**Branch boundary:** this branch releases the four mixed-feature frozen
+predictors under `configs/finalists/`, not the operational cascade. Later
+`feat/probabilistic-delay-features` records (including `70b7675`, operational
+DVC candidates, history seeds and Q4 handoffs) describe another branch.
+Their carryover in shared memory does not add those implementations here.
+The parent session supplied the following fresh GitHub observations; no VM
+state or current registry alias was inspected.
+
+## Live GitHub evidence — 11 December 2026
+
+Provenance: parent session's read-only GitHub/API and artifact inspection,
+approximately **13:22–13:26 WET**, supplied to this documentation audit.
+Default branch: **`main`**.
+
+| Workflow record | Observed state | Latest supplied run evidence |
+| --- | --- | --- |
+| CI (`1_ci.yml`) | `active` | [48102274074](https://github.com/LAIA-Project/LAIA/actions/runs/48102274074), develop `264dc08`, success, December 8 |
+| Delivery (`2_delivery.yml`) | `disabled_manually` | [48111304768](https://github.com/LAIA-Project/LAIA/actions/runs/48111304768), successful `workflow_run`, December 8 16:52 UTC |
+| Staging (`3_staging.yml`) | `active` | [48114740458](https://github.com/LAIA-Project/LAIA/actions/runs/48114740458), success, December 8 17:09 UTC |
+| Deployment (`4_deployment.yml`) | `disabled_manually` | [48107944920](https://github.com/LAIA-Project/LAIA/actions/runs/48107944920), failed December 8 16:36 UTC at **Find staged release with identical content** |
+
+The failed Deployment preceded successful Delivery/Staging; no newer Deployment
+was found among the inspected latest runs. Thus the mixed-feature release
+**completed Q4 and Staging**, but successful production promotion is not
+established. Current manual disabling also means the source trigger diagram
+below is not an assertion that the entire chain is presently enabled.
+Legacy filename records `2_continuous_delivery.yml`,
+`3_continuous_staging.yml` and `4_continuous_deployment.yml` also reported
+`active`; registry entries alone do not prove execution of those definitions.
+
+The successful Delivery artifact identifies **ExtraTrees**, evaluated on
+**1,725,357 common Q4 rows**, with macro-F1 **0.351930**, severe precision
+**6.74%**, severe recall **33.65%** and accuracy **57.49%**. Candidate evidence
+pins MLflow version **13** and the published image digest; see
+[all four Q4 results and exact bindings](7_CONFIGURABLE_DELIVERY.md#verified-mixed-release-q4-and-staging--8-december-2026).
+This supersedes earlier pending/unverified mixed-release Q4 statements, not
+the separate later operational cascade's unrun Q4. GitHub artifacts are dated
+release evidence, not proof of today's running image, aliases or telemetry.
 
 ## System boundaries and execution placement
 
@@ -72,6 +112,21 @@ GitHub branch protection or an environment approval gate.
 Both CI jobs run on VM1's `flight-training` runner, following the
 [explicit runner decision](9_CI_ON_SELF_HOSTED_RUNNER_DECISION.md).
 This preserves hosted Actions minutes but queues with other work on that runner.
+The team moved CI onto its VMs to avoid consuming the private repository's
+included GitHub-hosted compute allowance and potential paid overage, enabling
+frequent checks. The billed resource is runner usage, not `GITHUB_TOKEN` or
+personal-access-token use. GitHub still orchestrates the workflows; artifact/
+package storage and maintaining the VMs remain separate cost considerations.
+
+The move also supports the team's security objective: execution can stay
+beside private data, MLflow and DVC with controlled internal connectivity,
+credentials and separate staging/production roles, rather than opening those
+services to hosted runners. Self-hosting alone does not enforce those controls
+or make CI safer: persistent Docker-capable runners can expose the host,
+internal network and residual credentials to workflow code. Labels only route
+jobs; trusted contribution admission, least privilege and runner hardening are
+still required. See the [decision rationale and safeguards](9_CI_ON_SELF_HOSTED_RUNNER_DECISION.md#security-rationale-and-trade-off).
+
 PR execution on the private VM is an accepted private-repository trust boundary,
 not isolation from repository code. The runner has no passwordless sudo:
 monitoring initialization changes the group of fresh secret files through a
@@ -219,8 +274,10 @@ tree matching. Recovery, remote changes and reruns need separate authorization.
 
 ## Implementation versus acceptance
 
-This review establishes **what the checkout implements**, not whether the same
-workflow definitions are active remotely. `workflow_run` needs the appropriate
+Source review establishes **what the checkout implements**; the dated GitHub
+section separately establishes observed workflow states and run conclusions.
+It does not establish byte-for-byte default-branch definition parity.
+`workflow_run` needs the appropriate
 default-branch definitions; syncing `main` itself triggers Deployment. Historical
 VM checks, current GitHub run/attempt evidence, registry state and source review
 must remain separate. Model-study results are not release approval.
@@ -231,3 +288,23 @@ rollout appears in these four workflows. Monitoring alerts do not automatically
 change a model. Local search optimizations are described in the
 [model-development process](../model-development/TEMPORAL_LARGE_SEARCH.md);
 they are not VM fitting stages.
+
+### Outstanding read-only acceptance checks
+
+These are remaining/revalidation checks to authorize and perform, **not new
+results of this audit**; the supplied GitHub observations above cover only
+their expressly recorded subset.
+Do not dispatch workflows, send classification/label requests, restart services
+or install anything merely to inspect the system.
+
+| Location | Evidence to collect without changing service state |
+| --- | --- |
+| GitHub | Enabled/disabled state and default-branch versions of all four workflows; exact CI/Delivery/Staging/Deployment run IDs, attempts and conclusions; artifact expiry; configured nonsecret variables and required reviews/checks. Never retrieve secret values. |
+| VM1 | Runner account/group/service state and idle/busy status; `dvc --version` under the training account; read/traverse permission on `/srv/laia/dvc-store`; free disk/RAM; writable release directory; current `laia-staging` digest/ports/resource limits; authenticated MLflow read access and candidate/version/alias consistency. Do not use `dvc pull` as a read-only check. |
+| VM2 | Installed source bundle and image digests; `flight-api` identity, ports, resource/mount metadata and GET `/health`; safe permission metadata for provisioned paths; `producer_runtime verify` and request/label queue status; compare ACK progression with central receipt, not just an empty local queue. Avoid full environment/secret output. |
+| VM3 | Stack/container identities; authenticated Prometheus targets/rules and Grafana provisioned dashboard; effective discovery/proxy/certificate addresses; central ledger counts/windows and receiver evidence; backup/restore records and export cron/log/sidecar metadata. |
+
+Use the [monitoring check sequence](../monitoring/0_ARCHITECTURE.md#read-only-vm-verification-still-required)
+and [DVC commissioning caveats](../dvc/0_SETUP_AND_USAGE.md#not-done-yet).
+No additional remote requests or VM/runtime acceptance were performed by this
+documentation worker; live GitHub findings above were supplied by the parent.

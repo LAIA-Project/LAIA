@@ -1,5 +1,12 @@
 # Compact encoding and imbalance search
 
+For the [complete study chronology, rationale, periods and local commands](../planning/PROJECT_LIFECYCLE.md),
+start with the lifecycle guide. This remains the notebook's default protocol
+on `final-steps`; later history/cascade results live on a separate branch.
+Search, final fitting and January-September 2023 validation run locally because
+of shared VM capacity. VM1 (development/staging) performs frozen Q4 inference
+in Delivery, then the separate Staging job checks the image/API; neither refits.
+
 **Opt-in fixed-encoding extension (8 December):** the separate
 [`temporal-categorical.json`](../../configs/training/temporal-categorical.json)
 uses `compact_search.fixed_encoding` to bypass encoding screening/promotion and

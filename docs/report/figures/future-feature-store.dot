@@ -1,0 +1,12 @@
+digraph G { graph [rankdir=TB,bgcolor="white",pad=".12",nodesep=".18",ranksep=".24"]; node [shape=box,style="rounded,filled",fillcolor="#edf4f6",color="#447181",fontname="DejaVu Sans",fontsize=11,margin=".1,.08"];edge [color="#526877",arrowsize=.65,fontname="DejaVu Sans",fontsize=9];
+ feeds [label="FUTURE: verified feeds\nIdentity + event + receipt times"];
+ store [label="Point-in-time feature history\nVersioned snapshots + incremental state\nContract / timezone / cutoff / retention"];
+ local [label="LOCAL\nTrain / calibrate\npolicy / validate"];
+ q4 [label="VM1 Q4\nFrozen replay\nNo fitting"];
+ online [label="VM2 ONLINE\nVerified seed\nCallbacks / fallback"];
+ lineage [label="DVC snapshot/seed lineage\nMLflow stages + calibrator + policy\nCI parity + release identity / rollback"];
+ mon [label="VM3: freshness / coverage / latency\nFeature retention separate from ledger"];
+ gate [label="NOT COMMISSIONED\nRequires Q4, parity, realistic load\nand state recovery evidence",fillcolor="#fff0db"];
+ feeds->store;store->local;store->q4;store->online;{rank=same;local;q4;online;}
+ local->lineage;q4->lineage;online->lineage;lineage->mon->gate;
+}

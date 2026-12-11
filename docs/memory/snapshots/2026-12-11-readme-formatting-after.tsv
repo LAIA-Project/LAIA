@@ -1,0 +1,5 @@
+# Observed 2026-12-11T14:06:29.883394+00:00; @jnmonsanto; README contents paragraph separation.
+# Scope: README only; excludes secrets, logs, summaries and unrelated files.
+sha256	bytes	path
+e5fe42b6ecc56d5a97776e61c14fb8729cbc24d673c241cda58fabd7b6d7d998	106662	README.md
+# Modified versus 2026-12-11-readme-navigation-after.tsv: 2185f84b6e953bc9a28854245c2f78b341a8a67f534720e96e076510c1791108

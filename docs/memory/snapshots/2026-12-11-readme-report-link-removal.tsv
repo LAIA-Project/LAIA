@@ -1,0 +1,4 @@
+# Observed 2026-12-11T14:22:27.434758+00:00; @jnmonsanto; removed source-report reference from README.
+# Scope: README only; excludes secrets, logs and unrelated files.
+sha256	bytes	path
+01b0bde5ad3bd01639658d3ec47918be956076f7defe2cde4da2a3c4d7d2677d	126064	README.md

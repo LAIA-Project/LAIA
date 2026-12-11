@@ -1,5 +1,42 @@
 # Open findings and follow-up register
 
+## Scientific report and shared visual comparison — 11 December 2026 — @jnmonsanto
+
+Report/README revision completed locally and in Overleaf. Remaining limitations are scientific/operational: reused validation/Q4 selection, no new-modelQ4 or historical-model rollout, stateful feature-store parity/latency/retention/recovery and currentVM verification. Preserve dated release distinctions. See [coverage and evidence](REFRESH_2026-12-11_REPORT_REVISION.md).
+
+## DVC version mismatch resolved — 11 December 2026 — @jnmonsanto
+
+Authorized synchronization establishes current SSH-account store access and
+complete remote object integrity for the new manifest-aligned development
+version, unchanged Q4, existing operational candidate, historical research and
+old development snapshot. The previous 2,612-byte development difference was
+**manifest-only**: all 21 ZIP hashes match. Local input adapter now passes.
+
+New development pointer and two model pointers are local/uncommitted; Git
+publication requires separate approval. This does not connect the operational
+source/release path on this branch or relabel historical training as DVC-backed.
+Runner account/client access, backup policy, live monitoring/MLflow and
+deployment remain outside this storage-only verification. Q4 was not restored
+or scored locally. See [verification](snapshots/2026-12-11-dvc-sync-remote.json).
+
+## Current documentation/release reconciliation — 11 December 2026 — @jnmonsanto
+
+Fresh GitHub checks supersede the older pending Delivery/MLflow notes below:
+8 December Delivery 48111304768 and Staging 48114740458 succeeded.
+ExtraTrees45 won Q4 (macro-F1 0.351930); MLflow version 13 and packaged digest
+are in candidate evidence. Latest observed Deployment failed earlier at
+staged-tree lookup, and Delivery/Deployment are now disabled manually.
+Successful staging is not proof of a later production rollout.
+See [verified results and exact run references](../planning/PROJECT_LIFECYCLE.md#verified-mixed-release-q4-and-staging-not-a-production-rollout).
+
+Still open: read-only VM1/VM2/VM3 commissioning/current-state checks, current
+MLflow aliases/store permissions, monitoring delivery/targets/alerts/cron,
+branch integration and later cascade populated-history latency/release gates.
+Current `final-steps` source excludes the operational feature branch despite
+its carried-over records. Dry-run execution in this session is unverified
+because system Python lacks joblib; no training was reached. No environment
+or infrastructure change was attempted as part of the documentation audit.
+
 ## Delivery missing schema: local fix verified, remote pending - 8 December 2026 - @jnmonsanto
 
 The workflow now copies the missing feature schema locally. A new regression

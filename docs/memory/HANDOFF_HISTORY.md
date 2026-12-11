@@ -1,5 +1,70 @@
 # Handoff and visible-chat history
 
+## 11 December 2026 — Copilot consumed Codex report handoff — @jnmonsanto
+
+On the explicit memory-sync request, Copilot read Codex's reconciliation and
+attributed authoring/completion records and verified current local deliverables.
+Working context now reflects 38 final report pages, 13 shared figures and
+52 README contents entries, retained tree/version11 production evidence,
+ExtraTrees/version13 staging evidence and unreleased probabilistic research.
+All 50 preceding checkpoint hashes, 97 local manifest rows and ZIP/source/
+figure parity pass. Overleaf's zero-error/two-warning persisted compile is
+attributed to Codex's earlier UI verification, not repeated here.
+No application/report/README edits, Git synchronization or external changes.
+
+## Scientific report and shared visual comparison — 11 December 2026 — @jnmonsanto
+
+User@jnmonsanto requested full context synchronization and scientific README/report revision following final historical-model non-release. Wrote one reconciled38-page report,13shared figures and comparison/feature tables; uploaded main.tex+13PDFfigures to existing Overleaf and verified persisted compile. Local PDF/TeX/ZIP regenerated; legacy filenames retained. Source/workflow/data/model/Git changes not made. See [reconciliation](REFRESH_2026-12-11_REPORT_REVISION.md).
+
+## 11 December 2026 — probabilistic research non-release decision — @jnmonsanto
+
+Requester confirmed that the research branch was retained but not promoted:
+insufficient time for confident CI/DVC/monitoring/stateful runtime migration
+and full new-model Q4 testing. README now analyzes the supplied old report
+and pinned research evidence through five comparison/cost tables, with
+explicit selection-bias and non-guaranteed future-potential caveats.
+
+Fresh GitHub release artifacts identify the last successful production tree
+seed42/version11, distinct from ExtraTrees45 Q4/staging/version13. No live
+VM identity was checked; no training, Q4 run, source change or deployment.
+Original PDF remains untracked and unchanged. Documentation/records remain
+uncommitted, with all prior work preserved.
+
+## 11 December 2026 — authorized DVC store update — @jnmonsanto
+
+After explicit version/scope confirmation, DVC add/push synchronized the
+original development manifest and two existing model bundles to VM1.
+Development is now `08116058b4c7526c5507bd1b79190e55.dir`, only manifest bytes
+differ from old DVC; all 21 ZIPs are unchanged. Q4 and old remote objects
+preserved, independently hashed remotely. Nine objects pushed, three target
+statuses clean, actual local input adapter and candidate checksum contract pass.
+Model pointers do not adopt operational code/weights into the mixed release.
+
+No Git commit/push, training, Q4 download/scoring, deployment, VM service change
+or GC. Current pointer/doc changes remain local; documentation includes exact
+hashes, bytes, roles, restoration commands and remaining runner/backup/monitoring
+boundaries. See [evidence](snapshots/2026-12-11-dvc-sync-remote.json).
+
+## 11 December 2026 — lifecycle documentation audit — @jnmonsanto
+
+User requested complete CI/monitoring/MLflow/DVC and feature/model evolution
+documentation, rationale, periods and local execution. Updated only narrative
+documentation/mandatory records; no source or infrastructure change.
+Use the [lifecycle guide](../planning/PROJECT_LIFECYCLE.md) and its pinned
+cross-branch evidence to distinguish develop-derived `final-steps` from
+operational code on `feat/probabilistic-delay-features` at `70b7675`.
+
+Read-only GitHub artifacts establish successful mixed-release Q4 and Staging:
+ExtraTrees45 winner, macro-F1 0.351930, 1,725,357 flights, MLflow version 13.
+Latest observed Deployment failed earlier; Delivery/Deployment now manually
+disabled. No fresh VM/service/alias evidence. The later cascade's 0.426893
+is reused-validation policy selection, not an independent test.
+
+Existing memory changes/untracked models remain preserved, no staging,
+commit or push. Document links/whitespace are checked separately from runtime:
+attempted system-Python dry-run failed at missing joblib before data access.
+The daily log retains the request, tools, partial-patch recovery and outcomes.
+
 ## 8 December 2026 - Delivery schema publication approved - @jnmonsanto
 
 User approved new task branch fix/delivery-feature-schema from develop
@@ -1130,3 +1195,21 @@ original interrupted run state deliberately unchanged. Do not blindly resume
 this output against changed source. Results and severe-alert limitations are
 in the [study guide](../model-development/TEMPORAL_LARGE_SEARCH.md#completed-local-results-and-export-repair).
 Same dirty task branch/HEAD retained; no staging/commit/push/transfer/publication.
+
+## Report section 7.1 VM table and topology — 11 December 2026 — @jnmonsanto
+
+Added recorded OS/CPU/RAM/disk/IP/runners/services table and inter-VM/release connections schematic, citing allocation/address history. Report is now39pages/14figures (original13shared withREADME); localPDF/LaTeX/ZIP and Overleaf updated. Live compile0errors/2packagewarnings and persisted source verified afterreload; localpages26–27 visually checked. Prior source fingerprint matched before overwrite. No VMprobe/change, codeedit, commit/push. [Checkpoint](snapshots/2026-12-11-report-vm-71.tsv).
+
+## Actual Overleaf downloads added — 11 December 2026 — @jnmonsanto
+
+Saved direct browser downloads underdocs/report: overleaf-export-2026-12-11.pdf(39pages) andoverleaf-source-2026-12-11.zip(17files/14figurePDFs). main.tex/allfigurebytesmatch currentlocalsource;ZIPCRCpasses. ExistinglocalPDF/packagepreserved; actualOverleafPDFdiffersinbytes fromlocalbuild. DownloadwaiterforZIPtimedoutbutexactnewDownloadsfilewasverifiedandcopied. NoGitstaging/commit/push. [Checkpoint](snapshots/2026-12-11-overleaf-download.tsv).
+
+
+## Documentation commit preparation — 2026-12-11T15:26:17.507072+00:00 — @jnmonsanto
+
+Documentation commit proposal prepared for @jnmonsanto on `final-steps`; exact one-line message `docs(report): reconcile project documentation and final report`, no co-author trailer; approval pending, no staging/commit/push. Four data/model-pointer paths excluded; checkout will remain dirty.
+
+
+## Approved commit execution — 2026-12-11T15:28:21.158278+00:00 — @jnmonsanto
+
+@jnmonsanto explicitly approved proposed documentation commit and push to origin/final-steps. Approved98-path allowlist unchanged except mandatory record refresh within listed paths. No co-author trailer; execution outcomes pending.

@@ -1,5 +1,147 @@
 # Chronological interaction index
 
+- 2026-12-11T15:01:01.142+00:00 — @jnmonsanto —
+  [requested internal-memory synchronization after Codex report work](2026-12-11.md#copilot-memory-sync-20261211-150101--jnmonsanto).
+  Consumed existing Codex report-revision entry/reconciliation; 50 checkpoint
+  paths and 97 local manifest rows match. Current report38pages/13figures,
+  README52contents items. Overleaf checks attributed to Codex, not repeated.
+  Memory-only update; existing deliverables and dirty work preserved.
+
+- 2026-12-11T14:22:03.595+00:00 — @jnmonsanto —
+  [requested removing the source-report link from README](2026-12-11.md#report-link-removal-20261211-142203--jnmonsanto).
+  Removed source-report reference and draft-specific commentary; retained
+  the research narrative, results and release decision.
+
+- 2026-12-11T14:10:44.403+00:00 — @jnmonsanto —
+  [requested old probabilistic-report analysis and README comparisons](2026-12-11.md#probabilistic-research-20261211-141044--jnmonsanto).
+  Confirmed research not promoted due to time/confidence limits; README adds
+  five comparison/cost tables, rationale, measured results and qualified
+  potential. Fresh production artifact establishes tree/version11, distinct
+  from mixed ExtraTrees staging/version13; no live VM check or release action.
+
+- 2026-12-11T14:05:11.419+00:00 — @jnmonsanto —
+  [reported single-line README contents rendering](2026-12-11.md#readme-formatting-20261211-140511--jnmonsanto).
+  Added blank separators and consistent subsection indentation; actual
+  CommonMark rendering verifies 40 list items and correct nested links.
+  Specific viewer issue not reproduced; no implementation change.
+
+- 2026-12-11T14:01:57.486+00:00 — @jnmonsanto —
+  [requested scientific README wording and complete top contents](2026-12-11.md#readme-navigation-20261211-140157--jnmonsanto).
+  Removed requester/contribution-log phrasing; retained roster and research
+  provenance. All 40 sections/subsections linked and validated in order.
+  Documentation only; prior work preserved.
+
+- 2026-12-11T13:52:38.931+00:00 — @jnmonsanto —
+  [clarified CI-on-VM cost and security rationale](2026-12-11.md#ci-rationale-20261211-135238--jnmonsanto).
+  README, lifecycle, CI summary and runner decision distinguish hosted
+  compute allowance/overage from authentication tokens and explain security
+  benefits, residual runner risks and separate local-training rationale.
+  Documentation only; no remote or implementation change.
+
+- 2026-12-11T13:32:15+00:00 — @jnmonsanto —
+  [requested and approved VM1 DVC synchronization](2026-12-11.md#dvc-sync-20261211-133215--jnmonsanto).
+  Versioned original development manifest (all ZIPs unchanged), synchronized
+  operational/historical bundles and remotely verified preserved Q4/old data.
+  Nine objects pushed; local/remote target status clean. No Git publication,
+  release adoption, training or deployment.
+
+- 2026-12-11T13:13:56+00:00 — @jnmonsanto —
+  [requested complete study/infrastructure documentation audit](2026-12-11.md#doc-audit-20261211-131356--jnmonsanto).
+  Added branch-qualified lifecycle/rationale/run instructions and reconciled
+  CI/MLflow/DVC/monitoring guides. Fresh GitHub artifacts verify mixed-release
+  ExtraTrees Q4 selection and Staging, not production; Delivery/Deployment
+  are manually disabled. No VM access, training or remote writes.
+
+- 2026-12-11T13:00:05+00:00 — @jnmonsanto —
+  [requested switching to final-steps and applying the stashed records](2026-12-11.md#switch-20261211-130005--jnmonsanto).
+  Some earlier linked daily records are present on the separate
+  `feat/probabilistic-delay-features` branch, not yet in this branch.
+
+- 2026-12-11T12:58:28+00:00 — @jnmonsanto —
+  [requested local branch final-steps from current develop](2026-12-11.md#branch-20261211-125828--jnmonsanto).
+  Backfilled the prior successful commit and push; created `final-steps` at
+  `264dc08` without switching the dirty worktree or pushing.
+
+- 2026-12-11T12:49:55+00:00 and 12:55:50+00:00 — @jnmonsanto —
+  [requested and approved commit and push of current changes](2026-12-11.md#commit-followup-20261211-125550--jnmonsanto).
+  The approved commit and push outcomes are pending at this checkpoint.
+
+- 2026-12-11, original request timestamp unavailable; continuation recorded
+  10:57–11:02 WET — José Nuno Monsanto (@jnmonsanto) —
+  [requested thorough lifecycle documentation before committing](2026-12-11.md#documentation-continuation-after-context-compaction--jnmonsanto).
+  Local documentation revised; the earlier commit proposal is superseded.
+
+- 2026-12-11T04:58:21+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [requested finishing and pushing the current work](2026-12-11.md).
+  Local publication preparation and validation are in progress; the
+  chronological interaction record retains the unresolved release gates.
+
+- 2026-12-11T00:03+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [continued the 10 December parallel-work request](2026-12-11.md):
+  guarded operational monitoring shipping against generic retention;
+  verified synthetic delayed-label delivery and replay remained active.
+
+- 2026-12-10T04:19:41.809+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [approved and ran bounded hierarchical training/validation](2026-12-10.md);
+  corrected a departure-delay alias bug and preserved the invalid first run.
+
+- 2026-12-10T04:00:16.251+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [complete alternative implementation request](2026-12-10.md).
+  Implemented and synthetically tested a separate reduced-input research
+  path; full as-of feeds, integration and release remain unverified.
+
+- 2026-12-10T03:34:55.977+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [architecture plan and post-PR history request](2026-12-10.md).
+  Two local planning/narrative documents written; source, data and release
+  gates remain explicit. A prior progress update and some action details
+  were unavailable after compaction and are marked as a gap in the daily log.
+
+- 2026-12-09T23:08:22.513+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [next steps and two-model impact](2026-12-09.md).
+  Requests done/remaining tasks and the impacts of paired models on training,
+  CI, monitoring and DVC; source and workflow verification in progress.
+
+- 2026-12-09T23:04:40+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [matched history predictor continuation](2026-12-09.md).
+  Fixed kernel/schema/duration regression fixtures and an inferred result-list
+  type; 365 targeted tests, post-fix 106 kernel/history tests, Ruff and mypy
+  passed. Python 3.14 SciPy build failed; Python 3.12 rerun passed. Original
+  action times unavailable; 131 earlier messages were omitted from the
+  supplied handoff. Preserved the dirty checkout; no full suite, experiment,
+  deployment, commit or push.
+
+- 2026-12-09T22:27:59+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [probabilistic history integration continuation](2026-12-09.md).
+  Reconciled the unlogged kernel/store and compact-data edits from the supplied
+  handoff, re-read mandatory project context and refreshed branch/status
+  (`feat/probabilistic-delay-features`, `264dc08`, dirty, nothing staged).
+  Compact offline generation now requests only three history probabilities,
+  but active model/serving/config contracts remain legacy and integration is
+  incomplete. No validation, experiment, deployment, external write, commit
+  or push performed.
+
+- 2026-12-09T22:14:12+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [kernel history implementation continuation](2026-12-09.md).
+  Logged a continuation under the earlier implementation authorization,
+  recording the incremental exact-value kernel index and fixture edits,
+  read-only Git/context checks, one failed patch attempt and outstanding
+  integration work. Four focused test files pass (108 tests); Ruff was
+  unavailable. Worktree remains dirty; no model runs, external writes, commit
+  or push.
+  At 22:16 WET, the six-test estimator regression also passed. Asked the user
+  to choose the base-only cold-start model policy before wiring training and
+  model packaging; @jnmonsanto selected a matched base model trained on all
+  fit rows, paired with a history model trained only where probabilities
+  exist. No experiment or publication is authorized.
+
+- 2026-12-09T16:24:30+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [accelerated critical path and completed paired history study](2026-12-09.md).
+  Explicitly approved two real fixed-recipe LightGBM arms/report, pausing
+  optional operational work. Both arms exited 0 by 18:03:25 UTC; 38 journaled
+  study fits/30 validation evaluations in 94m13.84s. Pairing/bundles verified;
+  marginal F1 gain with lower accuracy and still poor severe precision.
+  Report/recommendation recorded; no promotion/new experiment/Git write.
+
 - 2026-12-08T15:43:11.199+00:00 - José Nuno Monsanto (@jnmonsanto) -
   [PR message and clean publication request](2026-12-08.md#pr-message-and-clean-publication-request---jnmonsanto---2026-12-08t1543111990000).
   Local Delivery fix validated; user requests PR text and no-coauthor commit/
@@ -965,3 +1107,27 @@ strict chronological order. Original source times govern this reconciliation.
   [frozen-seed pipeline confirmation](2026-12-07.md): actualRF43/XGB42/LGB42
   bundle reverifies; core VM exact-artifact path ready, automated workflow
   adoption still pending despite DVC merge. No implementation/VM execution.
+
+## 11 December 2026 — REPORT-REVISION-20261211 — @jnmonsanto
+
+[Daily interaction](2026-12-11.md#report-revision-20261211--jnmonsanto): retained-model decision, corpus/evidence reconciliation, README + final scientific report,13sharedfigures, liveOverleaf38-page/0error/2warning persisted compile, localPDF/ZIP/link/numerical/layout checks. No Git/code/VM/training changes. [Coverage](../REFRESH_2026-12-11_REPORT_REVISION.md). Original action times unavailable; recorded 2026-12-11T14:58:47.240111+00:00.
+
+## 11 December 2026 — REPORT-VM-71-20261211 — @jnmonsanto
+
+[Daily log](2026-12-11.md#report-vm-71-20261211--jnmonsanto): section7.1VMconfigurations/Table14 and connections/Figure12; local/Overleaf39page report; no infrastructure changes. Recorded 2026-12-11T15:13:37.465546+00:00.
+
+## 11 December 2026 — OVERLEAF-DOWNLOAD-20261211 — @jnmonsanto
+
+[Daily log](2026-12-11.md#overleaf-download-20261211--jnmonsanto): directOverleafPDF/sourceZIPdownloadscopiedtodocs/report,39pages/source+14assetparity/CRCverified. Existinglocalbuildspreserved;noGitpublication. Recorded 2026-12-11T15:18:08.942055+00:00.
+
+- 2026-12-11T15:20:03.345236+00:00 — @jnmonsanto — ROOT-REPORT-COPY-20261211: explicitly requested rootreport.pdf copied/byteverified; see2026-12-11.md.
+
+
+## Documentation commit preparation — 2026-12-11T15:26:17.507072+00:00 — @jnmonsanto
+
+DOCS-COMMIT-PROPOSAL-20261211 — @jnmonsanto — exact Conventional Commit scope prepared, root/Overleaf artifacts checked, approval pending; see `2026-12-11.md` and `docs/planning/DOCUMENTATION_COMMIT_PROPOSAL.md`.
+
+
+## Approved commit execution — 2026-12-11T15:28:21.158278+00:00 — @jnmonsanto
+
+DOCS-COMMIT-EXECUTION-20261211 — @jnmonsanto — explicit approval for exact documentation scope/message and push to origin/final-steps; see daily log for cutoff and pending outcomes.

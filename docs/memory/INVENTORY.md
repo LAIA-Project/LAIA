@@ -1,5 +1,57 @@
 # Repository and documentation inventory
 
+## Report handoff memory verification — 11 December 2026 — @jnmonsanto
+
+Added [read-only handoff checkpoint](snapshots/2026-12-11-copilot-report-memory-sync.tsv)
+covering the same 50 paths as Codex's report-revision checkpoint; all unchanged.
+97 local source-manifest rows and ZIP/source/13-vector-figure parity verified.
+Report/README/assets preserved; only required memory records refreshed.
+
+## Scientific report and shared visual comparison — 11 December 2026 — @jnmonsanto
+
+Report source/PDF/ZIP/guide/manifest updated; added figures/(7DOT/SVG/PDF/PNG schematics,6PDF/PNGplots), evidence/(aggregate chart JSON,original temporal CSV,context inventory). Added report reconciliation and scoped checkpoints; no application implementation added. All13figures used in README and report. See [report guide](../report/README.md).
+
+## Unreleased probabilistic research narrative — 11 December 2026 — @jnmonsanto
+
+Updated README with five comparison/cost tables, research rationale, measured
+results, release decision and qualified potential; lifecycle now records final
+non-promotion. Existing root old-probabilistic PDF was read, not relocated or
+changed, and remains untracked. No implementation added.
+New [documentation checkpoint](snapshots/2026-12-11-probabilistic-documentation-after.tsv)
+and [production-artifact evidence](snapshots/2026-12-11-probabilistic-production-evidence.json)
+contain identities, metadata and aggregate metrics only; no secrets/flight rows.
+
+## DVC store synchronization — 11 December 2026 — @jnmonsanto
+
+Updated development pointer; added DVC-generated models/.gitignore and two
+model pointers, operational-cascade.dvc and hierarchical-research.dvc.
+Existing five/seven-file bundles are now ignored and DVC-cached, not rewritten.
+Q4 pointer unchanged. Nine remote objects added; no GC/deletion.
+Updated existing README/DVC/lifecycle/training-usage documentation and mandatory
+memory. No application/workflow/experiment/dependency/source changes.
+
+[Before identities](snapshots/2026-12-11-dvc-sync-before.tsv) and
+[remote verification](snapshots/2026-12-11-dvc-sync-remote.json) preserve scope.
+Current development is manifest-aligned `08116058b4c7526c5507bd1b79190e55.dir`;
+all 21 archive bytes match the retained old version. Metadata/hash checkpoints
+contain no flight rows, credentials or deserialized models.
+
+## Lifecycle documentation audit — 11 December 2026 — @jnmonsanto
+
+Added [complete lifecycle guide](../planning/PROJECT_LIFECYCLE.md).
+Updated twelve existing entry/topic documents: README; usage training;
+feature engineering 10/11; configurable/compact model guides; CI summary,
+MLflow and Delivery guides; monitoring architecture; two DVC guides.
+No implementation, workflow, dataset, model or dependency additions.
+Shared state/index/handoff/findings and this daily interaction record are
+maintained separately from the documentation content snapshot.
+
+Generated [76-path committed baseline](snapshots/2026-12-11-documentation-head-baseline.tsv);
+final scoped after/delta snapshots cover the same paths plus the lifecycle
+guide. These are bounded checkpoints, not a continuous watcher or a claim
+that carried-over models belong to this task. Excludes secrets, raw data/model
+blobs, caches and mutable memory/logs. Existing untracked models are preserved.
+
 ## Mixed release adoption candidate - 8 December 2026 - @jnmonsanto
 
 configs/finalists/:replacedmanifest,addedexperiment/selection/validationaudits,
@@ -1083,3 +1135,20 @@ commit pending. No DVC data download or VM/MLflow operation.
 Excluded .editorconfig and12unrelated copilot-handoff/copilot-sync snapshots.
 Local commit only, explicit no Co-authored-by trailer; result pending cutoff
 verification and deferred backfill, not claimed completed in this inventory.
+
+## Report section 7.1 VM table and topology — 11 December 2026 — @jnmonsanto
+
+Added recorded OS/CPU/RAM/disk/IP/runners/services table and inter-VM/release connections schematic, citing allocation/address history. Report is now39pages/14figures (original13shared withREADME); localPDF/LaTeX/ZIP and Overleaf updated. Live compile0errors/2packagewarnings and persisted source verified afterreload; localpages26–27 visually checked. Prior source fingerprint matched before overwrite. No VMprobe/change, codeedit, commit/push. [Checkpoint](snapshots/2026-12-11-report-vm-71.tsv).
+
+## Actual Overleaf downloads added — 11 December 2026 — @jnmonsanto
+
+Saved direct browser downloads underdocs/report: overleaf-export-2026-12-11.pdf(39pages) andoverleaf-source-2026-12-11.zip(17files/14figurePDFs). main.tex/allfigurebytesmatch currentlocalsource;ZIPCRCpasses. ExistinglocalPDF/packagepreserved; actualOverleafPDFdiffersinbytes fromlocalbuild. DownloadwaiterforZIPtimedoutbutexactnewDownloadsfilewasverifiedandcopied. NoGitstaging/commit/push. [Checkpoint](snapshots/2026-12-11-overleaf-download.tsv).
+
+## Explicit root report copy — 11 December 2026 — @jnmonsanto
+
+User-requested report.pdf at repository root is an exact copy of docs/report/overleaf-export-2026-12-11.pdf (39-page actualOverleafdownload); source preserved. SHA256 ac36fda2c61caeb6359a38c8e0cb8b32d30caaa38367deafadba70f551a0ed15. No Git publication.
+
+
+## Documentation commit preparation — 2026-12-11T15:26:17.507072+00:00 — @jnmonsanto
+
+Documentation commit proposal and exact scope: `docs/planning/DOCUMENTATION_COMMIT_PROPOSAL.md`, `docs/planning/DOCUMENTATION_COMMIT_SCOPE.tsv`; review checkpoint: `docs/memory/snapshots/2026-12-11-documentation-commit-review.tsv`.

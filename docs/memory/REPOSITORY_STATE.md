@@ -1,5 +1,113 @@
 # Repository and monitoring snapshot
 
+## Codex-to-Copilot memory synchronization — 11 December 2026 — @jnmonsanto
+
+Observed final-steps at 264dc083c48dbac084ab24f98b608c66c1a2ca56; existing
+uncommitted report/README/domain/memory/DVC-pointer work remains preserved.
+No staged paths or relevant special index flags. Latest five local commits
+were inspected without fetch/pull; no new commit was inferred.
+[Handoff checkpoint](snapshots/2026-12-11-copilot-report-memory-sync.tsv)
+verifies all 50 Codex-covered paths unchanged. Local report: 38 A4 pages,
+585616 bytes; 97 local manifest rows, ZIP CRC/main-source/13-figure parity,
+README's 13 PNG references and 52 rendered contents items pass.
+Five pinned Git-manifest rows retain Codex's recorded provenance; they were
+not remotely refreshed. No new Overleaf/VM/live-production verification.
+Only memory records/checkpoint changed in this refresh, not deliverables.
+
+## Scientific report and shared visual comparison — 11 December 2026 — @jnmonsanto
+
+Still final-steps/264dc08; existing uncommitted changes preserved. New report/README/memory edits remain local; live Overleaf edit is separately verified external document work. Source/data/models/workflows unchanged by this task, index empty. [Report revision checkpoint](snapshots/2026-12-11-report-revision-files.tsv) compares scoped files against initial inventory where available; no continuous watcher. See [reconciliation](REFRESH_2026-12-11_REPORT_REVISION.md).
+
+## README source-report link removed — 11 December 2026 — @jnmonsanto
+
+Removed the old report link and draft-specific commentary from README;
+research findings/tables, branch evidence and non-release decision remain.
+[Scoped checkpoint](snapshots/2026-12-11-readme-report-link-removal.tsv)
+supersedes the preceding README hash only; prior snapshots are preserved.
+Absence/whitespace checks passed. Original PDF unchanged, no Git publication.
+
+## Probabilistic research documentation — 11 December 2026 — @jnmonsanto
+
+Still final-steps/264dc08; source/research branch unchanged and existing work
+preserved. README adds seven research headings and five tables, documents
+the non-release decision and last successful production tree identity.
+Lifecycle links the final disposition.
+[Scoped checkpoint](snapshots/2026-12-11-probabilistic-documentation-after.tsv)
+covers two modified documents and the newly covered original PDF, not modified.
+[Read-only production evidence](snapshots/2026-12-11-probabilistic-production-evidence.json)
+distinguishes selected artifact from family mean and VM live state.
+47 rendered contents items and 214 local links/anchors passed; core numerical
+claims checked against branch reports and GitHub JSON without model loading.
+No application/workflow/VM/DVC change, staging, commit or push.
+
+## README rendering checkpoint — 11 December 2026 — @jnmonsanto
+
+Added blank separators and four-space subsection indentation to the contents
+after a reported single-line display. Existing CommonMark renderer verifies
+40 separate list items, 38 explicit paragraph blocks and correct links/nesting.
+The two single-child sublists remain valid tight lists. The user's specific
+viewer was not inspected; no claim of reproduced viewer failure.
+[Scoped checkpoint](snapshots/2026-12-11-readme-formatting-after.tsv)
+records README modified versus its navigation checkpoint. Prior work retained;
+documentation only, no staging/commit/push.
+
+## README navigation checkpoint — 11 December 2026 — @jnmonsanto
+
+README-only presentation change plus mandatory records, preserving prior
+work on `final-steps`. [Scoped hash checkpoint](snapshots/2026-12-11-readme-navigation-after.tsv)
+records README modified relative to the preceding CI-rationale snapshot.
+All 40 sections/subsections have ordered contents links at the top; whitespace
+and targeted attribution checks pass. No source/workflow/VM change or Git
+staging/commit/push. Existing unrelated untracked PDF remains untouched.
+
+## CI rationale documentation checkpoint — 11 December 2026 — @jnmonsanto
+
+Documentation-only update preserves `final-steps` at `264dc08` and all prior
+work. README, lifecycle, CI summary and runner decision now explain hosted
+compute cost avoidance and conditional security benefits/trade-offs.
+[Scoped SHA-256 checkpoint](snapshots/2026-12-11-ci-rationale-after.tsv)
+compares three modified documents against prior snapshots and newly covers the
+existing runner decision. It excludes secrets, runtime state and unrelated
+files; no continuous watcher is implied. Whitespace/new links/anchor passed;
+index has zero staged paths. No workflow, VM, DVC, commit or push action.
+
+## DVC publication boundary — 11 December 2026 — @jnmonsanto
+
+Still final-steps at 264dc083c48dbac084ab24f98b608c66c1a2ca56; existing
+documentation work is preserved. DVC-generated changes: updated bts.dvc,
+new models/.gitignore and two model pointers. New development MD5
+08116058b4c7526c5507bd1b79190e55.dir; Q4 pointer/model bytes unchanged.
+Local/remote DVC status for the three published targets is `{}`.
+Independent remote hashing includes Q4 and old development, with 38 unique
+file objects/five directory objects verified. No Git staging/commit/push
+or operational code integration is implied.
+
+Authorized SSH-account access to VM1 DVC is now live evidence, superseding
+the earlier documentation-only uncertainty below. Runner/VM service state,
+remote Git pointers, monitoring/MLflow and deployment were not changed.
+See [current version record](../dvc/0_SETUP_AND_USAGE.md#current-synchronized-versions--11-december-2026).
+
+## Documentation-only boundary — 11 December 2026 — @jnmonsanto
+
+Observed branch `final-steps`, HEAD `264dc083c48dbac084ab24f98b608c66c1a2ca56`;
+no special index flags or staged changes at intake. Inherited modified state/
+index, untracked daily log and untracked models are preserved. This task adds
+one lifecycle guide, updates twelve existing narrative guides/README, and
+maintains mandatory memory/checkpoint records. Source, workflows, configs,
+models and dependencies are unchanged by this task.
+
+The [committed-content baseline](snapshots/2026-12-11-documentation-head-baseline.tsv)
+has 76 scoped paths; after/delta checkpoint adds the lifecycle guide.
+Baseline is HEAD content, not a before-session worktree snapshot. Dataset/model
+bytes, secret-bearing files, caches, Git internals and mutable logs/memory are
+excluded. Monitoring is checkpoint-based, not continuous.
+
+GitHub evidence is separately observed: mixed-release Delivery/Staging success,
+earlier Deployment staged-tree failure and currently disabled Delivery/
+Deployment; no VM state verification or remote mutation. No source test
+suite was run. Compact dry-run failed on missing joblib before flight access;
+documentation validation is link/anchor/whitespace only.
+
 ## Approved clean Delivery schema publication - 8 December 2026 - @jnmonsanto
 
 Pre-execution local branch feat/model-training-configuration, HEAD 261a0bf,
@@ -1761,3 +1869,21 @@ Compact run-guide checkpoint — 6 December 2026 — José Nuno Monsanto: snapsh
 ## Completed compact comparison checkpoint — 6 December 2026 — José Nuno Monsanto
 
 `snapshots/2026-12-06-compact-comparison-{files.tsv,delta.tsv,git.txt}`:326coveredfiles/25changedpaths(7newreport/evidencefiles,18modified),no removals versuscompact-user-run-guide. EverychangedpathisREADME/docs/memory; trainingcode/config unchanged. Branchfeat/model-training-configuration,HEAD1f698fa,nostagedfiles/specialflags;prioruncommittedworkpreserved. Credentialsmetadata-only;ignoredrawdata/modelartifacts excluded;theircompletion/hashverificationrecordedseparately. Active memory sampled before final recording, no continuous watcher.
+
+## Report section 7.1 VM table and topology — 11 December 2026 — @jnmonsanto
+
+Added recorded OS/CPU/RAM/disk/IP/runners/services table and inter-VM/release connections schematic, citing allocation/address history. Report is now39pages/14figures (original13shared withREADME); localPDF/LaTeX/ZIP and Overleaf updated. Live compile0errors/2packagewarnings and persisted source verified afterreload; localpages26–27 visually checked. Prior source fingerprint matched before overwrite. No VMprobe/change, codeedit, commit/push. [Checkpoint](snapshots/2026-12-11-report-vm-71.tsv).
+
+## Actual Overleaf downloads added — 11 December 2026 — @jnmonsanto
+
+Saved direct browser downloads underdocs/report: overleaf-export-2026-12-11.pdf(39pages) andoverleaf-source-2026-12-11.zip(17files/14figurePDFs). main.tex/allfigurebytesmatch currentlocalsource;ZIPCRCpasses. ExistinglocalPDF/packagepreserved; actualOverleafPDFdiffersinbytes fromlocalbuild. DownloadwaiterforZIPtimedoutbutexactnewDownloadsfilewasverifiedandcopied. NoGitstaging/commit/push. [Checkpoint](snapshots/2026-12-11-overleaf-download.tsv).
+
+
+## Documentation commit preparation — 2026-12-11T15:26:17.507072+00:00 — @jnmonsanto
+
+Read-only review: branch `final-steps`, HEAD/local origin-develop/live GitHub develop `264dc083c48dbac084ab24f98b608c66c1a2ca56`. Index empty, special index flags absent. Documentation/report proposal pending approval; no remote mutation. Four unrelated data/model-pointer paths excluded. See planning proposal and review checkpoint.
+
+
+## Approved commit execution — 2026-12-11T15:28:21.158278+00:00 — @jnmonsanto
+
+Pre-commit review: final-steps at264dc083c48dbac084ab24f98b608c66c1a2ca56;98approvedpaths unchanged,96hashes verified; indexempty, no specialflags. Four excluded paths preserved: data/raw/bts.dvc; models/.gitignore; models/hierarchical-research.dvc; models/operational-cascade.dvc. Commit/push pending.
