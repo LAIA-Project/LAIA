@@ -1,5 +1,6 @@
 """Verify durable evidence and delayed-label behavior using no project models."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import datetime, timezone
 import math
 import sqlite3
@@ -135,6 +136,27 @@ def test_flight_date_counts_group_by_date_and_only_show_labels_known_at_as_of(tm
         "model-v1", "model-v2"}
     with pytest.raises(ValueError, match="mode"):
         store.flight_date_counts(mode="unknown")
+
+
+def test_flight_date_counts_need_no_temporary_sort_or_index(tmp_path, monkeypatch):
+    # In production /tmp is a 64 MB tmpfs: a GROUP BY over the retained live ledger spilled past it
+    # ("database or disk is full"), so the per-date query must stream rows without temporary storage.
+    store = MonitoringStore(tmp_path / "monitor.db")
+    record(store, mode="live")
+    statements = []
+    connect = sqlite3.connect
+
+    def tracing_connect(*args, **kwargs):
+        connection = connect(*args, **kwargs)
+        connection.set_trace_callback(statements.append)
+        return connection
+
+    monkeypatch.setattr(sqlite3, "connect", tracing_connect)
+    assert store.flight_date_counts(mode="live", as_of=LATER)
+    query = next(statement for statement in statements if "FL_DATE" in statement)
+    with closing(connect(tmp_path / "monitor.db")) as connection:
+        plan = [row[-1] for row in connection.execute("EXPLAIN QUERY PLAN " + query, [None] * query.count("?"))]
+    assert not [step for step in plan if "TEMP B-TREE" in step or "AUTOMATIC" in step], plan
 
 
 def test_failed_requests_never_create_predictions(tmp_path):
