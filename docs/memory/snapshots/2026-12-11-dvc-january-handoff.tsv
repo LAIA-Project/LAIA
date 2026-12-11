@@ -1,0 +1,17 @@
+# Observed 2026-12-11T10:10:40+00:00; requester @jnmonsanto; branch feat/probabilistic-delay-features; HEAD 264dc08.
+# Compared with 2026-12-11-release-admission.tsv, CI, release admission and workflow policy tests changed; other paths are not necessarily covered by that snapshot.
+# Targeted checkpoint only: excludes interaction logs, data/model archives, runtime files, generated images, secrets, caches and other contributors' concurrent work. Not a continuous monitor.
+sha256	bytes-not-recorded	path
+5d4bacf52a08fddd56e9937a86e2457db978537b946b0d7895c3f44984cf50fd	-	.github/workflows/1_ci.yml
+624cdcf59e68f032a3942ce3f72e6382d92870d47dab1342d9c4301179fd95dd	-	.github/workflows/5_operational_q4.yml
+943dd99d6a2550ac8cfa45dfe0b4386eee865d58268c2ef80f1eff3de648de1e	-	scripts/training/operational_q4.py
+158642895a617305bbcd0767baca432e0760c4e9cc0576016165995beab9d305	-	scripts/training/q4_history_seed.py
+bf142c132f18518e7c578fb0367f7e0c1a5924459956a0129cb4c29c22316478	-	scripts/deployment/release.py
+4dff6bfbb00a1cc0a729fdf349e2b215b39d592a1080ed964499a1ac1fe5a498	-	scripts/tracking/mlflow_tracking.py
+a30d2a76aff35cfd21c41c508ff02a0a1624b0cfdbcd457065674dece7f2d744	-	tests/deployment/test_operational_seed.py
+2372c1e70f53ceb5f80ed28f692192f42a1c301c2a37540c706c12c3fa002a6c	-	tests/deployment/test_operational_q4.py
+38836b7d56bb9b91724c1667ee8c0c7b32862fde9fd0150a8935d765cb133de5	-	tests/deployment/test_release.py
+60b92749f90f0b23c422617a6e3dfb739cd41982ab4d8676f4149b58913cefd0	-	tests/deployment/test_workflow_policies.py
+5ffb6be3629e21e5e13f85cb9d852327801a2fed24c17de3249ed0635e072b95	-	tests/tracking/test_mlflow_http.py
+f6f8f24b0e339317b13f2d2f385ceead3ee4e5665a414b682830f4ce61cf5203	-	README.md
+fa0785b9e9635134497b0dec6256fe17c540c823a973527046e8981e1daceb99	-	docs/model-development/OPERATIONAL_CASCADE_WORKPLAN.md

@@ -1,5 +1,7 @@
 # MLflow integration for develop Delivery and Staging
 
+> The [MLflow release comparison](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md#mlflow-and-dvc-across-releases) relates this early training-and-registration workflow to frozen Delivery and the local cascade workflow.
+
 > **Superseding architecture, 8 December 2026:**
 > [implemented CI/CD](2_CICD_SUMMARY.md) and
 > [reviewed frozen-bundle admission](7_CONFIGURABLE_DELIVERY.md) describe the

@@ -1,5 +1,14 @@
 # Compact encoding and imbalance search
 
+**Current entry point:** run this study with
+`python -m scripts.training.run_experiments --experiment
+configs/training/compact.json`; add `--dry-run` to inspect its budget.
+The current [feature-only notebook](../feature-engineering/11_FEATURE_ONLY_NOTEBOOK.md)
+does not launch this search or fit PCA/LDA. References below to a notebook
+default or notebook projection experiments describe historical implementations.
+See the [lifecycle guide](../planning/PROJECT_LIFECYCLE.md#5-how-to-reproduce-or-extend-a-study)
+for current commands and input boundaries.
+
 **Opt-in fixed-encoding extension (8 December):** the separate
 [`temporal-categorical.json`](../../configs/training/temporal-categorical.json)
 uses `compact_search.fixed_encoding` to bypass encoding screening/promotion and
@@ -12,7 +21,7 @@ completed evidence is preserved, not resumed against changed source.
 Latest follow-up: the [completed four-model temporal report](experiments/2026-12-07-four-models/REPORT.md)
 records LightGBM/CatBoost/ExtraTrees/BalancedRF, four windows and three final
 sample sizes, 2,352 actual fits/60 evaluations/82m20.68s. It does not replace the
-compact results below or the notebook default. Its original local inputs
+compact results below. Its original local inputs
 explicitly bypassed the optional DVC default; no DVC lineage or release
 adoption is claimed. Severe precision remains about 12%.
 
@@ -31,7 +40,7 @@ all three policies, three encoding-diverse finalists per family and five-seed
 the GPU-first cap is3,738attempts; the 200k export size
 is selected in advance, not from 2023 outcomes. The broader coverage and sample
 growth address different uncertainties; no new measured quality claim is made.
-The notebook default remains this compact configuration.
+The current descriptive notebook does not launch a training configuration.
 
 **Execution/input update:** active compact defaults to verified DVC inputs
 (explicit CLI `--data` or notebook `LAIA_NOTEBOOK_INPUTS` overrides remain)
@@ -62,8 +71,8 @@ This groups choices deliberately. It does not evaluate mixed encodings within th
 calendar block or within one clock, unlike the 2,700-recipe complete catalog.
 No quantity is removed; no raw-source or derived-subset ablation, ranked top-k,
 PCA or LDA projection enters this experiment. Legacy paths remain available for
-historical reproduction and frozen bundle compatibility. Notebook PCA/LDA is
-training-only exploratory evidence and cannot filter the compact search.
+historical reproduction and frozen bundle compatibility. Earlier notebook
+PCA/LDA was training-only exploratory evidence and did not filter compact search.
 
 ## Windows, sampling and imbalance
 
@@ -192,8 +201,8 @@ runtime. Completed folds/refits/validation are reused; sampling and in-memory
 caches are rebuilt. Completed selection timing evidence is journaled so a resumed
 bundle has a stable identity. Files from older runs are not overwritten or adopted.
 
-Use the notebook with all 21 official development archives, or the shared CLI with
-explicit development-only paths (research CSV inputs are also supported):
+Use the shared CLI with verified DVC inputs or explicit development-only paths
+(research CSV inputs are also supported):
 
 ```bash
 python -m scripts.training.run_experiments --experiment configs/training/compact.json --dry-run
@@ -201,7 +210,6 @@ python -m scripts.training.run_experiments --experiment configs/training/compact
 python -m scripts.training.run_experiments --experiment configs/training/compact.json --data /path/to/development-only.csv --output artifacts/compact-study --resume
 ```
 
-The notebook enforces full development archive coverage for a real default run;
 CLI research inputs retain their explicit archive lineage and must cover both
 windows and validation. Never include Q4 archives. Local tracking is rejected;
 MLflow belongs to the reviewed frozen VM Delivery step. Preserve the whole output

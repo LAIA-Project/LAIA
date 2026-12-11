@@ -1,0 +1,587 @@
+{
+  "version": 1,
+  "classes": [
+    "on_time",
+    "moderate_delay",
+    "severe_delay"
+  ],
+  "extra_fields": "ignore",
+  "max_batch_size": 1000,
+  "max_request_bytes": 2000000,
+  "fields": {
+    "FL_DATE": {
+      "type": "date",
+      "aliases": [
+        "FlightDate"
+      ],
+      "availability": "before_scheduled_departure",
+      "reason": "Published flight date; calendar derivations use this source."
+    },
+    "OP_UNIQUE_CARRIER": {
+      "type": "string",
+      "aliases": [
+        "Reporting_Airline"
+      ],
+      "pattern": "[A-Z0-9()]+",
+      "availability": "before_scheduled_departure",
+      "reason": "Scheduled reporting/operating carrier; verify evaluator identity semantics."
+    },
+    "ORIGIN": {
+      "type": "string",
+      "aliases": [
+        "Origin"
+      ],
+      "pattern": "[A-Z]{3}",
+      "availability": "before_scheduled_departure",
+      "reason": "Scheduled origin, also a required monitoring group."
+    },
+    "DEST": {
+      "type": "string",
+      "aliases": [
+        "Dest"
+      ],
+      "pattern": "[A-Z]{3}",
+      "availability": "before_scheduled_departure",
+      "reason": "Scheduled destination, known before departure."
+    },
+    "CRS_DEP_TIME": {
+      "type": "hhmm",
+      "aliases": [
+        "CRSDepTime"
+      ],
+      "availability": "before_scheduled_departure",
+      "reason": "Scheduled local departure clock, not actual departure."
+    },
+    "CRS_ARR_TIME": {
+      "type": "hhmm",
+      "aliases": [
+        "CRSArrTime"
+      ],
+      "availability": "before_scheduled_departure",
+      "reason": "Scheduled destination-local clock; not an actual arrival outcome."
+    },
+    "CRS_ELAPSED_TIME": {
+      "type": "number",
+      "minimum": 1e-06,
+      "aliases": [
+        "CRSElapsedTime"
+      ],
+      "availability": "before_scheduled_departure",
+      "reason": "Scheduled duration in minutes, avoiding subtraction of local airport clocks."
+    },
+    "DISTANCE": {
+      "type": "number",
+      "minimum": 0,
+      "aliases": [
+        "Distance"
+      ],
+      "availability": "before_scheduled_departure",
+      "reason": "Route distance in miles, independent of actual operations."
+    },
+    "TAIL_NUM": {
+      "type": "string",
+      "aliases": [
+        "Tail_Number"
+      ],
+      "availability": "unverified_as_of_scheduled_departure",
+      "reason": "Reported actual aircraft may reflect a late swap. Retained for audit; not permitted in model profiles."
+    },
+    "FLIGHTS": {
+      "type": "number",
+      "minimum": 0,
+      "aliases": [
+        "Flights"
+      ],
+      "availability": "audit_only",
+      "reason": "BTS number-of-flights measure; not aircraft lifetime utilization. Profile after acquisition."
+    },
+    "ARR_DELAY": {
+      "type": "number",
+      "aliases": [
+        "ArrDelay"
+      ],
+      "availability": "after_arrival",
+      "reason": "Target supervision only; never a predictor."
+    },
+    "CANCELLED": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "aliases": [
+        "Cancelled"
+      ],
+      "availability": "outcome",
+      "reason": "Eligibility only, never a predictor."
+    },
+    "DIVERTED": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "aliases": [
+        "Diverted"
+      ],
+      "availability": "outcome",
+      "reason": "Eligibility only, never a predictor."
+    }
+  },
+  "active_profile": "derived_ablation",
+  "profiles": {
+    "categorical_robust": [
+      {
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "origin",
+        "source": "ORIGIN",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "destination",
+        "source": "DEST",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "distance",
+        "source": "DISTANCE",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "month",
+        "source": "FL_DATE",
+        "extract": "month",
+        "encoding": "categorical"
+      },
+      {
+        "name": "day_of_month",
+        "source": "FL_DATE",
+        "extract": "day",
+        "encoding": "categorical"
+      },
+      {
+        "name": "day_of_week",
+        "source": "FL_DATE",
+        "extract": "weekday",
+        "encoding": "categorical"
+      },
+      {
+        "name": "departure_hour",
+        "source": "CRS_DEP_TIME",
+        "extract": "hour",
+        "encoding": "categorical"
+      },
+      {
+        "name": "departure_minute",
+        "source": "CRS_DEP_TIME",
+        "extract": "minute",
+        "encoding": "categorical"
+      },
+      {
+        "name": "arrival_hour",
+        "source": "CRS_ARR_TIME",
+        "extract": "hour",
+        "encoding": "categorical"
+      },
+      {
+        "name": "arrival_minute",
+        "source": "CRS_ARR_TIME",
+        "extract": "minute",
+        "encoding": "categorical"
+      }
+    ],
+    "numeric": [
+      {
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "origin",
+        "source": "ORIGIN",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "destination",
+        "source": "DEST",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "distance",
+        "source": "DISTANCE",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "year",
+        "source": "FL_DATE",
+        "extract": "year",
+        "encoding": "numeric"
+      },
+      {
+        "name": "month",
+        "source": "FL_DATE",
+        "extract": "month",
+        "encoding": "numeric"
+      },
+      {
+        "name": "day_of_month",
+        "source": "FL_DATE",
+        "extract": "day",
+        "encoding": "numeric"
+      },
+      {
+        "name": "day_of_week",
+        "source": "FL_DATE",
+        "extract": "weekday",
+        "encoding": "numeric"
+      },
+      {
+        "name": "departure_hour",
+        "source": "CRS_DEP_TIME",
+        "extract": "hour",
+        "encoding": "numeric"
+      },
+      {
+        "name": "departure_minute",
+        "source": "CRS_DEP_TIME",
+        "extract": "minute",
+        "encoding": "numeric"
+      }
+    ],
+    "textual": [
+      {
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "origin",
+        "source": "ORIGIN",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "destination",
+        "source": "DEST",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "distance",
+        "source": "DISTANCE",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "year",
+        "source": "FL_DATE",
+        "extract": "year",
+        "encoding": "categorical"
+      },
+      {
+        "name": "month",
+        "source": "FL_DATE",
+        "extract": "month_name",
+        "encoding": "categorical"
+      },
+      {
+        "name": "day_of_month",
+        "source": "FL_DATE",
+        "extract": "day",
+        "encoding": "categorical"
+      },
+      {
+        "name": "day_of_week",
+        "source": "FL_DATE",
+        "extract": "weekday_name",
+        "encoding": "categorical"
+      },
+      {
+        "name": "departure_hour",
+        "source": "CRS_DEP_TIME",
+        "extract": "hour",
+        "encoding": "categorical"
+      },
+      {
+        "name": "departure_minute",
+        "source": "CRS_DEP_TIME",
+        "extract": "minute",
+        "encoding": "categorical"
+      }
+    ],
+    "cyclical": [
+      {
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "origin",
+        "source": "ORIGIN",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "destination",
+        "source": "DEST",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "distance",
+        "source": "DISTANCE",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "year",
+        "source": "FL_DATE",
+        "extract": "year",
+        "encoding": "numeric"
+      },
+      {
+        "name": "month",
+        "source": "FL_DATE",
+        "extract": "month",
+        "encoding": "cyclic",
+        "period": 12,
+        "offset": 1
+      },
+      {
+        "name": "day_of_month",
+        "source": "FL_DATE",
+        "extract": "day",
+        "encoding": "cyclic",
+        "period": "days_in_month",
+        "offset": 1
+      },
+      {
+        "name": "day_of_week",
+        "source": "FL_DATE",
+        "extract": "weekday",
+        "encoding": "cyclic",
+        "period": 7,
+        "offset": 1
+      },
+      {
+        "name": "departure_time",
+        "source": "CRS_DEP_TIME",
+        "extract": "minutes_since_midnight",
+        "encoding": "cyclic",
+        "period": 1440,
+        "offset": 0
+      }
+    ],
+    "cyclical_with_arrival": [
+      {
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "origin",
+        "source": "ORIGIN",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "destination",
+        "source": "DEST",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "distance",
+        "source": "DISTANCE",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "year",
+        "source": "FL_DATE",
+        "extract": "year",
+        "encoding": "numeric"
+      },
+      {
+        "name": "month",
+        "source": "FL_DATE",
+        "extract": "month",
+        "encoding": "cyclic",
+        "period": 12,
+        "offset": 1
+      },
+      {
+        "name": "day_of_month",
+        "source": "FL_DATE",
+        "extract": "day",
+        "encoding": "cyclic",
+        "period": "days_in_month",
+        "offset": 1
+      },
+      {
+        "name": "day_of_week",
+        "source": "FL_DATE",
+        "extract": "weekday",
+        "encoding": "cyclic",
+        "period": 7,
+        "offset": 1
+      },
+      {
+        "name": "departure_time",
+        "source": "CRS_DEP_TIME",
+        "extract": "minutes_since_midnight",
+        "encoding": "cyclic",
+        "period": 1440,
+        "offset": 0
+      },
+      {
+        "name": "arrival_time",
+        "source": "CRS_ARR_TIME",
+        "extract": "minutes_since_midnight",
+        "encoding": "cyclic",
+        "period": 1440,
+        "offset": 0
+      }
+    ],
+    "derived_ablation": [
+      {
+        "name": "carrier",
+        "source": "OP_UNIQUE_CARRIER",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "cyclic_arrival_hour",
+        "source": "CRS_ARR_TIME",
+        "extract": "hour",
+        "encoding": "cyclic",
+        "period": 24,
+        "offset": 0
+      },
+      {
+        "name": "cyclic_arrival_minute",
+        "source": "CRS_ARR_TIME",
+        "extract": "minute",
+        "encoding": "cyclic",
+        "period": 60,
+        "offset": 0
+      },
+      {
+        "name": "destination",
+        "source": "DEST",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "distance",
+        "source": "DISTANCE",
+        "extract": "identity",
+        "encoding": "numeric"
+      },
+      {
+        "name": "numeric_day_of_month",
+        "source": "FL_DATE",
+        "extract": "day",
+        "encoding": "numeric"
+      },
+      {
+        "name": "numeric_day_of_week",
+        "source": "FL_DATE",
+        "extract": "weekday",
+        "encoding": "numeric"
+      },
+      {
+        "name": "numeric_departure_hour",
+        "source": "CRS_DEP_TIME",
+        "extract": "hour",
+        "encoding": "numeric"
+      },
+      {
+        "name": "numeric_departure_minute",
+        "source": "CRS_DEP_TIME",
+        "extract": "minute",
+        "encoding": "numeric"
+      },
+      {
+        "name": "numeric_month",
+        "source": "FL_DATE",
+        "extract": "month",
+        "encoding": "numeric"
+      },
+      {
+        "name": "origin",
+        "source": "ORIGIN",
+        "extract": "identity",
+        "encoding": "categorical"
+      },
+      {
+        "name": "scheduled_duration",
+        "source": "CRS_ELAPSED_TIME",
+        "extract": "identity",
+        "encoding": "numeric"
+      }
+    ]
+  },
+  "splits": {
+    "train": {
+      "start": "2022-01-01",
+      "end": "2023-01-01"
+    },
+    "validation": {
+      "start": "2023-01-01",
+      "end": "2023-10-01"
+    },
+    "test": {
+      "start": "2023-10-01",
+      "end": "2024-01-01"
+    }
+  },
+  "time_conventions": {
+    "date": "YYYY-MM-DD",
+    "clock": "JSON number, integral HHMM; 0000\u20132359 only; 2400 quarantined pending source/evaluator rollover clarification",
+    "weekday": "ISO Monday=1, Sunday=7",
+    "timezone": "airport-local scheduled clocks; no UTC timestamp without timezone/DST/rollover metadata",
+    "cyclic": "sin/cos(2*pi*(value-offset)/period); day-of-month uses actual month length"
+  }
+}

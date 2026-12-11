@@ -708,6 +708,7 @@
         "parameter_grids"
       ],
       "properties": {
+        "rolling_holdout_history": {"type": "boolean"},
         "fixed_encoding": {
           "type": "object",
           "additionalProperties": false,
@@ -717,6 +718,39 @@
             "departure": {"enum": ["numeric", "categorical", "cyclic", "time_of_day"]},
             "arrival": {"enum": ["numeric", "categorical", "cyclic", "time_of_day"]}
           }
+        },
+        "natural_history_features": {
+          "description": "Current configs use kernel probabilities. The legacy shape is retained only for validating archived experiment records; current training rejects it.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["sigma_time", "sigma_duration", "m", "airport_source_sha256"],
+              "properties": {
+                "sigma_time": {"type": "number", "exclusiveMinimum": 0},
+                "sigma_duration": {"type": "number", "exclusiveMinimum": 0},
+                "m": {"type": "number", "exclusiveMinimum": 0},
+                "airport_source_sha256": {"type": "string", "pattern": "^([a-f0-9]{64})$"}
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["alpha", "min_support", "groups", "airport_source_sha256"],
+              "properties": {
+                "alpha": {"type": "number", "exclusiveMinimum": 0},
+                "min_support": {"type": "integer", "minimum": 1},
+                "groups": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "uniqueItems": true,
+                  "items": {"enum": ["route", "route_time"]}
+                },
+                "airport_source_sha256": {"type": "string", "pattern": "^([a-f0-9]{64})$"}
+              }
+            }
+          ]
         },
         "windows": {
           "type": "array",

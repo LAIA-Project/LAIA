@@ -1,0 +1,15 @@
+# Observed 2026-12-10T22:15:53+00:00; requester @jnmonsanto.
+# Nine-path boundary; none overlaps the preceding reduced-research snapshot.
+# New and changed status in this boundary is recorded in the associated interaction log; paths outside this list are not compared.
+# Branch feat/probabilistic-delay-features, HEAD 264dc08; 171 porcelain entries, nothing staged, no special index flags at preceding checks.
+# Excludes mutable logs, source/data/model paths outside this boundary, secrets and caches. This is not a full inventory or continuous watcher.
+sha256	bytes	path
+f2a5b4cc5d1435688038689909cc144046e0eae7f8b2cfc0a0d24e5c24c54cba	11593	.github/workflows/1_ci.yml
+cd89d489be17053edf5e22b3f70ed8bd1a02e0d2f67b2a542d54afffce8de2f6	3495	.github/workflows/5_operational_q4.yml
+c8b62c76c7a095517dce4bc69e1e67cbac5832f9a5231323b6525259bb151493	14806	scripts/training/operational_q4.py
+706fddc652d39fa33f5a4bbd9b0047d6dc4e5abe52e655ccf7becefbddf15333	2481	scripts/training/package_operational_candidate.py
+22e41748ebaa61c8ece429b86ddf99b406b8bd6fbfbac764df018d38973d47fc	4360	tests/deployment/test_operational_q4.py
+582bff7ef61e6cb344b926754d9e6d79f71dc606eec5c0a71e7644e19c977b59	13769	tests/deployment/test_workflow_policies.py
+c950a8dc8760bf7f1a390797f4fd269732c141f7b3bfd691daa9881718fe0838	3697	tests/serving/test_operational_candidate.py
+0969b89787fc69af692c86f88d95a4e98732a88aaab0cc6c52092f30da2fef61	5793	docs/model-development/OPERATIONAL_CASCADE_WORKPLAN.md
+3e5ba5c8796bbbf3d917e4dcd0403e2e3b0ce093a277d96e50c9e63ffff2fcc8	15558	docs/model-development/PROJECT_EVOLUTION_SINCE_PR_52.md

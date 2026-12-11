@@ -127,6 +127,36 @@ def test_storage_failure_does_not_acknowledge_unrecorded_predictions():
     assert unhealthy.json["monitoring_ready"] is False
 
 
+def test_schema_incompatibility_is_retryable_not_an_invalid_delivery(tmp_path, caplog):
+    producer = MonitoringStore(tmp_path / "producer.db")
+    assert monitored(producer).post("/classify", json={"instances": [flight()]}).status_code == 200
+    event = producer.export_requests()[0]
+    central = MonitoringStore(tmp_path / "central.db")
+    app = create_monitoring_app(
+        central, ingest_token=WRITE_TOKEN, read_token=READ_TOKEN,
+        clock=lambda: datetime.fromisoformat(NOW.replace("Z", "+00:00")))
+    app.extensions["stop_monitoring_worker"]()
+    client = app.test_client()
+    db = sqlite3.connect(central.path)
+    with db:
+        db.execute("PRAGMA user_version=5")
+    db.close()
+    response = client.post("/ingest", headers={"Authorization": "Bearer " + WRITE_TOKEN},
+                           json={"events": [event]})
+    assert response.status_code == 503
+    assert response.json == {"error": "monitoring_unavailable"}
+    assert "ingestion was not acknowledged" in caplog.text
+    assert client.get("/healthz").status_code == 503
+    db = sqlite3.connect(central.path)
+    with db:
+        assert db.execute("SELECT COUNT(*) FROM requests").fetchone()[0] == 0
+        db.execute("PRAGMA user_version=4")
+    db.close()
+    response = client.post("/ingest", headers={"Authorization": "Bearer " + WRITE_TOKEN},
+                           json={"events": [event]})
+    assert response.status_code == 200 and response.json["inserted"] == 1
+
+
 def test_monitoring_disabled_has_no_side_effects_or_new_routes():
     client = create_app(Predictor()).test_client()
     response = client.post("/classify", json={"instances": [flight()]})

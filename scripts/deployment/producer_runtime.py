@@ -73,7 +73,7 @@ def validate_configuration(config):
         if (len(ca) != 1 or ca[0].get("type") != "bind" or ca[0].get("source") != CA_FILE
                 or ca[0].get("read_only") is not True):
             raise ValueError("Production forwarding requires its read-only provisioned CA")
-    return {"image": image, "volume": VOLUME, "read_token_file": READ_TOKEN}
+    return {"image": image, "volume": VOLUME, "read_token_file": READ_TOKEN, "target": target}
 
 
 class ProducerRuntime:
@@ -144,7 +144,8 @@ def main(argv=None):
             configuration, status = runtime.configuration(), runtime.status()
         if args.github_env:
             emit(args.github_env, {"PRODUCER_MONITOR_VOLUME": configuration["volume"],
-                                   "PRODUCER_MONITOR_READ_TOKEN_FILE": configuration["read_token_file"]})
+                                   "PRODUCER_MONITOR_READ_TOKEN_FILE": configuration["read_token_file"],
+                                   "PRODUCER_MONITOR_TARGET": configuration["target"]})
     except (ValueError, RuntimeError, OSError) as exc:
         # All surfaced diagnostics above are fixed strings, not Docker output,
         # resolved configuration, credential contents or the receiver response.

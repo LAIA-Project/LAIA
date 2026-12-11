@@ -1,0 +1,11 @@
+# Observed 2026-12-09T14:27:42+00:00; final ingestion test identity refreshed at 14:29:58+00:00; requester @jnmonsanto.
+# Bounded eight-file checkpoint; excludes all other paths, documentation, mutable records, secrets, data/models and caches.
+sha256	bytes	path
+ad22003961f5b5e4f3925b05b9a3513b32f580fa79d48c247c10ebfb5f21070e	2889	laia_flights/monitoring/history_replay.py
+6de016e884160cdfac5b8d7bbcec4f2eca366bd42b2ac62f267f56db18bd2f0d	8024	laia_flights/monitoring/history_ingestion.py
+5e012cae4106b328ba22aa6caf5ba9b1dbbfb49aa24e3fb68075eea99ea59448	53580	laia_flights/monitoring/store.py
+988d113af72ede92bc8de713650bf52d723ac07a441cf3c460f0581d3256bf4c	11843	laia_flights/features/history_events.py
+9a663d65acdaedb9ee7d2f88455726bbbaab0a34a66a46bc9906fd96b6c21400	7911	laia_flights/serving/history.py
+b33714f440c2f74b4b8d2662c3096a2999cf361c2410abccf1b9a8fd2d529720	6000	scripts/monitoring/history_replay.py
+fd7fb3d19bfd09a435c02667a185a2cbf578e3e8da625a5ea9c5029b8523207e	22980	tests/monitoring/test_history_ingestion.py
+4630d995844892b661c7985203c50c20d10aac26b107b6372ef99f2115e378b5	40617	tests/training/test_compact_search.py

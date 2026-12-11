@@ -11,7 +11,13 @@ def openapi_document(config):
     """Describe the HTTP envelope and the loaded model's raw inputs."""
     properties = {}
     requirements = []
-    for name in input_fields(config):
+    fields = input_fields(config)
+    history = any(name.startswith('HISTORY_') for name in fields)
+    external = [name for name in fields if not history or not name.startswith('HISTORY_')]
+    if history:
+        from laia_flights.monitoring.identity import IDENTITY_FIELDS
+        external = sorted(set(external) | (set(IDENTITY_FIELDS) - {'OP_CARRIER_FL_NUM'}))
+    for name in external:
         field = config['fields'][name]
         kind = field['type']
         spec = dict(type={'date':'string', 'hhmm':'integer'}.get(kind, kind),
@@ -31,11 +37,26 @@ def openapi_document(config):
         # Exactly one spelling must be present. With two aliases supplied, both
         # alternatives match and oneOf rejects the ambiguous record.
         requirements.append(dict(oneOf=[dict(required=[alias]) for alias in [name, *aliases]]))
+    if history:
+        from laia_flights.monitoring.identity import ALIASES
+        flight_names = ('OP_CARRIER_FL_NUM', *ALIASES['OP_CARRIER_FL_NUM'])
+        for name in flight_names:
+            properties[name] = dict(oneOf=[
+                dict(type='integer', minimum=1, maximum=999999),
+                dict(type='string', pattern=r'^0*[1-9][0-9]{0,5}$', maxLength=32)])
+        requirements.append(dict(oneOf=[dict(required=[name]) for name in flight_names]))
     row_schema = dict(type='object', allOf=requirements, properties=properties,
                       additionalProperties=config['extra_fields'] == 'ignore')
+    if history:
+        row_schema['patternProperties'] = {'^HISTORY_': False}
+        internal = [alias for name, spec in config['fields'].items() if name.startswith('HISTORY_')
+                    for alias in (name, *spec.get('aliases', ()))]
+        row_schema['not'] = dict(anyOf=[dict(required=[name]) for name in internal])
     mode_schema = dict(type='string', enum=list(LEADERBOARD_MODES))
     source_id_schema = dict(type='string', minLength=1, maxLength=256)
     instance_schema = dict(description='Rows that fail ModelInput validation receive on_time.')
+    if history:
+        instance_schema = {'$ref': '#/components/schemas/ModelInput'}
     request_schema = dict(type='object', required=['instances'], properties={
         'request_id': source_id_schema, 'mode': mode_schema,
         'instances': dict(type='array', maxItems=MAX_BATCH_SIZE, items=instance_schema)})
@@ -54,6 +75,15 @@ def openapi_document(config):
                     'ModelInput describes valid rows, including configured BTS aliases.',
         requestBody=dict(required=True, content={'application/json': {'schema': request_schema}}),
         responses=responses)
+    if history:
+        request_schema['required'].append('mode')
+        operation['description'] = (
+            'History-aware requests require explicit live/sandbox mode, complete flight identity and a '
+            'resolvable schedule. Server receipt must precede departure; labels strictly before receipt '
+            'are queried internally. Client HISTORY_ fields are rejected. Invalid context rejects the '
+            'whole batch; unavailable/incompatible history returns 503, never fallback predictions.')
+        responses['400']['description'] += ' or invalid historical identity/schedule/mode'
+        responses['503']['description'] += ' or required history unavailable/incompatible'
     label_request = dict(type='object', required=['request_id', 'mode', 'labels', 'outcomes'], properties={
         'request_id': source_id_schema, 'mode': mode_schema,
         'labels': dict(type='array', maxItems=MAX_BATCH_SIZE, items=dict(type='string', enum=config['classes'])),

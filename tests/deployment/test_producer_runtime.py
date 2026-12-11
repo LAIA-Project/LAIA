@@ -94,7 +94,8 @@ def test_prepare_reuses_an_existing_spool_and_runs_only_its_own_shipper(tmp_path
     monkeypatch.setattr(producer_runtime.ProducerRuntime, "call", call)
     admitted, status = producer_runtime.ProducerRuntime(*runtime_files(tmp_path)).prepare()
     assert admitted == {"image": IMAGE, "volume": producer_runtime.VOLUME,
-                        "read_token_file": producer_runtime.READ_TOKEN}
+                        "read_token_file": producer_runtime.READ_TOKEN,
+                        "target": "https://10.17.0.166"}
     # An offline central receiver may leave a backlog without blocking local inference.
     assert status == {"checkpoint": 1, "last_sequence": 4, "pending_count": 3}
     assert calls[1] == ("run", "--rm", "--no-deps", "-T", "spool-init")

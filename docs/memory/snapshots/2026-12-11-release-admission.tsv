@@ -1,0 +1,9 @@
+# Observed 2026-12-11T05:20:17+00:00; requester @jnmonsanto; branch feat/probabilistic-delay-features, HEAD 264dc08.
+# Compared with 2026-12-11-direct-q4.tsv: direct-Q4 workflow and workflow-policy tests changed; the other three paths were outside that snapshot.
+# Limited checkpoint, not a full inventory or continuous monitor; excludes logs, data/model archives, runtime files, generated images, secrets and caches.
+sha256	bytes-not-recorded	path
+f5193dd7c860ba775248ba3bf84a400cf5efb81c0ba19f25e2edf21f8329b4e8	-	scripts/deployment/release.py
+7f210c0e4f6744798782154a36ac49adfd5ca30fc904464247f42f41f5cc4ef2	-	tests/deployment/test_release.py
+db4b9cec392a07baeea2abd2a8e0784ccf53446da1963cd76351dd536d2711ba	-	tests/deployment/test_workflow_policies.py
+3bdb81f5063f7f8d8ba5bc9f5c77f635bc1e0dc6fd0baa1650a2f60327d04f5b	-	.github/workflows/1_ci.yml
+db494cc2042ace2d99c3f788e8908fc8d466cfe7ab1e08982587844fc6421f8f	-	.github/workflows/6_operational_direct_q4.yml

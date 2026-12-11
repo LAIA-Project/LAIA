@@ -1,0 +1,10 @@
+# Observed 2026-12-08T22:38:00+00:00; requester @jnmonsanto; bounded recipe snapshot.
+# Excludes secrets, data, models, dependencies, caches and mutable interaction records.
+sha256	bytes	path
+7586e7ea2e2954d9d1b8881cef418547dd10144484dfa7a17c7a21d4d2e1ac4f	49613	docs/feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md
+7d3bc88914253f77f565aa75e61f53fc86f52a4b04e083e3ff7b7601790215fd	214972	docs/memory/PROJECT_STATE.md
+5ff15356afec2d5beccd0155f129d00873aa5e8d64f173a4e7e8612d78080ef4	23310	laia_flights/training/compact.py
+7a6dfa5b10984539249c1772aa3ce6e2380d486e6e9977d0cc825a69988e0b29	28697	laia_flights/training/compact_data.py
+14739b92396c10cdc19bcb58d46cf50b438c74566306e7e7c1a1c4f314925e02	34378	scripts/training/local_finalists.py
+108e62941a7d4964a53cadc37dd1865d33b75ae191442b160dd38449108f5636	23712	configs/training/schema.json
+09d49a6c81f0a4945453e0c8f49cc6ac1f91d987c1237f02a7e6cc92b65c199d	21331	tests/training/test_compact_search.py

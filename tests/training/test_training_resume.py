@@ -45,6 +45,22 @@ def export(inputs, **options):
     return local_finalists.export_finalists([path], output, config, load_config(), **options)
 
 
+KERNEL_OPTIONS = {'sigma_time': 60, 'sigma_duration': 20, 'm': 10}
+
+
+def test_natural_history_export_fails_before_creating_output(tmp_path):
+    config = json.loads(Path('configs/training/paired-phase-a-history.json').read_text())
+    config['compact_search']['natural_history_features'] = dict(
+        **KERNEL_OPTIONS,
+        airport_source_sha256=config['compact_search']['natural_history_features']['airport_source_sha256'],
+    )
+    config['resources']['max_fits'] = 100000
+    output = tmp_path / 'not-ready'
+    with pytest.raises(ValueError, match='validated paired baseline'):
+        local_finalists.export_finalists([], output, config, load_config())
+    assert not output.exists()
+
+
 def test_resume_skips_committed_folds_and_retries_only_unfinished_work(inputs, monkeypatch):
     config, path, output = inputs
     fit = training.fit_research
@@ -239,3 +255,147 @@ def test_cli_forwards_explicit_resume_without_mutating_experiment(inputs, monkey
         '--data', str(path), '--output', str(output), '--resume'])
     assert run_experiments.main() == 0
     assert calls == [([path], output)]
+
+
+def test_cli_requires_and_forwards_pinned_natural_history_mapping(tmp_path, monkeypatch):
+    import hashlib
+    import sys
+    from scripts.training import local_finalists, run_experiments
+
+    config = json.loads(Path('configs/training/compact.json').read_text())
+    sha = "c" * 64
+    config["compact_search"]["natural_history_features"] = {
+        **KERNEL_OPTIONS,
+        "airport_source_sha256": sha,
+    }
+    experiment = tmp_path / "natural.json"
+    experiment.write_text(json.dumps(config))
+    data = tmp_path / "development.csv"
+    data.write_text("FL_DATE,Origin\n2022-01-01,JFK\n")
+    output = tmp_path / "output"
+    airport = tmp_path / "airports.csv"
+    airport.write_text("iata,tz\nJFK,America/New_York\n")
+    actual_sha = hashlib.sha256(airport.read_bytes()).hexdigest()
+    config["compact_search"]["natural_history_features"]["airport_source_sha256"] = actual_sha
+    experiment.write_text(json.dumps(config))
+
+    calls = []
+
+    def exported(paths, destination, raw, features, **options):
+        calls.append((paths, destination, options))
+        return {"status": "completed", "finalists": []}
+
+    monkeypatch.setattr(local_finalists, "export_finalists", exported)
+    monkeypatch.setattr(sys, "argv", ["run_experiments", "--experiment", str(experiment),
+                                      "--data", str(data), "--output", str(output),
+                                      "--airport-timezones", str(airport),
+                                      "--history-store", str(tmp_path / "history.sqlite3"),
+                                      "--paired-baseline", str(tmp_path / "baseline")])
+    assert run_experiments.main() == 0
+    assert calls[0][2]["history_timezones"].sha256 == actual_sha
+    assert calls[0][2]["history_store_path"] == tmp_path / "history.sqlite3"
+    assert calls[0][2]["paired_baseline_path"] == tmp_path / "baseline"
+
+    calls.clear()
+    monkeypatch.setattr(sys, "argv", ["run_experiments", "--experiment", str(experiment),
+                                      "--data", str(data), "--output", str(output),
+                                      "--paired-baseline", str(tmp_path / "baseline")])
+    with pytest.raises(SystemExit):
+        run_experiments.main()
+
+    calls.clear()
+    monkeypatch.setattr(sys, "argv", ["run_experiments", "--experiment", str(experiment),
+                                      "--data", str(data), "--output", str(output),
+                                      "--airport-timezones", str(airport),
+                                      "--airport-source-sha256", "d" * 64,
+                                      "--paired-baseline", str(tmp_path / "baseline")])
+    with pytest.raises(SystemExit):
+        run_experiments.main()
+    monkeypatch.setattr(sys, "argv", ["run_experiments", "--experiment", str(experiment),
+                                      "--data", str(data), "--output", str(output),
+                                      "--airport-timezones", str(airport)])
+    with pytest.raises(SystemExit):
+        run_experiments.main()
+
+
+def test_cli_rejects_history_store_without_history_before_data_access(tmp_path, monkeypatch):
+    from scripts.training import run_experiments
+    monkeypatch.setattr(sys, 'argv', ['run_experiments', '--experiment', 'configs/training/compact.json',
+                                    '--history-store', str(tmp_path / 'history.sqlite3'), '--dry-run'])
+    with pytest.raises(SystemExit):
+        run_experiments.main()
+
+
+def test_cli_rejects_paired_baseline_without_history_before_data_access(tmp_path, monkeypatch):
+    from scripts.training import run_experiments
+    monkeypatch.setattr(sys, 'argv', ['run_experiments', '--experiment', 'configs/training/compact.json',
+                                    '--paired-baseline', str(tmp_path / 'baseline'), '--dry-run'])
+    with pytest.raises(SystemExit):
+        run_experiments.main()
+
+
+def test_cli_baseline_requires_explicit_pinned_timezone_mapping(tmp_path, monkeypatch):
+    import hashlib
+    from scripts.training import run_experiments
+    airport = tmp_path / 'airports.csv'
+    airport.write_text('iata,tz\nJFK,America/New_York\n')
+    expected = hashlib.sha256(airport.read_bytes()).hexdigest()
+    argv = ['run_experiments', '--experiment', 'configs/training/compact.json',
+            '--data', str(tmp_path / 'unused.csv'), '--output', str(tmp_path / 'output'),
+            '--airport-timezones', str(airport)]
+    calls = []
+
+    def exported(*args, **options):
+        calls.append(options)
+        return {'finalists': []}
+
+    monkeypatch.setattr(local_finalists, 'export_finalists', exported)
+    monkeypatch.setattr(sys, 'argv', argv)
+    with pytest.raises(SystemExit):
+        run_experiments.main()
+    assert calls == []
+    monkeypatch.setattr(sys, 'argv', [*argv, '--airport-source-sha256', expected])
+    assert run_experiments.main() == 0
+    assert calls[0]['history_timezones'].sha256 == expected
+
+
+def test_finalist_sampler_receives_history_options_without_lifting_guard(tmp_path, monkeypatch):
+    from laia_flights.features import with_profile
+    from laia_flights.training.configuration import validate_experiment_config
+    from laia_flights.training import compact_data
+
+    experiment = json.loads(Path('configs/training/paired-phase-a-history.json').read_text())
+    experiment['compact_search']['natural_history_features'] = dict(
+        **KERNEL_OPTIONS,
+        airport_source_sha256=experiment['compact_search']['natural_history_features']['airport_source_sha256'],
+    )
+    experiment['resources']['max_fits'] = 100000
+    experiment['compact_search']['rolling_holdout_history'] = True
+    config = validate_experiment_config(experiment)
+    features = load_config()
+    store = tmp_path / 'history.sqlite3'
+    from laia_flights.data.airport_timezones import AirportTimezones
+    zones = AirportTimezones(
+        sha256=config['compact_search']['natural_history_features']['airport_source_sha256'],
+        zones={'JFK': 'America/New_York'})
+
+    class SampleReached(Exception):
+        pass
+
+    def sampled(paths, sampling_features, policy, **options):
+        assert paths == ['synthetic.csv']
+        assert sampling_features == with_profile(features, 'cyclical_with_arrival')
+        assert options['history_store_path'] == store
+        assert options['rolling_holdout_history'] is True
+        assert options['history_timezones'] is zones
+        raise SampleReached
+
+    monkeypatch.setattr(compact_data, 'sample_training', sampled)
+    with pytest.raises(ValueError, match='validated paired baseline'):
+        local_finalists.export_finalists([], tmp_path / 'guarded', experiment, features,
+                                        history_timezones=zones, history_store_path=store)
+    assert not (tmp_path / 'guarded').exists()
+    with pytest.raises(SampleReached):
+        local_finalists._export_finalists(
+            ['synthetic.csv'], tmp_path / 'internal', experiment, features, config, [], None, None, {},
+            history_timezones=zones, history_store_path=store)

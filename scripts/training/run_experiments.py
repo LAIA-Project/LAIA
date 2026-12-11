@@ -9,7 +9,11 @@ from scripts.training.train_flights import source_state
 
 
 def run_experiments(paths, output, config, feature_config, *, tracker=None, model_name=None, resume=False,
-                    data_provenance=None):
+                    data_provenance=None, history_timezones=None, history_store_path=None, paired_baseline_path=None):
+    if history_store_path is not None and config.get('compact_search', {}).get('natural_history_features') is None:
+        raise ValueError('A history store requires compact natural_history_features')
+    if paired_baseline_path is not None and config.get('compact_search', {}).get('natural_history_features') is None:
+        raise ValueError('A paired baseline requires natural_history_features')
     if config['validation'].get('search_protocol', 'nested') in {'joint', 'staged', 'compact'}:
         if tracker is not None or model_name is not None:
             raise ValueError('Joint search exports frozen finalists locally; MLflow tracking belongs to VM Delivery')
@@ -19,6 +23,12 @@ def run_experiments(paths, output, config, feature_config, *, tracker=None, mode
             options['resume'] = True
         if data_provenance is not None:
             options['data_provenance'] = data_provenance
+        if history_timezones is not None:
+            options['history_timezones'] = history_timezones
+        if history_store_path is not None:
+            options['history_store_path'] = history_store_path
+        if paired_baseline_path is not None:
+            options['paired_baseline_path'] = paired_baseline_path
         manifest = export_finalists(paths, output, config, feature_config, **options)
         summary = dict(status='completed', search_protocol=config['validation']['search_protocol'], test_evaluated=False,
                     manifest=str(Path(output) / 'manifest.json'),
@@ -30,6 +40,8 @@ def run_experiments(paths, output, config, feature_config, *, tracker=None, mode
         raise ValueError('DVC input mode requires a checkpointed joint/staged/compact finalist export')
     if resume:
         raise ValueError('Resume currently requires joint finalist export')
+    if history_timezones is not None or history_store_path is not None:
+        raise ValueError('History inputs require compact finalist export')
     source_sha, source_dirty = source_state()
     return run_training(paths, output, config, feature_config,
                         source=dict(source_sha=source_sha, source_dirty=source_dirty,
@@ -57,16 +69,31 @@ def main():
     parser.add_argument('--experiment-name')
     parser.add_argument('--model-name')
     parser.add_argument('--release-id')
+    parser.add_argument('--airport-timezones', type=Path,
+                        help='Pinned SHA-verified IATA-to-IANA airport timezone CSV')
+    parser.add_argument('--airport-source-sha256',
+                        help='Expected SHA-256 for --airport-timezones')
+    parser.add_argument('--history-store', type=Path,
+                        help='Verified immutable 2022 history database for history-aware research export')
+    parser.add_argument('--paired-baseline', type=Path,
+                        help='Complete validated time-aware baseline bundle required for history-aware research export')
     args = parser.parse_args()
     if args.dvc_pull and args.data:
         parser.error('--dvc-pull cannot be combined with the explicit --data override')
     use_dvc = args.data is None
     config, features = load_experiment_config(args.experiment), load_config(args.features)
     joint = config['validation'].get('search_protocol', 'nested') in {'joint', 'staged', 'compact'}
+    natural = config.get('compact_search', {}).get('natural_history_features')
+    if args.history_store is not None and natural is None:
+        parser.error('--history-store requires compact natural_history_features')
+    if args.paired_baseline is not None and natural is None:
+        parser.error('--paired-baseline requires compact natural_history_features')
     if args.dry_run:
         _, plan = experiment_plan(config, features)
         print(json.dumps(plan, indent=2))
         return 0
+    if natural is not None and args.paired_baseline is None:
+        parser.error('Natural-history research export requires --paired-baseline')
     if use_dvc and (not joint or not config['resources'].get('checkpoint', {}).get('enabled')):
         parser.error('Default DVC inputs require a checkpointed joint/staged/compact export; '
                      'legacy protocols require an explicit --data override')
@@ -94,6 +121,33 @@ def main():
     # operational defaults, which must not change experiment equality in CI.
     experiment = json.loads(args.experiment.read_text()) if joint else config
     options = dict(tracker=tracker, model_name=args.model_name)
+    if args.history_store is not None:
+        options['history_store_path'] = args.history_store
+    if args.paired_baseline is not None:
+        options['paired_baseline_path'] = args.paired_baseline
+    if args.airport_timezones is not None or args.airport_source_sha256 is not None:
+        if config['validation'].get('search_protocol') != 'compact':
+            parser.error('Airport timezone mapping requires the compact protocol')
+        if args.airport_timezones is None:
+            parser.error('--airport-timezones is required when a source SHA-256 is supplied')
+        if natural is None and args.airport_source_sha256 is None:
+            parser.error('Time-aware baseline sampling requires --airport-source-sha256')
+    if natural is not None:
+        if args.airport_timezones is None:
+            parser.error('Natural-history experiments require --airport-timezones')
+        configured_sha = natural['airport_source_sha256']
+        expected_sha = args.airport_source_sha256 or configured_sha
+        if expected_sha != configured_sha:
+            parser.error('Airport timezone source SHA-256 does not match the experiment configuration')
+    else:
+        expected_sha = args.airport_source_sha256
+    if args.airport_timezones is not None:
+        try:
+            from laia_flights.data.airport_timezones import load_airport_timezones
+            options['history_timezones'] = load_airport_timezones(
+                args.airport_timezones, expected_sha256=expected_sha)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
     if use_dvc:
         from laia_flights.data.dvc_inputs import development_inputs
         try:

@@ -1,5 +1,16 @@
 # Implemented CI/CD architecture
 
+> Use the [system and experiment map](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md#ci-and-vm-topology) for the 11 December cascade workflow and VM roles. Historical workflows below retain their original scope.
+
+> **11 December 2026 status:** The account below is a historical
+> schedule-only frozen-model release description, not the current local
+> operational-cascade chain. The new local path is Q4 no-fit evaluation →
+> same-source CI admission and Delivery → seed-aware Staging →
+> matching-tree Deployment. Legacy jobs are disabled locally; Delivery and
+> Deployment were disabled remotely, and the new path has not run end to
+> end. See the [current lifecycle and workflow map](../planning/PROJECT_LIFECYCLE.md#7-local-ci-and-the-intended-release-sequence)
+> and [README release prerequisites](../../README.md#local-operational-cascade-release-path).
+
 Revised **8 December 2026** for José Nuno Monsanto (`@jnmonsanto`) against the
 four workflow files and called Python helpers in the current working tree.
 This supersedes the initial `4429874` Iris-era overview. It is a source review,

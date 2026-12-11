@@ -1,0 +1,9 @@
+# Observed 2026-12-11T04:57:10+00:00; requester @jnmonsanto; branch feat/probabilistic-delay-features, HEAD 264dc08.
+# Compared with 2026-12-11-seed-local.tsv: operational_q4.py and test_operational_seed.py changed; the other three paths were outside that snapshot.
+# Limited checkpoint, not a full inventory or continuous monitor; excludes logs, data/model archives, runtime files, generated images, secrets and caches.
+sha256	bytes	path
+d1384bc2db27bf9a77f22204b4b8494275c0c3639fa259696bf99016260d21c5	19245	scripts/training/operational_q4.py
+82c4e4247a6ebe40b88dfc1bdf03693a6159c05732b121b3c6e71f0ccd5ac15a	4506	.github/workflows/6_operational_direct_q4.yml
+2372c1e70f53ceb5f80ed28f692192f42a1c301c2a37540c706c12c3fa002a6c	6233	tests/deployment/test_operational_q4.py
+80b133131eaf380d1eddb30746286cff1b6885eb331e93489ac11bd5330a6ff8	10546	tests/deployment/test_operational_seed.py
+36ffc9627fbcb89a0f4f98879b4e66402d48b4b351d81aabbbaa43e3c72fd87b	15802	tests/deployment/test_workflow_policies.py

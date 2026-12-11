@@ -1,12 +1,14 @@
 \documentclass[runningheads,a4paper]{llncs}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,booktabs,tabularx,longtable,array,graphicx}
 \usepackage{tikz,xcolor,listings,microtype}
 \usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Flight Arrival-Delay Severity: Intermediate Report},pdfauthor={LAIA Group 6},pdfsubject={Configuration-driven MLOps, 9 November 2026}}
+\hypersetup{pdftitle={Flight Arrival-Delay Severity: Intermediate Report},pdfauthor={LAIA Group 6},pdfsubject={Configuration-driven MLOps, 11 December 2026}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \DeclareRobustCommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\baseline}{\path{baseline_delivery.json}}
@@ -25,7 +27,7 @@
   showstringspaces=false,frame=single,rulecolor=\color{black!25},
   aboveskip=8pt,belowskip=8pt,xleftmargin=3pt,xrightmargin=3pt}
 \title{Flight Arrival-Delay Severity: A Configuration-Driven MLOps System}
-\subtitle{Intermediate Project Report, 9 November 2026}
+\subtitle{Intermediate Project Report, 11 December 2026}
 \titlerunning{Flight Arrival-Delay Severity: Intermediate Report}
 \author{José Nuno Monsanto \and André Silva \and Bruno Su Du \and Miguel Santos}
 \authorrunning{Group 6}
@@ -34,18 +36,405 @@
 \maketitle
 
 \begin{abstract}
-This report describes an end-to-end MLOps system for predicting flight arrival-delay severity from information available before scheduled departure. The project combines leakage-aware acquisition of US Bureau of Transportation Statistics data, reproducible descriptive feature analysis, configurable chronological model evaluation, immutable model packaging, staged deployment, and delayed-label monitoring. The first-stage baseline uses logistic regression to compare 45 encoding/projection recipes across three sampling seeds, with an upper bound of 676 fits. A subsequent, larger configuration introduces hyperparameter search and fold-local source selection driven by a versioned notebook export. The selection method combines class-association effects with stability across chronological blocks; nested validation selects the number of sources without using validation labels to construct their rankings. GitHub Actions coordinates training and staging on one virtual machine and exact-image production promotion on another, while a third supports observability. The report explains the algorithms, software call flow, configuration contracts, deployment identities, and rationale. It distinguishes implemented mechanisms and recorded evidence from unmeasured workloads, historical exploratory scores, and changes not yet deployed. The intended contribution at this stage is a reproducible and reviewable engineering framework; no new claim of strong severe-delay prediction or independent final-test performance is made.
-\keywords{MLOps \and flight delays \and temporal validation \and feature selection \and reproducibility \and deployment}
+This report documents the evolution of a flight arrival-delay MLOps system through 11 December 2026. A bounded baseline and notebook feature ranking were followed by exhaustive derived-feature proposals, a staged search and compact encoding/imbalance studies. Larger chronological experiments found persistent false severe alerts; matched historical-feature studies produced modest improvements. A five-seed LightGBM/CatBoost disruption--severity cascade did not outperform matched flat LightGBM on macro-F1. A separate operational candidate was then adapted to delayed callbacks and point-in-time history. Its installed decision weights yield macro-F1 0.426893, severe recall 26.89\% and severe precision 16.94\% on 10,000 repeatedly used validation flights; because those labels selected the weights, these are in-sample policy-selection results, not independent test performance. A local seeded real-candidate request took 72.636 seconds, exceeding the 30-second target. The report distinguishes completed experiments, local software checks, historical deployments and unfinished release integration. The candidate was published to the VM1 DVC store and its October replay seed was provisioned. The locally integrated Q4-to-production chain awaits commissioning and full Q4 evaluation. Earlier implementation detail is retained as a labelled historical reference.
+\keywords{MLOps \and flight delays \and temporal validation \and historical features \and conditional classification \and reproducibility}
 \end{abstract}
 
-\paragraph{Evaluation access.}
-The recorded production entrance is \url{http://10.17.0.230}, accessible from the university network or VPN. Evaluators can inspect \url{http://10.17.0.230/health} and \url{http://10.17.0.230/openapi.json}; classification uses \code{POST /classify}. The last recorded readiness check was on 8 November 2026. Current local source and the already deployed predictor are distinct: source changes do not replace a fitted production artifact.
-
+\paragraph{Evaluation access and status.}
+The last reported evaluator endpoint was \url{http://10.17.0.162} on the university network or VPN after the 30 November address recovery. Use the deployed \code{/health} and \code{/openapi.json} to check readiness and the active contract. Classification uses \code{POST /classify}, and delayed evaluator callbacks use \code{POST /labels}. The November address and readiness evidence later in this report is historical. The current service was not probed for this revision. The operational cascade has no recorded deployment.
 \clearpage
 \reportcontents
 \clearpage
 
-\section{Introduction and Scope}
+
+\section{Development Update and Evidence Boundary, 11 December 2026}\label{sec:december}
+This revision reconciles the project README, lifecycle guide, dated experiment reports, assignment and operator documentation through the 11 December lifecycle checkpoint~\cite{lifecycle}. The inspected local workflow definitions, documented host operations and measured results have separate evidence boundaries. The task remains three-class arrival-delay severity: on time below 15 minutes, moderate from 15 to below 60, and severe at least 60. The scientific question has progressed from selecting encodings and model families to assessing historical context, conditional severity modelling, calibration and decision costs. Engineering work has also progressed to a separate operational API and frozen candidate, but this candidate is not yet a deployed release.
+
+The evidence comprises the dated experiment reports, saved metrics, current implementation and workflow source, and attributable interaction records~\cite{decstudies,historyresearch,cascadestudy,operational}. At inspection the branch was \path{feat/probabilistic-delay-features}, HEAD \code{264dc08}, with substantial uncommitted changes. A commit identifier alone therefore cannot reproduce the current implementation. The release evidence below separately identifies the candidate bytes published to DVC, the provisioned October seed, local workflow integration and work awaiting commissioning. Historical service records are distinguished from a fresh live-service check, which was not performed for this revision.
+
+\paragraph{How to read this report.}
+The following sections describe the December experiments and current operational candidate. The earlier November algorithms and architecture are retained later as a clearly labelled historical implementation reference. In particular, notebook top-$k$ ranking, exhaustive feature-subset search and PCA/LDA alternatives are no longer the active model-development selection protocol. Their historical descriptions must not be interpreted as the current training configuration.
+
+\subsection{Data roles and scientific limits}
+Development uses eligible BTS 2022 flights; the recurring local validation sample contains 10,000 January--September 2023 flights: 7,793 on-time, 1,452 moderate and 755 severe. Cancelled/diverted flights and unverifiable supervision are excluded according to each recorded loader. Chronological training, learned preprocessing and balancing respect the applicable training boundary. Historical features additionally require point-in-time event and label availability; chronological row ordering alone is insufficient.
+
+The 2023 sample has been inspected repeatedly for model, seed and, ultimately, decision-policy selection. It is consequently \emph{development evidence rather than an independent final test}. Some earlier project work also examined Q4 2023, so Q4 is not a pristine untouched holdout, even though no Q4 test of the new operational candidate has yet been established. Five classifier seeds describe sensitivity to classifier randomness under a fixed protocol, not uncertainty over new seasons, flight samples or future operations. Comparisons across different protocols cannot identify the causal contribution of one feature or architecture.
+
+\section{From Feature Selection to Feasible Encoding Studies}\label{sec:compact-current}
+\subsection{Early baselines and the first Q4 evaluation}
+The initial Flask/Iris example served as an infrastructure scaffold. The team defined the BTS eligibility, label and schedule-feature contract and acquired the 24 official 2022--2023 monthly archives. A January-to-January multinomial logistic pilot with 2,000 flights per period produced 0.309377 macro-F1 and 1.22\% severe recall. The October L03 adaptation compared four encodings, six representations and three classifiers for 72 configurations. Its January pilot provisionally favoured numeric/PCA/tree at 0.3536 macro-F1. The larger study selected textual/all/logistic. Its frozen evaluation on 1,725,357 eligible Q4 flights achieved 0.3489 macro-F1 and 4.88\% severe recall, despite about 79\% accuracy. This historical use of Q4 qualifies all later Q4 claims.
+
+The November encoding/scaling follow-up examined 36 combinations and conditional feature-group ablations. The 10,000-row, five-sampling-seed repeat placed categorical clocks and calendar with robust scaling first at 0.318135 macro-F1, just 0.000079 above the next recipe, with about 1.16\% severe recall. The historical freeze was an engineering decision under that uncertainty. The 676-fit baseline described in the November reference and the later 610-fit logistic/tree frozen configuration are distinct budgets and neither describes the compact study~\cite{earlystudies,lifecycle}.
+
+\subsection{Retained analysis and discarded search mechanisms}
+The descriptive notebook study remains useful: class-conditioned violin plots, Kruskal--Wallis tests and effect sizes, categorical association through Cram\'er's $V$, Spearman redundancy, and airline/origin/month support help explain the data. Univariate association does not establish multivariate predictive usefulness or justify excluding interacting features. The former top-$k$ scoring/export analysis was removed from the active notebook development workflow; it does not select the current predictors.
+
+The first bounded baseline compared logistic-regression encoding/projection recipes. Later proposals broadened selection to mutually compatible derived features. The 28-candidate catalog generated 591,871 valid nonempty subsets; crossing these with model families, hyperparameters, projections, temporal windows and seeds was computationally prohibitive. Eight ranked prefixes were not intrinsically an enormous search: the explosion arose from the crossed model-selection workload and exhaustive subset catalog. Joint chronological evaluation, caching, verified checkpoints and bounded parallelism reduced repeated work, but could not make every exhaustive combination inexpensive.
+
+A staged search screened small samples before tuning surviving combinations. Its completed 6 December experiment used 4,200 fits, but all family winners used a two-axis LDA projection and severe recall remained about 3.6--4.0\%. The final fit cap was only 10,000 rows; the earliest screen had very few severe examples. Early pruning, representation compression, small samples, imbalance and model flexibility changed together. These observations motivated a simpler study, but do not prove that LDA or imbalance alone caused the poor result or overfitting.
+
+\subsection{The compact protocol}
+The compact study retains every scheduled predictor quantity: carrier, origin, destination, distance, scheduled duration, month/day-of-month/weekday, and scheduled departure and arrival clocks. It changes representation rather than removing information sources. Year is omitted as a predictor: with 2022 training it is constant and does not provide a defensible estimate of future-year effects. Flight date remains essential for chronology and feature construction. No isolated experiment demonstrated a predictive gain caused by removing year.
+
+There are $3\times4\times4=48$ complete encoding recipes. Calendar components jointly use numeric, categorical or cyclic representations. Departure and arrival clocks independently use numeric hour/minute, categorical hour/minute, separate cyclic hour/minute, or whole cyclic minutes-of-day. Sine/cosine pairs are atomic; alternative representations of the same quantity are mutually exclusive. Numeric clocks are decomposed rather than treated as continuous HHMM integers. These grouped choices deliberately reduce the catalog and do not exhaust all mixed encodings within a calendar or clock block.
+
+Each recipe is screened at source-backed baseline hyperparameters under three training policies:
+\begin{enumerate}
+\item Natural-prevalence unique training rows with equal weights.
+\item The same natural rows with fold-local inverse-frequency weights, $w_c=n/(3n_c)$.
+\item Unique class-balanced reservoirs drawn from the eligible training period, without synthetic examples or duplication.
+\end{enumerate}
+Holdouts and validation keep their natural prevalence. Balanced training can change the decision boundary and minority recall; it does not make resulting probabilities calibrated for the natural population. Calibration, precision, recall and false-alert counts must therefore be inspected separately.
+
+The original compact preset uses two chronological 2022 windows, at most 10,000 training rows and 5,000 natural holdout rows per window. It screens all 48 recipes and policies with one search seed, promotes two recipe/policy pairs per family to a small eight-setting grid, retains the screened baseline if tuning regresses, and freezes choices before five final seeds (42--46). For three families, the CPU budget is
+\[
+3(48)(3)(2)+3(2)(8)(2)+3(5)=864+96+15=975\text{ fits}.
+\]
+The final stage uses up to 50,000 training rows and the shared 10,000-flight validation sample. All 15 fitted artifacts are retained; one validation-selected seed per family is exported with its exact preprocessing, parameters and identity. Such seed selection is a development choice and its selected-member score must not replace the five-seed mean.
+
+The compact pipeline excludes PCA and LDA. The inspected notebook contains a bounded training-only projection cell that fits a scaler and PCA/LDA for visualization when the sample supports it. The CLI owns predictive recipe selection. This distinction resolves the conflicting wording in the notebook guide and lifecycle guide. The older LDA winners compressed many encoded coordinates to two discriminant axes and were selected early; their weak later performance did not justify continuing projection search at substantial cost. PCA's failure to win does not prove that PCA is inherently unsuitable. The compact change also altered sampling and imbalance handling, so its improvement cannot be attributed solely to removing projections.
+
+\subsection{Execution and measured compact outcome}
+Deterministic raw extraction can be cached independently of labels. Learned vocabularies, scaling, balancing and any legacy projections are cached only under identities that bind the training fold, configuration, source and runtime; holdout data never fit them. Resumability reuses verified completed tasks with matching identities rather than trusting file existence. Bounded workers and per-model thread limits prevent nested CPU oversubscription; GPU-capable adapters can fall back to CPU, while GPU retry counts are distinguished from new candidates. These mechanisms improve execution, not statistical independence.
+
+The completed compact run used all 975 fits and 15 validation evaluations. The documented GPU-first preset allows 1,625 attempts including possible CPU retries. The later four-family preset budgets 2,364 base fits and 3,738 GPU-first attempts. Budgets include bounded screening, tuning and refits and remain distinct from measured executions. Its journal elapsed time was 27 min 46.42 s versus 31 min 7.70 s for the earlier staged journal; these are not independently monitored end-to-end wall times, and compact peak memory was not measured. The fit count fell by 76.8\%. Five-seed means were:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Macro-F1} & \multicolumn{2}{c}{Severe recall (\%)}\\
+Family & Staged & Compact & Staged & Compact\\\midrule
+Random forest &0.339887&0.370414&4.03&49.22\\
+XGBoost &0.336346&0.379397&3.58&40.66\\
+LightGBM &0.337046&0.374122&3.71&39.07\\\bottomrule
+\end{tabular}\end{center}
+Severe precision remained only about 11.7--12.1\% and accuracy about 51--53\%. More minority recall came with many false alerts; the comparison does not establish elimination of overfitting~\cite{decstudies}.
+
+\section{Larger Studies and Historical Context}\label{sec:history-current}
+\subsection{Four families and the categorical follow-up}
+The next study used four expanding 2022 holdouts and final learning curves at 50k, 100k and the predesignated 200k export size, each with five seeds. LightGBM, CatBoost, ExtraTrees and Balanced Random Forest completed 2,352 actual fits and 60 final evaluations in 1 h 22 min 20.68 s. CatBoost used CUDA and LightGBM OpenCL; the forests used CPU. Inputs were explicitly identified local archives, not retroactively verified DVC lineage.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+200k five-seed mean & Macro-F1 & Severe precision (\%) & Severe recall (\%)\\\midrule
+LightGBM &0.386315&12.670&41.325\\
+ExtraTrees &0.384796&12.362&45.325\\
+CatBoost &0.379646&12.335&47.205\\
+Balanced RF &0.377258&12.222&48.636\\\bottomrule
+\end{tabular}\end{center}
+The 8 December follow-up fixed categorical encodings and tested 128 hyperparameter settings per family. LightGBM, CatBoost and ExtraTrees mean macro-F1 fell to 0.383179, 0.372676 and 0.380618; Balanced RF improved to 0.382533. A larger grid did not solve the low-precision problem. More training rows did not improve every family monotonically~\cite{decstudies}.
+
+\subsection{Historical aggregates and smoothed probabilities}
+Historical context was motivated by the limits of schedule-only prediction. Prior outcomes are informative candidates because route, carrier and airport conditions can persist, but only earlier \emph{available} labels are eligible. Retrospective BTS arrival instants and receipt delays simulate availability; they do not prove that the corresponding data feed or schedule snapshot actually existed at the prediction time. Timezone/DST resolution, midnight 2400, rollover, self-exclusion and contradictory timing require explicit rules and counted exclusions.
+
+The 9 December paired LightGBM study added ten route/route-time aggregates while retaining a fixed recipe, matched populations and training-only class weights. At 200k, five-seed mean macro-F1 changed from 0.380738 to 0.382592 and severe recall from 42.384\% to 47.550\%. Accuracy fell from 53.310\% to 51.986\%, severe average precision slightly decreased, and the history arm took 2.39 times as long. Roughly 87\% of severe alerts remained false.
+
+A subsequent duration-aware kernel estimated a normalized three-class historical distribution through route, time, weekday, month and broader backoff. It used scheduled, not actual, duration. A matched pair routed history-covered rows to an enriched LightGBM model and cold-start rows to a schedule-only model. This \emph{routing pair is distinct from the disruption/severity cascade}. On verified identical 200k training and 10k validation populations, mean macro-F1 changed from 0.383985 to 0.386398, severe precision from 12.824\% to 13.256\%, and severe recall from 43.311\% to 43.841\%. Runtime rose from about 35 to 91 minutes. These modest gains did not establish operational usefulness; per-target history support and fallback distributions were not persisted~\cite{historyresearch}.
+
+\subsection{Calculation and controlled reuse of LightGBM}
+For the simplified history arm, the eligible events exclude the target flight and respect simulated availability. The estimator weights observed class counts by Gaussian similarity. For departure times $t_i,t$ in origin-local minutes, use $\delta_t=\min(|t_i-t|,1440-|t_i-t|)$. Scheduled-duration distance is $\delta_d=|d_i-d|$. Use $\exp[-(\delta_t/60)^2/2]$ and $\exp[-(\delta_d/20)^2/2]$ where applicable, multiplying them when both apply. If $C_c$ is the resulting weighted count for class $c$ and $N=\sum_c C_c$, the first populated tier uses $p_c=C_c/N$. Each more specific populated tier uses
+\[
+p_c=\frac{C_c+10\,p_{\mathrm{broader},c}}{N+10}.
+\]
+The tiers proceed from global duration and origin duration through origin/month, route, route/time, route/weekday/time and route/weekday/month/time, then add duration at the last tier. Empty tiers retain the broader estimate. Without any estimate, the schedule-only member supplies the classification. The implementation is in \path{laia_flights/features/probabilistic_history.py}.
+
+We reused the chosen LightGBM recipe, including numeric calendar and departure, cyclic arrival and class-weighted training, and fitted fresh weights on matched samples. The enriched arm added the three normalized probabilities to the historical member and retained a separately fitted schedule-only fallback. Freezing the prior recipe avoided another encoding and parameter search and gave the feature addition a controlled comparator. The later cascade instead tested whether disruption and conditional severity benefit from separate estimators. Its matched flat comparator used the same inputs and chronological populations.
+
+\section{Conditional Disruption and Severity Models}\label{sec:cascade-current}
+\subsection{Model and calibration}
+The cascade estimates $d(x)=P(Y\ne\mathrm{on\_time}\mid x)$ with LightGBM and $s(x)=P(Y=\mathrm{severe}\mid Y\ne\mathrm{on\_time},x)$ with CatBoost trained on delayed flights. Its three-class distribution is
+\[
+p_{\mathrm{on}}=1-d,\qquad p_{\mathrm{moderate}}=d(1-s),\qquad p_{\mathrm{severe}}=ds.
+\]
+This separates the disruption and conditional severity tasks and allows native categorical modelling in the severity stage. It also propagates first-stage errors; conceptual suitability does not guarantee superiority over a flat multiclass model. A logistic calibrator is fitted on a later calibration partition, and a separate decision partition initially selects class multipliers. Multipliers alter the decision rule, not the calibrated probabilities or fitted model parameters.
+
+The reduced-input catalog includes schedule/calendar information, six smoothed moderate/severe priors for route, carrier-origin and origin-hour, scheduled traffic context, recent origin delay and arrival volatility, and calendar/holiday context. There are 30 logical inputs in the recorded full research model, 780 encoded dimensions for the flat/disruption stages and 30 native-category columns for severity. Aircraft chains, weather forecasts and live queue feeds were not established and were excluded. Missing or unverifiable context is represented explicitly rather than inventing timezones or outcomes.
+
+\subsection{Matched five-seed research comparison}
+The full comparison used 200k January--September 2022 training flights, 10k October calibration flights, 10k November--December decision flights, and the common 10k January--September 2023 validation flights. Earlier labels had to be available before the next partition, with a conservative 48-hour boundary buffer. All five seeds selected decision multipliers $[1,2,2]$.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Five-seed mean & Flat LightGBM & Cascade\\\midrule
+Macro-F1 &0.406953&0.404415\\
+Accuracy (\%) &76.15&76.27\\
+Severe precision (\%) &32.26&33.92\\
+Severe recall (\%) &7.95&8.77\\
+Severe average precision &0.179301&0.179044\\
+Log loss &0.624396&0.625356\\\bottomrule
+\end{tabular}\end{center}
+The cascade did not beat the matched flat model on mean macro-F1. Both missed most severe flights at the chosen operating point. The higher precision and accuracy relative to earlier models came with sharply lower severe recall; different training and decision protocols prevent attributing the trade-off solely to architecture.
+
+The original preparation indexed 11,843,885 source rows, then failed on CatBoost thread configuration. Recovery reproduced all four partition hashes; a later native crash had no established cause. A verified cache-only one-thread retry completed and its model/result hashes matched the final report. One-thread success does not establish the crash cause. The five-seed results are local research evidence, not production readiness or an independent final test~\cite{cascadestudy}.
+
+\subsection{Why operational development continued}
+Flat LightGBM had the higher matched five-seed mean macro-F1, 0.406953 versus 0.404415. The cascade's severe precision and recall were higher at the tested decision rules, 33.92\% and 8.77\% versus 32.26\% and 7.95\%. Per 10,000 flights it detected 66.2 severe cases on average versus 60.0 and raised 129.4 false severe alerts versus 126.0. Severe average precision was nearly identical. Both models missed most severe flights.
+
+We retained the cascade as an operational candidate to test the separate disruption and conditional severity estimators with point-in-time inputs and an explicit alert policy. José requested adapting it to the VM and the evaluator's delayed callbacks after the research comparison. This was a decision about what to develop and evaluate. Flat LightGBM remains the higher macro-F1 baseline in the matched research study. The operational replay and subsequent in-sample policy tuning do not establish which architecture would perform better under the same serving conditions~\cite{cascadestudy,operational,lifecycle}.
+
+\section{Operational Candidate and Decision-Policy Selection}\label{sec:operational-current}
+\subsection{Recovered replay and original failure to alert}
+A separate operational adaptation used day-ordered replay and a shared training/serving feature implementation. Recovery produced 200k training and 10k each calibration, decision and validation flights. The original interrupted replay did not persist its startup operational source hash or exclusion counters; overlap checks and recovery-time source checks cannot retroactively restore that provenance. One seed-42 LightGBM/CatBoost cascade trained locally with eight threads. This is separate from the preceding five-seed matched research study.
+
+Its original $[1,2,1]$ decision policy achieved macro-F1 0.35143 and 76.62\% accuracy, but predicted \emph{no severe flights}: all 755 severe validation cases were missed. On the decision partition, the original grid's severe multipliers 0.5, 1 and 2 also produced no severe alerts with moderate multiplier 2. Severe average precision of 0.16365 exceeded the 8.45\% decision-set prevalence, indicating ranking signal despite an unusable operating point. Calibration-period severe prevalence was 4.65\%, and mean predicted severe probability on the decision period was 5.27\% versus 8.45\% observed. These observations motivate investigation, not a proven single cause.
+
+\subsection{Policy exploration and installed local rule}
+Exploratory decision-set rules were fixed and rescored on the repeatedly used validation sample. For example, $[1,2,8]$ raised severe recall to 50.99\% but severe precision was 13.57\% and macro-F1 0.35741. A decision-set recall constraint selected $[1,2,12]$, which reached 71.79\% severe recall on validation but macro-F1 fell to 0.29002 and there were 4,505 false severe alerts. A recall target alone did not produce an acceptable overall policy.
+
+Later searches \emph{directly optimized weights on the reused 2023 validation labels}. With on-time fixed at 1, 640 moderate multipliers and all prediction-changing severe-weight intervals produced 6,400,640 finite-example decision regions. The selected grid-limited maximum was
+\[
+[\alpha_{\mathrm{on}},\alpha_{\mathrm{moderate}},\alpha_{\mathrm{severe}}]
+=[1,3.5,6.481417095341909],\qquad
+\hat y=\arg\max_c\alpha_c\,\widetilde p_c.
+\]
+The exact decimal is preserved because rounding near a boundary can change predictions. This is neither a proven global optimum nor independent validation. No classifier refit occurred; a new local candidate preserved the original artifact and installed the replacement decision policy.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Reused validation / policy-selection population & Installed rule\\\midrule
+Macro-F1 &0.426893\\
+Accuracy (\%) &66.46\\
+Moderate recall (\%) &27.96\\
+Severe precision (\%) &16.94\\
+Severe recall (\%) &26.89\\
+True / false severe alerts &203 / 995\\\bottomrule
+\end{tabular}\end{center}
+The confusion matrix, actual classes as rows and predicted classes as columns in on-time/moderate/severe order, is
+\[
+\begin{pmatrix}6037&1000&756\\807&406&239\\402&150&203\end{pmatrix}.
+\]
+The policy misses 552 of 755 severe cases; 995 of its 1,198 severe alerts are false. Its apparently higher macro-F1 is \textbf{in-sample policy-selection evidence}, not evidence that it outperforms the flat model on unseen flights. Validation diagnostics also found the recent two-hour departure-delay feature null in all 10k examples; non-null priors elsewhere do not establish coverage quality or causal importance~\cite{operational}.
+
+The report JSON in \path{models/operational-release/report.json} independently matches the following SHA-256:
+\begin{lstlisting}
+87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0
+\end{lstlisting}
+It explicitly labels the evaluation role as policy selection. A trusted loader verifies report, model, configuration, source and runtime identities before deserialization. The bundle is locally prepared, not proof of a release.
+
+\section{Operational Architecture and Remaining Release Gates}\label{sec:release-current}
+\subsection{Requests, delayed labels and two clocks}
+The separate operational service supports \code{POST /classify} batches of 1--1,000 flights, delayed \code{/labels}, health and protected metrics. For the assignment-compatible entry point, omitted mode defaults to \code{live} and an omitted request identifier is generated; explicit metadata is validated. Callers requiring later callbacks should supply an identifier because the generated one is not returned. Missing schedule fields retain explicit missing context rather than fabricated values.
+
+A persistent database stores predictions, callbacks and indexed history, with live/sandbox isolation, retry handling and restart checks. Received outcomes are governed by two distinct clocks: server receipt determines what the service has received, while historical flight event time determines what occurred before the target schedule cutoff. These clocks are not interchangeable. The research replay's nominal two-hour pre-departure horizon is not proof that real requests arrive at that horizon. Conservative earlier-day callback eligibility, target self-exclusion and event cutoffs limit historical leakage, but simulated BTS receipt does not establish actual feed availability. Request-batch schedule counts describe the submitted schedules, not the complete airport schedule.
+
+An optional separately verified SQLite history seed is bound to the candidate/configuration/timezone identity and operational state; it is not inserted as fictitious monitoring predictions. The verified October-start seed contains 550,398 rows from eligible development history. Its builder reported a cleanup error after producing the file; integrity/hash checks passed and cleanup was subsequently corrected and tested. Receipt timestamps remain simulated. August--September history can initialize an October replay, but cannot supply January 2024's recent 14/30-day windows without newer eligible outcomes. A real outcome feed and handoff remain unresolved.
+
+\subsection{Measured performance versus synthetic acceptance}
+Local no-fit checks exercised the real candidate's health, classification, protected metrics, callbacks and persistence. A synthetic empty-history 1,000-flight request took 0.2675 s with one CPU and 1 GiB memory. This does not predict populated-history performance.
+
+A concentrated 500,001-event synthetic case failed with 64 MiB temporary storage; with 1 GiB it took 65.439 s, exceeding the 30 s target. More directly, a local real-candidate request for one synthetic flight using the 550,398-row seed took \textbf{72.636 s} with one CPU and a 3 GiB limit. It returned HTTP 200 but demonstrates a release-blocking latency problem. These are local container measurements, not VM or full-Q4 results.
+
+An unintegrated materialized-event prototype matched 1,000 feature rows, but assembly alone took 31.943 s versus 62.854 s for the original path, plus 7,688.526 s one-time materialization. It neither meets the end-to-end target nor establishes safe integration. History retention must preserve event-window inputs despite delayed receipt; generic monitoring pruning can remove necessary records. Capacity, late callbacks, concurrency, backup/recovery and realistic load require evidence, not just a successful empty-history smoke.
+
+\subsection{Data and artifact lineage}
+Git versions source, workflow definitions and DVC pointers. DVC 3.67.1 verifies and restores data or candidate objects. MLflow tracks release metadata and the registered model version. GHCR holds the runtime image, addressed by immutable digest. The project keeps development and Q4 archives in separate pointers: \path{data/raw/bts.dvc} identifies January 2022 through September 2023, while \path{data/raw/bts_q4.dvc} identifies October through December 2023. A plain DVC pull can restore both. Explicit archive arguments are appropriate for the completed local studies and establish hash-based lineage only. A 7 December isolated development restore verified 21 ZIPs and a manifest in 146.70 s. Exact equivalence to the original experiment archives was not established. Evaluator-round export tooling exists, with versioning and retraining left to a separate operator process~\cite{dvcguide,lifecycle}.
+
+After the initial DVC permission failure was resolved, the candidate-only push published six DVC objects to VM1 and subsequent status showed the cache and remote in sync. The candidate pointer \path{models/operational-cascade.dvc} remains untracked at the documented checkpoint. The Q4 pointer was recorded as remote-only. VM1 has the verified 422 MiB October seed and a shared Q4 results directory. The associated GitHub variables were configured. ACL metadata and a mode-0600 probe establish the intended runner and container access, with actual Q4/staging access still to be exercised. The seed contains 550,398 rows. The October seed SHA-256 is
+\begin{lstlisting}
+c537d10a2093db2269290fb6a7840205415daf3908b07756b5d2c0a950a9c467
+\end{lstlisting}
+
+\subsection{Release stages and admission evidence}
+Table~\ref{tab:operational-release} describes the locally integrated chain. Model fitting, feature search and decision tuning are local development activities. CI, Q4, Delivery and rollout exercise frozen artifacts. The older frozen-family workflow selected among families on Q4. The operational chain evaluates one fixed cascade. The direct-manifest evaluator remains a separate route with its own inputs and provenance.
+
+\begin{table}[htbp]
+\caption{Operational cascade release chain as integrated locally.}\label{tab:operational-release}
+\small
+\begin{tabularx}{\textwidth}{@{}p{.20\textwidth}L@{}}
+\toprule Stage & Admission and output\\\midrule
+CI on VM1 & PR/push checks cover pinned dependencies, workflows, schemas, lint, types, no-fit software tests, local images and synthetic monitoring. A trusted develop push also admits the DVC candidate for an isolated smoke.\\
+Manual Q4 on VM1 & Evaluate all three months in order using the frozen candidate and October seed. Verify the source and input identities, write the evaluation report and callback ledger, then export a cutoff-safe January seed from the complete ledger.\\
+Delivery on VM1 & Admit a successful same-repository Q4 dispatch on develop and successful CI for the exact source. Verify the evidence and candidate, log and register its exact MLflow version, and publish an allowlisted operational image by immutable digest.\\
+Staging on VM1 & Verify the exact Delivery-run artifact, source and January seed. Smoke and roll out the API and shipper, check the staging alias, and retain a staging record under the exact Git tree.\\
+Deployment on VM2 & A reviewed main push requires an accepted staging record for an identical tree and separately provisioned January seed matching the digest. Verify image, runtime and state binding before rollout. Update the exact MLflow production alias after rollout.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Q4 workflow writes seed bytes to retained VM1 storage and uploads report and provenance evidence including the seed checksum. January's seed uses arrivals in the preceding 30 days whose simulated callbacks were available strictly before 1 January 2024 UTC. VM2 needs the same verified seed separately. This establishes a historical replay bootstrap for January 2024. Current live flights require current eligible observations.
+
+The bootstrap requires workflow definitions on GitHub's default branch. The last documented remote inspection found legacy Delivery and Deployment manually disabled and Staging active. The reviewed operational Delivery workflow needs to be enabled before Q4 finishes for its completion to trigger Delivery. Production enablement and the reviewed main promotion are separate steps. Documentation changes affect the Git tree and therefore the stage-to-production identity match. Q4 evaluation and January export, remote CI of the new path, staging and deployment remain unverified. Local checks reported 86 passed and 3 skipped before the last ACL adjustment, and 44 passed and 1 skipped in the bounded follow-up with offline workflow lint~\cite{lifecycle}.
+
+\subsection{Operating boundaries and acceptance}
+The local rollout uses an isolated seeded smoke, then attempts rollback for failures during service replacement. Failure to update the MLflow alias after rollout fails the workflow and can leave the healthy service running. The local queue and shipper checks record \code{monitoring_delivery_verified: false}. Provisioning includes persistent state, resource and temporary-storage settings, read-only seed and token mounts, a digest-pinned monitoring shipper and authenticated HTTPS using the configured CA.
+
+VM1 hosts MLflow and the training/staging runners. VM2 hosts the production runner and API/shipper. VM3 hosts the monitoring receiver, ledger, Prometheus, Grafana and Alertmanager. The 25 November v4 rollout and 30 November IP recovery and sandbox callback success are dated evidence about the earlier service. Some checked-in infrastructure templates still use old addresses. Operational hosting, real end-to-end VM3 delivery and the state restore path need separately measured evidence for this cascade~\cite{monitorcurrent}.
+
+Delayed callback correlation uses mode, caller-supplied request ID and original row positions. The shipper sends requests and labels with stable identities and advances queue checkpoints after durable acknowledgement. Monitor label coverage and subgroup support alongside accuracy, macro-F1, confusion matrices and severe recall by airline and origin. Missing labels yield unavailable performance estimates. Previous-window drift uses total variation for categorical changes and empirical-CDF distance for numeric changes. This monitoring design includes separate live/sandbox views, service alerts and a private notification receiver. The legacy retention policy must not be copied to the operational feature store without checking event-window and late-callback semantics.
+
+Remaining checks include full Q4 runtime and disk usage, January seed transfer and access, populated-history response time and concurrent requests, retention and restore, actual live data availability, receiver delivery and explicit acceptable costs of false alerts and missed severe flights. The local 72.636 s seeded request exceeded the 30 s target. The eight-hour Q4 timeout is a configured allowance. A successful software check cannot establish runtime or prediction quality.
+
+\subsection{Validation required before deployment}
+\begin{enumerate}
+\item \textbf{Predictive quality.} Freeze the candidate, calibration and decision rule and complete the no-fit Q4 replay. Report per-class precision and recall, macro-F1, calibration, misses and false alerts with support by month, airline and origin airport. Agree acceptable alert costs before the release decision. Q4 has been inspected previously. Establishing architectural superiority calls for a matched operational comparison with frozen flat LightGBM on a later period unused in selection.
+\item \textbf{Feature availability and capacity.} Verify feature parity with received callback fields and delays, partial schedules, missing or late outcomes and cold starts. Measure Q4 runtime and storage, verify cutoff-safe January seed export and destination access, and benchmark populated-history latency and concurrency on the target VM. The local seeded single-flight request took 72.636 seconds against a 30-second target.
+\item \textbf{Release and monitoring.} Verify exact-source CI/Q4 admission, the MLflow version, immutable image digest and matching-tree promotion. Exercise seeded staging, restarts, bounded retention, backup/restore and rollback. Observe prediction and delayed-label receipt on VM3, queue recovery and subgroup reporting and alerts. The currently inspected rollout only checks the local shipper and queue.
+\end{enumerate}
+
+\section{Reproducing the Lifecycle}
+The feature-only notebook reads training-period evidence and emits distribution, association, correlation, support and provenance artifacts. Use the experiment CLI and an explicit reviewed preset for model selection. A dry run checks the workload without accessing data. The following examples show local entry points.
+\begin{lstlisting}
+python -m scripts.training.run_experiments --experiment configs/training/compact.json --dry-run
+python -m scripts.training.run_operational_local --help
+python -m scripts.training.package_operational_candidate --help
+\end{lstlisting}
+Real development runs require verified development inputs, a fresh output directory and pinned dependencies. Resumption requires matching source, configuration, input and runtime identities. Inspect the selection and validation records, per-seed artifacts, run state, execution/cache statistics and checkpoint journal. A selected-only earlier bundle carries one member per family and the complete seed audit. Larger 50k/100k/200k studies reserve the 200k export size in advance. The operational candidate instead binds a single recovered replay, fitted cascade, calibrator and selected policy with the report, model, configuration, timezone and runtime digests. The lifecycle guide documents exact entry points and release prerequisites~\cite{lifecycle,decstudies,operational}.
+
+\subsection{Search, fit, validate and inspect}
+From the repository root, an actual compact run uses the verified, restored development snapshot and a new output directory. For verified local archives, add \code{--data} followed by the development ZIP paths. The dry run above does not fit.
+\begin{lstlisting}
+python -m scripts.training.run_experiments \
+  --experiment configs/training/compact.json \
+  --output artifacts/my-compact-study
+\end{lstlisting}
+Each family screens candidate feature recipes and training policies in 2022, tunes shortlisted combinations and freezes its winner. Final training fits each family with its own winning recipe across five seeds, and scores all members on the same natural January--September 2023 sample. For the larger four-family comparison, use \path{configs/training/temporal-large.json}. That preset repeats the final fits at 50k, 100k and 200k and requires the predesignated 200k size for export. Neither the final fit nor the VM inference stage repeats the encoding grid. In the earlier family tournament, the VM could compare one validation-selected seed artifact per family on common Q4 flights. The current cascade evaluates one frozen candidate.
+
+Inspect \path{selection.json} for the winning representation, training policy and hyperparameters, \path{validation.json} for seed-level and family metrics, and \path{manifest.json} for artifact and configuration identity. Checkpoint and execution records support matching-input resumption and runtime inspection. Interpret macro-F1 together with severe precision, recall and false alerts. Compare five-seed means separately from the individual artifacts selected for handoff.
+
+\clearpage
+\section{System, model and experiment map}
+
+This map uses the 11 December 2026 lifecycle checkpoint. The November service and monitoring rollout are historical evidence. The operational cascade is a local release candidate with DVC objects and an October replay seed provisioned on VM1. The new release chain still awaits full Q4, Staging, and Production execution.
+
+\subsection{CI and VM topology}
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.41\textwidth}@{}}
+\toprule
+Location & Recorded allocation & Role\\
+\midrule\endfirsthead
+\toprule
+Location & Recorded allocation & Role\\
+\midrule\endhead
+Developer machine & Local Python 3.10 experiment environment & BTS audit, feature notebook, chronological search, training, calibration, validation, and frozen export\\[3pt]
+VM1 \path{laia-dev} & 6 vCPU, 8 GiB, 50 GB & DVC object store, MLflow tracking and registry with PostgreSQL backing, self-hosted \path{flight-training} and \path{flight-staging} runners, and staging API behind Nginx\\[3pt]
+VM2 \path{laia-prod} & 2 vCPU, 4 GiB, 25 GB & Self-hosted \path{flight-production} runner, Nginx ingress to API, persistent prediction and callback spool, and an independent forwarding shipper\\[3pt]
+VM3 \path{laia-monitor} & 2 vCPU, 4 GiB, 25 GB & Authenticated ingest, central monitoring ledger, blackbox probe, Prometheus, Grafana, Alertmanager, and private notification receiver\\[3pt]
+\bottomrule\end{longtable}}
+
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,n/.style={draw,rounded corners,align=center,text width=29mm,minimum height=9mm},node distance=5mm and 7mm]
+\node[n,fill=blue!8] (dev) {Developer\\BTS, search, fit, export};
+\node[n,right=of dev,fill=blue!8] (input) {GitHub source\\VM1 DVC inputs};
+\node[n,right=of input,fill=blue!8] (ci) {VM1\\trusted CI and Q4};
+\node[n,below=of ci,fill=green!10] (del) {VM1 Delivery\\MLflow and GHCR};
+\node[n,left=of del,fill=green!10] (stage) {VM1 Staging\\digest and Jan. seed};
+\node[n,left=of stage,fill=green!10] (prod) {VM2 Production\\identical Git tree};
+\node[n,below=of prod,fill=orange!12] (api) {VM2 API\\ledger and shipper};
+\node[n,right=of api,fill=orange!12] (vm) {VM3 central ledger\\and reports};
+\node[n,right=of vm,fill=orange!12] (mon) {Prometheus, Grafana\\and Alertmanager};
+\draw[->] (dev)--(input); \draw[->] (input)--(ci); \draw[->] (ci)--(del);
+\draw[->] (del)--(stage); \draw[->] (stage)--(prod);
+\draw[->] (prod)--(api); \draw[->] (api)--(vm); \draw[->] (vm)--(mon);
+\end{tikzpicture}
+\caption{Local operational release chain and the recorded three-VM roles.}
+\end{figure}
+
+
+GitHub Actions runs on self-hosted VM1 runners. CI checks the pinned Python dependencies, workflow and shell syntax, lint, types, schemas and selected tests. It builds unpublished images and exercises synthetic inference, callbacks and monitoring. The trusted \path{develop} push adds a DVC restore and an isolated smoke test using the real frozen candidate. PR checks use synthetic or metadata-only evidence. Keep real Q4 data and fitting outside CI. The separately triggered, no-fit Q4 replay verifies the October seed and the three Q4 archives. Delivery checks successful CI for the exact source and the Q4 run before packaging. Staging verifies the Delivery record, digest and retained January seed. Production requires the accepted stage record for the identical Git tree and its own checksum-verified January seed. The last documented remote status has Delivery and Deployment manually disabled and Staging active. Default-branch workflow publication and the bootstrap are pending.
+
+\subsection{What the monitoring services do}
+
+The evaluator sends a batch to VM2 and later posts labels and outcomes to \path{/labels}. The API joins them by mode, request ID and row position and records them durably. The shipper sends predictions and delayed outcomes to VM3 and advances separate checkpoints after acknowledgement. Retries preserve event identity. VM3 computes label coverage, accuracy, macro-F1, severe recall, confusion matrices and support by airline and origin. Reports separate live and sandbox traffic and compare adjacent windows for drift. Pending labels and insufficient support limit which scores and alerts are meaningful.
+
+Prometheus periodically scrapes metrics exporters and evaluates rules for availability, forwarding, latency, coverage and supported degradation or drift. A blackbox probe checks HTTP readiness separately from the producer. Grafana queries Prometheus to display time series and dashboards by mode. Alertmanager groups and routes notifications to the private receiver. The operational rollout currently verifies that the shipper is running and its queue is readable. Confirmed receipt and delayed-label reporting on VM3 remain a commissioning step for the cascade.
+
+\subsection{MLflow and DVC across releases}
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.41\textwidth}@{}}
+\toprule
+Iteration & MLflow & DVC and runtime\\
+\midrule\endfirsthead
+\toprule
+Iteration & MLflow & DVC and runtime\\
+\midrule\endhead
+Early configurable logistic Delivery & VM1 Delivery logged fold metrics and aggregate cross-validation results, refit on sampled development data, and registered the exact winning joblib/config/report bundle. Staging verified the release before moving its alias. & Development source and configuration identified the fit. The runtime image supplied the selected model bytes.\\[3pt]
+Frozen logistic/tree and mixed-family Delivery & Local training produced candidate bundles. VM1 evaluated frozen finalists on a common Q4 population, tracked finalists' Q4 scores and registered the winner. & The later frozen route restored Q4 through DVC and consumed reviewed candidate bundles. The deployed image carried the winning artifact.\\[3pt]
+Operational LightGBM/CatBoost cascade & Local fitting and calibration precede release. Delivery is wired to register the already evaluated candidate and Q4 report in MLflow on VM1. Staging and Production associate aliases with that exact version after rollout checks. & Candidate bytes are restored from VM1 DVC for trusted CI, Q4 and Delivery. Delivery packages the verified candidate into a GHCR image. Production loads the image by digest and loads the January seed separately.\\[3pt]
+\bottomrule\end{longtable}}
+
+In training, Git versions \path{data/raw/bts.dvc} and DVC verifies and restores the 21 development archives and manifest. The local CLI defaults to verified development inputs. Explicit local archives use recorded file hashes. The measured studies used that local-input route, so their provenance does not become DVC training lineage after publishing the candidate. \path{data/raw/bts_q4.dvc} is separate and belongs to the no-fit Q4 run. \path{models/operational-cascade.dvc} identifies the frozen candidate output and remains untracked at the documented checkpoint. The model service loads verified packaged bytes at startup. The registry tracks evidence and versions, and the container image and seed identify what actually serves. DVC has no training DAG here.
+
+\subsection{How the feature store evolved}
+
+\begin{enumerate}
+\item \textbf{Point-in-time calculation.} The first estimator counted earlier eligible flights at natural prevalence, separately from any balancing used to fit the classifier. It resolved airport timezones and schedule rollover, excluded the target flight, and admitted prior labels only after estimated arrival and simulated availability. Route and route/time counts were smoothed with support checks.
+\item \textbf{Reusable offline SQLite store.} A builder scanned approved development archives before model sampling, persisted eligible historical rows and their availability, and recorded source, feature, timezone and content identities. It wrote a temporary database and published it after successful validation. Readers opened a verified read-only snapshot. Rolling research added earlier arrivals as simulated time advanced and checked that baseline and history arms used identical target flights.
+\item \textbf{Compact probability features and cold-start routing.} The later kernel produced a three-class probability vector from weighted earlier outcomes using circular departure time, scheduled duration and backoff from broad groups to route, weekday and month. The richer member used these probabilities with the existing LightGBM recipe. The schedule-only member covered requests without eligible history.
+\item \textbf{Callback and recovery prototypes.} Research work added separate live and sandbox namespaces, validated model-bound seeds, a durable outbox and replay, backups and recovery checks. Their purpose was to preserve what had actually been received and when. These opt-in research paths did not constitute the later operational service.
+\item \textbf{Operational SQLite ledger.} The cascade shares feature assembly between day-ordered replay and serving. It stores request predictions and callbacks, indexes received history and checks the server receipt and flight-event cutoffs separately. The optional checksum-verified seed contributes historical events separately from monitoring predictions. The October seed starts Q4 replay. A complete Q4 run is designed to export a January seed with only eligible earlier receipts. Request traffic counts cover the supplied batch. Weather, aircraft assignments and complete airport queues were unavailable. Safe retention, representative latency, production coverage and VM3 receipt still need evidence.
+\end{enumerate}
+
+\subsection{Model architectures and feature comparison}
+
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,n/.style={draw,rounded corners,align=center,text width=29mm,minimum height=9mm},node distance=5mm and 7mm]
+\node[n,fill=blue!8] (s) {Scheduled inputs\\encode or project};
+\node[n,right=of s,fill=blue!8] (f) {Flat classifier\\logistic or trees};
+\node[n,right=of f,fill=blue!8] (p) {Three class scores};
+\node[n,below=of s,fill=green!10] (h) {Scheduled inputs and\\prior outcomes};
+\node[n,right=of h,fill=green!10] (k) {Kernel probabilities\\and LightGBM pair};
+\node[n,right=of k,fill=green!10] (r) {Route by history\\availability};
+\node[n,below=of h,fill=orange!12] (x) {Schedule, priors and\\operational context};
+\node[n,right=of x,fill=orange!12] (b) {LightGBM any delay\\CatBoost severe given delay};
+\node[n,right=of b,fill=orange!12] (e) {Compose, calibrate\\and apply weights};
+\draw[->] (s)--(f); \draw[->] (f)--(p); \draw[->] (h)--(k);
+\draw[->] (k)--(r); \draw[->] (x)--(b); \draw[->] (b)--(e);
+\end{tikzpicture}
+\caption{Flat classification, the historical router and the disruption/severity cascade.}
+\end{figure}
+
+
+The schedule inputs are carrier, origin, destination, calendar, scheduled departure and arrival clocks, scheduled duration, and distance, subject to each historical recipe's input profile. Encodings change representation. A projection changes the coordinates seen by the estimator.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.41\textwidth}@{}}
+\toprule
+Version & Features and architecture & Recorded result and evaluation basis\\
+\midrule\endfirsthead
+\toprule
+Version & Features and architecture & Recorded result and evaluation basis\\
+\midrule\endhead
+First logistic pilot and L03 tournament & Schedule fields, numeric/textual/cyclic variants, optional PCA/LDA or selection controls. Logistic regression, shallow tree and forest. & Pilot logistic macro-F1 0.309377. Frozen textual/all/logistic scored 0.3489 and 4.88\% severe recall on 1,725,357 eligible Q4 flights.\\[3pt]
+November source ranking and projection study & Schedule fields, fold-local association and stability ranking, top-k prefixes, PCA/LDA alternatives. & Five-seed encoding/scaling follow-up led at 0.318135 macro-F1 and about 1.16\% severe recall. This is a separate study from the Q4 result.\\[3pt]
+Staged RF, XGBoost, LightGBM & Compatible derived subsets and projection alternatives. All three winning families used two LDA axes. & Five-seed macro-F1 0.339887 / 0.336346 / 0.337046. Severe recall 4.03\% / 3.58\% / 3.71\%.\\[3pt]
+Compact RF, XGBoost, LightGBM & All schedule sources, no year or model projection. Calendar / departure / arrival winners: cyclic / numeric / numeric, numeric / whole-clock cyclic / whole-clock cyclic, numeric / categorical / whole-clock cyclic. & Five-seed macro-F1 0.370414 / 0.379397 / 0.374122. Severe recall 49.22\% / 40.66\% / 39.07\%. Severe precision still about 12\%.\\[3pt]
+Four-family temporal and fixed categorical follow-up & All schedule inputs. Calendar / departure / arrival winners: LightGBM numeric / numeric / cyclic components, CatBoost categorical / numeric / numeric, ExtraTrees cyclic / numeric / cyclic components, Balanced RF numeric / whole-clock cyclic / cyclic components. Follow-up fixes categorical calendar and clock components. & At 200k, mixed macro-F1 0.386315 / 0.379646 / 0.384796 / 0.377258. Categorical 0.383179 / 0.372676 / 0.380618 / 0.382533 in the same family order.\\[3pt]
+Matched LightGBM with aggregate history & Fixed schedule recipe plus ten route/route-time aggregates in the enriched arm. & At 200k, macro-F1 0.380738  $\to$  0.382592 and severe recall 42.38\%  $\to$  47.55\%. False severe alerts increased.\\[3pt]
+Matched LightGBM with probability history & Same fixed schedule recipe plus three normalized historical probabilities. History-aware model and schedule-only fallback. & At 200k, macro-F1 0.383985  $\to$  0.386398 and severe recall 43.31\%  $\to$  43.84\%.\\[3pt]
+Matched flat vs. two-stage research & Same 30 logical inputs including schedule, route/carrier-origin/origin-hour priors, traffic, recent delays, volatility and holiday context. Flat LightGBM vs. LightGBM disruption and CatBoost conditional severity, with calibration and decision rules. & Macro-F1 0.406953 vs. 0.404415. Severe precision 32.26\% vs. 33.92\% and recall 7.95\% vs. 8.77\%.\\[3pt]
+Operational cascade and policy selection & Separate seed-42 replay. Numeric calendar and departure components, cyclic arrival components, request-scoped traffic and point-in-time callback history. The context adds a departure sine/cosine pair. Original and installed decision rules use the same fitted classifiers. & Original macro-F1 0.35143 and zero severe predictions. Installed rule 0.426893, 26.89\% severe recall, 16.94\% severe precision and 995 false alerts. The latter is in-sample policy selection.\\[3pt]
+\bottomrule\end{longtable}}
+
+Charts below keep comparisons in their own protocols. The learning curves show each family's change with training size, and the comparison panels give the baselines and alternatives on their documented validation populations. A cross-study ranking would mix sampling, features, calibration and operating points.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=6.2cm,xlabel={Nominal training rows},ylabel={Macro-F1},xtick={50,100,200},xticklabels={50k,100k,200k},ymin=.370,ymax=.389,ytick={.370,.375,.380,.385},yticklabel style={/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=3},grid=major,legend style={at={(.5,-.23)},anchor=north,legend columns=2,font=\footnotesize},tick label style={font=\footnotesize}]
+\addplot[thick,blue,mark=*] coordinates {(50,0.380250) (100,0.381678) (200,0.386315)};\addlegendentry{LightGBM}
+\addplot[thick,orange!80!black,mark=square*] coordinates {(50,0.372251) (100,0.374983) (200,0.379646)};\addlegendentry{CatBoost}
+\addplot[thick,teal!80!black,mark=triangle*] coordinates {(50,0.384590) (100,0.386074) (200,0.384796)};\addlegendentry{ExtraTrees}
+\addplot[thick,violet,mark=diamond*] coordinates {(50,0.374431) (100,0.376726) (200,0.377258)};\addlegendentry{Balanced RF}
+\end{axis}\end{tikzpicture}
+\caption{Four-family mixed-feature study. Five-seed mean macro-F1 at each nominal training size on the shared 2023 validation sample.}
+\end{figure}
+
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=.86\linewidth,height=5.5cm,xmin=0,xmax=.47,xtick={0,.1,.2,.3,.4},bar width=7pt,xlabel={Macro-F1},ytick={1,2,3,4},yticklabels={Selected policy*,Flat vs. cascade,Kernel history,Aggregate history},ymin=.45,ymax=4.55,yticklabel style={font=\scriptsize},tick label style={font=\footnotesize},grid=major,legend style={at={(.5,-.25)},anchor=north,legend columns=2,font=\footnotesize}]
+\addplot[fill=blue!60,draw=blue!80] coordinates {(.35143,1) (.406953,2) (.383985,3) (.380738,4)};
+\addplot[fill=orange!68,draw=orange!80!black] coordinates {(.426893,1) (.404415,2) (.386398,3) (.382592,4)};
+\legend{Baseline or original,Alternative}
+\end{axis}
+\end{tikzpicture}
+\caption{Within-protocol comparisons on documented validation sets. The selected-policy row (*) reuses the labels that selected the rule and is in-sample. Figure rows have different protocols.}
+\end{figure}
+
+Source notes for this section: the lifecycle guide, three-VM configuration and monitoring/CI guides qualify operational evidence. The feature-store chronology follows \path{docs/feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md}. The curve uses the saved 7 December study \path{learning-curve.csv}. The comparison graph uses the paired reports and the 11 December policy diagnostic~\cite{decstudies,historyresearch,cascadestudy,operational,lifecycle,dvcguide,monitorcurrent}.
+\clearpage
+\section*{Historical November Implementation Reference}
+\addcontentsline{toc}{section}{Historical November Implementation Reference}
+The following material preserves the 9 November design, algorithms, configuration budgets and recorded infrastructure evidence. Present-tense implementation statements within this historical reference describe that snapshot, not an assertion that the same selection algorithm or newest candidate is active on 11 December. Sections~\ref{sec:december}--\ref{sec:release-current} govern the current status. In particular, the old top-$k$ selector, PCA/LDA tournament and first-stage baseline are historical, and old deployment/MLflow records do not describe the new operational cascade.
+
+\section{Historical Introduction and Scope}
 Flight arrival delays affect operational planning, connections, passenger expectations, and resource allocation. A useful prediction must be available early enough to inform those decisions. Our task is consequently restricted to information available \emph{before scheduled departure}; retrospective operational measurements cannot be used merely because they exist in the historical dataset.
 
 The project treats this as a three-class classification problem and an engineering lifecycle problem. A model must be developed without temporal leakage, packaged with its preprocessing, associated with reproducible experiments, validated before release, and monitored when ground-truth outcomes become available later. A notebook alone cannot establish these properties. Equally, an operational API does not establish that its predictions are useful.
@@ -157,7 +546,7 @@ Distribution and subgroup CSV/PNG files & Class-conditioned plots and monthly/ca
 
 Numeric distribution plots display at most 600 seeded points per class, while association calculations use the complete retained sample. Rare categorical groups are combined only for display. The optional manual shortlist requires an identified reviewer and a \code{consider}/\code{exclude} decision with rationale for every source; it does not silently alter the active profile. Artifacts preserve input/source/configuration hashes. The notebook's current retained outputs are an explicit source-hygiene/testing limitation, discussed in Section~\ref{sec:evidence}.
 
-\section{Training-Only Source-Selection Algorithm}\label{sec:selection}
+\section{Historical Training-Only Source-Selection Algorithm}\label{sec:selection}
 \subsection{Purpose and Separation of Decisions}
 The optional selector asks two different questions: which raw sources have consistent association with the classes under a given encoding, and how many of those sources improve a particular classifier's future-date validation score? The first is a training-only ranking problem. The second is a nested predictive-selection problem. Treating their answers as identical would permit an exploratory screen to become an unjustified deployment choice.
 
@@ -200,7 +589,8 @@ Nominal coordinates use a category-by-class contingency table with $r$ rows and 
 \end{align}
 No continuity correction, automatic category pooling, p-value admission gate, or BH vote is used in this source-ranking policy. The raw V and sparse-expected-cell fraction are retained as diagnostics. A constant coordinate has valid zero effect. Undefined/non-finite statistics fail rather than being converted into plausible zero evidence.
 
-Some sources yield several logical components: the date yields month/day/weekday, while a clock can yield hour/minute or a cyclical pair. The algorithm averages sine/cosine effects first and then averages the logical components equally within the raw source. This avoids giving a cyclical feature twice the weight merely because it has two coordinates. The output is one association effect $E_b(s)$ per source $s$ and block $b$.
+{\sloppy Some sources yield several logical components: the date yields month/day/weekday, while a clock can yield hour/minute or a cyclical pair. The algorithm averages sine/cosine effects first and then averages the logical components equally within the raw source. This avoids giving a cyclical feature twice the weight merely because it has two coordinates. The output is one association effect $E_b(s)$ per source $s$ and block $b$.\par}
+
 
 \subsection{Within-Family Points and Temporal Stability}
 Numeric $\eta_H^2$ and categorical $\widetilde V$ are not treated as directly comparable scales. Sources are ranked within their statistic family $F$. Carrier/airports are always categorical; duration/distance always numeric; date/clocks follow the recipe. For each block,
@@ -226,7 +616,7 @@ The notebook applies the scoring policy to all four date encodings crossed with 
 
 Training requires an explicit artifact path; it does not discover the newest ignored output. A reviewed copy is pinned under \code{configs/training/policies/}. Schema/version, all eight source groups, class order, and the current feature-contract fingerprint are checked. A stale artifact after a contract change is rejected. The artifact identifies the scoring rule and its provenance; its notebook rankings are for inspection, not a global list to inject into every fold.
 
-\subsection{Nested Top-$k$ and Hyperparameter Selection}
+\subsection{Nested Top-\texorpdfstring{$k$}{k} and Hyperparameter Selection}
 For each recipe, sampling seed, and outer training partition $T_o$, the selector creates chronological inner folds. For inner fold $f$, the ranking is recomputed using only $T_{of}$, then a model is fitted to its top-$k$ sources. Every $k\in\{1,\ldots,8\}$ is crossed with the configured parameter settings $\theta$:
 \begin{equation}
 (k^*,\theta^*)=\operatorname*{arg\,max}_{k,\theta}
@@ -501,7 +891,7 @@ The README records a successful production deployment rerun, attempt 2 of run 42
 
 Documented VM roles and resources do not constitute a new infrastructure audit. VM3 package-layout freshness, older host bundles, monitoring-image distribution, notification/restore acceptance, and dataset/label quality remain issues requiring concrete evidence. The inference process still uses Flask's server. The full selector sweep has no measured completion/RAM evidence within 480 minutes. Even the reduced baseline should be piloted with concurrent VM services before treating its configured ceiling as deployable capacity.
 
-\section{Development Process, Reproducibility, and Next Steps}
+\section{Historical Development Process and Planned Next Steps}
 The repository organizes library/script/test contexts and narrative evidence separately. Topic documents live under \code{docs/}; source notebooks/data/manifests are distinguished from implementation and historical records. Team review requires task branches, another member's approval and required checks before develop merge, with separate reviewed production promotion. Configuration changes can alter both model behavior and operational cost, so they are reviewed artifacts, not casual runtime toggles.
 
 AI-assisted development uses \path{AGENTS.md} as a shared entry point and attributable repository memory to retain prompts, decisions, changes, tests, failures, and limitations. This is assistant-driven record keeping, not an always-on synchronization service or intrinsic shared memory across providers. The group remains responsible for checking code, interpreting evidence, understanding the whole system, and defending the final work. The report does not infer individual implementation contributions from account names or filesystem timestamps.
@@ -510,8 +900,10 @@ The next stage should first execute the bounded 676-fit baseline under measured 
 
 Before production promotion, the team should confirm the intended hosted config/policy settings, publish all required reviewed inputs, complete exact-image staging, verify monitoring compatibility, and retain rollback evidence. Model-quality work must address severe-delay recall and warning trade-offs without quietly lowering explicit gates or tuning against Q4. Independent final generalization claims require an untouched evaluation design. DVC/data-versioning integration and systematic real-data capacity/restore/notification evidence remain future work.
 
-\section{Conclusion}
-The project currently provides a configuration-driven MLOps framework in which legal pre-departure sources, temporal evaluation, optional fold-local source selection, exact artifact packaging, reviewed promotion, and delayed-label monitoring have explicit boundaries. The first-stage baseline is a 45-recipe, three-seed logistic comparison; the larger selector-enabled configuration is a later, uncommissioned exploration. The main achievement at this intermediate stage is the reproducible and inspectable lifecycle, not a claim that the newest local model is deployed or that historical macro-F1 demonstrates acceptable severe-delay performance. Further progress depends on controlled real-data evaluation, measured workload capacity, and release/monitoring acceptance with retained evidence.
+\section{Conclusion: Current Evidence and Next Decisions}
+The project progressed from configurable schedule-only studies to bounded encoding/policy search, matched historical-context experiments and a calibrated disruption/severity cascade. The evidence supports a reproducible experimental and packaging process, but only modest predictive gains from the tested history designs. The matched cascade did not improve mean macro-F1 over flat LightGBM. The installed operational policy's 0.426893 macro-F1 is selected on reused validation labels, still misses most severe flights and generates many false alerts. It is not an independent performance claim.
+
+The candidate bytes are available on VM1 through DVC and its October seed is provisioned. The cascade-specific release chain is integrated in the local checkout. Commissioning, populated-history latency, live data availability, retention/recovery and the January handoff remain open. No completed operational-candidate Q4 test or deployment is established. Future progress requires independently timed evaluation, explicit alert-cost acceptance and measured operational capacity, with reviewed provenance and promotion. The preserved November reference explains the earlier design rather than redefining these current conclusions.
 
 \appendix
 \section{Team and Evaluation Instructions}
@@ -547,7 +939,7 @@ ccece420f76860c0faff71397ad3776c4e00974d9068fce1c59f889c9b2ded59
 \end{lstlisting}
 This identifies the policy artifact, not a trained predictor or production image. Source-config compatibility is checked separately. Local data/output paths in provenance do not mean those full datasets are copied into model images or uploaded as part of the report.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{readme} LAIA Group 6: Project README. Repository \code{LAIA-Project/LAIA}, local working-tree snapshot, 9 November 2026. Primary narrative source for this report.
 \bibitem{assignment} Advanced Artificial Intelligence Laboratory: Flight MLOps project assignment, version 1.1, 2026--2027. Repository \path{docs/assignment/mlops_project_flight.v1.1.pdf}.
 \bibitem{study} LAIA Group 6: Five-seed flight feature study, 7 November 2026. \path{docs/feature-engineering/8_FIVE_SEED_FEATURE_STUDY_REPORT_2026-11-07.md}.
@@ -555,5 +947,13 @@ This identifies the policy artifact, not a trained predictor or production image
 \bibitem{operations} LAIA Group 6: Configuration, serving and operations guides. \path{docs/usage/}; release workflows \path{.github/workflows/}; current local snapshot.
 \bibitem{monitoring} LAIA Group 6: Monitoring architecture and operator guides. \path{docs/monitoring/0_ARCHITECTURE.md}, \path{docs/monitoring/1_LOCAL_MONITORING.md}, and \path{docs/monitoring/3_VM_DEPLOYMENT.md}.
 \bibitem{memory} LAIA Group 6: Project state, dated interaction evidence, and memory reconciliation. \path{docs/memory/PROJECT_STATE.md}, 8--9 November 2026 records, and \path{docs/memory/REFRESH_2026-11-09.md}. Evidence is qualified by its original test/operational scope.
+\bibitem{decstudies} LAIA Group 6: Completed staged/compact, four-family and fixed-categorical studies, 6--8 December 2026. Repository reports under \path{docs/model-development/experiments/2026-12-06-staged/}, \path{2026-12-06-compact/}, \path{2026-12-07-four-models/} and \path{2026-12-08-categorical/}; compact protocol in \path{docs/model-development/COMPACT_SEARCH.md}.
+\bibitem{historyresearch} LAIA Group 6: Paired historical-feature study, 9 December, and project evolution since PR 52, 10--11 December 2026. \path{docs/model-development/experiments/2026-12-09-paired-history/REPORT.md} and \path{docs/model-development/PROJECT_EVOLUTION_SINCE_PR_52.md}.
+\bibitem{cascadestudy} LAIA Group 6: Full-scale hierarchical research comparison, 10 December 2026. \path{docs/model-development/experiments/2026-12-10-hierarchical-full.md}. Matched five-seed development evidence, not an independent final test.
+\bibitem{operational} LAIA Group 6: Operational recovered run, decision diagnostic and work plan, 11 December 2026. \path{docs/model-development/experiments/2026-12-11-operational-recovery.md}, \path{2026-12-11-operational-decision-diagnostic.md}, \path{docs/model-development/OPERATIONAL_CASCADE_WORKPLAN.md}; current README, candidate report JSON and local workflow source. Status reflects inspected local evidence, not a fresh remote deployment check.
+\bibitem{lifecycle} LAIA Group 6: Project lifecycle and current README, 11 December 2026. \path{docs/planning/PROJECT_LIFECYCLE.md}, \path{README.md}, \path{docs/memory/PROJECT_STATE.md} and release workflows 1--6 in \path{.github/workflows/}.
+\bibitem{earlystudies} LAIA Group 6: BTS acquisition, L03 feature experiments, frozen Q4 evaluation and November baseline freeze. Reports 1, 4--6 and 8--9 in \path{docs/feature-engineering/}. Assignment v1.1 defines the eligibility and batch API.
+\bibitem{dvcguide} LAIA Group 6: DVC setup/usage and evaluator-round versioning. \path{docs/dvc/0_SETUP_AND_USAGE.md} and \path{docs/dvc/1_ROUNDS_VERSIONING_GUIDE.md}.
+\bibitem{monitorcurrent} LAIA Group 6: Monitoring architecture, VM recovery, and Bruno Su Du's dated monitoring summary. \path{docs/monitoring/0_ARCHITECTURE.md}, \path{docs/monitoring/3_VM_DEPLOYMENT.md}, and \path{docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md}.
 \end{thebibliography}
 \end{document}

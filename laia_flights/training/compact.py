@@ -77,15 +77,36 @@ def allowed_parameters(config, family, params, base):
 
 def make_spec(config, features, family, recipe, policy, params):
     from laia_flights.training.configuration import model_metadata
+    recipe_features = deepcopy(recipe['features'])
+    selected_features = recipe_features
+    experiment_features = features
+    natural = config['compact_search'].get('natural_history_features')
+    if natural is not None:
+        from laia_flights.training.compact_data import _history_feature_config
+        experiment_features = _history_feature_config(features)
+        historical_names = {
+            'historical_p_on_time', 'historical_p_moderate_delay', 'historical_p_severe_delay',
+        }
+        selected_features = [
+            *recipe_features,
+            *[item for item in experiment_features['profiles'][experiment_features['active_profile']]
+              if item['name'] in historical_names],
+        ]
     spec = dict(model=dict(name=family, parameters=deepcopy(params), search=dict(enabled=False, param_grid={})),
-        configuration=subset_config(features, recipe['features']), derived_features=[f['name'] for f in recipe['features']],
+        configuration=subset_config(experiment_features, selected_features),
+        derived_features=[f['name'] for f in selected_features],
         encoding_recipe={key: recipe[key] for key in ('calendar', 'departure', 'arrival')},
         imbalance_policy=policy, representation=dict(kind='none', scope='numeric'),
         numeric_scaling=config['features']['numeric_scalers'][0], max_dense_bytes=config['resources']['max_dense_bytes'],
         classifier_seed=config['compact_search']['search_seed'], final_refit_seed=config['validation']['seeds'][0],
         search_protocol='compact', diagnostics='compact', date_encoding='per_feature', clock_encoding='per_feature')
     spec.update(model_metadata(family, params))
-    spec['name'] = family + '/compact/' + digest([spec['encoding_recipe'], policy, params])
+    identity = [spec['encoding_recipe'], policy, params]
+    if natural is not None:
+        spec['history_model_policy'] = 'matched_base_model'
+        spec['natural_history_features'] = deepcopy(natural)
+        identity.append(natural)
+    spec['name'] = family + '/compact/' + digest(identity)
     return spec
 
 
@@ -105,6 +126,20 @@ def verify_spec(spec, config, features, baselines=None):
 
 def validate_policy(config):
     p = config['compact_search']
+    natural = p.get('natural_history_features')
+    if p.get('rolling_holdout_history', False) and natural is None:
+        raise ValueError('Rolling holdout history requires natural_history_features')
+    if natural is not None:
+        expected = {'sigma_time', 'sigma_duration', 'm', 'airport_source_sha256'}
+        if set(natural) != expected:
+            raise ValueError('Kernel history requires bandwidths, smoothing and airport source SHA-256')
+        import math
+        if any(type(natural[key]) not in (int, float) or not math.isfinite(natural[key])
+               or natural[key] <= 0 for key in ('sigma_time', 'sigma_duration', 'm')):
+            raise ValueError('Kernel-history settings must be positive and finite')
+        import re
+        if not re.fullmatch(r'[a-f0-9]{64}', natural['airport_source_sha256']):
+            raise ValueError('Natural-history airport source requires a lowercase SHA-256')
     fixed = p.get('fixed_encoding')
     temporal = config.get('temporal_study')
     if temporal is not None:
@@ -179,7 +214,8 @@ def validate_policy(config):
             raise ValueError('Compact grid cannot override execution, seeds or imbalance controls')
         trials = len(parameters(config, family, baselines))
         parents = len(requested) if fixed else p['shortlist']
-        if trials * parents * len(p['windows']) > config['resources']['max_fits']:
+        multiplier = 2 if p.get('natural_history_features') is not None else 1
+        if trials * parents * len(p['windows']) * multiplier > config['resources']['max_fits']:
             raise ValueError(f'{family} grid exceeds the explicit fit budget')
         for branch in branches:
             for key, values in branch.items():
@@ -195,6 +231,7 @@ def plan(config, features):
     encoding_count = len(recipes(config, features))
     final_runs_per_family = ((len(study['learning_curve_sizes']) * len(study['learning_curve_seeds']))
                             if study else len(config['validation']['seeds']))
+    history_fit_multiplier = 2 if p.get('natural_history_features') is not None else 1
     stages = dict(screen=0, tune=0, final=0)
     if fixed:
         stages['baseline'] = 0
@@ -206,11 +243,11 @@ def plan(config, features):
         baseline = candidates if fixed else 0
         tuned = (candidates if fixed else p['shortlist']) * len(ParameterGrid(p['parameter_grids'][family]))
         mult = fallback_multiplier(config['resources'], family)
-        stages['screen'] += screen * windows * mult
+        stages['screen'] += screen * windows * mult * history_fit_multiplier
         if fixed:
-            stages['baseline'] += baseline * windows * mult
-        stages['tune'] += tuned * windows * mult
-        stages['final'] += final_runs_per_family * mult
+            stages['baseline'] += baseline * windows * mult * history_fit_multiplier
+        stages['tune'] += tuned * windows * mult * history_fit_multiplier
+        stages['final'] += final_runs_per_family * mult * history_fit_multiplier
         runs += screen + baseline + tuned + final_runs_per_family
     fits = sum(stages.values())
     if fits > config['resources']['max_fits'] or runs > config['resources']['max_runs']:
@@ -220,6 +257,7 @@ def plan(config, features):
         raise ValueError('Compact plan exceeds estimated time budget')
     result = dict(search_protocol='compact', stages=stages, total_fits_upper_bound=fits,
                   seed_candidate_runs=runs, encoding_recipes=encoding_count, imbalance_policies=p['imbalance_policies'],
+                  history_predictor_fit_multiplier=history_fit_multiplier,
                   model_imbalance_policies={m['name']: policies_for_model(config, m['name']) for m in config['models']},
                   final_seeds=config['validation']['seeds'],
                   final_validation_evaluations=final_runs_per_family * len(config['models']))
@@ -232,6 +270,8 @@ def plan(config, features):
             result['promoted_encoding_diverse_finalists'] = p['shortlist'] * len(config['models'])
     if fixed:
         result['fixed_encoding'] = fixed
+    if p.get('natural_history_features') is not None:
+        result.update(history_mode='offline_research', vm_candidate_models=0)
     return result
 
 

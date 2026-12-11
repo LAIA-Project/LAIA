@@ -1,5 +1,85 @@
 # Chronological interaction index
 
+- 2026-12-11T12:49:55+00:00 and 12:55:50+00:00 — @jnmonsanto —
+  [requested and approved commit and push of current changes](2026-12-11.md#commit-followup-20261211-125550--jnmonsanto).
+  The approved commit and push outcomes are pending at this checkpoint.
+
+- 2026-12-11, original request timestamp unavailable; continuation recorded
+  10:57–11:02 WET — José Nuno Monsanto (@jnmonsanto) —
+  [requested thorough lifecycle documentation before committing](2026-12-11.md#documentation-continuation-after-context-compaction--jnmonsanto).
+  Local documentation revised; the earlier commit proposal is superseded.
+
+- 2026-12-11T04:58:21+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [requested finishing and pushing the current work](2026-12-11.md).
+  Local publication preparation and validation are in progress; the
+  chronological interaction record retains the unresolved release gates.
+
+- 2026-12-11T00:03+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [continued the 10 December parallel-work request](2026-12-11.md):
+  guarded operational monitoring shipping against generic retention;
+  verified synthetic delayed-label delivery and replay remained active.
+
+- 2026-12-10T04:19:41.809+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [approved and ran bounded hierarchical training/validation](2026-12-10.md);
+  corrected a departure-delay alias bug and preserved the invalid first run.
+
+- 2026-12-10T04:00:16.251+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [complete alternative implementation request](2026-12-10.md).
+  Implemented and synthetically tested a separate reduced-input research
+  path; full as-of feeds, integration and release remain unverified.
+
+- 2026-12-10T03:34:55.977+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [architecture plan and post-PR history request](2026-12-10.md).
+  Two local planning/narrative documents written; source, data and release
+  gates remain explicit. A prior progress update and some action details
+  were unavailable after compaction and are marked as a gap in the daily log.
+
+- 2026-12-09T23:08:22.513+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [next steps and two-model impact](2026-12-09.md).
+  Requests done/remaining tasks and the impacts of paired models on training,
+  CI, monitoring and DVC; source and workflow verification in progress.
+
+- 2026-12-09T23:04:40+00:00 — José Nuno Monsanto (@jnmonsanto) —
+  [matched history predictor continuation](2026-12-09.md).
+  Fixed kernel/schema/duration regression fixtures and an inferred result-list
+  type; 365 targeted tests, post-fix 106 kernel/history tests, Ruff and mypy
+  passed. Python 3.14 SciPy build failed; Python 3.12 rerun passed. Original
+  action times unavailable; 131 earlier messages were omitted from the
+  supplied handoff. Preserved the dirty checkout; no full suite, experiment,
+  deployment, commit or push.
+
+- 2026-12-09T22:27:59+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [probabilistic history integration continuation](2026-12-09.md).
+  Reconciled the unlogged kernel/store and compact-data edits from the supplied
+  handoff, re-read mandatory project context and refreshed branch/status
+  (`feat/probabilistic-delay-features`, `264dc08`, dirty, nothing staged).
+  Compact offline generation now requests only three history probabilities,
+  but active model/serving/config contracts remain legacy and integration is
+  incomplete. No validation, experiment, deployment, external write, commit
+  or push performed.
+
+- 2026-12-09T22:14:12+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [kernel history implementation continuation](2026-12-09.md).
+  Logged a continuation under the earlier implementation authorization,
+  recording the incremental exact-value kernel index and fixture edits,
+  read-only Git/context checks, one failed patch attempt and outstanding
+  integration work. Four focused test files pass (108 tests); Ruff was
+  unavailable. Worktree remains dirty; no model runs, external writes, commit
+  or push.
+  At 22:16 WET, the six-test estimator regression also passed. Asked the user
+  to choose the base-only cold-start model policy before wiring training and
+  model packaging; @jnmonsanto selected a matched base model trained on all
+  fit rows, paired with a history model trained only where probabilities
+  exist. No experiment or publication is authorized.
+
+- 2026-12-09T16:24:30+00:00 - José Nuno Monsanto (@jnmonsanto) -
+  [accelerated critical path and completed paired history study](2026-12-09.md).
+  Explicitly approved two real fixed-recipe LightGBM arms/report, pausing
+  optional operational work. Both arms exited 0 by 18:03:25 UTC; 38 journaled
+  study fits/30 validation evaluations in 94m13.84s. Pairing/bundles verified;
+  marginal F1 gain with lower accuracy and still poor severe precision.
+  Report/recommendation recorded; no promotion/new experiment/Git write.
+
 - 2026-12-08T15:43:11.199+00:00 - José Nuno Monsanto (@jnmonsanto) -
   [PR message and clean publication request](2026-12-08.md#pr-message-and-clean-publication-request---jnmonsanto---2026-12-08t1543111990000).
   Local Delivery fix validated; user requests PR text and no-coauthor commit/
@@ -965,3 +1045,11 @@ strict chronological order. Original source times govern this reconciliation.
   [frozen-seed pipeline confirmation](2026-12-07.md): actualRF43/XGB42/LGB42
   bundle reverifies; core VM exact-artifact path ready, automated workflow
   adoption still pending despite DVC merge. No implementation/VM execution.
+
+- 2026-12-11T05:29:34.764581+00:00 — José Nuno Monsanto — [Overleaf report synchronization](2026-12-11.md); [reconciled recent evidence](../REFRESH_2026-12-11_REPORT.md). Original prior logs preserved; no fabricated transcript or remote verification.
+
+- 2026-12-11T09:56:55.917524+00:00 — José Nuno Monsanto — [downloaded Overleaf report and source](2026-12-11.md); current [report mirror](../../report/README.md) and previous-edition preservation.
+
+- 2026-12-11T11:09:02.761750+00:00 — José Nuno Monsanto — [lifecycle report revision](2026-12-11.md) and [synchronized artifacts](../../report/README.md).
+
+- 2026-12-11T11:28:59.006152+00:00 — José Nuno Monsanto — [architecture, feature-store and experiment map](2026-12-11.md) and [report mirror](../../report/README.md).

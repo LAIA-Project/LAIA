@@ -1,0 +1,12 @@
+# Observed 2026-12-11T11:01:38+00:00; requester @jnmonsanto; branch feat/probabilistic-delay-features; HEAD 264dc08.
+# Bounded documentation checkpoint, not a full inventory or continuous monitor. No authorship inferred.
+# Compared with 2026-12-11-cascade-release-integration.tsv: README.md changed; six other paths were outside that snapshot.
+# Excludes interaction logs, data/model archives, runtime files, generated images, secrets, caches and concurrent work outside these paths.
+sha256	bytes	path
+a8b5604935c2ccc130bb002d553187eeda45139a8a80be1bfe98cf0697a9a363	133770	README.md
+2702478707c62ddd39bf43caa4699fcf52711e1f81347bfbc0fc166eab58f27c	29204	docs/planning/PROJECT_LIFECYCLE.md
+44eb0439db484f59d361a7260f65e70a502ecc054c7d60afb2d2ec17c011ffd1	23576	docs/dvc/0_SETUP_AND_USAGE.md
+b3f8409bb14798d39120a21ac9164ff5d14d17b858b33d3a0f779e088a523498	16902	docs/cicd/2_CICD_SUMMARY.md
+2a532df0dae7d324d5e415cf65733a6f5fd2d412edbb81ea4773d4421f2b0803	25964	docs/monitoring/0_ARCHITECTURE.md
+5b6574cd4ad8956da8ee3cc72710ce186a3e2dacf881b0ac1d0922bd2d6ffa22	15799	docs/model-development/COMPACT_SEARCH.md
+c070e203ee4bdede472fcf9d44559d9d59a0ba710dd1903a5eeb2e1aaced1c93	39632	docs/model-development/TEMPORAL_LARGE_SEARCH.md

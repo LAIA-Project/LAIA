@@ -1,0 +1,10 @@
+# Observed 2026-12-08T22:30:45+00:00; requester @jnmonsanto; bounded implementation checkpoint.
+# Excludes secrets, data, models, dependencies, caches and mutable interaction records.
+sha256	bytes	path
+958c39cd07bcf175547aaf7f13d54e602eacac66eccf67db6299eba03bcd94b4	49675	docs/feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md
+263476c14e8c51ee2108d9f66b242c7099331fd6e3758ee7403f9ee128abb538	214411	docs/memory/PROJECT_STATE.md
+5ad8eaa6682e3865bd663f0b2ae5802ec9d4c95700e2caaf666f7ae94250791d	35477	laia_flights/features/historical_rates.py
+7a6dfa5b10984539249c1772aa3ce6e2380d486e6e9977d0cc825a69988e0b29	28697	laia_flights/training/compact_data.py
+0cff11caa01d8b354877361bc56b62b2381340b07edabb547d119f2bc4b27096	13593	laia_flights/features/__init__.py
+8ad38086f152f84335487a1c3bf9978c8b7b95cefd563d5877efdfab307460fe	38851	tests/features/test_historical_rates.py
+08a90a418cabc807c1422db91476cc1025ea43466c8a7e58683e3a39abfb1938	6361	tests/training/test_historical_sampling.py

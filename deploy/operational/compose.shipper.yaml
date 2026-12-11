@@ -1,0 +1,48 @@
+services:
+  operational-shipper:
+    image: ${LAIA_OPERATIONAL_SHIPPER_IMAGE:?Set a reviewed monitoring image with operational-store support}
+    user: "10001:10001"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    cpus: ${LAIA_OPERATIONAL_SHIPPER_CPUS:?Set a reviewed shipper CPU limit}
+    mem_limit: ${LAIA_OPERATIONAL_SHIPPER_MEMORY:?Set a reviewed shipper memory limit}
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+    command:
+      - python
+      - -m
+      - scripts.monitoring.monitoring
+      - ship
+      - --db
+      - /state/operational.sqlite
+      - --operational-store
+      - --target
+      - ${LAIA_MONITOR_TARGET:?Set an authenticated HTTPS monitoring endpoint}
+      - --token-file
+      - /run/secrets/operational_ingest_token
+      - --ca-file
+      - /run/certs/monitor-ca.crt
+      - --interval
+      - "5"
+    volumes:
+      - type: bind
+        source: ${LAIA_OPERATIONAL_STATE_DIR:?Set a persistent state directory}
+        target: /state
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LAIA_OPERATIONAL_INGEST_TOKEN_FILE:?Set the monitoring ingest-token file}
+        target: /run/secrets/operational_ingest_token
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LAIA_MONITOR_CA_FILE:?Set the monitoring CA certificate file}
+        target: /run/certs/monitor-ca.crt
+        read_only: true
+        bind: {create_host_path: false}
+    depends_on:
+      operational-api: {condition: service_healthy}
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

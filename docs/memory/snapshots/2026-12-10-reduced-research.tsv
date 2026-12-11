@@ -1,0 +1,18 @@
+# Observed 2026-12-10T04:16:41+00:00; requester @jnmonsanto.
+# Thirteen-path boundary. Compared with 2026-12-10-hierarchical-classifier.tsv, the classifier and its test are unchanged, the plan changed, and the other ten code/test paths are newly added in this boundary.
+# Git: feat/probabilistic-delay-features, HEAD 264dc08; 31 tracked changed, 79 untracked, nothing staged, zero special index flags. Counts precede this snapshot.
+# Other paths, logs, datasets/models, secrets and caches are outside the comparison; this is not a full snapshot or a watcher.
+sha256	bytes	path
+f4eff84e7d82dcced909cf627847bab7e5706d97d07b5a5cdb1076d52b38eaee	6586	laia_flights/data/hierarchical_replay.py
+fa1d114bbbdeb8ec7b566fa5097c1523ca85618e8b0fd6aea4235257fdab6304	8017	laia_flights/features/hierarchical_context.py
+cd731e366896c1dda7ec50b2a38fd405900f1254da1d3aab690086fd526e0a65	7467	laia_flights/features/hierarchical_priors.py
+696b5caa9346e6e327201ed93077384e9d41704e79ff95f5381b71997e8a5fc4	1651	laia_flights/features/hierarchical_research.py
+d6a4cd39925f256eaa30ab52b3efd0202bbefe9231df2205786024027fbae19a	2776	laia_flights/models/hierarchical.py
+79a628252115a3b9948e51cff8f5174e3f6a5b7b874e340a607e36bec946be60	15510	laia_flights/training/hierarchical_research.py
+2948586e9c61b3fbaf9e67ed89b58acf279b9e6e58d29aa3c393baf34c1e25e5	4246	scripts/training/run_hierarchical_research.py
+b044b3b5aae9004cd72217b70c4bd5869da640ebd827b0bc4afa1c42f28bcd77	6131	tests/data/test_hierarchical_replay.py
+8d7563364a8beb619b0abba18f7e84b3ef806768adedd8290b6496bf58a9a15d	3941	tests/features/test_hierarchical_context.py
+621cf3d03e4d198b6260c878ef6a3b0436520c9c65564622ffa32c34a344216d	2773	tests/features/test_hierarchical_priors.py
+9e47974c76062d8e104051b9cf26592ff2c0267668d5d73fac295fbca577dffa	2322	tests/training/test_hierarchical_research.py
+e2234a07e6169ca6f3707c92400868c0b9fad69e9d40b808a925dd2b17d9e410	2449	tests/training/test_hierarchical_classifier.py
+4cfb6ea561ac6d8452f0bf741015b628dbdf8cb481ab85258e46cc6107c54cce	25496	docs/model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md

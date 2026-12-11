@@ -1,0 +1,45 @@
+services:
+  operational-api:
+    image: ${LAIA_OPERATIONAL_IMAGE:?Set a reviewed operational image reference}
+    user: "10001:10001"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    cpus: ${LAIA_OPERATIONAL_CPUS:?Set a reviewed CPU limit}
+    mem_limit: ${LAIA_OPERATIONAL_MEMORY:?Set a reviewed memory limit}
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=${LAIA_OPERATIONAL_TMP_SIZE:?Set a reviewed temporary storage limit}
+    ports:
+      - "127.0.0.1:${LAIA_OPERATIONAL_PORT:?Set a loopback port}:8000"
+    environment:
+      LAIA_CANDIDATE_DIR: /candidate
+      LAIA_TRUSTED_REPORT_SHA256: ${LAIA_TRUSTED_REPORT_SHA256:?Set the independently verified report hash}
+      LAIA_AIRPORT_TIMEZONES: /candidate/airport_timezones.csv
+      LAIA_MONITOR_DB: /state/operational.sqlite
+      LAIA_MAX_HISTORY_ROWS: ${LAIA_MAX_HISTORY_ROWS:?Set a reviewed history row limit}
+      LAIA_MONITOR_READ_TOKEN_FILE: /run/secrets/operational_metrics_token
+    volumes:
+      - type: bind
+        source: ${LAIA_OPERATIONAL_CANDIDATE_DIR:?Set the verified candidate directory}
+        target: /candidate
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LAIA_OPERATIONAL_STATE_DIR:?Set a persistent state directory}
+        target: /state
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${LAIA_OPERATIONAL_METRICS_TOKEN_FILE:?Set the metrics read-token file}
+        target: /run/secrets/operational_metrics_token
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

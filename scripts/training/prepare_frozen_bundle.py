@@ -33,6 +33,8 @@ def prepare_bundle(repository, relative_manifest, output=None, features=None):
     if not isinstance(manifest, dict) or not isinstance(manifest.get('experiment'), dict):
         raise ValueError('Frozen bundle must carry its reviewed experiment configuration')
     experiment = manifest['experiment']
+    from scripts.training.finalist_contract import population_evidence_files, require_standalone_bundle
+    require_standalone_bundle(experiment)
     features = load_config(repository / 'configs/flight_features.json') if features is None else features
     directory = source.parent
     audits = []
@@ -40,6 +42,8 @@ def prepare_bundle(repository, relative_manifest, output=None, features=None):
         audits.append('validation.json')
     if experiment.get('validation', {}).get('search_protocol') in {'staged', 'compact'}:
         audits.append('selection.json')
+    if 'population_evidence' in manifest:
+        audits.extend(population_evidence_files(False))
     for name in audits:
         repository_file(repository, (directory / name).relative_to(repository))
     for finalist in manifest['finalists']:
@@ -73,8 +77,9 @@ def prepare_bundle(repository, relative_manifest, output=None, features=None):
                    for member in vm_members(prepared, finalist)}:
         _copy(directory / 'blobs' / digest, output / 'blobs' / digest, digest)
     for name in audits:
-        key = name.removesuffix('.json') + '_sha256'
-        _copy(directory / name, output / name, prepared[key])
+        expected = (prepared['population_evidence'][name] if name in population_evidence_files(False)
+                    else prepared[name.removesuffix('.json') + '_sha256'])
+        _copy(directory / name, output / name, expected)
     atomic_json(output / 'experiment.json', experiment)
     atomic_json(output / 'manifest.json', prepared)
     validate_bundle(prepared, output / 'blobs', experiment, features)

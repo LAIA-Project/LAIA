@@ -11,6 +11,97 @@ from scripts.training.local_finalists import local_plan
 from scripts.training.seed_policy import BEST_VALIDATION, LEGACY, RULE, policy, selection_record, validation_std, validate_scores
 
 
+def population_evidence_files(history_aware):
+    names = ('paired_population.json', 'pairing_provenance.json', 'validation_population.json')
+    if history_aware:
+        names += ('validation_history.json', 'baseline_manifest.json',
+                  'baseline_population.json', 'pairing_verification.json')
+    return names
+
+
+def require_standalone_bundle(experiment):
+    if experiment.get('compact_search', {}).get('natural_history_features') is not None:
+        raise ValueError('History-aware deployment requires production seeding and serving integration')
+
+
+def _read_audit(root, name, expected):
+    path = root / name
+    if (path.is_symlink() or not path.is_file() or not isinstance(expected, str)
+            or sha256(path) != expected):
+        raise ValueError(f'Population audit checksum mismatch: {name}')
+    return json.loads(path.read_text())
+
+
+def load_paired_baseline(directory, features):
+    directory = Path(directory)
+    if directory.is_symlink() or not directory.is_dir() or (directory / 'manifest.json').is_symlink():
+        raise ValueError('A regular baseline bundle directory is required')
+    manifest = json.loads((directory / 'manifest.json').read_text())
+    experiment = manifest['experiment']
+    if (experiment.get('compact_search', {}).get('natural_history_features') is not None
+            or manifest.get('artifact_scope') not in {None, 'all_members'}
+            or 'population_evidence' not in manifest):
+        raise ValueError('Pairing requires a complete time-aware baseline bundle')
+    validate_bundle(manifest, directory / 'blobs', experiment, features)
+    return manifest, _read_audit(directory, 'paired_population.json',
+                                 manifest['population_evidence']['paired_population.json'])
+
+
+def _validate_population_contract(manifest, root, config, features, specs):
+    from laia_flights.checkpoint import digest
+    from laia_flights.features import with_profile
+    from laia_flights.training.compact_data import (
+        _history_feature_config, paired_model_recipes, paired_protocol,
+        paired_provenance, verify_paired_populations,
+    )
+    natural = config.get('compact_search', {}).get('natural_history_features')
+    contract = manifest.get('population_evidence')
+    if not isinstance(contract, dict) or set(contract) != set(population_evidence_files(natural is not None)):
+        raise ValueError('Missing or invalid population audit contract')
+    audit = {name: _read_audit(root, name, value) for name, value in contract.items()}
+    population = audit['paired_population.json']
+    provenance = audit['pairing_provenance.json']
+    if (population.get('protocol_sha256') != digest(paired_protocol(config))
+            or population.get('provenance_sha256') != digest(paired_provenance(provenance))
+            or population.get('selected_models') != paired_model_recipes(specs)
+            or provenance.get('features') != features
+            or local_plan(provenance['experiment'], features)[0] != config
+            or population.get('validation') != audit['validation_population.json']
+            or [(Path(item['path']).name, item['sha256']) for item in provenance['archives']] !=
+               [(item['name'], item['sha256']) for item in manifest['archives']]):
+        raise ValueError('Population audit differs from model, run or validation provenance')
+    if natural is None:
+        if population.get('arm') != 'baseline':
+            raise ValueError('Population audit has the wrong baseline arm')
+    else:
+        if (manifest.get('history_mode') != 'offline_research'
+                or manifest.get('artifact_scope') == 'selected_only' or 'vm_bundle_path' in manifest):
+            raise ValueError('History-aware artifacts are research-only until serving and seeding are implemented')
+        baseline = audit['baseline_population.json']
+        baseline_manifest = audit['baseline_manifest.json']
+        expected = provenance.get('paired_baseline', {})
+        if (expected.get('manifest.json') != contract['baseline_manifest.json']
+                or expected.get('paired_population.json') != contract['baseline_population.json']
+                or baseline_manifest.get('population_evidence', {}).get('paired_population.json') !=
+                   contract['baseline_population.json']
+                or paired_protocol(local_plan(baseline_manifest['experiment'], features)[0]) != paired_protocol(config)
+                or audit['pairing_verification.json'] != verify_paired_populations(baseline, population)):
+            raise ValueError('Baseline pairing verification differs from the frozen run')
+        history = audit['validation_history.json']
+        if (history.get('population') != population['validation']
+                or history.get('cutoff') != 'scheduled_departure'
+                or history.get('availability_source') != 'simulated actual arrival'
+                or history.get('history_end') != features['splits']['validation']['end']
+                or history.get('sigma_time') != natural['sigma_time']
+                or history.get('sigma_duration') != natural['sigma_duration']
+                or history.get('m') != natural['m']
+                or history.get('airport_source_sha256') != natural['airport_source_sha256']
+                or history.get('feature_config_sha256') !=
+                   digest(_history_feature_config(with_profile(features, 'cyclical_with_arrival')))):
+            raise ValueError('Rolling validation history contract mismatch')
+    return population
+
+
 def validate_bundle(manifest, blobs, experiment, features):
     if manifest.get('experiment') != experiment:
         raise ValueError('Manifest differs from the reviewed training configuration')
@@ -82,6 +173,10 @@ def validate_bundle(manifest, blobs, experiment, features):
                     if (len(trials) != len(expected) or {digest(value['parameters']) for value in trials} !=
                             {digest(value) for value in expected}):
                         raise ValueError('Temporal finalist tuning grid is incomplete or changed')
+    population_audit = None
+    if ('population_evidence' in manifest
+            or config.get('compact_search', {}).get('natural_history_features') is not None):
+        population_audit = _validate_population_contract(manifest, blobs.parent, config, features, specs)
     allowed = {spec['name']: spec for spec in specs}
     seeds = config['validation']['seeds']
     finalists = manifest['finalists']
@@ -173,6 +268,13 @@ def validate_bundle(manifest, blobs, experiment, features):
                         sum(member['training_class_counts'].values()) != member.get('training_n')):
                     raise ValueError('Invalid compact per-class audit evidence')
                 counts = member['training_class_counts']
+                if population_audit is not None:
+                    group = (population_audit['learning_curve'][str(config['temporal_study']['export_size'])]
+                             if config.get('temporal_study') else population_audit['final'])
+                    population = group['balanced' if spec['imbalance_policy'] == 'class_balanced' else 'natural']
+                    if (population['n'] != member['training_n'] or population['class_counts'] != counts
+                            or metrics.get('support') != population_audit['validation']['class_counts']):
+                        raise ValueError('Model training/validation counts differ from pairing evidence')
                 if (any(type(n) is not int or n < 1 for n in counts.values()) or
                         member['training_n'] > config['compact_search']['final_train_limit'] or
                         spec['imbalance_policy'] == 'class_balanced' and len(set(counts.values())) != 1):

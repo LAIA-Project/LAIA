@@ -6,7 +6,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "flight_app.py",
                  "configs/flight_features.json")
-RUNTIME_PACKAGES = ("laia_flights",)
+RUNTIME_PACKAGES = ("laia_flights", "laia_operational")
 
 
 def prepare_context(destination, model_path, source=ROOT, config_path=None):

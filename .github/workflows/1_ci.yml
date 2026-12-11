@@ -5,6 +5,11 @@ on:
   push:
     branches: [ "develop" ]
   workflow_dispatch:
+    inputs:
+      verify_hierarchical:
+        description: Verify DVC-backed hierarchical research artifacts on develop
+        type: boolean
+        default: false
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -53,26 +58,174 @@ jobs:
               python -m check_jsonschema --schemafile configs/training/schema.json "$config"
             fi
           done
-      - name: Run tests
-        run: python -m pytest -v
+      - name: Run no-fit validation tests
+        run: |
+          python -m pytest -v \
+            tests/data/test_operational_bts.py \
+            tests/data/test_operational_materialize.py \
+            tests/data/test_operational_replay.py \
+            tests/training/test_operational_orchestrator.py \
+            tests/serving/test_operational_features.py \
+            tests/serving/test_operational_api.py \
+            tests/serving/test_operational_candidate.py \
+            tests/deployment/test_operational_q4.py \
+            tests/deployment/test_operational_seed.py \
+            tests/deployment/test_operational_rollout.py \
+            tests/features/test_operational_availability.py \
+            tests/features/test_operational_context.py \
+            tests/features/test_operational_priors.py \
+            tests/monitoring/test_operational_ledger.py \
+            tests/monitoring/test_operational_ingestion.py \
+            tests/monitoring/test_monitoring_store.py \
+            tests/monitoring/test_monitoring_config.py \
+            tests/monitoring/test_monitoring_integration.py::test_shipper_keeps_shipping_and_retries_failed_cleanup_after_sixty_seconds \
+            tests/deployment/test_build_context.py \
+            tests/deployment/test_release.py \
+            tests/tracking/test_mlflow_http.py::test_operational_registration_requires_matching_bundle_and_full_q4 \
+            tests/deployment/test_operational_compose.py \
+            tests/deployment/test_validation_flight_fixture.py \
+            tests/deployment/test_workflow_policies.py::test_pr_checks_use_the_ci_runner_and_cannot_publish \
+            tests/deployment/test_workflow_policies.py::test_hierarchical_ci_is_research_only_and_requires_trusted_manual_dispatch \
+            tests/deployment/test_workflow_policies.py::test_operational_q4_requires_manual_develop_dispatch_and_never_fits_or_publishes \
+            tests/deployment/test_workflow_policies.py::test_direct_operational_q4_requires_trusted_seed_and_data_without_publication \
+            tests/deployment/test_workflow_policies.py::test_direct_operational_q4_uploads_evidence_only_after_full_evaluation \
+            tests/deployment/test_workflow_policies.py::test_ci_builds_operational_image_without_a_candidate_or_publication \
+            tests/deployment/test_workflow_policies.py::test_ci_verifies_dvc_candidate_only_on_trusted_develop_push \
+            tests/deployment/test_workflow_policies.py::test_operational_delivery_requires_q4_and_matching_ci_before_publication \
+            tests/deployment/test_workflow_policies.py::test_operational_staging_admits_candidate_and_seed_before_rollout \
+            tests/deployment/test_workflow_policies.py::test_operational_deployment_requires_matching_staging_and_seed \
+            tests/deployment/test_workflow_policies.py::test_vm_ci_uses_no_fit_synthetic_validation_and_defers_model_family_checks \
+            tests/deployment/test_workflow_policies.py::test_vm_delivery_is_disabled_until_cascade_q4_path_is_ready
       - name: Build runtime-only image without publication
         run: |
           set -euo pipefail
-          python -m scripts.fixtures.train_flight_fixture --output "$RUNNER_TEMP/ci-model.pkl"
+          python -m scripts.fixtures.validation_flight_fixture --output "$RUNNER_TEMP/ci-model.pkl"
           python -m scripts.deployment.prepare_build_context --model "$RUNNER_TEMP/ci-model.pkl" --output "$RUNNER_TEMP/ci-context"
           docker build --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
             --tag "laia-ci:${GITHUB_SHA}" "$RUNNER_TEMP/ci-context"
           EXPECTED=$(sha256sum "$RUNNER_TEMP/ci-model.pkl" | cut -d' ' -f1)
           ACTUAL=$(docker run --rm --entrypoint sha256sum "laia-ci:${GITHUB_SHA}" model_data/model.pkl | cut -d' ' -f1)
           test "$EXPECTED" = "$ACTUAL"
+      - name: Build operational image and check unconfigured startup fails closed
+        run: |
+          set -euo pipefail
+          context="$RUNNER_TEMP/operational-context-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          python -m scripts.deployment.prepare_operational_context --output "$context"
+          docker build --tag "laia-operational-ci:${GITHUB_SHA}" "$context"
+          log="$RUNNER_TEMP/operational-startup-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.log"
+          if docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --cap-drop ALL --security-opt no-new-privileges "laia-operational-ci:${GITHUB_SHA}" > "$log" 2>&1; then
+            echo "Unconfigured operational service unexpectedly started" >&2
+            exit 1
+          fi
+          grep -F 'LAIA_CANDIDATE_DIR' "$log"
+      - name: Smoke test operational image with an unfitted synthetic candidate
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/operational-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          container="operational-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          image="laia-operational-ci:${GITHUB_SHA}"
+          mkdir "$work"
+          mkdir "$work/state"
+          printf '%s\n' 'synthetic-operational-read-token-0000000000' > "$work/read-token"
+          report="$(docker run --rm --network none --user "$(id -u):$(id -g)" -e PYTHONPATH=/app \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/scripts/fixtures/validation_operational_fixture.py,dst=/fixture.py,readonly" \
+            --mount "type=bind,src=$work,dst=/scratch" --entrypoint python "$image" \
+            /fixture.py --output /scratch/candidate --feature-config /app/configs/flight_features.json)"
+          docker run -d --name "$container" --network none --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --mount "type=bind,src=$work/candidate,dst=/candidate,readonly" \
+            --mount "type=bind,src=$work/state,dst=/state" \
+            --mount "type=bind,src=$work/read-token,dst=/run/metrics-token,readonly" \
+            -e LAIA_CANDIDATE_DIR=/candidate -e LAIA_TRUSTED_REPORT_SHA256="$report" \
+            -e LAIA_AIRPORT_TIMEZONES=/candidate/airport_timezones.csv -e LAIA_MONITOR_DB=/state/monitor.sqlite \
+            -e LAIA_MAX_HISTORY_ROWS=1000000 -e LAIA_MONITOR_READ_TOKEN_FILE=/run/metrics-token "$image" >/dev/null
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if docker exec "$container" python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=2).read()' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            echo "Waiting for operational service (attempt $attempt)"
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then docker logs "$container"; exit 1; fi
+          docker exec -i "$container" python - <<'PY'
+          import urllib.error
+          import urllib.request
+
+          url = "http://127.0.0.1:8000/metrics"
+          try:
+              urllib.request.urlopen(url, timeout=5)
+          except urllib.error.HTTPError as error:
+              assert error.code == 401
+          else:
+              raise AssertionError("Metrics accepted an unauthenticated request")
+          token = open("/run/metrics-token").read().strip()
+          request = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
+          body = urllib.request.urlopen(request, timeout=5).read().decode()
+          for endpoint in ("classify", "labels"):
+              assert f'laia_operational_http_server_errors_total{{endpoint="{endpoint}"}} 0' in body
+              assert f'laia_operational_http_request_duration_seconds_count{{endpoint="{endpoint}"}} 0' in body
+          PY
+          docker exec "$container" python -c 'import json,time,urllib.request; body=json.dumps({"request_id":"synthetic-container-check","mode":"live","instances":[{"FL_DATE":"2024-01-08","ORIGIN":"JFK","DEST":"LAX"} for _ in range(1000)]}).encode(); request=urllib.request.Request("http://127.0.0.1:8000/classify",data=body,headers={"Content-Type":"application/json"}); start=time.monotonic(); result=json.load(urllib.request.urlopen(request,timeout=30)); elapsed=time.monotonic()-start; assert len(result["classifications"])==1000 and set(result["classifications"])=={"on_time"}; print("Synthetic 1,000-row latency:",round(elapsed,3),"seconds"); assert elapsed<30'
+          docker exec "$container" python -c 'import urllib.request; token=open("/run/metrics-token").read().strip(); request=urllib.request.Request("http://127.0.0.1:8000/metrics",headers={"Authorization":"Bearer "+token}); text=urllib.request.urlopen(request,timeout=5).read().decode(); assert "laia_operational_http_requests_total" in text and "laia_operational_queue_available 1" in text; print(text,end="")' | \
+            docker run --rm -i --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+              --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/promtool \
+              prom/prometheus:v3.5.0 check metrics
+          docker exec "$container" python -c 'import json,urllib.request; post=lambda path,data:json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8000/"+path,data=json.dumps(data).encode(),headers={"Content-Type":"application/json"}),timeout=30)); flight={"FL_DATE":"2024-01-07","OP_UNIQUE_CARRIER":"AA","OP_CARRIER_FL_NUM":1,"ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ARR_TIME":1100,"CRS_ELAPSED_TIME":180,"DISTANCE":1000}; assert post("classify",{"request_id":"synthetic-callback","mode":"live","instances":[flight]})["classifications"]==["on_time"]; result=post("labels",{"request_id":"synthetic-callback","mode":"live","labels":["on_time"],"outcomes":[{"DEP_DELAY":0,"ACTUAL_ELAPSED_TIME":120,"ARR_TIME":700,"ARR_DELAY":0}]}); assert result["history_indexed"]==1'
+          docker restart "$container" >/dev/null
+          ready=0
+          for attempt in $(seq 1 30); do
+            if docker exec "$container" python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=2).read()' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            echo "Waiting for restarted operational service (attempt $attempt)"
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then docker logs "$container"; exit 1; fi
+          docker exec "$container" python -c 'import json,urllib.request; body=json.dumps({"request_id":"synthetic-callback","mode":"live","labels":["on_time"],"outcomes":[{"DEP_DELAY":0,"ACTUAL_ELAPSED_TIME":120,"ARR_TIME":700,"ARR_DELAY":0}]}).encode(); request=urllib.request.Request("http://127.0.0.1:8000/labels",data=body,headers={"Content-Type":"application/json"}); result=json.load(urllib.request.urlopen(request,timeout=30)); assert result["duplicates"]==1; print("Callback state persisted across restart")'
+      - name: Verify reviewed operational candidate from DVC
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        run: |
+          set -euo pipefail
+          report=87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0
+          export PATH="$HOME/.local/bin:$PATH"
+          command -v dvc >/dev/null
+          test "$(dvc --version)" = "3.67.1"
+          git ls-files --error-unmatch -- models/operational-cascade.dvc
+          dvc remote modify --local vm1 url /srv/laia/dvc-store
+          dvc pull models/operational-cascade.dvc
+          echo "$report  models/operational-cascade/report.json" | sha256sum --check
+          docker run --rm -i --network none --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /state:rw,nosuid,size=64m,mode=1777 \
+            --cpus 1 --memory 1g --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/models/operational-cascade,dst=/candidate,readonly" \
+            -e LAIA_CANDIDATE_DIR=/candidate -e LAIA_TRUSTED_REPORT_SHA256="$report" \
+            -e LAIA_AIRPORT_TIMEZONES=/candidate/airport_timezones.csv -e LAIA_MONITOR_DB=/state/operational.sqlite \
+            -e LAIA_MAX_HISTORY_ROWS=1000 --entrypoint python "laia-operational-ci:${GITHUB_SHA}" - <<'PY'
+          import sqlite3
+          from operational_wsgi import create_application
+          app = create_application()
+          client = app.test_client()
+          flight = {"FL_DATE":"2025-05-15","OP_UNIQUE_CARRIER":"AA","OP_CARRIER_FL_NUM":1,
+                    "ORIGIN":"JFK","DEST":"LAX","CRS_DEP_TIME":800,"CRS_ARR_TIME":1100,
+                    "CRS_ELAPSED_TIME":180,"DISTANCE":1000}
+          for _ in range(2):
+              response = client.post("/classify", json={"instances":[flight]})
+              assert response.status_code == 200
+              assert len(response.json["classifications"]) == 1
+              assert response.json["classifications"][0] in ("on_time", "moderate_delay", "severe_delay")
+          with sqlite3.connect("/state/operational.sqlite") as db:
+              rows = db.execute("SELECT mode, source_request_id FROM requests").fetchall()
+          assert len(rows) == 2 and all(row[0] == "live" for row in rows) and rows[0][1] != rows[1][1]
+          PY
       - name: Exercise deployment and healthy rollback in isolated containers
         env:
           LAIA_ROLLOUT_TEST_IMAGE: laia-ci:${{ github.sha }}
         run: python -m pytest -v tests/deployment/test_rollout_docker.py
-      - name: Verify every registered model in the serving image
-        env:
-          LAIA_MODEL_RUNTIME_IMAGE: laia-ci:${{ github.sha }}
-        run: python -m pytest -v tests/deployment/test_model_runtime.py
       - name: Verify container API
         run: |
           set -euo pipefail
@@ -96,7 +249,11 @@ jobs:
       - name: Initialize isolated monitoring CI runtime
         run: |
           set -euo pipefail
-          python -m scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture
+          python -m scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime"
+          python -m scripts.deployment.prepare_build_context --model "$RUNNER_TEMP/ci-model.pkl" \
+            --output "$RUNNER_TEMP/monitoring-runtime/flight-context"
+          python -c 'import json,sys; print("FLIGHT_BUILD_CONTEXT=" + json.dumps(sys.argv[1]))' \
+            "$RUNNER_TEMP/monitoring-runtime/flight-context" >> "$RUNNER_TEMP/monitoring-runtime/.env"
           # Compose file secrets preserve host permissions. The fixed container
           # group may read these three fresh files; no values enter CI output.
           # The runner has no sudo: a throwaway container without network or
@@ -167,3 +324,46 @@ jobs:
         run: |
           git ls-files --error-unmatch -- "$FINALIST_MANIFEST"
           python -m scripts.training.prepare_frozen_bundle --manifest "$FINALIST_MANIFEST" --check
+      - name: Validate hierarchical research metadata without loading models
+        run: |
+          git ls-files --error-unmatch -- configs/hierarchical-research/manifest.json models/hierarchical-research.dvc
+          python -m scripts.training.hierarchical_frozen_contract
+
+  hierarchical-research:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/develop' &&
+      inputs.verify_hierarchical == true
+    runs-on: [ self-hosted, flight-training ]
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-experiments.txt
+      - name: Install recorded model dependencies
+        run: |
+          python -m pip install -r requirements-experiments.txt
+          python -m pip check
+      - name: Pull DVC research candidates from the VM1 store
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          test "$(dvc --version)" = "3.67.1"
+          dvc remote modify --local vm1 url /srv/laia/dvc-store
+          dvc pull models/hierarchical-research.dvc
+      - name: Verify trusted research artifacts and predictions
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: |
+          python -m scripts.training.hierarchical_frozen_contract \
+            --artifacts models/hierarchical-research --smoke

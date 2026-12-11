@@ -1,0 +1,45 @@
+{
+  "recorded_at": "2026-12-11T09:56:55.917524+00:00",
+  "requester": "José Nuno Monsanto",
+  "project_url": "https://www.overleaf.com/project/6af1241c5d645cc783a060f0",
+  "method": "source ZIP and freshly recompiled PDF downloaded through existing in-app browser; no live source edit in this task",
+  "pdf_pages": 37,
+  "source_characters": 96659,
+  "source_member": "main.tex",
+  "local_source": "intermediate-report.tex",
+  "source_member_exact_match": true,
+  "previous_edition": "archive/2026-11-09/",
+  "verification": [
+    "ZIP CRC passed",
+    "archive member equals local source bytes",
+    "37-page A4 PDF metadata and updated text checked",
+    "policy-results PDF page rendered and visually inspected"
+  ],
+  "artifacts": {
+    "intermediate-report.pdf": {
+      "bytes": 479186,
+      "sha256": "3f400d46b1918dd31f6cfb54a9a0223de17c2396f7fbd315eb25d15de3788af1"
+    },
+    "intermediate-report.tex": {
+      "bytes": 96664,
+      "sha256": "5a054abbfb085e44dd31ec6dcbdbea8add1dcf73fae6bd1cde204ef9fa9b5352"
+    },
+    "overleaf-report.zip": {
+      "bytes": 53648,
+      "sha256": "967f0cd3dbd542b33fc6c6b645ba0c36c5969feeb1af290b6791bbeb78799eb7"
+    },
+    "llncs.cls": {
+      "bytes": 43402,
+      "sha256": "a3cfe775b394aba8db8fbb54b8920ecbb12f4532cf787cd6d9b04712f58d0d1a"
+    },
+    "overleaf-README.md": {
+      "bytes": 2387,
+      "sha256": "6461fe84179313789ef76dcfaef6ec21a89b14aec4089b5f54130326819423d0"
+    }
+  },
+  "limitations": [
+    "Snapshot reflects earlier report-edit evidence boundary, not subsequent implementation progress",
+    "No automatic ongoing synchronization",
+    "No local TeX rebuild performed"
+  ]
+}

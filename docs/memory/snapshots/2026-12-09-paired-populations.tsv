@@ -1,0 +1,9 @@
+# Observed 2026-12-09T10:47:50+00:00; requester @jnmonsanto; bounded six-file checkpoint.
+# Excludes all other paths, mutable interaction records, documentation, secrets, data, models and caches; not full-repository coverage.
+sha256	bytes	path
+6550aedf69bf8f50cb813702de89b2127b264f4bf0100062039a0cbbaaeb8c19	38783	laia_flights/training/compact_data.py
+d0ff0fc7f3c0f5f097225e88c012c8a73212dd48995c32d3855297c6dc43255b	36549	scripts/training/local_finalists.py
+f5b47d9f7ea35035a64e8718c4ad17c5de18b4fb5c7d206954e68126e132da36	9382	scripts/training/run_experiments.py
+acc455b4540976825a2dc4f4a8a9a0c77c7553de21ab0873cc91fb0f3d691aa0	35395	tests/training/test_historical_sampling.py
+a1b6421377d0c3c7e22e7e38d4d0fb69e0423ce2dd707523d8bc8d894a96c987	26261	tests/training/test_compact_search.py
+6882b1bd5d6bef550b547259bebbbcad6ce16f866bbed65b046c7e6cc34aedb1	16869	tests/training/test_training_resume.py

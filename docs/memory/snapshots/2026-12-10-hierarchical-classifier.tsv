@@ -1,0 +1,8 @@
+# Observed 2026-12-10T03:59:13+00:00; requester @jnmonsanto.
+# Three-path checkpoint. The plan changed from 3baf2cdfc44e68b10e434065bacb07245af1eca7b821900681a2385d97a5c256 in 2026-12-10-alternative-plan.tsv; the code and test are new and had no prior hash in that boundary.
+# Git: feat/probabilistic-delay-features, HEAD 264dc08; 31 tracked changed, 68 untracked, nothing staged, zero special index flags. Counts precede this snapshot.
+# Other paths, logs, datasets/models, secrets and caches are outside the comparison; this is not a full snapshot or a watcher.
+sha256	bytes	path
+d6a4cd39925f256eaa30ab52b3efd0202bbefe9231df2205786024027fbae19a	2776	laia_flights/models/hierarchical.py
+e2234a07e6169ca6f3707c92400868c0b9fad69e9d40b808a925dd2b17d9e410	2449	tests/training/test_hierarchical_classifier.py
+1f277431649b93ba0f0226bdd96bdcef7ea01c2e2bceaacb649efcaadff05f7a	22263	docs/model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md

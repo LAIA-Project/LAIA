@@ -1,0 +1,147 @@
+name: Operational cascade Q4 evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      trusted_report_sha256:
+        description: Independently reviewed candidate report SHA-256
+        required: true
+        type: string
+      trusted_seed_sha256:
+        description: Independently reviewed October history seed SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: operational-q4
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: [ self-hosted, flight-training ]
+    timeout-minutes: 480
+    env:
+      TRUSTED_REPORT_SHA256: ${{ inputs.trusted_report_sha256 }}
+      TRUSTED_SEED_SHA256: ${{ inputs.trusted_seed_sha256 }}
+      LAIA_Q4_RESULTS_DIR: ${{ vars.LAIA_Q4_RESULTS_DIR }}
+      LAIA_HISTORY_SEED_FILE: ${{ vars.LAIA_HISTORY_SEED_FILE }}
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch versioned candidate and Q4 inputs
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          [[ "$TRUSTED_REPORT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$TRUSTED_SEED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          test -f models/operational-cascade.dvc
+          command -v dvc >/dev/null
+          test "$(dvc --version)" = "3.67.1"
+          dvc remote modify --local vm1 url /srv/laia/dvc-store
+          dvc pull models/operational-cascade.dvc data/raw/bts_q4.dvc
+          actual="$(sha256sum models/operational-cascade/report.json | cut -d' ' -f1)"
+          test "$actual" = "$TRUSTED_REPORT_SHA256"
+          [[ "$LAIA_HISTORY_SEED_FILE" = /* && "$LAIA_HISTORY_SEED_FILE" != *$'\n'* && "$LAIA_HISTORY_SEED_FILE" != *$'\r'* ]]
+          test -f "$LAIA_HISTORY_SEED_FILE"
+          test "$(sha256sum "$LAIA_HISTORY_SEED_FILE" | cut -d' ' -f1)" = "$TRUSTED_SEED_SHA256"
+      - name: Read verified Python version
+        id: runtime
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import json; print(json.load(open("models/operational-cascade/report.json"))["runtime"]["python"])')"
+          [[ "$version" =~ ^3\.10\.[0-9]+$ ]]
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+      - name: Set up matching Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.runtime.outputs.python }}
+      - name: Install inference dependencies in an isolated environment
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/operational-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/operational-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m pip install -r requirements.txt
+          "$RUNNER_TEMP/operational-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m pip check
+      - name: Evaluate Q4 without fitting or publication
+        id: evaluate
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          root="$GITHUB_WORKSPACE/data/raw/bts_q4"
+          files=()
+          for month in 2023-10 2023-11 2023-12; do
+            name="$(jq -er --arg month "$month" '.archives[$month].filename' "$root/manifest.json")"
+            case "$name" in ""|.*|*/*) echo "Invalid archive filename" >&2; exit 1 ;; esac
+            test -f "$root/$name"
+            files+=("$root/$name")
+          done
+          : "${LAIA_Q4_RESULTS_DIR:?Configure a persistent VM results directory for the runner}"
+          [[ "$LAIA_Q4_RESULTS_DIR" = /* ]]
+          [[ "$LAIA_Q4_RESULTS_DIR" != *$'\n'* && "$LAIA_Q4_RESULTS_DIR" != *$'\r'* ]]
+          test -d "$LAIA_Q4_RESULTS_DIR"
+          output="$LAIA_Q4_RESULTS_DIR/operational-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/operational-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" \
+            -m scripts.training.operational_q4 \
+            --candidate models/operational-cascade \
+            --trusted-report-sha256 "$TRUSTED_REPORT_SHA256" \
+            --airport-timezones models/operational-cascade/airport_timezones.csv \
+            --dvc-pointer data/raw/bts_q4.dvc --data "${files[@]}" \
+            --history-seed "$LAIA_HISTORY_SEED_FILE" --history-seed-sha256 "$TRUSTED_SEED_SHA256" \
+            --output "$output" --max-source-rows 3000000 --max-history-rows 1000000
+          echo "directory=$output" >> "$GITHUB_OUTPUT"
+          echo "Q4 result retained on runner at $output"
+      - name: Export cutoff-safe January history from Q4 callbacks
+        env:
+          Q4_OUTPUT: ${{ steps.evaluate.outputs.directory }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/operational-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" \
+            -m scripts.training.q4_history_seed \
+            --candidate models/operational-cascade --trusted-report-sha256 "$TRUSTED_REPORT_SHA256" \
+            --q4-report "$Q4_OUTPUT/report.json" --q4-database "$Q4_OUTPUT/monitor.sqlite" \
+            --max-history-rows 1000000 --output "$Q4_OUTPUT/january-seed.sqlite" > "$Q4_OUTPUT/january-seed-evidence.json"
+          # The exporter creates mode 0600; enable the provisioned staging/runtime ACLs.
+          chmod g+r "$Q4_OUTPUT/january-seed.sqlite"
+          seed="$(jq -er '.sha256' "$Q4_OUTPUT/january-seed-evidence.json")"
+          [[ "$seed" =~ ^[0-9a-f]{64}$ ]]
+          test "$(sha256sum "$Q4_OUTPUT/january-seed.sqlite" | cut -d' ' -f1)" = "$seed"
+          echo "January history seed retained on runner at $Q4_OUTPUT/january-seed.sqlite"
+      - name: Bind evaluation evidence to the reviewed source
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          Q4_OUTPUT: ${{ steps.evaluate.outputs.directory }}
+        run: |
+          set -euo pipefail
+          jq -n \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg source_sha "$SOURCE_SHA" \
+            --arg source_tree "$(git rev-parse 'HEAD^{tree}')" \
+            --arg run_id "$GITHUB_RUN_ID" \
+            --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg report_sha256 "$(sha256sum "$Q4_OUTPUT/report.json" | cut -d' ' -f1)" \
+            --arg candidate_report_sha256 "$TRUSTED_REPORT_SHA256" \
+            --arg dvc_pointer_sha256 "$(sha256sum data/raw/bts_q4.dvc | cut -d' ' -f1)" \
+            --arg seed_sha256 "$TRUSTED_SEED_SHA256" \
+            --arg january_seed_sha256 "$(jq -er '.sha256' "$Q4_OUTPUT/january-seed-evidence.json")" \
+            '{repository: $repository, source_sha: $source_sha, source_tree: $source_tree,
+              q4_run_id: $run_id, q4_attempt: $attempt, report_sha256: $report_sha256,
+              candidate_report_sha256: $candidate_report_sha256,
+              dvc_pointer_sha256: $dvc_pointer_sha256, seed_sha256: $seed_sha256,
+              january_seed_sha256: $january_seed_sha256}' > "$Q4_OUTPUT/release-evidence.json"
+      - name: Upload Q4 release evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: operational-q4-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ steps.evaluate.outputs.directory }}/report.json
+            ${{ steps.evaluate.outputs.directory }}/release-evidence.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Upload January seed
+        uses: actions/upload-artifact@v4
+        with:
+          name: operational-seed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.evaluate.outputs.directory }}/january-seed.sqlite
+          retention-days: 90
+          if-no-files-found: error

@@ -1,0 +1,15 @@
+# Limited nonsecret report evidence checkpoint 2026-12-11T05:29:34.764581+00:00
+# Excludes secrets, model binaries, data, runtime outputs and other worktree files; not a continuous monitor. No preceding full-tree comparison claimed.
+path	bytes	sha256
+README.md	126578	75ac98c7159279802eaf35ba74c3011646bcb53b5a968efde9aa6868cc2ac77b
+docs/memory/PROJECT_STATE.md	287039	676c4f1b7e745973ee4d5fdf9253b750e99f23c3e46843fe10c4d1f624f0cc1a
+docs/memory/REFRESH_2026-12-11_REPORT.md	4305	ad8a442119abf1400fe866d0ea2c1aab639a59553d7e0ad9a943d8793fd77e40
+docs/model-development/PROJECT_EVOLUTION_SINCE_PR_52.md	18871	da88a2e08eb767ac1a511e0dab0b4febc87d9e914aaa76cdd48c89e896eeab7f
+docs/model-development/OPERATIONAL_CASCADE_WORKPLAN.md	31995	7804e5bf3bc3567d0ef4457d262c44f2a0ef8fd7c508bc4b1bc12f0d92af5fc1
+docs/model-development/experiments/2026-12-10-hierarchical-full.md	4500	b61dd6f126a42af9aaaf7b8ee4c19441752f9125e016cbb4c77a825f5de95fa0
+docs/model-development/experiments/2026-12-11-operational-decision-diagnostic.md	17035	74d66a3d2a101a8021891492727cdea1acbb205e771e6cf80d2f7278c7e3dceb
+.github/workflows/1_ci.yml	21396	3bdb81f5063f7f8d8ba5bc9f5c77f635bc1e0dc6fd0baa1650a2f60327d04f5b
+.github/workflows/2_delivery.yml	11500	b8c9fd6f8ba2cdb7fa4703c257aaacb1d4d7f3e2304ba368cc05ef0d34c2d305
+.github/workflows/6_operational_direct_q4.yml	6177	3b5ea1cc7a091901be92e1a92a61493b03f5adf612f089589ef1211978fc7969
+models/operational-release/report.json	12034	87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0
+docs/report/intermediate-report.tex	69126	f87d01715cd59a6cef7b5e1b42f485b04c4e095e7e3ad4b0f541d5d11f03e03e

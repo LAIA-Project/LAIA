@@ -214,9 +214,11 @@ def _ci_workflow():
 def test_monitoring_ci_runs_on_the_ci_runner_read_only_with_a_unique_compose_project():
     workflow = _ci_workflow()
     assert workflow["name"] == "CI"
-    assert workflow["on"] == {
-        "pull_request": {"branches": ["develop"]},
-        "push": {"branches": ["develop"]}, "workflow_dispatch": ""}
+    triggers = workflow["on"]
+    assert triggers["pull_request"] == {"branches": ["develop"]}
+    assert triggers["push"] == {"branches": ["develop"]}
+    assert set(triggers) == {"pull_request", "push", "workflow_dispatch"}
+    assert triggers["workflow_dispatch"]["inputs"]["verify_hierarchical"]["default"] == "false"
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["test"]
     assert job["runs-on"] == ["self-hosted", "flight-training"]
@@ -228,8 +230,14 @@ def test_monitoring_ci_runs_on_the_ci_runner_read_only_with_a_unique_compose_pro
 
 def test_monitoring_ci_uses_the_fresh_fixture_and_validates_the_actual_stack():
     steps = {step["name"]: step for step in _ci_workflow()["jobs"]["test"]["steps"]}
+    fixture = steps["Build runtime-only image without publication"]["run"]
+    assert 'scripts.fixtures.validation_flight_fixture --output "$RUNNER_TEMP/ci-model.pkl"' in fixture
     initialize = steps["Initialize isolated monitoring CI runtime"]["run"]
-    assert 'scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime" --with-fixture' in initialize
+    assert 'scripts.monitoring.monitoring init --output "$RUNNER_TEMP/monitoring-runtime"' in initialize
+    assert "--with-fixture" not in initialize
+    assert 'scripts.deployment.prepare_build_context --model "$RUNNER_TEMP/ci-model.pkl"' in initialize
+    assert '"$RUNNER_TEMP/monitoring-runtime/flight-context"' in initialize
+    assert "FLIGHT_BUILD_CONTEXT=" in initialize
     assert "--entrypoint /bin/chgrp" in initialize and "10001 ingest_token read_token grafana_password" in initialize
     assert "chmod 0640" in initialize
     start = steps["Build and start isolated monitoring stack"]["run"]

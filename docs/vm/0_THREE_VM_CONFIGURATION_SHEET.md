@@ -1,5 +1,7 @@
 # LAIA — three-VM infrastructure and MLOps configuration sheet
 
+> See the [system and experiment map](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md#ci-and-vm-topology) for the latest documented placement and commissioning status alongside this historical inventory.
+
 Prepared 15 October 2026; resource allocation and staging parity revised 16 October 2026. Profile: `three_vm`. Audience: project team and departmental IT.
 
 This is an implementation runbook, not evidence of a deployed system. It follows the project’s existing architecture; no VMs, GitHub settings, accounts or workflows were changed while preparing it. Complete the blank inventory before executing host-specific commands. VM resources and addresses come from 1_VM-configs.md, the ground truth inventory. Port choices and directory names remain proposed conventions until approved. For the command-level procedure, follow Section 9 in order; Sections 1–8 explain the architecture, policies and acceptance criteria.

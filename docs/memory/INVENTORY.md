@@ -1,5 +1,238 @@
 # Repository and documentation inventory
 
+## Lifecycle documentation — 11 December 2026 — @jnmonsanto
+
+The [project lifecycle guide](../planning/PROJECT_LIFECYCLE.md) is the
+cross-domain map of historical evidence, reproduction and local release
+design. README, DVC, CI/CD, monitoring and compact/temporal search guides
+were reconciled; the [bounded checkpoint](snapshots/2026-12-11-lifecycle-documentation.tsv)
+records their identities, not a whole-tree scan.
+
+## Cascade release integration - 11 December 2026 - @jnmonsanto
+
+The local [rollout](../../scripts/deployment/operational_rollout.py), DVC
+Q4 and release workflows, focused tests and
+[work plan](../model-development/OPERATIONAL_CASCADE_WORKPLAN.md#local-release-chain-integration--11-december)
+are covered by the [bounded checkpoint](snapshots/2026-12-11-cascade-release-integration.tsv).
+This is not a full inventory or proof of a remote release.
+
+## Operational prior foundation - 10 December 2026 - @jnmonsanto
+
+[Prior calculator](../../laia_operational/priors.py) and
+[focused tests](../../tests/features/test_operational_priors.py) add
+mode- and receipt-aware arrival priors without changing the research source
+tree. They are not yet integrated with training, serving or the ledger.
+The [development narrative](../model-development/PROJECT_EVOLUTION_SINCE_PR_52.md)
+now records the subsequent cascade research and operational transition.
+
+## Hierarchical research CI - 10 December 2026 - @jnmonsanto
+
+[CI notes](../cicd/HIERARCHICAL_RESEARCH_CI.md) describe the separate
+metadata and opt-in trusted-model checks for five DVC-tracked cascade
+artifacts. DVC content exists locally; remote publication remains pending.
+[Bounded checkpoint](snapshots/2026-12-10-hierarchical-ci.tsv) records
+the directly changed CI and contract paths, not a full repository scan.
+
+## Full hierarchical comparison - 10 December 2026 - @jnmonsanto
+
+[Full research report](../model-development/experiments/2026-12-10-hierarchical-full.md)
+records the five-seed comparison and recovery. The
+[cache-only runner](../../scripts/training/run_hierarchical_cached_research.py)
+verifies feature-cache and source provenance before fitting. The ignored
+local output directory is `artifacts/hierarchical-full-2026-12-10-cached/`.
+
+## Hierarchical pilot - 10 December 2026 - @jnmonsanto
+
+[Pilot report](../model-development/experiments/2026-12-10-hierarchical-pilot.md)
+documents the corrected real-BTS matched comparison, input provenance,
+initial invalid run and limitations. Reproduction inputs and outputs are in
+the git-ignored `artifacts/hierarchical-pilot-2026-12-10-v2/` directory.
+
+## Reduced-input research implementation - 10 December 2026 - @jnmonsanto
+
+Added [BTS replay](../../laia_flights/data/hierarchical_replay.py),
+[historical priors](../../laia_flights/features/hierarchical_priors.py),
+[schedule/departure context](../../laia_flights/features/hierarchical_context.py),
+[feature composition](../../laia_flights/features/hierarchical_research.py),
+[paired training](../../laia_flights/training/hierarchical_research.py) and
+[research CLI](../../scripts/training/run_hierarchical_research.py), plus
+focused data/feature/training tests. The
+[plan](../model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md)
+records simulated-source assumptions and unavailable full-architecture gates.
+The [13-path checkpoint](snapshots/2026-12-10-reduced-research.tsv) covers
+these additions, the earlier classifier/test and the plan.
+
+## Alternative classifier foundation - 10 December 2026 - @jnmonsanto
+
+Added [two-stage classifier](../../laia_flights/models/hierarchical.py) and
+[focused tests](../../tests/training/test_hierarchical_classifier.py).
+The [implementation plan](../model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md)
+records José's approved reduced-input research decisions and explicitly
+distinguishes the incomplete standalone classifier from an operational
+pipeline. The [bounded checkpoint](snapshots/2026-12-10-hierarchical-classifier.tsv)
+covers these three paths only. No real-data experiment or deployment occurred.
+
+## Hierarchical plan and evolution narrative - 10 December 2026 - @jnmonsanto
+
+Added [implementation plan](../model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md)
+and [post-PR narrative](../model-development/PROJECT_EVOLUTION_SINCE_PR_52.md).
+The former specifies the full requested architecture and unresolved gates;
+the latter describes provenance, current evidence and intended direction.
+These are local documentation, not an authorized implementation or release.
+The [bounded checkpoint](snapshots/2026-12-10-hierarchical-plan.tsv) covers
+only these two documents.
+
+On the subsequent alternative-pipeline question, the plan was updated to
+preserve the existing paths, defaults and contracts. Its new one-file hash is
+recorded in [alternative-plan checkpoint](snapshots/2026-12-10-alternative-plan.tsv);
+the earlier checkpoint retains the previous content hash.
+
+## Matched history predictor regression repair - 9 December 2026 - @jnmonsanto
+
+Verified the three-probability matched predictor and repaired stale regression
+coverage for kernel history settings, required scheduled duration, and v2
+history schema expectations. The implementation uses a base predictor for all
+rows and an optional history predictor for complete eligible rows with all
+classes; cold-start rows remain classifiable without fabricated probabilities.
+The history fit budget is doubled when both members are requested. See
+[predictor](../../laia_flights/models/predictor.py),
+[training integration](../../laia_flights/training/__init__.py),
+[history serving](../../laia_flights/serving/history.py), and the affected
+test modules:
+[training resume](../../tests/training/test_training_resume.py),
+[ingestion](../../tests/monitoring/test_history_ingestion.py), and
+[backup/reconciliation](../../tests/monitoring/test_history_backup.py).
+365 focused integration tests passed, followed by 106 estimator/history tests
+after a type annotation fix; Ruff and configured mypy passed. No full-suite,
+real-data or deployment evidence is implied. The four-path bounded checkpoint
+is [matched-history-regressions.tsv](snapshots/2026-12-09-matched-history-regressions.tsv).
+
+## Completed paired history study - 9 December 2026 - @jnmonsanto
+
+Added [comparison report](../model-development/experiments/2026-12-09-paired-history/REPORT.md),
+[derived JSON](../model-development/experiments/2026-12-09-paired-history/comparison.json)
+and [30 seed/size rows](../model-development/experiments/2026-12-09-paired-history/per-seed.csv).
+Both fresh local artifact directories `paired-phase-a-*-2026-12-09-1630`
+completed and remain preserved; no raw data/model copies added to documentation.
+README, plan/current records and findings distinguish marginal measured benefit
+from production readiness. The [study checkpoint](snapshots/2026-12-09-paired-history-study.tsv)
+adds reviewed presets/report/output JSON evidence to the unchanged 22-path
+implementation boundary. No source/configuration or release change.
+
+## Post-backup receipt reconciliation - 9 December 2026 - @jnmonsanto
+
+Added [reconciliation module](../../laia_flights/monitoring/history_reconciliation.py);
+extended the existing operator CLI with capture/reconciliation and extracted
+shared audit/publication helpers from coordinated backup. Extended existing
+backup and complete compact synthetic integration tests. No dependency or
+production entrypoint/configuration change. README, feature-store plan and
+current records distinguish staged recovery from final cutover and later
+receipts. No real snapshot, dataset/model output or installed service added.
+The [bounded twenty-two-file checkpoint](snapshots/2026-12-09-history-reconciliation.tsv)
+extends the supervision boundary with the new reconciliation module.
+
+## Uninstalled research supervisor templates - 9 December 2026 - @jnmonsanto
+
+Added [shared supervisor entrypoint](../../scripts/monitoring/history_service.py),
+[placeholder argument configuration](../../configs/monitoring/history-research.args.example.json)
+and [two research-only systemd units](../../configs/monitoring/systemd/).
+Updated existing serving/operator helpers and runtime/compact integration
+tests; no monitoring/training library or dependency change in this task.
+README, feature-store plan and current records describe policy, evidence and
+unverified operational gates. The
+[bounded twenty-one-file checkpoint](snapshots/2026-12-09-history-supervision.tsv)
+extends the prior runtime boundary with four new implementation/template
+paths. No real-data/model output, installed service or production release
+artifact was added.
+
+## Historical research runtime - 9 December 2026 - @jnmonsanto
+
+Added [separate research serving CLI](../../scripts/monitoring/history_serve.py)
+and [runtime tests](../../tests/serving/test_history_runtime.py). Updated
+existing ingestor's opt-out initialization, shared operator file-admission
+wording and two existing ingestion/compact tests. Six source/test paths
+changed, with no dependency or production configuration change. README,
+feature-store plan and current records describe approved policy and limits.
+The [bounded seventeen-file checkpoint](snapshots/2026-12-09-history-runtime.tsv)
+extends the prior schema boundary with the two new files. No data/model,
+image, service unit or deployment artifact was added.
+
+## Schema lifecycle safeguards - 9 December 2026 - @jnmonsanto
+
+Updated nine existing source paths: monitor/history schema validators,
+serving adapter/API, backup/replay/ingestion/service and operator CLI.
+Extended six existing monitor/history/compact test files. No application
+source file or dependency was added. README, feature-store plan and current
+records describe approved policy and limits. The
+[bounded fifteen-file checkpoint](snapshots/2026-12-09-history-schema.tsv)
+extends the prior backup checkpoint with five existing source/test paths
+newly covered by this boundary, not five newly created files.
+No physical schema change, actual migration or deployment artifact was added.
+
+## Coordinated history recovery archives - 9 December 2026 - @jnmonsanto
+
+Added [backup module](../../laia_flights/monitoring/history_backup.py) and
+[focused backup tests](../../tests/monitoring/test_history_backup.py).
+Updated existing SQLite backup helper, monitor/history existing-only
+constructors, operator CLI and compact synthetic integration test; six
+source/test paths changed in this task. README, feature-store plan and
+current records describe approved policy, commands and limits. The
+[bounded ten-file checkpoint](snapshots/2026-12-09-history-backups.tsv)
+extends the prior recovery boundary with both new paths. No dependency,
+real-data/model artifact or deployment output was added; prior work remains.
+
+## Historical recovery and remediation - 9 December 2026 - @jnmonsanto
+
+Added [replay worker](../../laia_flights/monitoring/history_replay.py) and
+[operator CLI](../../scripts/monitoring/history_replay.py). Updated existing
+monitoring ledger/ingestor, history event write guard and tuple/Row binding
+compatibility; extended two existing test files. README, feature-store plan
+and current records describe approved policies and operational limits.
+Added [bounded eight-file checkpoint](snapshots/2026-12-09-history-recovery.tsv).
+No dependency, real-data/model output, service configuration or deployment
+artifact was added; prior local work remains preserved.
+
+## Historical serving integration - 9 December 2026 - @jnmonsanto
+
+Added [history serving adapter](../../laia_flights/serving/history.py) and
+[API tests](../../tests/serving/test_history_api.py). Updated existing API/
+OpenAPI, shared event metadata/snapshot validation, ingestion schedule resolver,
+seed CLI reuse and existing synthetic compact seed integration test. README,
+feature-store plan and current records describe the opt-in path and limits.
+Added [bounded eight-file checkpoint](snapshots/2026-12-09-history-serving.tsv).
+No dependency, real-data/model artifact or deployment output was added;
+ordinary runtime configuration and all prior work remain preserved.
+
+## Model-bound history seeding - 9 December 2026 - @jnmonsanto
+
+Added [seed builder/activation CLI](../../scripts/training/history_seed.py).
+Updated existing event-store batch insertion, shared compact eligibility
+iterator, immutable history digest and two existing test files. Refreshed
+the feature-store plan and current memory records. The
+[bounded seed checkpoint](snapshots/2026-12-09-history-seeding.tsv) covers
+these six source/test paths. No dependency, model artifact, real-data seed
+or deployment output was added. Earlier local work remains preserved.
+
+## Mixed-feature paired presets - 9 December 2026 - @jnmonsanto
+
+Corrected the two existing untracked `configs/training/paired-phase-a-*.json`
+presets to the released LightGBM recipe and bounded single-point workload.
+Updated compact planning and two existing tests; refreshed feature-store
+plan/current state. Added a [bounded six-file checkpoint](snapshots/2026-12-09-mixed-paired-presets.tsv)
+including the unchanged released manifest as reference. No new executable,
+dependency, trained artifact or real-data output was added; prior run
+artifacts and all unrelated work remain preserved.
+
+## History research-export integration - 9 December 2026 - @jnmonsanto
+
+Existing sampler/checkpoint/export/CLI/contract and VM/frozen packaging/
+Delivery modules updated; two existing training test files extended.
+No new executable, dependency, data or model artifact was added in this
+continuation. The existing feature-store plan and current memory records
+were refreshed; the [bounded ten-file checkpoint](snapshots/2026-12-09-history-export-gate.tsv)
+adds code/test identity evidence. Earlier untracked history prototypes and
+study presets remain preserved, not reattributed to this step.
+
 ## Mixed release adoption candidate - 8 December 2026 - @jnmonsanto
 
 configs/finalists/:replacedmanifest,addedexperiment/selection/validationaudits,
@@ -1083,3 +1316,17 @@ commit pending. No DVC data download or VM/MLflow operation.
 Excluded .editorconfig and12unrelated copilot-handoff/copilot-sync snapshots.
 Local commit only, explicit no Co-authored-by trailer; result pending cutoff
 verification and deferred backfill, not claimed completed in this inventory.
+
+- 11 December report synchronization: [REFRESH_2026-12-11_REPORT.md](REFRESH_2026-12-11_REPORT.md), [limited evidence checkpoint](snapshots/2026-12-11-report-sync.tsv), and updated [report edition guide](../report/README.md). Live December Overleaf revision is distinct from preserved November local artifacts.
+
+## Overleaf artifact download — 2026-12-11T09:56:55.917524+00:00 — José Nuno Monsanto
+
+Report mirror adds docs/report/llncs.cls, overleaf-README.md, overleaf-sync.json and archive/2026-11-09/; current PDF/TeX/ZIP/manifest and edition guide refreshed.
+
+## Lifecycle report revision — 2026-12-11T11:09:02.761750+00:00 — José Nuno Monsanto
+
+Reconciled the report with the 11 December lifecycle guide and README. Added historical Q4 evidence, corrected the last reported evaluator address and documented DVC publication, October seed provisioning, exact-source CI and Q4 admission, January seed transfer, matching-tree promotion and monitoring evidence limits. Inspected notebook code resolves conflicting docs: its bounded PCA/LDA cell is visualization only. Live Overleaf and repository PDF/source are synchronized at 40 pages. Archived the earlier 37-page revision. See [report guide](../report/README.md) and [artifact verification](../report/overleaf-sync.json).
+
+## Architecture and experiment map — 2026-12-11T11:28:59.006152+00:00 — José Nuno Monsanto
+
+The README and 50-page Overleaf revision contain the CI/VM and model schematics, feature and result table, historical feature-store chronology, monitoring responsibilities, MLflow/DVC lifecycle and two protocol-qualified charts. [Shared guide](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md) links lifecycle, DVC, MLflow, monitoring, VM and historical research evidence. The PDF and source mirror match the new Overleaf build. See [report guide](../report/README.md) and [checkpoint](snapshots/2026-12-11-report-system-map.tsv). This is documentation work and retains the previously documented commissioning status.

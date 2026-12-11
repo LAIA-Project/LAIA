@@ -9,7 +9,7 @@ from flask import Flask, Response, jsonify, request
 
 from laia_flights.monitoring.report import build_report, percentile
 from laia_flights.monitoring.store import LIVE_RETENTION_SECONDS, MODES, SANDBOX_RETENTION_SECONDS
-from laia_flights.monitoring.store import retention_cutoffs, utc_timestamp
+from laia_flights.monitoring.store import SchemaCompatibilityError, retention_cutoffs, utc_timestamp
 from laia_flights.monitoring.transport import MAX_LABEL_EVENTS, MAX_REQUEST_BYTES, validate_token
 
 
@@ -226,6 +226,9 @@ def create_monitoring_app(store, *, ingest_token, read_token, report_options=Non
             # Replay ledgers are never pruned, so a missing prediction there is an error, not expiry.
             result = store.import_requests(events, labels=payload.get("labels"),
                                            expired_before=None if replay else cutoffs())
+        except SchemaCompatibilityError:
+            app.logger.exception("Monitoring schema is incompatible; ingestion was not acknowledged")
+            return jsonify(error="monitoring_unavailable"), 503
         except (ValueError, TypeError, KeyError, RecursionError):
             return jsonify(error="invalid_or_conflicting_events"), 400
         if labels and result["labels"]["conflicts"]:

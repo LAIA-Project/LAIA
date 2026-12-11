@@ -1,0 +1,10 @@
+# Observed 2026-12-09T11:23:34+00:00; requester @jnmonsanto; bounded six-file checkpoint.
+# Five implementation/configuration/test paths plus the unchanged released manifest reference.
+# Excludes all other paths, mutable interaction records, documentation, secrets, flight data, model weights and caches.
+sha256	bytes	path
+38f2349c1234e010f6d27f514865503b92c57c0629d1ff8e98621fe312c34752	2587	configs/training/paired-phase-a-baseline.json
+4ef8723174e5ff21505eb71b5aed21554c8cce095f2495ccf94249f538e1a958	2846	configs/training/paired-phase-a-history.json
+d342691ef2dc525c102509021be3af3351ec01394c9f8fe17d4011f07f201897	23596	laia_flights/training/compact.py
+9b7802bd8b78f2ee83928817e07cd6d4b11e35dd2f5096579c061dc0457f737e	22924	tests/training/test_temporal_large.py
+c80cc399a865db53f3af6de639c055083266a168679a4237d0dadb9b54f34869	35450	tests/training/test_historical_sampling.py
+d1d95a01ff5430c6b93bf123eb7b4889ec94907571b67c9fba32c4a0e9ae5bfe	516613	configs/finalists/manifest.json

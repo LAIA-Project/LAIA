@@ -7,6 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY flight_app.py .
 COPY laia_flights/ laia_flights/
+COPY laia_operational/ laia_operational/
 COPY configs/flight_features.json configs/flight_features.json
 # The flight predictor keeps the historical packaged path used by release checks.
 COPY model_data/model.pkl model_data/model.pkl

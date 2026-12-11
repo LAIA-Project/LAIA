@@ -33,7 +33,10 @@ def _copy(source, destination, expected):
 
 
 def publish_vm_bundle(manifest, output, experiment, features):
-    from scripts.training.finalist_contract import validate_bundle
+    from scripts.training.finalist_contract import (
+        population_evidence_files, require_standalone_bundle, validate_bundle,
+    )
+    require_standalone_bundle(experiment)
     thin = deepcopy(manifest)
     thin.pop('vm_bundle_path', None)
     thin.pop('learning_curve_sha256', None)
@@ -55,6 +58,10 @@ def publish_vm_bundle(manifest, output, experiment, features):
     _copy(root / 'validation.json', directory / 'validation.json', thin['validation_sha256'])
     if 'selection_sha256' in thin:
         _copy(root / 'selection.json', directory / 'selection.json', thin['selection_sha256'])
+    for name, value in thin.get('population_evidence', {}).items():
+        if name not in population_evidence_files(False):
+            raise ValueError('Unexpected VM population evidence file')
+        _copy(root / name, directory / name, value)
     atomic_json(directory / 'manifest.json', thin)
     validate_bundle(thin, directory / 'blobs', experiment, features)
     atomic_json(root / 'vm-candidates/index.json', dict(path=relative + '/manifest.json',

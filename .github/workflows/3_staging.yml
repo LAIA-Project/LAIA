@@ -13,7 +13,7 @@ permissions:
 jobs:
   stage:
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      false && github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.path == '.github/workflows/2_delivery.yml' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [ self-hosted, flight-staging ]
@@ -196,6 +196,122 @@ jobs:
           if-no-files-found: error
       - name: Fail if staging checks failed
         if: always() && (steps.checks.outcome != 'success' || steps.cleanup.outcome != 'success' || steps.deploy.outcome != 'success' || steps.record.outcome != 'success' || steps.registry.outcome != 'success' || steps.registry_cleanup.outcome != 'success')
+        run: exit 1
+      - name: Remove isolated release workspace
+        if: always() && env.RELEASE_DIR != ''
+        run: python3 -m scripts.deployment.runtime_workspace cleanup --root "$RUNNER_TEMP" --kind staging --path "$RELEASE_DIR"
+  operational:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/2_delivery.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: [self-hosted, flight-staging]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout trusted admission helpers
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create isolated release workspace
+        run: |
+          set -euo pipefail
+          python3 -m scripts.deployment.runner_preflight
+          dir="$(python3 -m scripts.deployment.runtime_workspace create --root "$RUNNER_TEMP" --kind staging)"
+          echo "RELEASE_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Download exact cascade candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: release-candidate-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ env.RELEASE_DIR }}
+      - name: Admit cascade release chain
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELIVERY_RUN_ID: ${{ github.event.workflow_run.id }}
+          DELIVERY_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          python3 -m scripts.deployment.release candidate --candidate "$RELEASE_DIR/candidate.json" \
+            --delivery-run "$DELIVERY_RUN_ID" --attempt "$DELIVERY_ATTEMPT" \
+            --check-provenance --github-env "$GITHUB_ENV"
+      - name: Checkout admitted source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Download exact history seed
+        uses: actions/download-artifact@v4
+        with:
+          name: operational-seed-${{ env.SEED_RUN_ID }}-${{ env.SEED_ATTEMPT }}
+          run-id: ${{ env.SEED_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: ${{ env.RELEASE_DIR }}/seed
+      - name: Verify source and staging seed
+        run: |
+          set -euo pipefail
+          test "$SERVING_FORMAT" = operational-cascade
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TREE"
+          seed="$RELEASE_DIR/seed/$SEED_FILENAME"
+          test -f "$seed"
+          test "$(sha256sum "$seed" | cut -d' ' -f1)" = "$SEED_SHA256"
+          echo "SEED_FILE=$seed" >> "$GITHUB_ENV"
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Roll out cascade in staging
+        id: rollout
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          docker volume create laia-staging-cascade >/dev/null
+          python3 -m scripts.deployment.operational_rollout \
+            --image "$IMAGE" --source-sha "$SOURCE_SHA" --model-sha "$MODEL_SHA256" \
+            --report-sha "$REPORT_SHA256" --seed-sha "$SEED_SHA256" \
+            --seed "$SEED_FILE" --state laia-staging-cascade --state-volume --install-seed-in-volume --no-shipper \
+            --name laia-staging --port 8001 --cpus 1 --memory 2g --tmp-size 256m \
+            --max-history-rows 1000000 --output "$RELEASE_DIR/rollout.json"
+      - name: Write staging record
+        id: record
+        if: always() && env.RELEASE_ID != ''
+        env:
+          RESULT: ${{ steps.rollout.outcome == 'success' && 'pass' || 'fail' }}
+        run: |
+          set -euo pipefail
+          python3 -m scripts.deployment.release record --candidate "$RELEASE_DIR/candidate.json" \
+            --directory "$RELEASE_DIR" --result "$RESULT" --run-id "$GITHUB_RUN_ID" \
+            --attempt "$GITHUB_RUN_ATTEMPT" --persist-root /srv/releases
+      - name: Approve exact cascade in MLflow
+        id: registry
+        if: success() && steps.rollout.outcome == 'success' && steps.record.outcome == 'success'
+        env:
+          MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RELEASE_DIR/tracking-env"
+          "$RELEASE_DIR/tracking-env/bin/pip" install -r requirements-tracking.txt
+          "$RELEASE_DIR/tracking-env/bin/python" -m scripts.tracking.mlflow_tracking approve-staging \
+            --candidate "$RELEASE_DIR/candidate.json" --staging "$RELEASE_DIR/staging.json" \
+            --repository "$GITHUB_REPOSITORY"
+      - name: Upload validated cascade release
+        if: success() && steps.rollout.outcome == 'success' && steps.record.outcome == 'success' && steps.registry.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: staged-${{ env.TREE }}
+          overwrite: true
+          path: |
+            ${{ env.RELEASE_DIR }}/candidate.json
+            ${{ env.RELEASE_DIR }}/staging.json
+            ${{ env.RELEASE_DIR }}/rollout.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Fail if cascade staging failed
+        if: always() && (steps.rollout.outcome != 'success' || steps.record.outcome != 'success' || steps.registry.outcome != 'success')
         run: exit 1
       - name: Remove isolated release workspace
         if: always() && env.RELEASE_DIR != ''

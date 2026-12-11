@@ -1,0 +1,9 @@
+# Observed 2026-12-09T02:29:34+00:00; requester @jnmonsanto; bounded six-file checkpoint.
+# Excludes all other paths, mutable interaction records, secrets, data, models and caches; not full-repository coverage.
+sha256	bytes	path
+ce6efb79a7f6d386fc0ed7c45069b355d7ec8a5c05b4c412c6a3d20b0e3b0a47	49799	laia_flights/monitoring/store.py
+ca157314f4c02cff3c0d49c9652bb322a93447df5aadf30057031a4f2e152058	6800	laia_flights/monitoring/history_ingestion.py
+2be05647cfed1418b581da850e22368869adbd7a79bc314459d24c07f966c05f	14091	laia_flights/serving/api.py
+767848d1cf8c7da3bd15aec1acccda461ce2b0962589322ceb18b07819338a0c	12658	tests/monitoring/test_history_ingestion.py
+58f30a675b7e75a3600a7a39bc2c0cc9c03ca3132cf7a7e338c02876c2a4356c	64786	docs/feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md
+2fd0454d9990c0fbd732398bffe3adfee01be2c8e79e6a87613f011505d5f1d3	10280	laia_flights/features/history_events.py

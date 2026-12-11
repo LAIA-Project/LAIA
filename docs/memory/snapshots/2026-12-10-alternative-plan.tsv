@@ -1,0 +1,5 @@
+# Observed 2026-12-10T03:42:53+00:00; requester @jnmonsanto.
+# One-file checkpoint: plan changed from c496d615685f2263b160e72c3159628304a64704a79baada0f1c4a29ce0337f5 in 2026-12-10-hierarchical-plan.tsv to the hash below.
+# No other file comparison, continuous monitoring, secret/data/model coverage or full repository snapshot is claimed.
+sha256	bytes	path
+3baf2cdfc44e68b10e434065bacb07245af1eca7b821900681a2385d97a5c256	20452	docs/model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md

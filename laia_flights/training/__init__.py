@@ -151,6 +151,44 @@ class FitBudget:
             raise TimeoutError('Training exceeded configured max_seconds between fits')
 
     def fit(self, rows, labels, settings):
+        if settings.get('natural_history_features') is not None:
+            from laia_flights.models.predictor import MatchedHistoryPredictor
+            from laia_flights.training.compact_data import _base_history_feature_config
+
+            fields = MatchedHistoryPredictor.HISTORY_FIELDS
+            eligible = []
+            base_rows = []
+            for index, row in enumerate(rows):
+                present = [field in row for field in fields]
+                if any(present) and not all(present):
+                    raise ValueError('History probabilities must be complete or absent')
+                base_rows.append({key: value for key, value in row.items() if key not in fields})
+                if all(present):
+                    eligible.append(index)
+            base_settings = deepcopy(settings)
+            base_settings['configuration'] = _base_history_feature_config(settings['configuration'])
+            base_predictor = self._fit_single(base_rows, labels, base_settings)
+
+            history_rows = [rows[index] for index in eligible]
+            history_labels = [labels[index] for index in eligible]
+            history_predictor = None
+            classes = set(settings['configuration']['classes'])
+            if history_rows and set(history_labels) == classes:
+                history_predictor = self._fit_single(history_rows, history_labels, settings)
+                status = 'trained'
+            elif history_rows:
+                status = 'insufficient_class_coverage'
+            else:
+                status = 'no_eligible_rows'
+            predictor = MatchedHistoryPredictor(
+                settings['configuration'], base_predictor, history_predictor)
+            predictor.history_training_n = len(history_rows)
+            predictor.history_model_status = status
+            predictor.history_training_class_counts = dict(Counter(history_labels))
+            return predictor
+        return self._fit_single(rows, labels, settings)
+
+    def _fit_single(self, rows, labels, settings):
         self.check()
         if self.fits >= self.limit:
             raise TimeoutError('Training exhausted configured max_fits')
@@ -398,6 +436,14 @@ def _evaluate_fold(rows, labels, spec, validation, budget, number, train, valid)
             report['execution'] = getattr(predictor.estimator.steps[-1][1], 'execution_',
                                           dict(device='cpu', fit_attempts=1))
         report.update(parameters=parameters, metrics=metrics, scores=metric_scores(metrics))
+        from laia_flights.models.predictor import MatchedHistoryPredictor
+        if isinstance(predictor, MatchedHistoryPredictor):
+            report['matched_history'] = dict(
+                base_training_n=len(train_rows),
+                history_training_n=predictor.history_training_n,
+                history_training_class_counts=predictor.history_training_class_counts,
+                history_model_status=predictor.history_model_status,
+            )
         if spec.get('search_protocol') == 'compact':
             from collections import Counter
             report.update(imbalance_policy=spec['imbalance_policy'],
@@ -486,6 +532,14 @@ def refit_procedure(spec, entry, directory, rows, labels, counts, config, lineag
             config_sha256=predictor.config_hash,
             hyperparameters=predictor.estimator.steps[-1][1].get_params(deep=False),
             final_parameters=parameters, predictor_sha256=sha256(directory / 'predictor.joblib'))
+        from laia_flights.models.predictor import MatchedHistoryPredictor
+        if isinstance(predictor, MatchedHistoryPredictor):
+            report['matched_history'] = dict(
+                base_training_n=len(rows),
+                history_training_n=predictor.history_training_n,
+                history_training_class_counts=predictor.history_training_class_counts,
+                history_model_status=predictor.history_model_status,
+            )
     except (*FIT_ERRORS, TimeoutError) as error:
         report.update(status='failed', reason=f'{type(error).__name__}: {error}')
         print(f"FAILED final refit: {report['reason']}", file=sys.stderr)

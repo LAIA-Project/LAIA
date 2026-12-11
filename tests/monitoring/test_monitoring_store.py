@@ -273,6 +273,35 @@ def test_unsupported_schema_is_rejected_without_modifying_the_ledger(tmp_path, v
     assert path.read_bytes() == before
 
 
+@pytest.mark.parametrize("damage", ["version", "column", "view", "partial_outbox"])
+def test_schema_drift_rejects_reopen_and_existing_handle_without_repair(tmp_path, damage):
+    path = tmp_path / "schema-drift.db"
+    store = MonitoringStore(path)
+    record(store, "preserved")
+    connection = sqlite3.connect(path)
+    with connection:
+        if damage == "version":
+            connection.execute("PRAGMA user_version=5")
+        elif damage == "column":
+            connection.execute("ALTER TABLE checkpoints RENAME COLUMN sequence TO incompatible")
+        elif damage == "view":
+            connection.execute("DROP TABLE checkpoints")
+            connection.execute("CREATE VIEW checkpoints AS SELECT 'central' AS name, 0 AS sequence")
+        else:
+            connection.execute("CREATE TABLE history_outbox(event_id TEXT)")
+            connection.execute("INSERT INTO history_outbox VALUES ('preserved')")
+    connection.close()
+    before = path.read_bytes()
+    for action in (lambda: MonitoringStore(path), lambda: store.get_checkpoint("central"),
+                   lambda: record(store, "rejected"), store.enable_history_outbox):
+        with pytest.raises(ValueError, match="schema|reinitialization"):
+            action()
+        assert path.read_bytes() == before
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT COUNT(*) FROM requests").fetchone()[0] == 1
+        assert db.execute("SELECT name FROM sqlite_master WHERE name='history_remediations'").fetchone() is None
+
+
 def test_v3_backup_and_empty_v4_initialization(tmp_path, capsys):
     from scripts.monitoring.monitoring import main
 

@@ -159,9 +159,8 @@ claiming a controlled data comparison. Do not silently restore/replace the
 originals or assume the known local/DVC archive difference is resolved.
 
 Omitting `fixed_encoding` retains the original48-recipe screening, policy
-comparison and encoding-diverse temporal promotion. The notebook default remains
-`compact.json`; selecting the new preset is explicit via the CLI or
-`LAIA_NOTEBOOK_EXPERIMENT`. The completed study evidence above is distinct from
+comparison and encoding-diverse temporal promotion. Select the preset explicitly
+through the training CLI; the current notebook is descriptive only. The completed study evidence above is distinct from
 configuration/synthetic tests; no deployment or publication occurred.
 
 ## Completed four-model study — 7 December 2026
@@ -234,8 +233,8 @@ backend use, not a controlled GPU speedup comparison.
 Explicit CPU execution has the same 2,364-fit base upper bound before
 equivalent-task reuse. Saved prior runs are unchanged.
 
-DVC-verified development inputs and lineage are now the CLI/notebook default.
-Explicit `--data` / `LAIA_NOTEBOOK_INPUTS` retain non-DVC overrides. Restoring
+DVC-verified development inputs and lineage are the training CLI default.
+Explicit `--data` retains a non-DVC override. Restoring
 missing/modified bytes is never automatic; the currently identified local
 snapshot mismatch still requires a separately authorized restore before a
 default-input study. Synthetic software tests and dry-runs require no real data.
@@ -517,15 +516,7 @@ identity and full/selected-only exports. Resume must retain the same source
 mode and data version. A `--dry-run` remains data/network-free.
 See [DVC admission and provenance](../dvc/0_SETUP_AND_USAGE.md#local-searchtrainingvalidation-input-mode).
 
-The notebook's existing development manifest route is:
-
-```bash
-export LAIA_NOTEBOOK_EXPERIMENT=configs/training/temporal-large.json
-export LAIA_NOTEBOOK_OUTPUT_DIR=artifacts/my-temporal-notebook-study
-```
-
-Run the notebook's training/export cells with the complete development manifest.
-The default notebook preset remains compact unless this override is set.
+The current notebook performs descriptive feature analysis, not training.
 Alternatively, the currently available official archive basenames permit this
 development-only CLI selection:
 

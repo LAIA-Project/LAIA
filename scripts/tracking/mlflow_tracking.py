@@ -282,6 +282,95 @@ class ExperimentTracking(Tracking):
 Q4_METRIC = 'q4_selection.macro_f1'
 
 
+def publish_operational(client, experiment, source_sha, release_id, model_name, bundle, q4_report, trusted_report,
+                        *, without_q4=False):
+    """Register the exact frozen cascade with its available evaluation evidence."""
+    from mlflow.exceptions import MlflowException
+    from scripts.deployment.release import require, unique_keys
+
+    require(source_sha, r'[0-9a-f]{40}', 'source SHA')
+    require(release_id, r'r[1-9][0-9]*-[1-9][0-9]*', 'release ID')
+    require(model_name, r'[A-Za-z0-9_.-]{1,128}', 'MLflow model name')
+    require(trusted_report, r'[0-9a-f]{64}', 'candidate report checksum')
+    bundle = Path(bundle)
+    if bundle.is_symlink() or not bundle.is_dir():
+        raise ValueError('Expected a regular candidate directory')
+    if without_q4:
+        if q4_report is not None:
+            raise ValueError('Direct registration cannot include a Q4 report')
+    else:
+        if q4_report is None:
+            raise ValueError('A complete Q4 evaluation of this candidate is required')
+        q4_report = Path(q4_report)
+        if q4_report.is_symlink() or not q4_report.is_file():
+            raise ValueError('Expected a regular Q4 report')
+    files = ('cascade.joblib', 'feature_config.json', 'report.json', 'airport_timezones.csv', 'bundle.json')
+    for name in files:
+        path = bundle / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('Operational candidate contains missing or nonregular files')
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    if digest(bundle / 'report.json') != trusted_report:
+        raise ValueError('Operational candidate report checksum mismatch')
+    report = json.loads((bundle / 'report.json').read_text(), object_pairs_hook=unique_keys)
+    if (digest(bundle / 'cascade.joblib') != report['model_sha256']
+            or digest(bundle / 'feature_config.json') != report['feature_config_file_sha256']
+            or digest(bundle / 'airport_timezones.csv') != report['airport_timezone_sha256']):
+        raise ValueError('Operational candidate checksum mismatch')
+    if not without_q4:
+        q4 = json.loads(q4_report.read_text(), object_pairs_hook=unique_keys)
+        if (q4.get('scope') != 'q4_inference_only'
+                or q4.get('trusted_candidate_report_sha256') != trusted_report
+                or q4.get('model_sha256') != report['model_sha256']):
+            raise ValueError('A complete Q4 evaluation of this candidate is required')
+        score, count = q4['scores']['macro_f1'], q4['scores']['count']
+        if not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 1:
+            raise ValueError('Invalid Q4 macro-F1')
+        if type(count) is not int or count < 1:
+            raise ValueError('Invalid Q4 evaluation count')
+        archives = q4['source_sha256']
+        if not isinstance(archives, dict) or len(archives) != 3:
+            raise ValueError('Q4 source evidence must identify three archives')
+        sources = {}
+        for path, checksum in archives.items():
+            if not isinstance(path, str):
+                raise ValueError('Invalid Q4 archive path')
+            require(checksum, r'[0-9a-f]{64}', 'Q4 archive checksum')
+            sources[Path(path).name] = checksum
+        if len(sources) != 3:
+            raise ValueError('Q4 source evidence must identify three distinct archives')
+    tracker = Tracking(client, experiment, source_sha, release_id)
+    run_id = tracker.start('operational-cascade', {'candidate_report_sha256': trusted_report})
+    try:
+        for name in files:
+            client.log_artifact(run_id, str(bundle / name), 'model')
+        if not without_q4:
+            client.log_artifact(run_id, str(q4_report), 'reports')
+            client.log_metric(run_id, Q4_METRIC, score)
+        try:
+            client.create_registered_model(model_name)
+        except MlflowException as error:
+            if error.error_code != 'RESOURCE_ALREADY_EXISTS':
+                raise
+        tags = {'laia.release_id': release_id, 'laia.source_sha': source_sha,
+                'laia.predictor_sha256': report['model_sha256'],
+                'laia.feature_config_file_sha256': report['feature_config_file_sha256'],
+                'laia.q4_evaluated': 'false' if without_q4 else 'true',
+                'laia.status': 'candidate'}
+        if not without_q4:
+            tags['laia.q4_population_sha256'] = population_fingerprint(sources)
+        version = client.create_model_version(model_name, f'runs:/{run_id}/model', run_id=run_id, tags=tags)
+        if version.status != 'READY':
+            raise ValueError('MLflow registration is not ready')
+        client.set_terminated(run_id, status='FINISHED')
+    except Exception:
+        tracker.failed(run_id)
+        raise
+    return {'run_id': run_id, 'model_name': model_name, 'model_version': str(version.version)}
+
+
 def population_fingerprint(population):
     return hashlib.sha256(json.dumps(population, sort_keys=True).encode()).hexdigest()
 
@@ -357,16 +446,32 @@ def approve_production(client, candidate_path, staged_path, repository):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('check', 'approve-staging', 'warn-regression', 'approve-production'))
+    parser.add_argument('operation', choices=('check', 'approve-staging', 'warn-regression', 'approve-production',
+                                               'register-operational'))
     parser.add_argument('--require-policy', action='store_true')
     parser.add_argument('--candidate', type=Path)
     parser.add_argument('--staging', type=Path)
     parser.add_argument('--repository')
+    parser.add_argument('--q4-report', type=Path)
+    parser.add_argument('--without-q4', action='store_true')
+    parser.add_argument('--trusted-report')
+    parser.add_argument('--source-sha')
+    parser.add_argument('--release-id')
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.operation == 'check':
         if args.require_policy:
             selection_policy()
         check_connection()
+    elif args.operation == 'register-operational':
+        if not all((args.candidate, args.trusted_report, args.source_sha, args.release_id,
+                    args.output, os.environ.get('MLFLOW_EXPERIMENT_NAME'), os.environ.get('MLFLOW_MODEL_NAME'))):
+            parser.error('Operational registration requires candidate, identities, output and MLflow names')
+        reference = publish_operational(
+            client_from_env(), os.environ['MLFLOW_EXPERIMENT_NAME'], args.source_sha, args.release_id,
+            os.environ['MLFLOW_MODEL_NAME'], args.candidate, args.q4_report, args.trusted_report,
+            without_q4=args.without_q4)
+        args.output.write_text(json.dumps(reference, sort_keys=True) + '\n')
     elif args.operation == 'warn-regression':
         if not args.candidate:
             parser.error('Comparison requires candidate')

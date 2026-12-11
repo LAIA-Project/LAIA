@@ -1,5 +1,45 @@
 # Handoff and visible-chat history
 
+## 11 December 2026 - Lifecycle documentation - @jnmonsanto
+
+At José's request and before any commit, added the
+[project lifecycle guide](../planning/PROJECT_LIFECYCLE.md) and reconciled
+README, DVC, CI/CD, monitoring and search guides against local sources and
+dated results. Compact dry-run and 304 relative link/anchor checks passed;
+full-tree whitespace check found an unrelated existing trailing space in
+the 8 December interaction log, while scoped checks passed. The prior
+commit/push proposal is superseded; no commit, push or deployment occurred.
+
+## 9 December 2026 - Matched history predictor integration verified - @jnmonsanto
+
+Continued the explicit implementation request from the supplied handoff.
+Matched base/history model routing and fit budgeting are in place, with
+three-field kernel probabilities and scheduled-duration history context.
+Updated legacy training, ingestion, backup and recovery tests to the current
+contract; added a type annotation after configured mypy caught a list-inference
+error. The selected 12-module regression set passed 365 tests; 106 kernel/
+history tests passed after the type fix. Ruff and mypy (86 source files) passed.
+An initial Python 3.14 test environment failed building SciPy without
+Fortran; the Python 3.12 rerun succeeded. One `git diff --check` warning is
+pre-existing whitespace in the already-dirty Dec 8 log. No full test suite,
+real-data experiment, VM/deployment, publication, commit or push occurred.
+Checkout remains dirty on `feat/probabilistic-delay-features` at `264dc08`;
+see the [daily interaction record](interactions/2026-12-09.md) and
+[regression checkpoint](snapshots/2026-12-09-matched-history-regressions.tsv).
+
+## 9 December 2026 - Paired history study/report complete - @jnmonsanto
+
+José's acceleration request led to the explicitly approved two-arm real
+LightGBM study and report, not further optional operations work. Both arms
+completed: 38 journaled study fits/30 validation evaluations, 94m13.84s.
+Pairing/bundles/source hashes independently verified. Mean 200k macro-F1
+0.380738 → 0.382592; recall improves but accuracy falls and severe precision
+remains 12.76%. See [report](../model-development/experiments/2026-12-09-paired-history/REPORT.md).
+Recommendation: keep released baseline and pause historical-store production
+build-out pending explicit acceptance criteria; no promotion/new experiment
+approved. Source/configuration unchanged, branch/HEAD still
+`feat/probabilistic-delay-features`/`264dc08`; no commit, push or publication.
+
 ## 8 December 2026 - Delivery schema publication approved - @jnmonsanto
 
 User approved new task branch fix/delivery-feature-schema from develop
@@ -1130,3 +1170,27 @@ original interrupted run state deliberately unchanged. Do not blindly resume
 this output against changed source. Results and severe-alert limitations are
 in the [study guide](../model-development/TEMPORAL_LARGE_SEARCH.md#completed-local-results-and-export-repair).
 Same dirty task branch/HEAD retained; no staging/commit/push/transfer/publication.
+
+## 2026-12-11T05:42:17.946673+00:00 — José Nuno Monsanto — report synchronization
+
+Reconciled 7–11 December documentation with actual candidate JSON and local workflow/source inspection. Updated the live Overleaf report and verified exact source persistence after reload and 37-page compilation; [evidence and boundaries](REFRESH_2026-12-11_REPORT.md). Local November report package remains historical; export did not complete. No implementation, Git publication, training or deployment performed.
+
+## Overleaf artifact download — 2026-12-11T09:56:55.917524+00:00 — José Nuno Monsanto
+
+Downloaded freshly compiled Overleaf PDF and exact source ZIP, verified and mirrored in docs/report; November files preserved. See docs/report/README.md and overleaf-sync.json.
+
+## Lifecycle report revision — 2026-12-11T11:09:02.761750+00:00 — José Nuno Monsanto
+
+Reconciled the report with the 11 December lifecycle guide and README. Added historical Q4 evidence, corrected the last reported evaluator address and documented DVC publication, October seed provisioning, exact-source CI and Q4 admission, January seed transfer, matching-tree promotion and monitoring evidence limits. Inspected notebook code resolves conflicting docs: its bounded PCA/LDA cell is visualization only. Live Overleaf and repository PDF/source are synchronized at 40 pages. Archived the earlier 37-page revision. See [report guide](../report/README.md) and [artifact verification](../report/overleaf-sync.json).
+
+## CLI and probability report clarification — 2026-12-11T11:14:25.719752+00:00 — José Nuno Monsanto
+
+Verified the experiment chronology and added CLI output/selection and weighted historical probability details. Reconciled stale README notebook instructions with CLI ownership. Overleaf source reloaded and compiled to 41 pages with two warnings. Downloaded PDF and ZIP, verified CRC and source equality, and refreshed report hashes. See [report guide](../report/README.md) and [checkpoint](snapshots/2026-12-11-report-cli.tsv).
+
+## Cascade decision and deployment validation — 2026-12-11T11:17:02.310694+00:00 — José Nuno Monsanto
+
+README, lifecycle guide and synchronized report record the matched flat macro-F1 lead and the reason the cascade continued as an operational candidate. Added predictive, feature/latency and rollout/monitoring evidence requirements. The 42-page Overleaf revision is mirrored locally. No training or rollout. See [report guide](../report/README.md).
+
+## Architecture and experiment map — 2026-12-11T11:28:59.006152+00:00 — José Nuno Monsanto
+
+The README and 50-page Overleaf revision contain the CI/VM and model schematics, feature and result table, historical feature-store chronology, monitoring responsibilities, MLflow/DVC lifecycle and two protocol-qualified charts. [Shared guide](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md) links lifecycle, DVC, MLflow, monitoring, VM and historical research evidence. The PDF and source mirror match the new Overleaf build. See [report guide](../report/README.md) and [checkpoint](snapshots/2026-12-11-report-system-map.tsv). This is documentation work and retains the previously documented commissioning status.

@@ -1,6 +1,70 @@
 rule_files: [alerts.yml]
 evaluation_interval: 1m
 tests:
+  - name: operational server errors alert and resolve
+    interval: 1m
+    input_series:
+      - series: 'laia_operational_http_server_errors_total{job="flight-producer",instance="api-a",endpoint="classify"}'
+        values: '0 0 1 1 1 1 1 1 1 1 1'
+      - series: 'laia_operational_http_server_errors_total{job="flight-producer",instance="api-b",endpoint="classify"}'
+        values: '0+0x10'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: LAIAOperationalServerErrors
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: LAIAOperationalServerErrors
+        exp_alerts:
+          - exp_labels: {instance: api-a, endpoint: classify, severity: warning}
+            exp_annotations:
+              summary: Operational API reported a server error
+              description: At least one operational API server error was observed in the last five minutes.
+      - eval_time: 9m
+        alertname: LAIAOperationalServerErrors
+        exp_alerts: []
+  - name: operational slow classification detects budget breaches
+    interval: 1m
+    input_series:
+      - series: 'laia_operational_http_request_duration_seconds_bucket{job="flight-producer",instance="api-a",endpoint="classify",le="+Inf"}'
+        values: '0 0 1 2 3 4 5 6 7 8 9'
+      - series: 'laia_operational_http_request_duration_seconds_bucket{job="flight-producer",instance="api-a",endpoint="classify",le="30"}'
+        values: '0 0 0 1 2 3 4 5 6 7 8'
+      - series: 'laia_operational_http_request_duration_seconds_bucket{job="flight-producer",instance="api-b",endpoint="classify",le="+Inf"}'
+        values: '0+1x10'
+      - series: 'laia_operational_http_request_duration_seconds_bucket{job="flight-producer",instance="api-b",endpoint="classify",le="30"}'
+        values: '0+1x10'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: LAIAOperationalClassificationOverBudget
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: LAIAOperationalClassificationOverBudget
+        exp_alerts:
+          - exp_labels: {instance: api-a, endpoint: classify, severity: warning}
+            exp_annotations:
+              summary: Operational classification exceeded 30 seconds
+              description: At least one classification took more than 30 seconds of application processing in the last five minutes.
+      - eval_time: 9m
+        alertname: LAIAOperationalClassificationOverBudget
+        exp_alerts: []
+  - name: operational queue failure is explicit
+    interval: 1m
+    input_series:
+      - series: 'laia_operational_queue_available{job="flight-producer",instance="api-a"}'
+        values: '0 0 0 1 1'
+      - series: 'laia_operational_queue_available{job="flight-producer",instance="api-b"}'
+        values: '1+0x4'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: LAIAOperationalQueueUnavailable
+        exp_alerts:
+          - exp_labels: {job: flight-producer, instance: api-a, severity: warning}
+            exp_annotations:
+              summary: Operational monitoring queue unavailable
+              description: The operational producer could not inspect its monitoring queue for one minute.
+      - eval_time: 4m
+        alertname: LAIAOperationalQueueUnavailable
+        exp_alerts: []
   - name: endpoint failure fires after the observation period
     interval: 1m
     input_series:

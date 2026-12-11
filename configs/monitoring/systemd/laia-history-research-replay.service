@@ -1,0 +1,37 @@
+[Unit]
+Description=LAIA research-only bounded historical replay (not production)
+StartLimitIntervalSec=60s
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=laia-history-research
+Group=laia-history-research
+WorkingDirectory=/opt/laia-history-research
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=/opt/laia-history-research/.venv/bin/python -m scripts.monitoring.history_service check --config /etc/laia-history-research/runtime.args.json
+ExecStart=/opt/laia-history-research/.venv/bin/python -m scripts.monitoring.history_service replay --config /etc/laia-history-research/runtime.args.json
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=120s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/var/lib/laia-history-research
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

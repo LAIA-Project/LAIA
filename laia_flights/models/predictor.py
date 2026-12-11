@@ -1,5 +1,8 @@
 """A complete, configuration-bound predictor; no model is loaded on import."""
 from copy import deepcopy
+import math
+
+import numpy as np
 
 from laia_flights.features import FROZEN_PROFILE, feature_rows, fingerprint, validate_config
 from laia_flights.cache import current_cache
@@ -36,6 +39,96 @@ class FlightPredictor:
     @property
     def supports_probabilities(self):
         return hasattr(self.estimator, "predict_proba")
+
+
+class MatchedHistoryPredictor:
+    """Route eligible probability-feature rows to their matched history model."""
+
+    HISTORY_FIELDS = (
+        "HISTORY_P_ON_TIME", "HISTORY_P_MODERATE_DELAY", "HISTORY_P_SEVERE_DELAY",
+    )
+
+    def __init__(self, config, base_predictor, history_predictor):
+        validate_config(config)
+        from laia_flights.training.compact_data import _base_history_feature_config
+        expected_base = _base_history_feature_config(config)
+        if (not isinstance(base_predictor, FlightPredictor)
+                or {key: value for key, value in base_predictor.config.items() if key != "experiment"}
+                != expected_base):
+            raise ValueError("Matched base predictor does not match the history model contract")
+        if (history_predictor is not None
+                and (not isinstance(history_predictor, FlightPredictor)
+                     or {key: value for key, value in history_predictor.config.items()
+                         if key != "experiment"} != config)):
+            raise ValueError("History predictor does not match its frozen feature contract")
+        base_experiment = base_predictor.config.get("experiment")
+        history_experiment = (None if history_predictor is None
+                              else history_predictor.config.get("experiment"))
+        if (history_predictor is not None and base_experiment is not None
+                and history_experiment != base_experiment):
+            raise ValueError("Matched predictor members do not share experiment settings")
+        self.config = deepcopy(config)
+        if base_experiment is not None:
+            self.config["experiment"] = deepcopy(base_experiment)
+        self.config_hash = fingerprint(self.config)
+        self.base_predictor = base_predictor
+        self.history_predictor = history_predictor
+        self.history_training_n = None
+        self.history_model_status = None
+        self.history_training_class_counts = None
+
+    @property
+    def estimator(self):
+        predictor = self.history_predictor or self.base_predictor
+        return predictor.estimator
+
+    @property
+    def supports_probabilities(self):
+        return (self.base_predictor.supports_probabilities
+                and (self.history_predictor is None or self.history_predictor.supports_probabilities))
+
+    def _eligible_indices(self, records):
+        eligible = []
+        for index, record in enumerate(records):
+            present = [name in record for name in self.HISTORY_FIELDS]
+            if not any(present):
+                continue
+            if not all(present):
+                raise ValueError("History probabilities must be complete or absent")
+            values = [record[name] for name in self.HISTORY_FIELDS]
+            if any(type(value) not in (int, float) or not math.isfinite(value)
+                   or not 0 <= value <= 1 for value in values):
+                raise ValueError("History probabilities must be finite values in [0, 1]")
+            if not math.isclose(sum(values), 1.0, rel_tol=0.0, abs_tol=1e-12):
+                raise ValueError("History probabilities must sum to one")
+            eligible.append(index)
+        return eligible if self.history_predictor is not None else []
+
+    def predict(self, records):
+        eligible = self._eligible_indices(records)
+        base_records = [
+            {key: value for key, value in record.items() if key not in self.HISTORY_FIELDS}
+            for record in records
+        ]
+        result = list(self.base_predictor.predict(base_records))
+        if eligible:
+            predictions = self.history_predictor.predict([records[index] for index in eligible])
+            for index, prediction in zip(eligible, predictions, strict=True):
+                result[index] = prediction
+        return result
+
+    def predict_proba(self, records):
+        eligible = self._eligible_indices(records)
+        base_records = [
+            {key: value for key, value in record.items() if key not in self.HISTORY_FIELDS}
+            for record in records
+        ]
+        result = np.asarray(self.base_predictor.predict_proba(base_records), dtype=float).copy()
+        if eligible:
+            probabilities = self.history_predictor.predict_proba(
+                [records[index] for index in eligible])
+            result[eligible] = probabilities
+        return result
 
 
 def fit_baseline(records, labels, config, model="logistic", seed=42):

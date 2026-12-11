@@ -9,12 +9,13 @@ import joblib
 
 from laia_flights.features import load_config, with_profile
 from laia_flights.training import mean_scores, sha256, write_json
-from scripts.training.finalist_contract import validate_bundle
+from scripts.training.finalist_contract import require_standalone_bundle, validate_bundle
 from scripts.training.seed_policy import BEST_VALIDATION, LEGACY, vm_members
 from laia_flights.training.q4 import prepare_population, evaluate_population
 
 
 def test_frozen(manifest, blobs, paths, output, features, experiment):
+    require_standalone_bundle(experiment)
     validate_bundle(manifest, blobs, experiment, features)
     finalists = manifest['finalists']
     output.mkdir(parents=True, exist_ok=False)

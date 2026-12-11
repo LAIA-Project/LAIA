@@ -13,6 +13,14 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def require(value, pattern, field):
     if not isinstance(value, str) or not re.fullmatch(pattern, value):
         raise ValueError(f"Invalid {field}")
@@ -59,7 +67,35 @@ def candidate(data, repository, tree=None, delivery_run=None, attempt=None):
         require(reference['run_id'], r'[0-9a-f]{32}', 'MLflow run ID')
         require(reference['model_name'], r'[A-Za-z0-9_.-]{1,128}', 'MLflow model name')
         identifier(reference['model_version'])
-    prefix = f"ghcr.io/{repository.lower()}/ml-flask-app@sha256:"
+    serving = data["serving"]
+    model_format = serving.get("format", "legacy")
+    if model_format == "legacy":
+        image_name = "ml-flask-app"
+    elif model_format == "operational-cascade":
+        image_name = "operational-cascade"
+        require(training.get("feature_config_sha256"), r"[0-9a-f]{64}", "feature configuration checksum")
+        require(serving.get("report_sha256"), r"[0-9a-f]{64}", "candidate report checksum")
+        if "evaluation" in data:
+            evaluation = data["evaluation"]
+            identifier(evaluation["q4_run_id"])
+            identifier(evaluation["q4_attempt"])
+            for field in ("report_sha256", "seed_sha256", "january_seed_sha256"):
+                require(evaluation.get(field), r"[0-9a-f]{64}", "Q4 " + field)
+            provenance_fields = [field for field in ("data_manifest_sha256", "dvc_pointer_sha256")
+                                 if field in evaluation]
+            if len(provenance_fields) != 1:
+                raise ValueError("Exactly one Q4 data provenance method is required")
+            require(evaluation[provenance_fields[0]], r"[0-9a-f]{64}", "Q4 data checksum")
+            if "history" in data:
+                raise ValueError("Candidate cannot combine evaluated and direct history")
+        else:
+            history = data["history"]
+            if history.get("kind") != "october-2023":
+                raise ValueError("Invalid direct history source")
+            require(history.get("sha256"), r"[0-9a-f]{64}", "history seed checksum")
+    else:
+        raise ValueError("Unsupported serving format")
+    prefix = f"ghcr.io/{repository.lower()}/{image_name}@sha256:"
     require(data["serving"]["image"], re.escape(prefix) + r"[0-9a-f]{64}", "immutable image")
     if data.get("previous_sha256") is not None:
         raise ValueError("Candidate must start the release chain")
@@ -74,6 +110,22 @@ def candidate(data, repository, tree=None, delivery_run=None, attempt=None):
     if 'feature_config_sha256' in training:
         values['FEATURE_CONFIG_SHA256'] = require(training['feature_config_sha256'],
                                                   r'[0-9a-f]{64}', 'feature configuration checksum')
+    if model_format == "operational-cascade":
+        values["SERVING_FORMAT"] = model_format
+        values["REPORT_SHA256"] = serving["report_sha256"]
+        if "evaluation" in data:
+            values["Q4_RUN_ID"] = identifier(evaluation["q4_run_id"])
+            values["Q4_ATTEMPT"] = identifier(evaluation["q4_attempt"])
+            values["Q4_REPORT_SHA256"] = evaluation["report_sha256"]
+            values["SEED_SHA256"] = evaluation["january_seed_sha256"]
+            values["SEED_RUN_ID"] = values["Q4_RUN_ID"]
+            values["SEED_ATTEMPT"] = values["Q4_ATTEMPT"]
+            values["SEED_FILENAME"] = "january-seed.sqlite"
+        else:
+            values["SEED_SHA256"] = history["sha256"]
+            values["SEED_RUN_ID"] = run
+            values["SEED_ATTEMPT"] = run_attempt
+            values["SEED_FILENAME"] = "october-seed.sqlite"
     return values
 
 
@@ -87,6 +139,57 @@ def chain(data, staged, raw, repository, tree, staging_run):
         raise ValueError("Invalid or failed Staging chain")
     identifier(staged.get("staging_attempt", "1"))
     return values
+
+
+def operational_q4(evidence, raw, *, repository, source_sha, tree, run, attempt, candidate_report_sha256):
+    """Admit only full Q4 evidence bound to the exact workflow and candidate."""
+    require(repository, r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", "repository")
+    require(source_sha, r"[0-9a-f]{40}", "source SHA")
+    require(tree, r"[0-9a-f]{40}", "source tree")
+    require(candidate_report_sha256, r"[0-9a-f]{64}", "candidate report checksum")
+    report = json.loads(raw, object_pairs_hook=unique_keys)
+    if not isinstance(report, dict):
+        raise ValueError("Invalid Q4 report")
+    expected = {
+        "repository": repository, "source_sha": source_sha, "source_tree": tree,
+        "q4_run_id": identifier(run), "q4_attempt": identifier(attempt),
+        "candidate_report_sha256": candidate_report_sha256,
+        "report_sha256": hashlib.sha256(raw).hexdigest(),
+    }
+    if any(evidence.get(key) != value for key, value in expected.items()):
+        raise ValueError("Q4 evidence identity mismatch")
+    seed = require(evidence.get("seed_sha256"), r"[0-9a-f]{64}", "Q4 seed checksum")
+    if "january_seed_sha256" in evidence:
+        require(evidence["january_seed_sha256"], r"[0-9a-f]{64}", "January seed checksum")
+    if (report.get("scope") != "q4_inference_only"
+            or report.get("trusted_candidate_report_sha256") != candidate_report_sha256
+            or report.get("history_seed_sha256") != seed
+            or not isinstance(report.get("scores"), dict)
+            or type(report["scores"].get("count")) is not int
+            or report["scores"]["count"] < 1):
+        raise ValueError("Q4 report is incomplete or differs from its evidence")
+    sources = report.get("source_sha256")
+    if (not isinstance(sources, dict) or len(sources) != 3
+            or any(not isinstance(name, str) or not isinstance(digest, str)
+                   or re.fullmatch(r"[0-9a-f]{64}", digest) is None for name, digest in sources.items())
+            or len({Path(name).name for name in sources}) != 3):
+        raise ValueError("Q4 archive evidence mismatch")
+    methods = [field for field in ("data_manifest_sha256", "dvc_pointer_sha256") if field in evidence]
+    if len(methods) != 1:
+        raise ValueError("Exactly one Q4 data provenance method is required")
+    checksum = require(evidence[methods[0]], r"[0-9a-f]{64}", "Q4 data checksum")
+    if methods[0] == "data_manifest_sha256":
+        manifest = report.get("trusted_data_manifest")
+        if (not isinstance(manifest, dict) or manifest.get("manifest_sha256") != checksum
+                or report.get("dvc") is not None
+                or {Path(name).name: digest for name, digest in sources.items()} != manifest.get("archive_sha256")):
+            raise ValueError("Q4 manifest evidence mismatch")
+    else:
+        dvc = report.get("dvc")
+        if (not isinstance(dvc, dict) or dvc.get("pointer_sha256") != checksum
+                or dvc.get("dvc_version") != "3.67.1" or report.get("trusted_data_manifest") is not None):
+            raise ValueError("Q4 DVC evidence mismatch")
+    return expected["report_sha256"]
 
 
 def check_run(run, repository, run_id, path, event, attempt=None, sha=None):
@@ -118,12 +221,40 @@ class GitHub:
             return json.load(response)
 
 
+def matching_ci_run(api, sha):
+    """Find a successful develop push CI run for the exact Q4 source."""
+    require(sha, r"[0-9a-f]{40}", "source SHA")
+    for page in range(1, 21):
+        query = urlencode({"event": "push", "branch": "develop", "head_sha": sha,
+                           "status": "success", "per_page": 100, "page": page})
+        runs = api.get("actions/workflows/1_ci.yml/runs?" + query)["workflow_runs"]
+        for run in runs:
+            try:
+                check_run(run, api.repository, run["id"], ".github/workflows/1_ci.yml", "push", sha=sha)
+            except (KeyError, TypeError, ValueError):
+                continue
+            return identifier(run["id"])
+        if len(runs) < 100:
+            break
+    raise ValueError("No successful develop CI run for the Q4 source")
+
+
 def provenance(api, data, staged=None):
     source, training = data["source"], data["training"]
     check_run(api.get("actions/runs/" + identifier(source["ci_run_id"])), source["repository"],
               source["ci_run_id"], ".github/workflows/1_ci.yml", "push", sha=source["sha"])
+    direct = data["serving"].get("format") == "operational-cascade" and "history" in data
     check_run(api.get("actions/runs/" + identifier(training["delivery_run_id"])), source["repository"],
-              training["delivery_run_id"], ".github/workflows/2_delivery.yml", "workflow_run", attempt=training["attempt"])
+              training["delivery_run_id"], ".github/workflows/2_delivery.yml",
+              "workflow_dispatch" if direct else "workflow_run", attempt=training["attempt"],
+              sha=source["sha"] if direct else None)
+    if data["serving"].get("format") == "operational-cascade" and not direct:
+        evaluation = data["evaluation"]
+        workflow = ("5_operational_q4.yml" if "dvc_pointer_sha256" in evaluation
+                    else "6_operational_direct_q4.yml")
+        check_run(api.get("actions/runs/" + identifier(evaluation["q4_run_id"])), source["repository"],
+                  evaluation["q4_run_id"], ".github/workflows/" + workflow, "workflow_dispatch",
+                  attempt=evaluation["q4_attempt"], sha=source["sha"])
     if staged is not None:
         check_run(api.get("actions/runs/" + identifier(staged["staging_run_id"])), source["repository"],
                   staged["staging_run_id"], ".github/workflows/3_staging.yml", "workflow_run",
@@ -254,14 +385,38 @@ def emit(path, values):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("candidate", "chain", "record", "select"))
+    parser.add_argument("operation", choices=("candidate", "chain", "record", "select", "operational-q4"))
     parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY"), required="GITHUB_REPOSITORY" not in os.environ)
-    for name in ("candidate", "staging", "tree", "delivery-run", "attempt", "staging-run", "github-env", "persist-root", "directory", "run-id", "source-sha", "recovery-release", "destination", "github-output"):
+    for name in ("candidate", "staging", "tree", "delivery-run", "attempt", "staging-run", "github-env", "persist-root", "directory", "run-id", "source-sha", "recovery-release", "destination", "github-output", "evidence", "report", "candidate-report-sha256"):
         parser.add_argument("--" + name)
     parser.add_argument("--result", choices=("pass", "fail"))
     parser.add_argument("--archive-root", default="/srv/releases")
     parser.add_argument("--check-provenance", action="store_true")
     args = parser.parse_args()
+    if args.operation == "operational-q4":
+        evidence, _ = load(args.evidence)
+        path = Path(args.report)
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 16 * 1024 * 1024:
+            raise ValueError("Expected a regular Q4 report below 16 MiB")
+        report_hash = operational_q4(
+            evidence, path.read_bytes(), repository=args.repository, source_sha=args.source_sha, tree=args.tree,
+            run=args.run_id, attempt=args.attempt, candidate_report_sha256=args.candidate_report_sha256)
+        if args.check_provenance:
+            api = GitHub(args.repository)
+            run = api.get("actions/runs/" + identifier(args.run_id))
+            workflow = ("5_operational_q4.yml" if "dvc_pointer_sha256" in evidence
+                        else "6_operational_direct_q4.yml")
+            check_run(run, args.repository, args.run_id, ".github/workflows/" + workflow,
+                      "workflow_dispatch", attempt=args.attempt, sha=args.source_sha)
+            ci_run = matching_ci_run(api, args.source_sha)
+        else:
+            ci_run = None
+        if args.github_env:
+            values = {"Q4_REPORT_SHA256": report_hash}
+            if ci_run is not None:
+                values["CI_RUN_ID"] = ci_run
+            emit(args.github_env, values)
+        return
     if args.operation == "select":
         sha = require(args.source_sha, r"[0-9a-f]{40}", "source SHA")
         api = GitHub(args.repository)

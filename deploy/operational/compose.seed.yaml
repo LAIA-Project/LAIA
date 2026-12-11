@@ -1,0 +1,11 @@
+services:
+  operational-api:
+    environment:
+      LAIA_HISTORY_SEED: /history/seed.sqlite
+      LAIA_HISTORY_SEED_SHA256: ${LAIA_HISTORY_SEED_SHA256:?Set the independently verified seed checksum}
+    volumes:
+      - type: bind
+        source: ${LAIA_HISTORY_SEED_FILE:?Set the verified history seed file}
+        target: /history/seed.sqlite
+        read_only: true
+        bind: {create_host_path: false}

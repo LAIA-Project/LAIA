@@ -1,0 +1,7 @@
+# Observed 2026-12-10T03:39:55+00:00; requester @jnmonsanto.
+# Bounded to two newly created requested documents; neither was covered by the latest located bounded regression checkpoint (2026-12-09-matched-history-regressions.tsv).
+# Git at observation: feat/probabilistic-delay-features, HEAD 264dc083c48dbac084ab24f98b608c66c1a2ca56; 31 tracked changed, 64 untracked, none staged, no special index flags.
+# All other paths, mutable logs, caches, data/models and secrets are outside this boundary; no continuous monitoring or complete repository comparison is claimed.
+sha256	bytes	path
+c496d615685f2263b160e72c3159628304a64704a79baada0f1c4a29ce0337f5	19195	docs/model-development/HIERARCHICAL_FLIGHT_DELAY_IMPLEMENTATION_PLAN.md
+f7db53043453876c88ebd86c3f69e9fc99e09c61be03b2ae104bb375fbf89450	12651	docs/model-development/PROJECT_EVOLUTION_SINCE_PR_52.md

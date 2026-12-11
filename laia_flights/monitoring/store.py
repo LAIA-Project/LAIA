@@ -1,10 +1,14 @@
 """Durable prediction and outcome ledger and producer delivery cursors."""
 from contextlib import closing, contextmanager
 from datetime import date, datetime, timedelta, timezone
+import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import sqlite3
+from time import monotonic
+from uuid import uuid4
 
 
 CLASSES = ("on_time", "moderate_delay", "severe_delay")
@@ -15,10 +19,45 @@ LIVE_RETENTION_SECONDS = 30 * 86400
 SANDBOX_RETENTION_SECONDS = 86400
 FEATURES = frozenset({"FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST",
                       "CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"})
+HISTORY_OUTCOME_FIELDS = frozenset({"ARR_DELAY", "ArrDelay", "CANCELLED", "Cancelled",
+                                    "DIVERTED", "Diverted"})
+MONITOR_TABLES = {
+    "requests": "sequence request_id occurred_at model_version config_sha256 status_code latency_ms batch_size mode source_request_id",
+    "predictions": "prediction_id request_id row_index features predicted_class flight_identity flight_key fallback",
+    "labels": "prediction_id classification available_at outcome",
+    "checkpoints": "name sequence",
+    "label_events": "sequence prediction_id",
+}
+HISTORY_OUTBOX_TABLES = {
+    "history_outbox_metadata": "singleton producer_id",
+    "history_outbox": "sequence event_id prediction_id related_prediction_id mode source_request_id row_index "
+                      "flight_identity features outcome_context classification received_at scheduled_local timezone_source state reason",
+    "history_remediations": "operation_id original_sequence replacement_sequence requested_at actor reason",
+}
 
 
-class ReinitializationRequired(ValueError):
+class SchemaCompatibilityError(ValueError):
+    """Stored schema is unavailable to this runtime, not an invalid flight outcome."""
+
+
+class ReinitializationRequired(SchemaCompatibilityError):
     """The ledger needs a fresh database for this runtime."""
+
+
+def require_columns(connection, definitions):
+    """Reject missing tables/views/columns without changing the existing schema."""
+    for table, columns in definitions.items():
+        kind = connection.execute("SELECT type FROM sqlite_master WHERE name=?", (table,)).fetchone()
+        actual = {row[0] for row in connection.execute("SELECT name FROM pragma_table_info(?)", (table,))}
+        if kind is None or kind[0] != "table" or not set(columns.split()) <= actual:
+            raise SchemaCompatibilityError(f"Incompatible SQLite schema: required table/columns for {table} are missing")
+
+
+def check_history_outbox_schema(connection):
+    require_columns(connection, HISTORY_OUTBOX_TABLES)
+    rows = connection.execute("SELECT singleton, producer_id FROM history_outbox_metadata").fetchall()
+    if len(rows) != 1 or rows[0][0] != 1 or not isinstance(rows[0][1], str) or not rows[0][1]:
+        raise SchemaCompatibilityError("Incompatible history outbox producer identity")
 
 
 def check_schema(connection):
@@ -27,9 +66,22 @@ def check_schema(connection):
         SELECT user_version, EXISTS(SELECT 1 FROM sqlite_master WHERE name NOT GLOB 'sqlite_*')
         FROM pragma_user_version
     """).fetchone()
-    if version == SCHEMA_VERSION or (version == 0 and not populated):
+    if version == SCHEMA_VERSION:
+        try:
+            require_columns(connection, MONITOR_TABLES)
+            if connection.execute(
+                    "SELECT 1 FROM sqlite_master WHERE name IN (?, ?, ?) LIMIT 1",
+                    tuple(HISTORY_OUTBOX_TABLES)).fetchone() is not None:
+                check_history_outbox_schema(connection)
+        except ValueError as exc:
+            raise ReinitializationRequired(
+                "Incompatible monitoring schema; preserve the database and use an explicit new-location recovery") from exc
         return version
-    raise ReinitializationRequired(f"Monitoring database requires reinitialization (expected v{SCHEMA_VERSION} or an empty database)")
+    if version == 0 and not populated:
+        return version
+    raise ReinitializationRequired(
+        f"Monitoring database requires reinitialization (expected v{SCHEMA_VERSION} or an empty database); "
+        "preserve existing data: automatic migration/downgrade is not supported")
 
 
 def utc_timestamp(value):
@@ -65,16 +117,22 @@ def encode_outcome(outcome):
     return json.dumps(outcome, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def backup_database(path, backup):
+def backup_database(path, backup, *, deadline=None):
     """Save a SQLite snapshot to a fresh destination, including committed WAL data."""
     backup = Path(backup)
     backup.parent.mkdir(parents=True, exist_ok=True)
-    with backup.open("xb"):
-        pass
+    descriptor = os.open(backup, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    os.close(descriptor)
     try:
+        def progress(*_):
+            if deadline is not None and monotonic() >= deadline:
+                raise TimeoutError("Coordinated backup write-pause budget expired")
+
         with (closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as source,
               closing(sqlite3.connect(backup)) as target):
-            source.backup(target)
+            source.backup(target, pages=128, progress=progress)
+            if target.execute("PRAGMA journal_mode=DELETE").fetchone()[0] != "delete":
+                raise ValueError("Backup snapshot could not be sealed as a standalone database")
     except Exception:
         backup.unlink()
         raise
@@ -121,14 +179,17 @@ class MonitoringStore:
 
     CLASSES = CLASSES
 
-    def __init__(self, path):
+    def __init__(self, path, *, create=True):
         if not str(path) or str(path) == ":memory:" or str(path).startswith("file:"):
             raise ValueError("A filesystem database path is required")
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connection() as connection:
+        if create:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._connection(create=create) as connection:
             if check_schema(connection) == SCHEMA_VERSION:
                 return
+            if not create:
+                raise ReinitializationRequired("An initialized monitoring database is required")
             connection.execute("PRAGMA journal_mode=WAL")
             connection.executescript(f"""
                 BEGIN IMMEDIATE;
@@ -181,15 +242,219 @@ class MonitoringStore:
             """)
 
     @contextmanager
-    def _connection(self):
-        connection = sqlite3.connect(str(self.path), timeout=10)
+    def _connection(self, *, create=False):
+        target = self.path if create else self.path.resolve().as_uri() + "?mode=rw"
+        connection = sqlite3.connect(target, timeout=10, uri=not create)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys=ON")
         try:
             with connection:
+                if not create and check_schema(connection) != SCHEMA_VERSION:
+                    raise ReinitializationRequired("An initialized monitoring database is required")
                 yield connection
         finally:
             connection.close()
+
+    def enable_history_outbox(self):
+        """Enable a durable, independent history queue in the monitoring database."""
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            check_schema(connection)
+            connection.execute("""CREATE TABLE IF NOT EXISTS history_outbox_metadata (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1), producer_id TEXT NOT NULL)""")
+            connection.execute("INSERT OR IGNORE INTO history_outbox_metadata VALUES (1, ?)", (uuid4().hex,))
+            connection.execute("""CREATE TABLE IF NOT EXISTS history_outbox (
+                sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_id TEXT NOT NULL UNIQUE,
+                prediction_id TEXT UNIQUE,
+                related_prediction_id TEXT,
+                mode TEXT NOT NULL,
+                source_request_id TEXT,
+                row_index INTEGER NOT NULL,
+                flight_identity TEXT,
+                features TEXT NOT NULL,
+                outcome_context TEXT NOT NULL,
+                classification TEXT NOT NULL,
+                received_at TEXT,
+                scheduled_local TEXT,
+                timezone_source TEXT,
+                state TEXT NOT NULL CHECK(state IN ('pending', 'blocked', 'applied')),
+                reason TEXT
+            )""")
+            connection.execute("CREATE INDEX IF NOT EXISTS history_outbox_state "
+                               "ON history_outbox(state, sequence)")
+            connection.execute("""CREATE TABLE IF NOT EXISTS history_remediations (
+                operation_id TEXT PRIMARY KEY, original_sequence INTEGER NOT NULL,
+                replacement_sequence INTEGER NOT NULL UNIQUE,
+                requested_at TEXT NOT NULL, actor TEXT NOT NULL, reason TEXT NOT NULL
+            )""")
+            producer_id = connection.execute(
+                "SELECT producer_id FROM history_outbox_metadata WHERE singleton=1").fetchone()[0]
+            old = connection.execute("""
+                SELECT p.prediction_id, p.flight_identity, p.features, p.row_index,
+                       r.mode, r.source_request_id, l.classification, l.outcome
+                FROM label_events e JOIN labels l USING(prediction_id)
+                JOIN predictions p USING(prediction_id) JOIN requests r USING(request_id)
+                WHERE NOT EXISTS (SELECT 1 FROM history_outbox h WHERE h.prediction_id=p.prediction_id)
+            """)
+            for row in old:
+                event_id = self._history_event_id(producer_id, row["prediction_id"])
+                connection.execute("""INSERT OR IGNORE INTO history_outbox
+                    (event_id, prediction_id, mode, source_request_id, row_index,
+                     flight_identity, features, outcome_context, classification,
+                     received_at, state, reason)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'blocked', 'pre_activation_receipt_time_unknown')""",
+                    (event_id, row["prediction_id"], row["mode"], row["source_request_id"], row["row_index"],
+                     row["flight_identity"],
+                     row["features"], self._history_outcome_context(row["outcome"]), row["classification"]))
+
+    def history_outbox_enabled(self):
+        with self._connection() as connection:
+            return connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='history_outbox'").fetchone() is not None
+
+    @staticmethod
+    def _history_event_id(producer_id, prediction_id):
+        payload = json.dumps([producer_id, prediction_id], separators=(",", ":"), ensure_ascii=True)
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _history_outcome_context(outcome):
+        decoded = {} if outcome is None else json.loads(outcome)
+        if not isinstance(decoded, dict):
+            raise ValueError("Invalid history outcome context")
+        return encode_outcome({key: decoded[key] for key in HISTORY_OUTCOME_FIELDS if key in decoded})
+
+    @classmethod
+    def _queue_history_label(cls, connection, producer_id, prediction, mode, source_id, label, received_at, outcome):
+        event_id = cls._history_event_id(producer_id, prediction["prediction_id"])
+        connection.execute("""INSERT INTO history_outbox
+            (event_id, prediction_id, mode, source_request_id, row_index,
+             flight_identity, features, outcome_context, classification, received_at, state)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+            ON CONFLICT(prediction_id) DO UPDATE SET
+                received_at=excluded.received_at, state='pending', reason=NULL
+            WHERE history_outbox.received_at IS NULL
+              AND history_outbox.classification=excluded.classification""",
+            (event_id, prediction["prediction_id"], mode, source_id, prediction["row_index"],
+             prediction["flight_identity"],
+             prediction["features"], cls._history_outcome_context(outcome), label, received_at))
+
+    @classmethod
+    def _queue_blocked_history(cls, connection, producer_id, mode, source_id, index,
+                               label, received_at, outcome, reason, prediction=None):
+        prediction_id = prediction["prediction_id"] if prediction is not None else None
+        key = json.dumps([producer_id, mode, source_id, index, label, received_at, reason, prediction_id],
+                         separators=(",", ":"), ensure_ascii=True)
+        event_id = hashlib.sha256(key.encode("utf-8")).hexdigest()
+        identity = prediction["flight_identity"] if prediction is not None else None
+        features = prediction["features"] if prediction is not None else "{}"
+        connection.execute("""INSERT OR IGNORE INTO history_outbox
+            (event_id, related_prediction_id, mode, source_request_id, row_index,
+             flight_identity, features, outcome_context, classification, received_at, state, reason)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'blocked', ?)""",
+            (event_id, prediction_id, mode, source_id, index, identity, features,
+             cls._history_outcome_context(outcome), label, received_at, reason))
+
+    def history_outbox_events(self, *, state="pending", after_sequence=0, limit=100, through_sequence=None):
+        """Read bounded pending, blocked or applied events for replay and remediation."""
+        if state not in {"pending", "blocked", "applied"}:
+            raise ValueError("Invalid history outbox state")
+        after_sequence = self._sequence(after_sequence)
+        if through_sequence is not None:
+            through_sequence = self._sequence(through_sequence)
+        if type(limit) is not int or not 1 <= limit <= 10000:
+            raise ValueError("History outbox limit must be between 1 and 10000")
+        with self._connection() as connection:
+            rows = connection.execute(
+                "SELECT * FROM history_outbox WHERE state=? AND sequence>? "
+                "AND (? IS NULL OR sequence<=?) ORDER BY sequence LIMIT ?",
+                (state, after_sequence, through_sequence, through_sequence, limit)).fetchall()
+        return [dict(row) for row in rows]
+
+    def history_outbox_highwater(self):
+        with self._connection() as connection:
+            return connection.execute("SELECT COALESCE(MAX(sequence), 0) FROM history_outbox").fetchone()[0]
+
+    def remediate_history_event(self, sequence, *, operation_id, actor, reason, requested_at):
+        """Create an audited conservative retry; never edit the original receipt."""
+        sequence = self._sequence(sequence)
+        operation_id = _text(operation_id, "remediation ID", 128)
+        actor = _text(actor, "remediation actor", 128)
+        reason = _text(reason, "remediation reason")
+        requested_at = utc_timestamp(requested_at)
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            check_history_outbox_schema(connection)
+            previous = connection.execute(
+                "SELECT * FROM history_remediations WHERE operation_id=?", (operation_id,)).fetchone()
+            if previous is not None:
+                if (previous["original_sequence"], previous["actor"], previous["reason"]) != (
+                        sequence, actor, reason):
+                    raise ValueError("Conflicting history remediation retry")
+                return dict(previous)
+            original = connection.execute(
+                "SELECT * FROM history_outbox WHERE sequence=?", (sequence,)).fetchone()
+            if (original is None or original["state"] != "blocked"
+                    or original["reason"] not in {"unresolved_schedule", "conflicting_history_event"}
+                    or original["mode"] not in LEADERBOARD_MODES
+                    or original["flight_identity"] is None or original["received_at"] is None):
+                raise ValueError("History event is not eligible for an unchanged audited retry")
+            if requested_at < original["received_at"]:
+                raise ValueError("Remediation cannot precede the original receipt")
+            event_id = "remediation:" + hashlib.sha256(json.dumps(
+                ["history_remediation", operation_id, original["event_id"]],
+                separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+            cursor = connection.execute("""INSERT INTO history_outbox
+                (event_id, related_prediction_id, mode, source_request_id, row_index,
+                 flight_identity, features, outcome_context, classification, received_at, state)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')""",
+                (event_id, original["prediction_id"] or original["related_prediction_id"],
+                 original["mode"], original["source_request_id"], original["row_index"],
+                 original["flight_identity"], original["features"], original["outcome_context"],
+                 original["classification"], requested_at))
+            connection.execute("INSERT INTO history_remediations VALUES (?, ?, ?, ?, ?, ?)",
+                               (operation_id, sequence, cursor.lastrowid, requested_at, actor, reason))
+            return dict(connection.execute(
+                "SELECT * FROM history_remediations WHERE operation_id=?", (operation_id,)).fetchone())
+
+    def history_outbox_status(self):
+        with self._connection() as connection:
+            rows = connection.execute(
+                "SELECT state, COUNT(*) AS count FROM history_outbox GROUP BY state").fetchall()
+        counts = {"pending": 0, "blocked": 0, "applied": 0}
+        counts.update({row["state"]: row["count"] for row in rows})
+        return counts
+
+    def update_history_event(self, sequence, *, state, reason=None, scheduled_local=None, timezone_source=None):
+        """Persist a replay outcome or freeze resolved schedule context before delivery."""
+        sequence = self._sequence(sequence)
+        if state not in {"pending", "blocked", "applied"}:
+            raise ValueError("Invalid history outbox state")
+        if reason is not None:
+            reason = _text(reason, "history outbox reason")
+        if (scheduled_local is None) != (timezone_source is None):
+            raise ValueError("Schedule and timezone source must be recorded together")
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            check_history_outbox_schema(connection)
+            row = connection.execute(
+                "SELECT state, scheduled_local, timezone_source FROM history_outbox WHERE sequence=?",
+                (sequence,)).fetchone()
+            if row is None:
+                raise ValueError("Unknown history event")
+            if row["state"] != "pending":
+                return False
+            if scheduled_local is not None:
+                if row["scheduled_local"] is not None and (
+                        row["scheduled_local"], row["timezone_source"]) != (scheduled_local, timezone_source):
+                    raise ValueError("Conflicting history schedule resolution")
+                connection.execute(
+                    "UPDATE history_outbox SET scheduled_local=?, timezone_source=? WHERE sequence=?",
+                    (scheduled_local, timezone_source, sequence))
+            connection.execute("UPDATE history_outbox SET state=?, reason=? WHERE sequence=?",
+                               (state, reason, sequence))
+        return True
 
     def check_writable(self):
         """Exercise a real bounded write, so readiness detects a full/read-only disk.
@@ -492,17 +757,26 @@ class MonitoringStore:
 
         None marks a skipped position. Attempts of a different size are conflicts, not partially labelled.
         """
+        received_at = utc_timestamp(received_at)
         matched_positions = set()
         counts = {"matched": 0, "inserted": 0, "duplicates": 0, "conflicts": 0}
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            check_schema(connection)
             matches = connection.execute("""
-                SELECT p.prediction_id, p.row_index, r.batch_size FROM requests r JOIN predictions p USING(request_id)
+                SELECT p.prediction_id, p.row_index, r.batch_size, p.flight_identity, p.features
+                FROM requests r JOIN predictions p USING(request_id)
                 WHERE r.mode=? AND r.source_request_id=? AND r.occurred_at<=?
                 ORDER BY r.sequence, p.row_index
             """, (mode, source_id, received_at)).fetchall()
+            enabled = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='history_outbox'").fetchone()
+            producer_id = (connection.execute(
+                "SELECT producer_id FROM history_outbox_metadata WHERE singleton=1").fetchone()[0]
+                           if enabled else None)
             outbox = []
-            for identity, index, batch_size in matches:
+            for prediction in matches:
+                identity, index, batch_size = prediction["prediction_id"], prediction["row_index"], prediction["batch_size"]
                 if batch_size == len(classes) and classes[index] is None:
                     continue
                 counts["matched"] += 1
@@ -514,11 +788,26 @@ class MonitoringStore:
                     changed = self._insert_label(connection, identity, classes[index], received_at, outcomes[index])
                 except ValueError:
                     counts["conflicts"] += 1
+                    if enabled:
+                        self._queue_blocked_history(
+                            connection, producer_id, mode, source_id, index, classes[index], received_at,
+                            outcomes[index], "conflicting_monitoring_label", prediction)
                     continue
                 counts["inserted" if changed else "duplicates"] += 1
                 if changed:
                     outbox.append((identity,))
+                if enabled:
+                    self._queue_history_label(
+                        connection, producer_id, prediction, mode, source_id, classes[index],
+                        received_at, outcomes[index])
             connection.executemany("INSERT INTO label_events (prediction_id) VALUES (?)", outbox)
+            if enabled:
+                for index, label in enumerate(classes):
+                    if label is None or index in matched_positions:
+                        continue
+                    self._queue_blocked_history(
+                        connection, producer_id, mode, source_id, index, label, received_at, outcomes[index],
+                        "incompatible_prediction_batch" if matches else "unmatched_prediction")
         return {**counts, "unmatched": len(classes) - classes.count(None) - len(matched_positions)}
 
     def import_labels(self, rows):

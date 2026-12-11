@@ -1,0 +1,40 @@
+{
+  "recorded_at": "2026-12-11T11:28:59.006152+00:00",
+  "requester": "José Nuno Monsanto",
+  "project_url": "https://www.overleaf.com/project/6af1241c5d645cc783a060f0",
+  "edition": "11 December architecture, feature-store and experiment map",
+  "pdf_pages": 50,
+  "source_member": "main.tex",
+  "local_source": "intermediate-report.tex",
+  "source_member_exact_match": true,
+  "previous_edition": "archive/2026-12-11-initial/",
+  "verification": [
+    "Compiled locally with latexmk",
+    "Uploaded main.tex, reloaded and compiled in Overleaf",
+    "Downloaded fresh PDF and ZIP",
+    "Source equals verified draft byte for byte",
+    "Verified exact draft source and ZIP CRC, 50 pages, and rendered PDF sections with the release diagram, model diagram and both charts"
+  ],
+  "artifacts": {
+    "intermediate-report.pdf": {
+      "bytes": 537296,
+      "sha256": "d552f74803396638ccc35856e0a5cc5f29a0018e0f5a6faee3d8a849dc5a75df"
+    },
+    "intermediate-report.tex": {
+      "bytes": 130374,
+      "sha256": "6d46bc1560ea4296a098480d3948697521b11b9b9e6c4992c50d3fd63ae2d563"
+    },
+    "overleaf-report.zip": {
+      "bytes": 66297,
+      "sha256": "4629409c367e79f30939614c258d89462307420ae2936eec9114b6847c8908af"
+    },
+    "llncs.cls": {
+      "bytes": 43402,
+      "sha256": "a3cfe775b394aba8db8fbb54b8920ecbb12f4532cf787cd6d9b04712f58d0d1a"
+    },
+    "overleaf-README.md": {
+      "bytes": 2387,
+      "sha256": "6461fe84179313789ef76dcfaef6ec21a89b14aec4089b5f54130326819423d0"
+    }
+  }
+}

@@ -1,5 +1,18 @@
 # Monitoring architecture, integration contract and acceptance
 
+> The [system map](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md#what-the-monitoring-services-do) connects the VM2 spool, VM3 ledger, Prometheus, Grafana and Alertmanager to the local cascade rollout and its outstanding receiver checks.
+
+> **Operational cascade boundary, 11 December 2026:** The detailed API and
+> ledger descriptions below primarily concern the earlier schedule-only v4
+> service. The locally integrated cascade accepts up to 1,000 flights,
+> defaults missing mode to `live` at its WSGI adapter, records callbacks and
+> uses eligible received outcomes as history. It rejects invalid operational
+> requests rather than promising legacy per-row fallback. Its API/shipper
+> rollout checks local process and queue health but does **not** verify remote
+> VM3 delivery; production cascade monitoring has not been commissioned.
+> Generic pruning is disabled for operational history. See the
+> [current serving and monitoring guide](../planning/PROJECT_LIFECYCLE.md#8-serving-callbacks-and-monitoring).
+
 The monitoring implementation and deployment design cover collection, durable transport, delayed-label evaluation, dashboards and alert delivery. Integration follows the [implemented CI/CD architecture](../cicd/2_CICD_SUMMARY.md) and the [flight input contract](../feature-engineering/2_FEATURE_CONTRACT.md). The earlier [CI/CD monitoring/CT plan](../cicd/0_implementation_plan_cicd.md#13-monitoring-workflows-and-optional-ct) is design history, not an implemented retraining controller. Deployment configuration and local integration tests provide implementation evidence; they do not establish that any VM has been configured or that production traffic has been observed.
 
 The [local operator guide](1_LOCAL_MONITORING.md) describes prediction correlation, label imports and reproducible reports. The checklist below separates code/configuration checks from actual infrastructure acceptance.

@@ -1,0 +1,18 @@
+# Observed 2026-12-11T04:08:44+00:00; requester @jnmonsanto; branch feat/probabilistic-delay-features, HEAD 264dc08.
+# Compared with 2026-12-10-operational-container.tsv: CI workflow and operational_wsgi.py changed; eight other overlapping paths did not. Authorship of those changes is not established by this checkpoint.
+# README, Compose and work plan were outside the prior snapshot. Scope is limited to these 13 paths, not a full inventory or continuous monitor.
+# Excludes mutable interaction logs, data/model archives, generated image tar, secrets, caches and other repository files.
+sha256	bytes	path
+88913035022c33728cb4ba95c079e70a5703217ae07c494d433e4c9bd008507f	19083	.github/workflows/1_ci.yml
+76182e6597373634ed93450ab5c80504dcacc2fbafbe5d251168e1491ec5b89f	779	deploy/operational/Dockerfile
+d2b7e458e7eecc545a68949dfa602305eb0cd3bc89aeeacc2aab292bd1bed19a	37	requirements-operational.txt
+4b0a07d01f43f5776adb0045953c06e15a4401dda770adffabee63cc7d0aea6c	6218	scripts/deployment/operational_wsgi.py
+7627ec205bea148f635f02a495d7bdd81204d764a6e0e1a9d528dc788c34a067	1815	scripts/deployment/prepare_operational_context.py
+c0917748a417716f8786c047a90d37c1d716282f2914d7c7c19250dbb6b8ee46	3371	scripts/fixtures/validation_operational_fixture.py
+3f5c250c845f2214bf371c339b4b42f3cd2fe740450bdea10cca94a1d0af805f	3791	tests/deployment/test_build_context.py
+5f34faea02348e5f602a0d8852533a741a82a21450101799747a274c58348a90	1952	tests/deployment/test_validation_flight_fixture.py
+12418b48d64490a639fb71baffdb23c6609d2248e06308ba5d8e6d9d185e9c20	14459	tests/deployment/test_workflow_policies.py
+6488d34b50535ee7a9cd3bf38b0c2408d95b095dddd2e7ad65b1a9a6abde84a8	5708	tests/serving/test_operational_candidate.py
+e7896934cc4cd1947c287fc88eb5aaf9a82e12bd6f054d94425270d0c234eee1	117465	README.md
+ff4196440df526133e5f226762b715891a7dac23c39ebe01203b74612b196119	1917	deploy/operational/compose.yaml
+ffdcd18c4d27c9a2aadb860e0f867c4a784208557bfa6862ac3a9dca0931466e	26758	docs/model-development/OPERATIONAL_CASCADE_WORKPLAN.md

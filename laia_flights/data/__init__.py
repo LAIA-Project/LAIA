@@ -87,16 +87,20 @@ def iter_csv(paths):
 
 
 def development_sample(paths, config, max_per_split=10000, seed=42, *,
-                       included_splits=("train", "validation"), audit_fields=False, reject_test_rows=False):
+                       included_splits=("train", "validation"), audit_fields=False, reject_test_rows=False,
+                       retain_flight_identity=False):
     """Reservoir sample train/validation separately; never inspect test outcomes.
 
     Sample preserves prevalence in expectation (no class balancing). Invalid
     predictors are counted separately from population eligibility exclusions.
     An explicit train-only view skips validation before inspecting its outcomes.
     Optional field-audit counters overlap; they are not population exclusions.
+    Opt-in canonical flight identities are audit metadata, never predictors.
     """
     if type(max_per_split) is not int or max_per_split < 1:
         raise ValueError("max_per_split must be positive")
+    if type(retain_flight_identity) is not bool:
+        raise ValueError("retain_flight_identity must be a boolean")
     if (not included_splits or len(set(included_splits)) != len(included_splits)
             or not set(included_splits) <= {"train", "validation"}):
         raise ValueError("included_splits must be a nonempty unique train/validation subset")
@@ -145,6 +149,9 @@ def development_sample(paths, config, max_per_split=10000, seed=42, *,
         seen[split] += 1
         counts[split + ":eligible_valid_predictor"] += 1
         item = {"record": record, "label": label}
+        if retain_flight_identity:
+            from laia_flights.monitoring.identity import extract_flight_identity
+            item["flight_identity"] = extract_flight_identity(raw, required=True, csv=True)
         if len(samples[split]) < max_per_split:
             samples[split].append(item)
         else:

@@ -1,0 +1,11 @@
+# Observed 2026-12-09T10:14:04+00:00; requester @jnmonsanto; bounded eight-file checkpoint.
+# Excludes all other paths, mutable interaction records, secrets, data, models and caches; not full-repository coverage.
+sha256	bytes	path
+d57b99e3db9de5ff5bccee5d96dbdcd9e50cfca9e60aa139fb7747a692a336e5	23768	configs/training/schema.json
+2322cf9bdb8f1cfb959f1750495d60cfa0be4aaa3de1475f3d1d5df4520b238b	13372	laia_flights/checkpoint.py
+99ff2450195c269762ba9ba0ec2dfb933340181ea7e6a064698d335ec03f94e8	23464	laia_flights/training/compact.py
+abe77b8a27864a0e198e2e7c8a1bda793d5caf05536c660ef9846bb0981936e8	35234	scripts/training/local_finalists.py
+698869bcf7bc8af8a718282f178509d383274ddea7369a892bd99e655e6f3f27	9093	scripts/training/run_experiments.py
+b74967aa1d133bee462dd41fd584e458745af19069b19d65b9b4e6244033a5ce	22045	tests/training/test_compact_search.py
+a23bad501ae59059b4bcac74e0193dc4c3cff50aab3f99df22e8bea61ee9f821	15828	tests/training/test_training_resume.py
+792e5d3f995820994d2bfd68d5e56bb65784f0f8d9640271f9a17d14e8db1ca4	27726	tests/training/test_historical_sampling.py

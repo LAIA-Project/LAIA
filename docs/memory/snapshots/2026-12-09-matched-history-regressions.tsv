@@ -1,0 +1,10 @@
+# Observed 2026-12-09T23:02:38+00:00; requester @jnmonsanto.
+# Bounded to four implementation/regression paths; each differs from its latest located prior checkpoint.
+# Prior: training_resume=2026-12-09-history-export-gate; ingestion/backup=2026-12-09-paired-history-study; historical_rates=2026-12-09-shared-history-features.
+# Git at observation: feat/probabilistic-delay-features, HEAD 264dc083c48dbac084ab24f98b608c66c1a2ca56; 31 modified, 60 untracked, none staged, zero special index flags.
+# All other paths, caches, datasets/models, secrets and mutable logs are outside this hash boundary; this is not continuous monitoring.
+sha256	bytes	path
+c53a2c456f937602d6d227c59ac0fe7cad61e755d5ab0e1f9a4f872b29577565	18426	tests/training/test_training_resume.py
+ece37090ff38834f4bd5649007ebc1ec2986dc16c31f84f2fc93c0249dcd2639	25445	tests/monitoring/test_history_ingestion.py
+725843ea2c23075702f86329d9e17816407f95b4e37a2a77bfa54c611e19ecf3	27771	tests/monitoring/test_history_backup.py
+749df439dc1b9c290a48ec5a48306373cee82ce553a4b150592e68551595fca2	45344	laia_flights/features/historical_rates.py

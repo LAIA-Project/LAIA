@@ -18,7 +18,8 @@ FROZEN_PROFILE = "categorical_robust"
 # A profile cannot make a retrospective outcome or unverified tail assignment
 # legal merely by changing its metadata in the JSON file.
 LEGAL_INPUTS = {"FL_DATE", "OP_UNIQUE_CARRIER", "ORIGIN", "DEST", "CRS_DEP_TIME",
-                "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"}
+                "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE",
+                "HISTORY_P_ON_TIME", "HISTORY_P_MODERATE_DELAY", "HISTORY_P_SEVERE_DELAY"}
 DATE_PARTS = {"year", "month", "day", "weekday", "month_name", "weekday_name", "ordinal_day"}
 TIME_PARTS = {"hour", "minute", "minutes_since_midnight"}
 

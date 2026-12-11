@@ -1,0 +1,10 @@
+{
+  "files_sha256": {
+    "airport_timezones.csv": "7b3057dca80e3f3a37e764fccad1eb683f8cb28ce437c4d8b4a488b37e1e465d",
+    "cascade.joblib": "94918c0f41ef8693f6427b3c0832cc7f319c2d4f3ad6ebef7fb3806844c51c4e",
+    "feature_config.json": "30f7f1c702ebc4774c7cc24f8653bac6a33ccbd4828373177a69b7c01fdd4e9a",
+    "report.json": "87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0"
+  },
+  "scope": "local_dvc_ready_candidate_not_released",
+  "trusted_report_sha256": "87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0"
+}

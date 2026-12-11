@@ -1,0 +1,6 @@
+# Observed 2026-12-08T22:18:44+00:00; requester @jnmonsanto; bounded three-file checkpoint.
+# Excludes all other paths, mutable interaction records, secrets, data, models and caches; not full-repository coverage.
+sha256	bytes	path
+551d31af5fc7f4e1df7196d7777da26685c90b9b0681807c53899e936cc87cf9	49513	docs/feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md
+06a4fa74fcd9ab1dbe38ecde279832f986764e2d4bac6c8eb1d0307fda782689	25877	laia_flights/features/historical_rates.py
+41c23242136c5c6579372f534cbd851a2a058f848a22e5001f1047a40316b740	34648	tests/features/test_historical_rates.py

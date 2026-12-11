@@ -281,6 +281,28 @@ def _retention_options(command):
     command.add_argument("--sandbox-retention-seconds", type=int, default=SANDBOX_RETENTION_SECONDS)
 
 
+def _has_operational_history(store):
+    with store._connection() as connection:
+        return bool(connection.execute(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' "
+            "AND name IN ('operational_requests', 'operational_metadata', 'operational_events'))"
+        ).fetchone()[0])
+
+
+def _operational_store_ready(store):
+    with store._connection() as connection:
+        tables = {row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' "
+            "AND name IN ('operational_requests', 'operational_metadata', 'operational_events')"
+        )}
+        if tables != {"operational_requests", "operational_metadata", "operational_events"}:
+            return False
+        return connection.execute(
+            "SELECT COUNT(*) FROM operational_metadata WHERE singleton=1 "
+            "AND config_sha256 IS NOT NULL AND timezone_sha256 IS NOT NULL"
+        ).fetchone()[0] == 1
+
+
 def _parser():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -330,6 +352,8 @@ def _parser():
     ship.add_argument("--batch-size", type=int, default=100)
     ship.add_argument("--interval", type=float, default=0, help="0 sends one batch then exits")
     ship.add_argument("--allow-http", action="store_true", help="Explicit opt-in for trusted private HTTP")
+    ship.add_argument("--operational-store", action="store_true",
+                      help="Require an initialized operational database and disable generic cleanup")
     _retention_options(ship)
     status = commands.add_parser("status")
     status.add_argument("--db", type=Path, required=True)
@@ -380,6 +404,9 @@ def main(argv=None):
             return 0
         if args.command in ("serve", "ship") and min(args.live_retention_seconds, args.sandbox_retention_seconds) <= 0:
             raise ValueError("Retention durations must be positive")
+        if args.command == "ship" and args.operational_store and not args.db.is_file():
+            print("An initialized operational database is required.", file=sys.stderr)
+            return 2
         store = MonitoringStore(args.db)
         if args.command == "report":
             _output(report_for(store, mode=args.mode, **_options(args)), args.output)
@@ -407,6 +434,10 @@ def main(argv=None):
         elif args.command == "status":
             _output(store.queue_status("central"))
         elif args.command == "serve":
+            if _has_operational_history(store):
+                print("Use a separate monitoring database; serving would prune operational history.",
+                      file=sys.stderr)
+                return 2
             from laia_flights.monitoring.transport import read_secret
             app = create_monitoring_app(store,
                    ingest_token=read_secret(args.ingest_token_file),
@@ -423,9 +454,13 @@ def main(argv=None):
             import math
             if not math.isfinite(args.interval) or args.interval < 0:
                 raise ValueError("Shipping interval must be finite and nonnegative")
+            if args.operational_store and not _operational_store_ready(store):
+                print("An initialized operational database is required.", file=sys.stderr)
+                return 2
             token = read_secret(args.token_file)
             failures = 0
             next_cleanup = time.monotonic()
+            operational_warning = False
             while True:
                 delay = args.interval
                 try:
@@ -444,11 +479,17 @@ def main(argv=None):
                     failures = min(failures + 1, 6)
                     delay = min(60, args.interval * 2 ** failures)
                 if time.monotonic() >= next_cleanup:
-                    try:
-                        store.prune(retention_cutoffs(datetime.now(timezone.utc), args.live_retention_seconds,
-                                                      args.sandbox_retention_seconds), checkpoint_name="central")
-                    except sqlite3.Error:
-                        print("Monitoring retention cleanup failed. Retrying in 60 seconds.", file=sys.stderr)
+                    if args.operational_store or _has_operational_history(store):
+                        if not operational_warning:
+                            print("Operational history detected; monitoring retention cleanup is disabled.",
+                                  file=sys.stderr)
+                            operational_warning = True
+                    else:
+                        try:
+                            store.prune(retention_cutoffs(datetime.now(timezone.utc), args.live_retention_seconds,
+                                                          args.sandbox_retention_seconds), checkpoint_name="central")
+                        except sqlite3.Error:
+                            print("Monitoring retention cleanup failed. Retrying in 60 seconds.", file=sys.stderr)
                     next_cleanup = time.monotonic() + 60
                 if not args.interval:
                     break

@@ -1,8 +1,28 @@
 # DVC data versioning — setup and usage
 
+> The [system map](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md#mlflow-and-dvc-across-releases) compares DVC’s role in local fitting, Q4 evaluation, candidate packaging and production startup.
+
 Raw BTS archives are versioned with DVC. Git stores only small `.dvc` pointer files;
 the archives themselves live in a shared remote on VM1 (`laia-dev`). This is the
 optional data-versioning bonus of the assignment.
+
+## Operational cascade update — 11 December 2026
+
+The local [DVC-backed Q4 workflow](../../.github/workflows/5_operational_q4.yml)
+pulls the frozen [`models/operational-cascade.dvc`](../../models/operational-cascade.dvc)
+candidate and the separate Q4 pointer, then performs **no-fit evaluation**.
+Its successful evidence is designed to trigger local Delivery, which
+registers that same candidate in MLflow and publishes its image; it does not
+select a new family on Q4. The candidate's six DVC objects were published to
+VM1, but its Git pointer remains untracked. The workflow and subsequent
+release have not run end to end. The studies used independently verified local
+archives, not proven DVC training lineage. DVC does not provide an automatic
+training DAG or live retraining. For current placement, seeds, status and
+prerequisites, use the [project lifecycle guide](../planning/PROJECT_LIFECYCLE.md).
+
+The remainder of this guide records the earlier frozen-model DVC integration;
+references to Delivery itself pulling Q4 and selecting a winner apply to that
+historical path, not the new operational-cascade chain.
 
 ## Integration and evidence boundary — 7 December 2026
 

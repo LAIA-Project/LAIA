@@ -71,6 +71,79 @@ def test_preflight_reports_auth_failure_without_response_secrets(monkeypatch):
         server.shutdown();thread.join();server.server_close()
 
 
+def test_operational_registration_requires_matching_bundle_and_full_q4(tmp_path):
+    pytest.importorskip('mlflow')
+    from types import SimpleNamespace
+    from scripts.tracking.mlflow_tracking import publish_operational
+
+    bundle = tmp_path / 'bundle'
+    bundle.mkdir()
+    for name in ('cascade.joblib', 'feature_config.json', 'airport_timezones.csv', 'bundle.json'):
+        (bundle / name).write_bytes(name.encode())
+    digest = lambda name: hashlib.sha256((bundle / name).read_bytes()).hexdigest()
+    report = {'model_sha256': digest('cascade.joblib'), 'feature_config_file_sha256': digest('feature_config.json'),
+              'airport_timezone_sha256': digest('airport_timezones.csv')}
+    (bundle / 'report.json').write_text(json.dumps(report))
+    trusted = digest('report.json')
+    q4 = tmp_path / 'q4.json'
+    q4_data = {
+        'scope': 'q4_inference_only', 'trusted_candidate_report_sha256': trusted,
+        'model_sha256': report['model_sha256'],
+        'scores': {'macro_f1': 0.4, 'count': 12},
+        'source_sha256': {f'/data/{month}.zip': str(month)[-1] * 64 for month in (10, 11, 12)},
+    }
+    q4.write_text(json.dumps(q4_data))
+
+    class Client:
+        def __init__(self):
+            self.artifacts, self.metrics, self.tags, self.terminated = [], [], {}, []
+        def get_experiment_by_name(self, _name):
+            return SimpleNamespace(experiment_id='1')
+        def create_run(self, _experiment, tags):
+            return SimpleNamespace(info=SimpleNamespace(run_id='a' * 32))
+        def log_param(self, *_args):
+            pass
+        def log_artifact(self, _run, path, group):
+            self.artifacts.append((Path(path).name, group))
+        def log_metric(self, _run, name, value):
+            self.metrics.append((name, value))
+        def create_registered_model(self, _name):
+            pass
+        def create_model_version(self, _name, _source, run_id, tags):
+            self.tags = tags
+            return SimpleNamespace(status='READY', version='3')
+        def set_terminated(self, _run, status):
+            self.terminated.append(status)
+
+    client = Client()
+    reference = publish_operational(client, 'experiment', 'b' * 40, 'r123-1', 'cascade',
+                                    bundle, q4, trusted)
+    assert reference == {'run_id': 'a' * 32, 'model_name': 'cascade', 'model_version': '3'}
+    assert ('cascade.joblib', 'model') in client.artifacts
+    assert client.metrics == [('q4_selection.macro_f1', 0.4)]
+    assert client.tags['laia.predictor_sha256'] == report['model_sha256']
+    assert client.terminated == ['FINISHED']
+    q4_data['model_sha256'] = '0' * 64
+    q4.write_text(json.dumps(q4_data))
+    with pytest.raises(ValueError, match='evaluation of this candidate'):
+        publish_operational(Client(), 'experiment', 'b' * 40, 'r123-1', 'cascade', bundle, q4, trusted)
+    q4_data['model_sha256'] = report['model_sha256']
+    q4_data['scores']['count'] = 0
+    q4.write_text(json.dumps(q4_data))
+    with pytest.raises(ValueError, match='evaluation count'):
+        publish_operational(Client(), 'experiment', 'b' * 40, 'r123-1', 'cascade', bundle, q4, trusted)
+    q4_data['scores']['count'] = 12
+    q4_data['source_sha256']['/data/10.zip'] = 'invalid'
+    q4.write_text(json.dumps(q4_data))
+    with pytest.raises(ValueError, match='archive checksum'):
+        publish_operational(Client(), 'experiment', 'b' * 40, 'r123-1', 'cascade', bundle, q4, trusted)
+    q4_data['source_sha256']['/data/10.zip'] = '0' * 64
+    q4.write_text(json.dumps(q4_data))
+    (bundle / 'cascade.joblib').write_bytes(b'tampered')
+    with pytest.raises(ValueError, match='checksum mismatch'):
+        publish_operational(client, 'experiment', 'b' * 40, 'r123-1', 'cascade', bundle, q4, trusted)
+
+
 @pytest.fixture
 def mlflow_server(tmp_path, monkeypatch):
     if os.environ.get('LAIA_TEST_MLFLOW') != '1':pytest.skip('Opt-in actual temporary MLflow server')

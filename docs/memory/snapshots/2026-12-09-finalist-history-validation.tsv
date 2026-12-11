@@ -1,0 +1,9 @@
+# Observed 2026-12-09T10:32:19+00:00; requester @jnmonsanto; bounded six-file checkpoint.
+# Excludes all other paths, mutable interaction records, secrets, data, models and caches; not full-repository coverage.
+sha256	bytes	path
+d0f160668ea52f164b40f39625ec01153cfc45aa7d2c238343fcf05d9de31188	7500	laia_flights/data/__init__.py
+ebee866490501c835f6351a2a5670201273eb77c05a0eb4678e9aa552fff092d	32881	laia_flights/training/compact_data.py
+558f5f334decedbbe772f8adf0789b1c8c02b7179821f49007d0eec826e55269	36240	scripts/training/local_finalists.py
+7548e42beb83c612502b12ee988eec4865e03d9b02a7f312a38cf15ffd8b487f	30519	tests/training/test_historical_sampling.py
+c05f5fe78f516e1154439308041636c36ad8276fb115f4399d85a23877db4d6d	26026	tests/training/test_compact_search.py
+e47798949ad375ba96fec32bda8e039cd4d95042d84d30acefb3043f66cd2965	71594	docs/feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md

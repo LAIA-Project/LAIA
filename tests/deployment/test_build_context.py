@@ -1,6 +1,7 @@
 import pytest
 
 from scripts.deployment.prepare_build_context import RUNTIME_FILES, RUNTIME_PACKAGES, prepare_context
+from scripts.deployment.prepare_operational_context import prepare_context as prepare_operational_context
 
 
 def test_context_contains_only_explicit_runtime_inputs(tmp_path):
@@ -53,3 +54,32 @@ def test_context_requires_package_modules(tmp_path):
     model.write_bytes(b"fixture")
     with pytest.raises(ValueError, match="laia_flights"):
         prepare_context(tmp_path / "context", model, source)
+
+
+def test_operational_context_only_includes_runtime_and_never_a_model(tmp_path):
+    source = tmp_path / "source"
+    for name in ("deploy/operational/Dockerfile", "requirements.txt", "requirements-operational.txt",
+                 "scripts/deployment/operational_wsgi.py", "scripts/__init__.py",
+                 "scripts/deployment/__init__.py", "scripts/deployment/operational_seed.py",
+                 "scripts/deployment/release.py", "scripts/monitoring/__init__.py",
+                 "scripts/monitoring/monitoring.py",
+                 "configs/flight_features.json"):
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture")
+    for package in RUNTIME_PACKAGES:
+        path = source / package
+        path.mkdir()
+        (path / "__init__.py").write_text("fixture")
+        (path / "secret.txt").write_text("excluded")
+    (source / "private.txt").write_text("excluded")
+    context = prepare_operational_context(tmp_path / "context", source)
+    assert {p.relative_to(context).as_posix() for p in context.rglob("*") if p.is_file()} == {
+        "Dockerfile", "requirements.txt", "requirements-operational.txt", "operational_wsgi.py",
+        "scripts/__init__.py", "scripts/deployment/__init__.py", "scripts/deployment/operational_seed.py",
+        "scripts/deployment/release.py",
+        "scripts/monitoring/__init__.py", "scripts/monitoring/monitoring.py",
+        "configs/flight_features.json", "laia_flights/__init__.py", "laia_operational/__init__.py",
+    }
+    with pytest.raises(ValueError, match="new path"):
+        prepare_operational_context(context, source)

@@ -1,25 +1,56 @@
-# Intermediate LNCS report — 9 November 2026
+# LNCS report — synchronized from Overleaf, 11 December 2026
 
-- [Compiled report](intermediate-report.pdf): 26-page A4 LNCS report.
-- [Editable source](intermediate-report.tex): complete document, including bibliography and vector diagrams; no external figure assets are needed.
-- [Overleaf package](overleaf-report.zip): `main.tex`, the unmodified installed LNCS class, and these instructions.
-- [Source manifest](source-manifest.tsv): source/evidence hashes at packaging time.
+- [Compiled report](intermediate-report.pdf): exact downloaded Overleaf PDF, 50 A4 pages.
+- [LaTeX source](intermediate-report.tex): byte-identical to `main.tex` in the downloaded source archive; only the local filename differs.
+- [Complete Overleaf source archive](overleaf-report.zip): exact downloaded ZIP containing `main.tex`, `llncs.cls` and the project's README.
+- [LNCS class](llncs.cls): exact archive member, provided for local compilation.
+- [Original Overleaf README](overleaf-README.md): exact archive member; its November packaging instructions are historical, not the current synchronization status.
+- [Artifact hashes](source-manifest.tsv) and [download provenance](overleaf-sync.json).
+- [Preserved November edition](archive/2026-11-09/): previous PDF, source, ZIP and manifest, retained unchanged.
 
-The report uses the repository README as its primary narrative source. It expands the scoring formulas, fold-local feature-count search, temporal validation, 676-fit baseline, larger selector-enabled experiment, configuration and code flow, container/VM architecture, exact-image release chain, MLflow and delayed-label monitoring. Historical metrics, synthetic/software acceptance, proposed workloads and deployed evidence are kept separate. Newer project records qualify the README's older test summary; no new predictive scores are claimed.
+## Edition and evidence boundary
 
-## Overleaf
+This revision follows the repository [README](../../README.md) and
+[project lifecycle guide](../planning/PROJECT_LIFECYCLE.md) through their
+11 December checkpoint. It adds early experiment and historical Q4 evidence,
+corrects the last reported evaluation endpoint, and documents DVC candidate
+publication, VM1 seed provisioning and the locally integrated Q4, Delivery,
+Staging and Deployment chain. It distinguishes the earlier November rollout
+from commissioning of the cascade, and records the populated-history latency
+and monitoring gaps. The notebook's projection cell is exploratory. The CLI
+owns predictive selection. The operational score of 0.426893 comes from policy
+selection on reused validation labels.
 
-For the existing LNCS template, upload `intermediate-report.tex` and select it as the project's Main document. This avoids overwriting an existing template source. Alternatively, upload `overleaf-report.zip` as a new project; its main document is `main.tex`. Use pdfLaTeX and recompile until cross-references settle. The report was compiled locally with LNCS class 2.24 (29 January 2024).
+The system and experiment map adds CI and VM topology, monitoring, MLflow and DVC across releases, the feature-store chronology, model diagrams, a feature and results table, and two charts. It is also available in the [repository guide](../model-development/SYSTEM_AND_EXPERIMENT_MAP.md).
 
-The browser could enumerate the user-identified Overleaf project but every editor/page operation failed, including after reconnection and a fresh control session. No Overleaf files, project settings or sharing permissions were changed. These local artifacts are complete, not evidence of an upload.
+This edition also explains the CLI and historical probability calculation, why the cascade continued as an operational candidate, and the evidence required before deployment.
+
+The [initial 37-page December edition](archive/2026-12-11-initial/) is
+preserved alongside the November edition.
+
+## Verification
+
+The source extracted from Overleaf exactly matches the LaTeX compiled locally.
+Overleaf rebuilt the 50-page A4 PDF after reloading the saved project and reported
+two package warnings. The local build had no undefined references or overfull
+boxes. The downloaded PDF's content was checked, and the release-stage table
+was rendered and visually inspected. The ZIP passed CRC verification.
 
 ## Local reproduction
 
-From the repository root, using a TeX installation with `llncs`, TikZ, xurl, hyperref, listings, booktabs, tabularx, microtype and AMS packages:
+With pdfLaTeX/latexmk and the required packages (including Latin Modern, TikZ,
+xurl, hyperref, listings, booktabs, tabularx, microtype and AMS):
 
 ```bash
+mkdir -p /tmp/laia-report-build
+cd docs/report
 latexmk -pdf -interaction=nonstopmode -halt-on-error \
-  -outdir=/tmp/laia-report-build docs/report/intermediate-report.tex
+  -outdir=/tmp/laia-report-build intermediate-report.tex
 ```
 
-Compilation auxiliaries and QA images remain outside the repository. The shipped PDF passed compilation and page-layout review; no overfull boxes or unresolved references remain. The standard LNCS/amsmath `vec` warning does not affect the report equations. No application tests, training, builds, VM operations, commits or pushes were performed to author the report.
+Keep compilation auxiliaries outside the repository. A local rebuild can differ
+in PDF bytes across TeX installations; the checked-in PDF here is the direct
+Overleaf download. To refresh, download both source ZIP and a fresh compiled PDF,
+verify archive-member equality and report content, then refresh provenance/hashes.
+Do not infer model deployment, CI success or independent performance from a report
+export. No commit, push or deployment was performed during this synchronization.

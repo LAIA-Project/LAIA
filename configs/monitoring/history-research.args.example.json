@@ -1,0 +1,16 @@
+[
+  "--acknowledge-research-only",
+  "--bundle", "/opt/laia-history-research/release",
+  "--manifest-sha256", "REPLACE_WITH_TRUSTED_MANIFEST_SHA256",
+  "--model", "REPLACE_WITH_REVIEWED_MODEL",
+  "--features", "/opt/laia-history-research/configs/flight_features.json",
+  "--monitor-db", "/var/lib/laia-history-research/monitor.sqlite3",
+  "--live-history", "/var/lib/laia-history-research/live.sqlite3",
+  "--sandbox-history", "/var/lib/laia-history-research/sandbox.sqlite3",
+  "--live-seed-sha256", "REPLACE_WITH_LIVE_SEED_SHA256",
+  "--sandbox-seed-sha256", "REPLACE_WITH_SANDBOX_SEED_SHA256",
+  "--airport-timezones", "/opt/laia-history-research/airports.csv",
+  "--airport-source-sha256", "REPLACE_WITH_TRUSTED_AIRPORT_SOURCE_SHA256",
+  "--host", "127.0.0.1",
+  "--port", "8002"
+]

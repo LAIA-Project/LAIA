@@ -1,0 +1,405 @@
+{
+  "scope": "local_operational_candidate_not_released",
+  "prepared_evidence_sha256": "28cfcb922d23b7bd57a7d600630ca6b842ee45bf68bcd9c21d06eeee460c7eb3",
+  "research_source_sha256": "2c07487c0124bd73617fa310e6977d4c0b7bd6e2fd58038359aaba8f10318728",
+  "operational_source_sha256": "193861a6c2478fe7e4b5519aa834e662d973e7a52647ff4cdf03827b5bdfac83",
+  "entrypoint_sha256": "69be91e4fcef6535bdb39dbc26134a48a187b131575c20a6dfb2735205d044cb",
+  "model_sha256": "94918c0f41ef8693f6427b3c0832cc7f319c2d4f3ad6ebef7fb3806844c51c4e",
+  "feature_config_sha256": "58e6ccf4c6845926866a684cbeccf9b7db2f9ed4ba015df5e08fc864d542a107",
+  "feature_config_file_sha256": "30f7f1c702ebc4774c7cc24f8653bac6a33ccbd4828373177a69b7c01fdd4e9a",
+  "airport_timezone_sha256": "7b3057dca80e3f3a37e764fccad1eb683f8cb28ce437c4d8b4a488b37e1e465d",
+  "logical_features": [
+    "carrier",
+    "cyclic_arrival_hour_cos",
+    "cyclic_arrival_hour_sin",
+    "cyclic_arrival_minute_cos",
+    "cyclic_arrival_minute_sin",
+    "days_to_us_federal_holiday",
+    "departure_minute_cos",
+    "departure_minute_sin",
+    "destination",
+    "destination_scheduled_arrivals",
+    "destination_scheduled_departures",
+    "distance",
+    "numeric_day_of_month",
+    "numeric_day_of_week",
+    "numeric_departure_hour",
+    "numeric_departure_minute",
+    "numeric_month",
+    "origin",
+    "origin_arrival_delay_volatility_14d",
+    "origin_departure_delay_mean_2h",
+    "origin_hour_severe_rate_30d",
+    "origin_scheduled_arrivals",
+    "origin_scheduled_departures",
+    "prior_carrier_origin_moderate_delay",
+    "prior_carrier_origin_severe_delay",
+    "prior_origin_hour_moderate_delay",
+    "prior_origin_hour_severe_delay",
+    "prior_route_moderate_delay",
+    "prior_route_severe_delay",
+    "scheduled_duration"
+  ],
+  "seed": 42,
+  "threads": 8,
+  "runtime": {
+    "python": "3.10.20",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8"
+  },
+  "validation": {
+    "metrics": {
+      "class_order": [
+        "on_time",
+        "moderate_delay",
+        "severe_delay"
+      ],
+      "support": {
+        "on_time": 7793,
+        "moderate_delay": 1452,
+        "severe_delay": 755
+      },
+      "classification_report": {
+        "on_time": {
+          "precision": 0.8331493237648357,
+          "recall": 0.7746695752598486,
+          "f1-score": 0.8028459339051799,
+          "support": 7793.0
+        },
+        "moderate_delay": {
+          "precision": 0.2609254498714653,
+          "recall": 0.2796143250688705,
+          "f1-score": 0.2699468085106383,
+          "support": 1452.0
+        },
+        "severe_delay": {
+          "precision": 0.169449081803005,
+          "recall": 0.26887417218543047,
+          "f1-score": 0.2078853046594982,
+          "support": 755.0
+        },
+        "accuracy": 0.6646,
+        "macro avg": {
+          "precision": 0.42117461847976867,
+          "recall": 0.4410526908380498,
+          "f1-score": 0.42689268235843875,
+          "support": 10000.0
+        },
+        "weighted avg": {
+          "precision": 0.6999530490074002,
+          "recall": 0.6646,
+          "f1-score": 0.6805494533898435,
+          "support": 10000.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          6037,
+          1000,
+          756
+        ],
+        [
+          807,
+          406,
+          239
+        ],
+        [
+          402,
+          150,
+          203
+        ]
+      ],
+      "probability_metrics_status": "evaluated",
+      "log_loss": 0.6345564212548392,
+      "macro_ovr_auc": 0.6650733748720253,
+      "severe_ap": 0.1483195744492826
+    },
+    "summary": {
+      "macro_f1": 0.42689268235843875,
+      "delay_precision": 0.3623819898329702,
+      "delay_recall": 0.4521975532396919,
+      "delay_f0_5": 0.3773727595855706,
+      "severe_precision": 0.169449081803005,
+      "severe_recall": 0.26887417218543047,
+      "accuracy": 0.6646
+    },
+    "decision_multipliers": [
+      1.0,
+      3.5,
+      6.481417095341909
+    ],
+    "evaluation_role": "policy_selection_in_sample_not_independent_validation"
+  },
+  "coverage": {
+    "10": {
+      "metrics": {
+        "class_order": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "support": {
+          "on_time": 84,
+          "severe_delay": 4,
+          "moderate_delay": 13
+        },
+        "classification_report": {
+          "on_time": {
+            "precision": 0.8734177215189873,
+            "recall": 0.8214285714285714,
+            "f1-score": 0.8466257668711656,
+            "support": 84.0
+          },
+          "moderate_delay": {
+            "precision": 0.36363636363636365,
+            "recall": 0.3076923076923077,
+            "f1-score": 0.3333333333333333,
+            "support": 13.0
+          },
+          "severe_delay": {
+            "precision": 0.09090909090909091,
+            "recall": 0.25,
+            "f1-score": 0.13333333333333333,
+            "support": 4.0
+          },
+          "accuracy": 0.7326732673267327,
+          "macro avg": {
+            "precision": 0.44265439202148055,
+            "recall": 0.4597069597069597,
+            "f1-score": 0.43776414451261075,
+            "support": 101.0
+          },
+          "weighted avg": {
+            "precision": 0.77681185840103,
+            "recall": 0.7326732673267327,
+            "f1-score": 0.7523092186519265,
+            "support": 101.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            69,
+            7,
+            8
+          ],
+          [
+            7,
+            4,
+            2
+          ],
+          [
+            3,
+            0,
+            1
+          ]
+        ],
+        "probability_metrics_status": "evaluated",
+        "log_loss": 0.5338090159041954,
+        "macro_ovr_auc": 0.6085385287174251,
+        "severe_ap": 0.2914540816326531
+      },
+      "summary": {
+        "macro_f1": 0.43776414451261075,
+        "delay_precision": 0.3181818181818182,
+        "delay_recall": 0.4117647058823529,
+        "delay_f0_5": 0.3333333333333333,
+        "severe_precision": 0.09090909090909091,
+        "severe_recall": 0.25,
+        "accuracy": 0.7326732673267327
+      }
+    },
+    "50": {
+      "metrics": {
+        "class_order": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "support": {
+          "on_time": 84,
+          "severe_delay": 4,
+          "moderate_delay": 13
+        },
+        "classification_report": {
+          "on_time": {
+            "precision": 0.875,
+            "recall": 0.8333333333333334,
+            "f1-score": 0.8536585365853658,
+            "support": 84.0
+          },
+          "moderate_delay": {
+            "precision": 0.3076923076923077,
+            "recall": 0.3076923076923077,
+            "f1-score": 0.3076923076923077,
+            "support": 13.0
+          },
+          "severe_delay": {
+            "precision": 0.125,
+            "recall": 0.25,
+            "f1-score": 0.16666666666666666,
+            "support": 4.0
+          },
+          "accuracy": 0.7425742574257426,
+          "macro avg": {
+            "precision": 0.4358974358974359,
+            "recall": 0.46367521367521364,
+            "f1-score": 0.44267250364811345,
+            "support": 101.0
+          },
+          "weighted avg": {
+            "precision": 0.7722772277227723,
+            "recall": 0.7425742574257426,
+            "f1-score": 0.7561780568300732,
+            "support": 101.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            70,
+            8,
+            6
+          ],
+          [
+            8,
+            4,
+            1
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "probability_metrics_status": "evaluated",
+        "log_loss": 0.5197469610880464,
+        "macro_ovr_auc": 0.6560556719744106,
+        "severe_ap": 0.3043844367015099
+      },
+      "summary": {
+        "macro_f1": 0.44267250364811345,
+        "delay_precision": 0.3333333333333333,
+        "delay_recall": 0.4117647058823529,
+        "delay_f0_5": 0.3465346534653465,
+        "severe_precision": 0.125,
+        "severe_recall": 0.25,
+        "accuracy": 0.7425742574257426
+      }
+    },
+    "100": {
+      "metrics": {
+        "class_order": [
+          "on_time",
+          "moderate_delay",
+          "severe_delay"
+        ],
+        "support": {
+          "on_time": 84,
+          "severe_delay": 4,
+          "moderate_delay": 13
+        },
+        "classification_report": {
+          "on_time": {
+            "precision": 0.8831168831168831,
+            "recall": 0.8095238095238095,
+            "f1-score": 0.84472049689441,
+            "support": 84.0
+          },
+          "moderate_delay": {
+            "precision": 0.3125,
+            "recall": 0.38461538461538464,
+            "f1-score": 0.3448275862068966,
+            "support": 13.0
+          },
+          "severe_delay": {
+            "precision": 0.125,
+            "recall": 0.25,
+            "f1-score": 0.16666666666666666,
+            "support": 4.0
+          },
+          "accuracy": 0.7326732673267327,
+          "macro avg": {
+            "precision": 0.44020562770562766,
+            "recall": 0.4813797313797314,
+            "f1-score": 0.4520715832559911,
+            "support": 101.0
+          },
+          "weighted avg": {
+            "precision": 0.7796467146714671,
+            "recall": 0.7326732673267327,
+            "f1-score": 0.7535242279850174,
+            "support": 101.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            68,
+            10,
+            6
+          ],
+          [
+            7,
+            5,
+            1
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "probability_metrics_status": "evaluated",
+        "log_loss": 0.5185044714566597,
+        "macro_ovr_auc": 0.6572303025456452,
+        "severe_ap": 0.3052603499786598
+      },
+      "summary": {
+        "macro_f1": 0.4520715832559911,
+        "delay_precision": 0.3333333333333333,
+        "delay_recall": 0.47058823529411764,
+        "delay_f0_5": 0.3539823008849557,
+        "severe_precision": 0.125,
+        "severe_recall": 0.25,
+        "accuracy": 0.7326732673267327
+      }
+    }
+  },
+  "coverage_days": [
+    "2023-02-15",
+    "2023-05-15",
+    "2023-08-15"
+  ],
+  "limitations": [
+    "Requests are simulated as same-date batches of at most 1000 scheduled flights.",
+    "Receipt is simulated at UTC day start; callbacks occur after global date end and arrival.",
+    "Callbacks can lag an extra day under daily sampling; actual evaluator lead times are unknown.",
+    "Schedule counts cover only the simulated request, not the complete airport schedule.",
+    "Source archives are local hash-verified inputs, not verified DVC lineage.",
+    "Coverage scenarios deterministically sample schedules and historical callbacks, retaining evaluation targets.",
+    "Interrupted output was recovered from verified inputs and overlap checks; its original operational source hash was not persisted.",
+    "Original replay exclusion counters were not recoverable.",
+    "Decision multipliers were selected using the 2023 validation labels; reported validation performance is in-sample, not independent evaluation."
+  ],
+  "policy_adjustment": {
+    "scope": "post_training_no_refit",
+    "original_report_sha256": "88c639d13bf70c9294dcdd24ff6cfe8296a537cc75c6dbd9ee233414306ba134",
+    "original_model_sha256": "50eb7e98e95f4f189184ab34a4407eeb2cbf43af3744cd07ee5c8b6843fe83ce",
+    "original_decision_multipliers": [
+      1.0,
+      2.0,
+      1.0
+    ],
+    "decision_multipliers": [
+      1.0,
+      3.5,
+      6.481417095341909
+    ],
+    "selection_population": "2023_reused_validation_partition_3",
+    "selection_objective": "macro_f1",
+    "selected_at_utc": "2026-12-11T03:12:13.730851+00:00",
+    "search": "moderate_multiplier_grid_with_severe_decision_breakpoints"
+  }
+}

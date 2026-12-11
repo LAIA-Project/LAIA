@@ -1,0 +1,14 @@
+# Observed 2026-12-11T04:39:46+00:00; requester @jnmonsanto; branch feat/probabilistic-delay-features, HEAD 264dc08.
+# Compared with 2026-12-11-direct-handoff.tsv: README, CI, Dockerfile, operational_wsgi and prepare_operational_context changed; the remaining paths were outside that snapshot.
+# Limited checkpoint, not a full inventory or continuous monitor. Excludes interaction logs, data/model archives, runtime files, generated images, secrets and caches.
+sha256	bytes	path
+75bb8bf2a406870bbc5ec1f0a243548dc2bc40460103a97b97cfa9c72191f921	7699	scripts/deployment/operational_seed.py
+8b4563c40b4b2109a17f1f84e0b857bc0a105bee9c80e3892ecfcba9a033aa14	7741	scripts/training/operational_seed.py
+b1fe37e7b7a665bf2f1632a4092ccc18e5e2656ff6c72c72ea5a0c12863f72bd	15878	scripts/training/operational_q4.py
+ed859ab28ca2462ab106fd736954127865d719a282158c1e68a04a649a38a7f1	7544	scripts/deployment/operational_wsgi.py
+53e17543099153e87a1c51c8c9edde2ec8e0ddf4e5a213ec403ac046f2c39e48	2064	scripts/deployment/prepare_operational_context.py
+46fce06ba9f470b62f13dabf3f06276adb2209538ca09228c468879b70313695	802	deploy/operational/Dockerfile
+e6e427c1934a7a64998600f5b5ca7ceb69fe449e7f7d9f5db7dced7388d3801a	409	deploy/operational/compose.seed.yaml
+787bb31b1623540410bb9faf4de21a872814c3f84f38b27ec982b00f664e5564	9594	tests/deployment/test_operational_seed.py
+7d630345be2a20604e8ed86ce89a9a0f7be1ecd6164a3e07a1a684ca4bf426bd	123753	README.md
+c414c727c055cf01bcbc76fe95ff2a4981e5cfe5fe724b55160026412501310a	21084	.github/workflows/1_ci.yml

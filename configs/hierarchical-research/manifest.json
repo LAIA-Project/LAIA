@@ -1,0 +1,62 @@
+{
+  "scope": "offline_research_only",
+  "release_permitted": false,
+  "source_tree_sha256": "2c07487c0124bd73617fa310e6977d4c0b7bd6e2fd58038359aaba8f10318728",
+  "runtime": {
+    "python": "3.12.13",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8"
+  },
+  "artifacts": {
+    "feature_config.json": "30f7f1c702ebc4774c7cc24f8653bac6a33ccbd4828373177a69b7c01fdd4e9a",
+    "report.json": "cfe0d42a20a7a9fc06f9c0768d72eeab87b70721a0e5066659e6692dbf0d2ecd",
+    "hierarchical-seed-42.joblib": "9998bdf517b8d57351ffa99478f70c87fe4f3bb8d60aa53a0699494b33dd0550",
+    "hierarchical-seed-43.joblib": "259c95956a2a13d88c9678990d00073b55b9146a4921e8fa1db1ffd514508f31",
+    "hierarchical-seed-44.joblib": "1014be649fe2b7d6a220587fe2723c83d27fac4a1dd3f26f50bc7c2feb78c5c7",
+    "hierarchical-seed-45.joblib": "8997601be027be64b2ab6ff5ca4764baface4cd66736c7d9e1428d38315d14f9",
+    "hierarchical-seed-46.joblib": "756ec2f40922556394d60b956bfb1ab6fe4d01cf8a0ab01b0621416e761f7144"
+  },
+  "smoke_input": {
+    "carrier": "AA",
+    "cyclic_arrival_hour_cos": 0.1,
+    "cyclic_arrival_hour_sin": 0.1,
+    "cyclic_arrival_minute_cos": 0.1,
+    "cyclic_arrival_minute_sin": 0.1,
+    "days_to_us_federal_holiday": 3,
+    "departure_minute_cos": 0.1,
+    "departure_minute_sin": 0.1,
+    "destination": "LAX",
+    "destination_scheduled_arrivals": 30,
+    "destination_scheduled_departures": 32,
+    "distance": 2475,
+    "numeric_day_of_month": 15,
+    "numeric_day_of_week": 4,
+    "numeric_departure_hour": 10,
+    "numeric_departure_minute": 30,
+    "numeric_month": 6,
+    "origin": "JFK",
+    "origin_arrival_delay_volatility_14d": 5,
+    "origin_departure_delay_mean_2h": 4,
+    "origin_hour_severe_rate_30d": 0.1,
+    "origin_scheduled_arrivals": 20,
+    "origin_scheduled_departures": 25,
+    "prior_carrier_origin_moderate_delay": 0.1,
+    "prior_carrier_origin_severe_delay": 0.1,
+    "prior_origin_hour_moderate_delay": 0.1,
+    "prior_origin_hour_severe_delay": 0.1,
+    "prior_route_moderate_delay": 0.1,
+    "prior_route_severe_delay": 0.1,
+    "scheduled_duration": 360
+  },
+  "smoke_probabilities": {
+    "42": [0.780086936825993, 0.14521704778367453, 0.07469601539033252],
+    "43": [0.778831399134849, 0.14376264987763926, 0.07740595098751174],
+    "44": [0.7792735897082527, 0.14401389684599636, 0.07671251344575097],
+    "45": [0.7818130409490396, 0.13645892159571996, 0.08172803745524036],
+    "46": [0.780751293713774, 0.14481753087469187, 0.07443117541153396]
+  }
+}

@@ -29,6 +29,30 @@ groups:
         annotations:
           summary: Producer monitoring metrics unavailable
           description: A configured producer exporter cannot be scraped.
+      - alert: LAIAOperationalServerErrors
+        expr: sum by (instance, endpoint) (increase(laia_operational_http_server_errors_total{job="flight-producer"}[5m])) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Operational API reported a server error
+          description: At least one operational API server error was observed in the last five minutes.
+      - alert: LAIAOperationalClassificationOverBudget
+        expr: |
+          sum by (instance, endpoint) (increase(laia_operational_http_request_duration_seconds_bucket{job="flight-producer",endpoint="classify",le="+Inf"}[5m]))
+          -
+          sum by (instance, endpoint) (increase(laia_operational_http_request_duration_seconds_bucket{job="flight-producer",endpoint="classify",le="30"}[5m])) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Operational classification exceeded 30 seconds
+          description: At least one classification took more than 30 seconds of application processing in the last five minutes.
+      - alert: LAIAOperationalQueueUnavailable
+        expr: laia_operational_queue_available{job="flight-producer"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Operational monitoring queue unavailable
+          description: The operational producer could not inspect its monitoring queue for one minute.
       - alert: LAIABlackboxExporterDown
         expr: up{job="blackbox-exporter"} == 0
         for: 1m

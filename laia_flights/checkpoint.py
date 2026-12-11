@@ -33,7 +33,9 @@ def file_digest(path):
     return result.hexdigest()
 
 
-def run_identity(paths, experiment, features, *, data_provenance=None):
+def run_identity(paths, experiment, features, *, data_provenance=None,
+                 history_timezones=None, history_store_path=None, paired_baseline_path=None):
+    paths = tuple(paths)
     root = Path(__file__).resolve().parents[1]
     sources = [*sorted((root / 'laia_flights').rglob('*.py')),
                *sorted((root / 'scripts/training').glob('*.py'))]
@@ -51,6 +53,45 @@ def run_identity(paths, experiment, features, *, data_provenance=None):
     if experiment['validation'].get('search_protocol') in {'staged', 'compact'}:
         from laia_flights.training.baselines import catalog_path
         extra['baseline_catalog_sha256'] = file_digest(catalog_path(experiment))
+    natural = experiment.get('compact_search', {}).get('natural_history_features')
+    if history_store_path is not None and natural is None:
+        raise ValueError('A history store requires compact natural_history_features')
+    if paired_baseline_path is not None:
+        if natural is None:
+            raise ValueError('A paired baseline requires natural_history_features')
+        directory = Path(paired_baseline_path)
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError('A regular baseline bundle directory is required')
+        names = ('manifest.json', 'paired_population.json', 'pairing_provenance.json', 'validation_population.json')
+        extra['paired_baseline'] = {}
+        for name in names:
+            path = directory / name
+            if path.is_symlink() or not path.is_file():
+                raise ValueError(f'Baseline evidence is missing or unsafe: {name}')
+            extra['paired_baseline'][name] = file_digest(path)
+    if natural is not None and history_timezones is None:
+        raise ValueError('Natural-history checkpoints require a pinned airport mapping')
+    if history_timezones is not None:
+        from laia_flights.data.airport_timezones import AirportTimezones
+        from laia_flights.features import with_profile
+        from laia_flights.training.history_store import history_store_identity, open_history_store
+        if not isinstance(history_timezones, AirportTimezones):
+            raise ValueError('History checkpoints require an AirportTimezones mapping')
+        if natural is not None and history_timezones.sha256 != natural['airport_source_sha256']:
+            raise ValueError('History airport source does not match experiment configuration')
+        sampler_features = with_profile(features, 'cyclical_with_arrival')
+        if history_store_path is None:
+            extra['history'] = dict(
+                identity=history_store_identity(paths, sampler_features, history_timezones),
+                storage='rebuilt',
+            )
+        else:
+            store, metadata = open_history_store(paths, history_store_path, sampler_features, history_timezones)
+            with store:
+                extra['history'] = dict(storage='verified_snapshot', **metadata)
+        extra['history']['holdout_cutoff'] = (
+            'scheduled_departure' if experiment.get('compact_search', {}).get('rolling_holdout_history', False)
+            else 'fit_boundary')
     return dict(version=1, experiment=experiment, features=features, **extra,
         archives=[dict(path=str(Path(path).resolve()), sha256=file_digest(path)) for path in paths],
         runtime=runtime_identity(), extra_libraries=libraries,

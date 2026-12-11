@@ -3,19 +3,24 @@ from collections import Counter
 from copy import deepcopy
 from threading import Lock
 from datetime import datetime, timezone
+import sqlite3
 from time import perf_counter
 from uuid import uuid4
 
 from flask import Flask, g, jsonify, request
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
 
-from laia_flights.features import InputError, fingerprint, load_config, normalize_record, parse_value, validate_config
-from laia_flights.monitoring.store import LEADERBOARD_MODES, encode_outcome, parse_source_request_id, utc_timestamp
+from laia_flights.features import (
+    InputError, fingerprint, input_fields, load_config, normalize_record, parse_value, validate_config,
+)
+from laia_flights.monitoring.store import (
+    LEADERBOARD_MODES, SchemaCompatibilityError, encode_outcome, parse_source_request_id, utc_timestamp,
+)
 from laia_flights.serving.contract import MAX_BATCH_SIZE, MAX_REQUEST_BYTES, openapi_document
 
 
 def create_app(predictor=None, config=None, *, monitor=None, model_version=None, clock=None,
-               monitor_read_token=None):
+               monitor_read_token=None, history_ingestor=None, history=None):
     """Build a flight service using the predictor's frozen feature contract."""
     config = deepcopy(config if config is not None else
                       predictor.config if predictor is not None else load_config())
@@ -28,6 +33,27 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
     counter_lock = Lock()
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
+    uses_history = any(name.startswith("HISTORY_") for name in input_fields(config))
+    if uses_history != (history is not None):
+        raise ValueError("History-aware models require an explicit historical serving context")
+    if history is not None:
+        from laia_flights.serving.history import HistoryServing
+        if not isinstance(history, HistoryServing):
+            raise ValueError("A model-bound historical serving context is required")
+        history.check_ready(config, now())
+    if history_ingestor is not None:
+        from laia_flights.monitoring.history_ingestion import HistoryIngestor
+        if not isinstance(history_ingestor, HistoryIngestor) or history_ingestor.monitor is not monitor:
+            raise ValueError("History ingestion requires its matching monitoring store")
+        if history is not None and (
+                history.timezones != history_ingestor.timezones
+                or any(history.stores[mode].path.resolve() != store.path.resolve()
+                       for mode, store in history_ingestor.stores.items())):
+            raise ValueError("History prediction and ingestion must use the same stores and timezone mapping")
+    elif monitor is not None:
+        from laia_flights.monitoring.store import MonitoringStore
+        if isinstance(monitor, MonitoringStore) and monitor.history_outbox_enabled():
+            app.logger.warning("History outbox is enabled but no replay consumer is configured")
     if monitor is not None:
         if not isinstance(model_version, str) or not model_version.strip():
             raise ValueError("Monitoring requires an explicit model version")
@@ -46,7 +72,14 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
                     return jsonify(error="unauthorized"), 401
                 with counter_lock:
                     label_counters = dict(counters)
-                return Response(producer_metrics(monitor, counters=label_counters),
+                body = producer_metrics(monitor, counters=label_counters)
+                if history_ingestor is not None:
+                    status = monitor.history_outbox_status()
+                    body += ("# HELP laia_history_outbox_events History callback receipts by state.\n"
+                             "# TYPE laia_history_outbox_events gauge\n")
+                    body += "".join(f'laia_history_outbox_events{{state="{state}"}} {count}\n'
+                                    for state, count in status.items())
+                return Response(body,
                                 content_type="text/plain; version=0.0.4; charset=utf-8")
 
         @app.before_request
@@ -106,6 +139,15 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
         """Distinguish a running HTTP process from a model ready for prediction."""
         ready = predictor is not None
         result = dict(ready=ready, config_sha256=config_hash)
+        if history is not None:
+            try:
+                history.check_ready(config, now())
+                result["history_ready"] = True
+            except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+                app.logger.exception("Required historical state is not ready")
+                result["history_ready"] = False
+                ready = False
+            result["ready"] = ready
         if monitor is not None:
             try:
                 monitor.check_writable()
@@ -118,9 +160,15 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
 
     @app.post("/classify")
     def classify():
+        received_at = (g.monitor_time if monitor is not None else now()) if history is not None else None
         payload = request.get_json()
         if not isinstance(payload, dict):
             return jsonify(error="invalid_input"), 400
+        if history is not None and (not isinstance(payload.get("mode"), str)
+                                    or payload["mode"] not in history.stores):
+            app.logger.warning("Historical prediction requires an explicit namespace")
+            return jsonify(error="invalid_history_context", details=[{
+                "row": None, "field": "mode", "message": "history requires live or sandbox mode"}]), 400
         if monitor is not None:
             # Correlation metadata must never cost a classification: unusable values are recorded as absent.
             mode, source_id = payload.get("mode", "manual"), payload.get("request_id")
@@ -140,7 +188,20 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
                 "row": None, "field": "instances", "message": f"expected an array of up to {MAX_BATCH_SIZE} rows"}]), 400
 
         rows, fallback, valid_indices, identities = [], [], [], []
-        for i, original in enumerate(instances):
+        prediction_rows = instances
+        if history is not None:
+            try:
+                rows, identities = history.enrich(instances, payload.get("mode"), config, received_at)
+            except InputError as exc:
+                app.logger.warning("Historical prediction context rejected")
+                return jsonify(error="invalid_history_context", details=exc.errors), 400
+            except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
+                app.logger.exception("Required historical lookup failed")
+                return jsonify(error="history_unavailable"), 503
+            prediction_rows = rows
+            fallback = [False] * len(rows)
+            valid_indices = list(range(len(rows)))
+        for i, original in enumerate(instances if history is None else []):
             try:
                 normalized = normalize_record(original, config, i)
             except InputError:
@@ -179,7 +240,7 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
             try:
                 for start in range(0, len(valid_indices), size):
                     indices = valid_indices[start:start + size]
-                    predicted = predictor.predict([instances[i] for i in indices])
+                    predicted = predictor.predict([prediction_rows[i] for i in indices])
                     for i, label in zip(indices, predicted, strict=True):
                         # The ledger trusts these classes; one unknown label would block central delivery.
                         if label not in config["classes"]:
@@ -224,6 +285,15 @@ def create_app(predictor=None, config=None, *, monitor=None, model_version=None,
         except Exception:
             app.logger.exception("Monitoring labels could not be persisted")
             return dict(error="monitoring_unavailable"), 503
+        if history_ingestor is not None:
+            try:
+                replay = history_ingestor.replay_pending(limit=100)
+                status = monitor.history_outbox_status()
+                if status["pending"] or status["blocked"] or replay["retry"]:
+                    app.logger.warning("History outbox: pending=%s blocked=%s replay_retry=%s",
+                                       status["pending"], status["blocked"], replay["retry"])
+            except (OSError, sqlite3.Error, SchemaCompatibilityError):
+                app.logger.exception("History label replay failed; durable receipts remain pending")
         return dict(status="received", invalid=invalid, **counts), 200
 
     @app.post("/labels")

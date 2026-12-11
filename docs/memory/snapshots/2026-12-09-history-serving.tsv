@@ -1,0 +1,11 @@
+# Observed 2026-12-09T12:05:40+00:00; adapter/test identities refreshed at 12:08:03+00:00; requester @jnmonsanto.
+# Bounded eight-file checkpoint. Excludes all other paths, documentation, mutable records, secrets, data, models and caches.
+sha256	bytes	path
+848a09e36c8bf2021f1e7df8adb1faa725e5d6901aa395eccedc7e50c3568593	7898	laia_flights/serving/history.py
+eb8a0e3a3cbc19a4320089c76fab670c6328c10c409e00b744587d5a756559a9	16713	laia_flights/serving/api.py
+1f78ad644da3699c085b77a01a7643a116ba7bb74da273fdc4ed93462a08f1c9	6705	laia_flights/serving/contract.py
+de0924b372cbba52881cc5945326e385859829c4eb0c4274eab5ffcd8916d08e	11494	laia_flights/features/history_events.py
+8f49863fceec014df77ef9352ab27b6b862fabbe2070b43b0c6551effe336e69	6933	laia_flights/monitoring/history_ingestion.py
+5804803fcc531d06273c365b940f55903aef445fa7bdff6e5d608a49f55bd8b2	13102	scripts/training/history_seed.py
+2cfd35e280a1ae20c8ff03b1cdba2d598cd00cecb2308b34751ab405b8eda262	9917	tests/serving/test_history_api.py
+16594b6250e97067aea2d0a2654d4d1ed749c61d0f85814a344d50f3de23ad6a	39116	tests/training/test_compact_search.py

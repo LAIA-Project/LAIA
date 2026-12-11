@@ -1,5 +1,572 @@
 # Repository and monitoring snapshot
 
+## Publication preparation checkpoint - 11 December 2026 - @jnmonsanto
+
+Before staging, branch `feat/probabilistic-delay-features` was at
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`, with 261 nonignored changed
+paths, nothing staged and no special index flags reported. The remote branch
+was not present in the read-only lookup. The comparison with the preceding
+lifecycle checkpoint is limited to the reported counts and branch state:
+the earlier count was 208 porcelain entries, using a different status
+presentation. No complete file/hash comparison was performed. Ignored model
+outputs and credential contents are excluded from this checkpoint.
+
+## Lifecycle documentation checkpoint - 11 December 2026 - @jnmonsanto
+
+At 11:01:38 WET branch `feat/probabilistic-delay-features` remained at
+`264dc08`, with 208 porcelain entries and nothing staged. The
+[bounded checkpoint](snapshots/2026-12-11-lifecycle-documentation.tsv)
+compares seven documentation paths with the prior snapshot: the overlapping
+README changed; six paths were outside the prior coverage. This is not a
+full inventory or attribution of concurrent work. No special index flags
+were reported by the follow-up check. No Git write or deployment occurred.
+
+## Cascade release integration checkpoint - 11 December 2026 - @jnmonsanto
+
+At 10:30 WET the branch was `feat/probabilistic-delay-features` at
+`264dc08`, with 201 porcelain entries and nothing staged. The
+[bounded checkpoint](snapshots/2026-12-11-cascade-release-integration.tsv)
+compares 13 overlapping nonsecret paths with the January-handoff snapshot;
+six changed and seven did not. Seven additional paths are included, but
+other files and concurrent changes are outside its scope. Recent local
+commits: `264dc08`, `1ff6254`, `1077502`, `261a0bf`, `59e0133`. No Git
+write, Q4 run or deployment occurred.
+
+## Operational release admission checkpoint - 11 December 2026 - @jnmonsanto
+
+At 05:20:17 WET the branch remained `feat/probabilistic-delay-features` at
+`264dc08`; the worktree was dirty, with no staged diff or reported special
+index flags. The [limited checkpoint](snapshots/2026-12-11-release-admission.tsv)
+compares five nonsecret release files to the preceding checkpoint; two
+overlapping paths changed. Other paths, runtime artifacts and secrets are
+outside its scope. No Git write, Q4 run or deployment occurred.
+
+## Direct Q4 checkpoint - 11 December 2026 - @jnmonsanto
+
+The [limited 04:57:10 checkpoint](snapshots/2026-12-11-direct-q4.tsv)
+compares five nonsecret files with the preceding snapshot. Two overlapping
+paths changed; three were outside its coverage. Branch
+`feat/probabilistic-delay-features` remained at `264dc08`, with no staged
+diff or reported special index flags. No Q4 data or remote operation was
+used for this local preparation.
+
+## Seed-local checkpoint - 11 December 2026 - @jnmonsanto
+
+The [limited 04:39:46 checkpoint](snapshots/2026-12-11-seed-local.tsv)
+compares ten nonsecret files with the preceding snapshot. Five overlapping
+paths changed; the other five were outside that earlier coverage. It is not
+a full-tree inventory. The live branch remained
+`feat/probabilistic-delay-features` at `264dc08` with extensive pre-existing
+unstaged/untracked work, no staged diff and no special index flags observed.
+Seed generation was still in progress at this checkpoint.
+
+## Direct-handoff checkpoint - 11 December 2026 - @jnmonsanto
+
+At 04:08:44 UTC the branch was `feat/probabilistic-delay-features` at
+`264dc08`; existing work remained unstaged and no special index flags were
+reported. The [13-path checkpoint](snapshots/2026-12-11-direct-handoff.tsv)
+compares ten paths with the preceding checkpoint: the CI workflow and WSGI
+entry point changed, eight did not. Three paths were outside the earlier
+boundary. The checkpoint does not establish authorship or cover the full
+tree. The local image tar and model bundle were verified separately; no VM
+transfer or deployment occurred.
+
+## Operational container checkpoint - 10 December 2026 - @jnmonsanto
+
+At 22:52:16 UTC the branch was `feat/probabilistic-delay-features` at
+`264dc08`; 178 porcelain entries were observed before this checkpoint, with
+no staged diff or special index flags. The [ten-path container
+checkpoint](snapshots/2026-12-10-operational-container.tsv) compares the
+three overlapping paths with the preceding Q4 snapshot; other paths are
+outside that comparison. These checkpoints are not a full-tree comparison
+or continuous monitor. No Git mutation or VM access occurred.
+
+## Operational Q4 checkpoint - 10 December 2026 - @jnmonsanto
+
+At 22:15:53 UTC the branch was `feat/probabilistic-delay-features` at
+`264dc08`; 171 porcelain entries were observed before this checkpoint,
+with no staged diff or special index flags at preceding checks. The
+[nine-path snapshot](snapshots/2026-12-10-operational-q4.tsv) covers the
+Q4 evaluator, packaging, workflow, tests and history documents. None
+overlaps the preceding reduced-research checkpoint; no full-tree comparison
+or continuous monitoring is claimed. Recent local commits: `264dc08`,
+`1ff6254`, `1077502`, `261a0bf`, `59e0133`. No Git mutation or VM access
+occurred in this interval.
+
+## Hierarchical pilot checkpoint - 10 December 2026 - @jnmonsanto
+
+At 2026-12-10T04:35:55+00:00 the branch remained
+`feat/probabilistic-delay-features` at `264dc08`; `git status --porcelain`
+showed 108 entries, with untracked directories collapsed, and nothing staged.
+The [pilot report](../model-development/experiments/2026-12-10-hierarchical-pilot.md)
+and ignored corrected result directory preserve this run. Bounded SHA-256
+checkpoint: replay `94bf8cc5590bfeedc63df39ff53814870b57f3a5234cfa061b935db2f1480ccc`,
+replay tests `c4e67003ade0d89709b3cdae46fe7354e77686fa5381cee6b0d8f104c2c4d38c`,
+pilot narrative `311bed45749ecb0feee68ef3ce5643aed647ccf52e5578182004b6034d4f2cf7`,
+corrected report `1e1d76ae0a7a77b8f5868fb59ed0207067513e7a9260d2687d72a3be699d2aef`.
+This is not a full-tree hash inventory or continuous monitor.
+
+## Reduced-input research checkpoint - 10 December 2026 - @jnmonsanto
+
+At 2026-12-10T04:16:41+00:00: branch
+`feat/probabilistic-delay-features`, HEAD `264dc08`; 31 tracked changed,
+79 untracked, nothing staged, zero special index flags. The
+[13-path checkpoint](snapshots/2026-12-10-reduced-research.tsv) records
+the new research implementation and plan, comparing with the earlier
+three-path boundary; all other source, mutable logs, caches, data/models and
+secrets are outside its scope. Counts precede this snapshot. No Git mutation,
+real-data experiment or deployment occurred. `git diff --check` still reports
+the pre-existing trailing whitespace in the 8 December interaction log.
+
+## Alternative classifier checkpoint - 10 December 2026 - @jnmonsanto
+
+Observed at 2026-12-10T03:59:13+00:00: branch
+`feat/probabilistic-delay-features` at `264dc08`, 31 tracked changed and 68
+untracked paths, nothing staged, zero special index flags. Counts precede
+creation of the [three-file checkpoint](snapshots/2026-12-10-hierarchical-classifier.tsv),
+which includes the new standalone classifier, tests and updated plan;
+other files and datasets/models are outside its comparison. The alternative
+pipeline is not complete. No real-data experiment, deployment or Git
+mutation occurred.
+
+## Alternative-plan clarification - 10 December 2026 - @jnmonsanto
+
+The [one-file checkpoint](snapshots/2026-12-10-alternative-plan.tsv) records
+the plan's new hash relative to the preceding two-document checkpoint. At
+2026-12-10T03:42:13+00:00 the branch remained
+`feat/probabilistic-delay-features` at `264dc08`, 31 tracked changed and 65
+untracked paths, nothing staged and zero special index flags; these counts
+precede creation of the new checkpoint. The compact configuration and the
+referenced compact, baseline and history artifact directories exist locally.
+Other files, model contents and external state were not verified in this
+bounded check.
+
+## Hierarchical plan checkpoint - 10 December 2026 - @jnmonsanto
+
+Observed at 2026-12-10T03:39:55+00:00: branch
+`feat/probabilistic-delay-features`, HEAD
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`, 31 tracked changed and 64
+untracked paths, none staged and zero special index flags at the earlier
+status inspection. This count precedes creation of the checkpoint itself.
+Recent local commits: `264dc08`, `1ff6254`, `1077502`, `261a0bf`, `59e0133`.
+The [bounded plan checkpoint](snapshots/2026-12-10-hierarchical-plan.tsv)
+hashes the two new requested documents only; the latest located bounded
+checkpoint did not cover them. All other paths, mutable logs, datasets,
+models, secrets and caches are outside the comparison; this is not a full
+repository snapshot or continuous watcher. No Git mutation or external
+write occurred.
+
+## Post-memory-write verification - 9 December 2026 - @jnmonsanto
+
+Observed at 2026-12-09T23:12:00+00:00 after the explanatory memory update:
+branch `feat/probabilistic-delay-features`, HEAD
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`, 31 modified and 61 untracked
+paths, no staged paths and zero special index flags. No new paths, source
+changes or Git mutations resulted from the memory update.
+
+## Explanatory-task checkpoint - 9 December 2026 - @jnmonsanto
+
+Observed at 2026-12-09T23:10:48+00:00: branch
+`feat/probabilistic-delay-features`, HEAD
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`, 31 modified and 61 untracked
+paths, no staged paths and zero special index flags. No source or
+configuration changes were made for the explanation; memory documentation was
+updated to record that the completed paired report covers the older
+ten-feature design, not the current kernel-history design. No experiment,
+commit, push, deployment or remote write occurred.
+
+## Final post-recording check - 9 December 2026 - @jnmonsanto
+
+Observed at 2026-12-09T23:04:40+00:00 after the four-path checkpoint and
+memory updates: branch `feat/probabilistic-delay-features`, HEAD
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`, 31 modified and 61 untracked
+paths, none staged, zero special index flags. Relative to the pre-recording
+observation below, the single additional untracked path is the new bounded
+regression checkpoint. No commit, push or remote-state change occurred.
+
+## Matched-history regression checkpoint - 9 December 2026 - @jnmonsanto
+
+Observed at 2026-12-09T23:02:17+00:00, before appending this record:
+`feat/probabilistic-delay-features`, HEAD
+`264dc083c48dbac084ab24f98b608c66c1a2ca56`; 31 modified and 60 untracked
+paths, none staged, zero special index flags. Recent local commits:
+`264dc08`, `1ff6254`, `1077502`, `261a0bf`, `59e0133`. No fetch, remote
+mutation or live remote-state claim.
+
+The [bounded regression checkpoint](snapshots/2026-12-09-matched-history-regressions.tsv)
+records hashes/sizes of three directly updated test files and the historical
+rate estimator, compared to their latest located checkpoints. No paths were
+removed from that four-file scope. All other dirty files, logs, data/models,
+secrets and caches are explicitly outside its coverage. Validation is recorded
+in [PROJECT_STATE.md](PROJECT_STATE.md); an existing trailing-space finding
+in the Dec 8 interaction log remains untouched.
+
+## Completed paired study/report checkpoint - 9 December 2026 - @jnmonsanto
+
+Live branch `feat/probabilistic-delay-features`, HEAD `264dc08`; nothing
+staged and zero special index flags at 18:08:05 UTC. Extensive existing
+uncommitted work remains; no Git mutation or remote-state claim.
+Both approved sequential studies exited 0 by 18:03:25 UTC: 38 journaled
+study classifier fits, 30 validation evaluations, 94m13.84s outer wall time.
+No application/configuration changes during the study/report.
+
+Complete bundle/configuration/audit/weight-byte validation and independent
+population pairing passed. All 63 recorded source hashes per arm and all
+22 previous implementation-checkpoint hashes/sizes match current files.
+The [47-path study checkpoint](snapshots/2026-12-09-paired-history-study.tsv)
+covers those 22 implementation paths, two reviewed presets, three report
+deliverables and twenty output JSON evidence files. It excludes other paths,
+raw archives/models, secrets, caches and mutable records; not a watcher.
+
+Only documentation/derived evidence was added after the runs. No new fits,
+source change, dependency install, model deserialization, VM/service action,
+MLflow publication, deployment, commit or push. Existing application tests
+were not rerun for this report-only work.
+
+## Post-backup receipt reconciliation checkpoint - 9 December 2026 - @jnmonsanto
+
+Branch `feat/probabilistic-delay-features`, HEAD `264dc08`, rechecked at
+16:23:18 WET; 80 modified/untracked entries remain preserved, nothing
+staged, zero special index flags. Latest five local commits remain `264dc08`, `1ff6254`,
+`1077502`, `261a0bf`, `59e0133`; no live remote-state claim. The
+[bounded twenty-two-file checkpoint](snapshots/2026-12-09-history-reconciliation.tsv)
+extends the supervision boundary: four changed, seventeen unchanged, one
+new, none removed. Documentation/mutable records, secrets, data/models,
+caches and every other path are outside coverage; no continuous watcher.
+All twenty-two checkpoint hashes/byte counts independently verified at
+16:23:18 WET, alongside new section links and scoped/new-file whitespace.
+
+35 targeted backup/reconciliation/actual synthetic paired CLI/HTTP cases
+passed after the final application source change, with changed-file Ruff
+and mypy (85 files). An additional test-only caller-source-replacement
+case passed independently (1 test), then focused test Ruff passed.
+Ordinary `flight_app.py` remains identical to local HEAD; scoped tracked
+whitespace passed. Only test/documentation/checkpoint work followed the
+successful 35-case/static run.
+
+No operational store capture/restore/cutover, service action, real-data
+experiment, image/dependency build/install, external/VM write, Git mutation,
+commit or push. Staging markers deny automatic activation and explicitly
+exclude post-snapshot receipts. Real cutover/reconciliation proof remains
+an authorized commissioning gate, not established by synthetic recovery.
+
+## Historical research supervision checkpoint - 9 December 2026 - @jnmonsanto
+
+At 16:03:32 WET: preserved dirty checkout with 78 modified/untracked entries,
+nothing staged and zero special index flags; branch
+`feat/probabilistic-delay-features`, HEAD `264dc08` freshly rechecked.
+No Git mutation or remote-state claim.
+The [bounded twenty-one-file checkpoint](snapshots/2026-12-09-history-supervision.tsv)
+extends the runtime boundary: four changed, thirteen unchanged, four new,
+none removed. Final changed hashes observed at 16:02:10 WET after focused
+verification. Documentation/mutable records, secrets, data/models, caches and
+every other path are outside this boundary; no continuous watcher is implied.
+All twenty-one hashes/byte counts were independently verified at 16:03:32,
+alongside new section links and scoped/new-file whitespace. Ordinary
+`flight_app.py` remains identical to local HEAD.
+
+49 targeted runtime/ingestion/actual synthetic bundle/seed/HTTP tests passed
+after the final source edit, plus Ruff/mypy (84 files). Original standalone
+CLI and ordinary startup remain; systemd verification used temporary copies
+with only the install interpreter path substituted, never a service manager.
+No actual install/start/stop/restart, real-data/model/store operation, image
+build, dependency install, external write, deployment, commit or push.
+Source validation is not host-layout or production commissioning evidence.
+
+## Historical research runtime checkpoint - 9 December 2026 - @jnmonsanto
+
+Branch `feat/probabilistic-delay-features`, HEAD `264dc08`, rechecked at
+15:45:19 WET; nothing staged and zero special index flags. Prior dirty work
+remains preserved. The
+[bounded seventeen-file checkpoint](snapshots/2026-12-09-history-runtime.tsv)
+extends the prior schema boundary with the new research serving script
+and runtime tests. Four previously covered paths changed (ingestor, shared
+operator script, ingestion tests, compact integration); eleven are unchanged.
+No covered source was removed. Documentation/mutable records, secrets,
+data/models, caches and every other path are outside this hash boundary;
+no continuous watcher is implied.
+
+419 related regression tests, focused Ruff and configured mypy (83 files)
+passed. A final overlapping 13-case runtime follow-up covers the added
+>8 MiB disk-spooled model-copy case; only test coverage changed after the
+full run, no application source changed. Ordinary `flight_app.py` remains
+identical to local HEAD; scoped tracked whitespace passed. Existing
+production/frozen/Delivery guard assertions still pass.
+
+No fetch/remote/VM operation, operational listener/service start, real-data
+seed/experiment, existing non-synthetic predictor load, dependency install,
+deployment, commit or push occurred. New CLI listener calls were captured in
+synthetic tests; broader existing monitoring tests may use bounded local
+test servers. Latest five local commits freshly rechecked: `264dc08`,
+`1ff6254`, `1077502`, `261a0bf`, `59e0133`; no live remote-state claim.
+
+## Historical schema lifecycle checkpoint - 9 December 2026 - @jnmonsanto
+
+Branch `feat/probabilistic-delay-features`, HEAD `264dc08`, rechecked at
+15:05:12 WET; nothing staged and zero special index flags. Prior dirty work
+remains preserved. The
+[bounded fifteen-file checkpoint](snapshots/2026-12-09-history-schema.tsv)
+records all fifteen source/test paths changed in this task. All ten prior
+backup-checkpoint paths differ; five existing paths are newly covered,
+not newly created application files. No source was removed. Documentation,
+mutable records, secrets, data/models, caches and every other path are
+excluded. This is checkpoint monitoring, not a continuous watcher.
+
+405 regression/integration tests passed before the final central-ingestion
+503 adjustment; the final overlapping 25-case monitoring integration run,
+all changed-file Ruff and configured mypy (82 files) passed afterward. No
+source changed after final validation. Scoped tracked whitespace passed.
+Schemas remain monitor v4/history v1; admission never claims an implemented
+migration/rollback or actual service activation.
+
+No fetch, remote/VM operation, real-data run, dependency install, operational
+schema migration/backup/restore, service install/start, deployment, commit
+or push occurred. Existing local HEAD and previously recorded five-commit
+history remain unchanged; no live remote-state claim.
+
+## Coordinated history backup checkpoint - 9 December 2026 - @jnmonsanto
+
+Branch `feat/probabilistic-delay-features`, HEAD `264dc08`, rechecked at
+14:49:40 WET; nothing staged and zero special index flags. Extensive prior
+work remains dirty and preserved. The
+[bounded ten-file checkpoint](snapshots/2026-12-09-history-backups.tsv)
+extends the previous recovery boundary: monitor store, history event store,
+operator CLI and compact integration tests changed; backup module and its
+focused tests are new. Worker, ingestor, serving adapter and ingestion tests
+are unchanged from recovery. No source was removed within this boundary.
+All other paths, documentation/mutable records, secrets, data/models and
+caches are excluded; no continuous watcher is implied.
+
+389 affected regression/integration tests, focused Ruff and configured mypy
+(82 files) passed. No source changed after that validation. Scoped changed
+tracked whitespace passed. The full existing-tree check still reports old
+trailing whitespace in the append-only 8 December interaction log; preserved.
+No fetch/remote write, service operation, real-data experiment, real backup/
+restore, deployment, dependency install, commit or push occurred. Latest five
+local commits freshly rechecked: `264dc08`, `1ff6254`, `1077502`, `261a0bf`,
+`59e0133`; no new live remote-state claim.
+
+## Historical recovery checkpoint - 9 December 2026 - @jnmonsanto
+
+Branch `feat/probabilistic-delay-features`, HEAD `264dc08`, rechecked at
+14:29:58 WET; nothing staged and zero special index flags. Extensive prior
+dirty work remains preserved. The
+[bounded eight-file checkpoint](snapshots/2026-12-09-history-recovery.tsv)
+was measured at 14:27:42, with the final ingestion-test hash at 14:29:58.
+Ingestor, event storage, serving binding compatibility and compact tests differ
+from their serving checkpoint. Ledger and ingestion tests differ from their
+earlier callback-outbox checkpoint. Worker and operator script are new; no
+source removal occurred. Other paths, docs, mutable records, secrets, flight
+data/model weights and caches are outside this boundary; no continuous watcher.
+
+No Git fetch/commit/push or remote/deployment operation occurred. Latest local
+HEAD is unchanged; previous five-commit history remains the earlier observed
+`264dc08`, `1ff6254`, `1077502`, `261a0bf`, `59e0133`, not a fresh remote read.
+
+## Historical serving checkpoint - 9 December 2026 - @jnmonsanto
+
+At 12:05:40 WET, preserved extensive dirty work with nothing staged and zero
+special index flags; latest five local commits remain `264dc08`, `1ff6254`,
+`1077502`, `261a0bf`, `59e0133`. Branch/HEAD were rechecked at
+12:08:03 WET: `feat/probabilistic-delay-features`, `264dc08`, still nothing
+staged and zero special index flags.
+The [eight-file checkpoint](snapshots/2026-12-09-history-serving.tsv)
+captures serving/source/test changes; adapter/test hashes were refreshed
+after required-table readiness checks at 12:08:03 WET.
+
+Versus the seed checkpoint, event storage, seed CLI and compact tests changed.
+The history-serving adapter and API tests are new. API/contract and ingestion
+were outside the seed checkpoint; ordinary API source already contained
+preserved outbox integration before this turn. Both API and ingestion hashes
+also differ from their earlier callback-outbox checkpoint. Contract source
+was clean at intake. No files were removed.
+All other paths, documentation, mutable records, secrets, data/models and
+caches are outside this bounded snapshot; no continuous watcher is implied.
+No fetch, commit, push or live deployment verification occurred.
+
+## Model-bound seed checkpoint - 9 December 2026 - @jnmonsanto
+
+At 11:45 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work remained dirty, with nothing staged and no special
+index flags. The [bounded six-file checkpoint](snapshots/2026-12-09-history-seeding.tsv)
+was measured at 11:47:07 WET. Event storage and its tests differ from the
+shared-history checkpoint (the event-store hash was unchanged in the later
+callback checkpoint); compact sampling and its tests differ from the export
+gate checkpoint. The immutable-store module was outside those earlier
+checkpoint boundaries; the seed CLI is new in this continuation. No source
+removal occurred. Earlier uncommitted changes remain preserved.
+
+Latest five local commits remain `264dc08`, `1ff6254`, `1077502`,
+`261a0bf`, `59e0133`. No fetch, commit, push or live remote/deployment
+verification occurred. All other paths, documentation, mutable records,
+secrets, flight data, model weights and caches are outside this bounded
+checkpoint; it is not a continuous watcher or full-repository inventory.
+
+## Mixed-feature paired preset checkpoint - 9 December 2026 - @jnmonsanto
+
+At 11:23 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work remained dirty, with no staged paths or special
+index flags. The [bounded six-file checkpoint](snapshots/2026-12-09-mixed-paired-presets.tsv)
+covers two corrected presets, compact planner, two tests and the unchanged
+released manifest reference. The preset hashes differ from their 11:18
+pre-edit hashes recorded in the daily log; there were no source removals.
+The compact planner differs from the experiment-history-wiring checkpoint;
+the historical-sampling tests differ from both that checkpoint and the
+paired-population checkpoint. The temporal-test file was clean at intake
+and now contains the new released-recipe regression.
+Other paths, mutable records, documentation, secrets, flight data, model
+weights and caches are outside this boundary. This is not a continuous
+watcher. The released directory has no tracked diff.
+
+Latest five local commits remain `264dc08`, `1ff6254`, `1077502`,
+`261a0bf`, `59e0133`; no fetch, commit or push occurred.
+
+## History export-gate checkpoint - 9 December 2026 - @jnmonsanto
+
+At 11:12 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work remained dirty, with no staged paths or special
+index flags. The [bounded ten-file checkpoint](snapshots/2026-12-09-history-export-gate.tsv)
+covers paired helpers/checkpoint identity, export/contract/CLI/VM/frozen
+packaging/Delivery and two existing test files. Five overlapping paths
+changed versus the paired-population checkpoint; the other five paths were
+outside that checkpoint's coverage. No source removal occurred in this
+continuation. All other paths, documentation, secrets and mutable logs are
+excluded; this is checkpoint monitoring, not a continuous watcher.
+
+Latest five local commits remain `264dc08`, `1ff6254`, `1077502`,
+`261a0bf`, `59e0133`; no fetch, commit or push occurred. No current remote or
+deployment state is inferred from this local observation.
+
+## Paired population checkpoint - 9 December 2026 - @jnmonsanto
+
+At 10:47 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work was dirty and no staged paths were reported. The
+[bounded six-file checkpoint](snapshots/2026-12-09-paired-populations.tsv)
+records pairing/CLI/export code and tests. The sampler, exporter, historical
+sampling tests and compact tests changed versus the finalist-validation
+checkpoint; CLI and resume tests changed versus experiment-history-wiring.
+All other paths, documentation, secrets and mutable logs are excluded; this
+is not continuous monitoring.
+
+## Finalist history validation checkpoint - 9 December 2026 - @jnmonsanto
+
+At 10:32 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work was dirty and no staged paths were reported. The
+[bounded six-file checkpoint](snapshots/2026-12-09-finalist-history-validation.tsv)
+records the data/sampling/export changes, tests and plan. The exporter and
+two test files differ from their experiment-history-wiring checkpoint;
+compact sampling and the plan differ from their rolling-holdouts checkpoint.
+The generic data sampler was outside those bounded checkpoints. Other paths,
+secrets and mutable logs are excluded; this is not continuous monitoring.
+
+## Experiment history wiring checkpoint - 9 December 2026 - @jnmonsanto
+
+At 10:14 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work was dirty and no staged paths were reported. The
+[bounded eight-file checkpoint](snapshots/2026-12-09-experiment-history-wiring.tsv)
+covers schema, checkpoint identity, compact policy, CLI/export wiring and
+three training test files. The overlapping historical-sampling tests changed
+since the rolling-holdouts checkpoint; the other seven paths were outside
+that checkpoint. No files were removed. All other paths, secrets and mutable
+logs are excluded; this is not continuous monitoring.
+
+## Rolling holdout checkpoint - 9 December 2026 - @jnmonsanto
+
+At 02:48 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work was dirty and no staged paths or special flags were
+reported in the earlier check. All three files in the
+[bounded checkpoint](snapshots/2026-12-09-rolling-holdouts.tsv) changed since
+the preceding rolling-validation checkpoint. Other paths, secrets and mutable
+logs are excluded; this is not continuous monitoring.
+
+## Rolling validation checkpoint - 9 December 2026 - @jnmonsanto
+
+At 02:44 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work was dirty and no staged paths or special flags were
+reported in the earlier check. The
+[bounded three-file checkpoint](snapshots/2026-12-09-rolling-validation.tsv)
+records the sampler, its tests and the plan. All three differ from their
+latest overlapping earlier checkpoints: the sampler and tests versus
+`2026-12-09-shared-history-features.tsv`, and the plan versus
+`2026-12-09-callback-history-outbox.tsv`. Other paths, secrets and mutable
+logs are excluded; this is not continuous monitoring.
+
+## Callback history outbox checkpoint - 9 December 2026 - @jnmonsanto
+
+At 02:29 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work was dirty and no staged paths were reported. The
+[bounded six-file checkpoint](snapshots/2026-12-09-callback-history-outbox.tsv)
+covers the monitoring store, new consumer and tests, serving API, plan and
+history store. Compared with the 02:18 checkpoint, the plan changed and the
+overlapping history store did not; the remaining four paths were outside that
+checkpoint. Other paths, secrets and mutable logs are excluded; this is not
+continuous monitoring. No experiment, remote write, commit, push or
+deployment occurred.
+
+## Shared history checkpoint - 9 December 2026 - @jnmonsanto
+
+At 02:18 WET, branch `feat/probabilistic-delay-features` remained at
+`264dc08`; existing work was dirty and no staged paths were reported. The
+[bounded seven-file snapshot](snapshots/2026-12-09-shared-history-features.tsv)
+adds the sampler and its tests to the earlier five-file checkpoint. Compared
+with that checkpoint, the event store, its tests, historical-rates source and
+plan changed; historical-rates tests were unchanged. The two added paths were
+not covered by the earlier checkpoint. Other paths, secrets and mutable logs
+are excluded; this is not continuous monitoring. No experiment, remote write,
+commit, push or deployment was performed.
+
+## Writable history prototype checkpoint - 9 December 2026 - @jnmonsanto
+
+At 02:08 WET the branch remained `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work was dirty and no staged or flagged paths were
+reported in the preceding check. The
+[bounded five-file checkpoint](snapshots/2026-12-09-writable-history.tsv)
+adds the new writable-store implementation and tests. The three overlapping
+paths have changed hashes compared with the 8 December 22:18 checkpoint;
+those differences include prior work, not necessarily this exchange. All other
+paths, secrets and mutable logs are excluded; this is not continuous
+monitoring. Broad `git diff --check` reported pre-existing trailing whitespace
+in the 8 December interaction log; the scoped check returned no errors.
+No experiment, remote write, commit, push or deployment was performed.
+
+## Compact natural-history recipe checkpoint - 8 December 2026 - @jnmonsanto
+
+At 22:38 WET the task branch remained `feat/probabilistic-delay-features`,
+HEAD `264dc08`; no staged changes and checked relevant index flags were H.
+A [bounded seven-file snapshot](snapshots/2026-12-08-compact-recipe-integration.tsv)
+records compact recipe, sampling, script, schema, test and memory hashes.
+Compact natural-history fields are opt-in and default behavior is unchanged.
+The post-integration suite passed 530 tests; project-wide Ruff and mypy passed.
+No model experiment, commit, remote write or VM action occurred.
+
+## Natural-history integration checkpoint - 8 December 2026 - @jnmonsanto
+
+At 22:30 WET the task branch remained `feat/probabilistic-delay-features`,
+HEAD `264dc08`; no staged changes and the checked relevant index flags were H.
+The bounded
+[seven-file implementation snapshot](snapshots/2026-12-08-natural-history-integration.tsv)
+records source, test and plan hashes. It is not full-repository or continuous
+monitoring. The opt-in pre-reservoir SQLite history integration passed the
+final broad suite of 529 tests; project-wide Ruff and mypy passed. No model
+experiment, VM operation, remote write, commit or deployment was performed.
+
+## Historical-feature checkpoint - 8 December 2026 - @jnmonsanto
+
+At 22:07 WET the task branch was `feat/probabilistic-delay-features`, HEAD
+`264dc08`; existing work remained dirty and nothing staged. A bounded
+[affected-file checkpoint](snapshots/2026-12-08-early-arrival-checkpoint.tsv)
+records five file hashes, not a full inventory or continuous monitoring.
+Compared with the affected-file checkpoint recorded at 20:58 WET, the compact
+sampler hash is unchanged and the plan hash changed; the other checkpoint
+paths were not directly comparable. Attribution is limited to the recorded
+work. The post-resolver 2022 audit was in progress at that checkpoint and
+subsequently completed; results are in the
+[plan](../feature-engineering/12_PROBABILISTIC_FEATURE_STORE_PLAN.md#natural-history-audit---8-december-2026).
+A [later three-file checkpoint](snapshots/2026-12-08-early-arrival-after.tsv)
+at 22:18 WET records the final feature code, tests and plan: code and plan
+changed since 22:07; test content was unchanged. Other paths were not
+rechecked by that bounded comparison.
+
 ## Approved clean Delivery schema publication - 8 December 2026 - @jnmonsanto
 
 Pre-execution local branch feat/model-training-configuration, HEAD 261a0bf,
@@ -1761,3 +2328,15 @@ Compact run-guide checkpoint — 6 December 2026 — José Nuno Monsanto: snapsh
 ## Completed compact comparison checkpoint — 6 December 2026 — José Nuno Monsanto
 
 `snapshots/2026-12-06-compact-comparison-{files.tsv,delta.tsv,git.txt}`:326coveredfiles/25changedpaths(7newreport/evidencefiles,18modified),no removals versuscompact-user-run-guide. EverychangedpathisREADME/docs/memory; trainingcode/config unchanged. Branchfeat/model-training-configuration,HEAD1f698fa,nostagedfiles/specialflags;prioruncommittedworkpreserved. Credentialsmetadata-only;ignoredrawdata/modelartifacts excluded;theircompletion/hashverificationrecordedseparately. Active memory sampled before final recording, no continuous watcher.
+
+## Report synchronization checkpoint — 2026-12-11T05:42:17.946673+00:00 — José Nuno Monsanto
+
+The [limited 12-path checkpoint](snapshots/2026-12-11-report-sync.tsv) covers nonsecret report evidence only. Existing unstaged/untracked implementation remains preserved; no staged changes or special index flags were observed. Current branch/HEAD remain feat/probabilistic-delay-features / 264dc08. This task changes memory/report guide only locally and the authorized live Overleaf document. No full-tree or continuous monitoring claim.
+
+## Overleaf artifact download — 2026-12-11T09:56:55.917524+00:00 — José Nuno Monsanto
+
+Report-only synchronization preserved existing dirty implementation and index flags; no staged paths observed before writes. HEAD 264dc08 on feat/probabilistic-delay-features. Report artifact hashes are in docs/report/source-manifest.tsv; original bytes remain in archive/2026-11-09/.
+
+## Lifecycle report revision — 2026-12-11T11:09:02.761750+00:00 — José Nuno Monsanto
+
+Report-only artifact and evidence hashes are recorded in [the checkpoint](snapshots/2026-12-11-report-lifecycle.tsv). Existing implementation edits and report archives were preserved. No Git mutation or release action.

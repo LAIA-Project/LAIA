@@ -69,8 +69,22 @@ def local_plan(experiment, features):
     return config, specs, fits
 
 
-def export_finalists(paths, output, experiment, features, *, resume=False, data_provenance=None):
+def export_finalists(paths, output, experiment, features, *, resume=False, data_provenance=None,
+                     history_timezones=None, history_store_path=None, paired_baseline_path=None):
     config, settings, _ = local_plan(experiment, features)
+    natural = config.get('compact_search', {}).get('natural_history_features')
+    if history_store_path is not None and natural is None:
+        raise ValueError('A history store requires compact natural_history_features')
+    if paired_baseline_path is not None and natural is None:
+        raise ValueError('A paired baseline requires natural_history_features')
+    if natural is not None and paired_baseline_path is None:
+        raise ValueError('Natural-history research export requires a validated paired baseline bundle')
+    if paired_baseline_path is not None:
+        from scripts.training.finalist_contract import load_paired_baseline
+        from laia_flights.training.compact_data import paired_protocol
+        baseline_manifest, baseline_population = load_paired_baseline(paired_baseline_path, features)
+        if paired_protocol(local_plan(baseline_manifest['experiment'], features)[0]) != paired_protocol(config):
+            raise ValueError('Paired baseline experiment protocol mismatch')
     checkpoint = config['resources'].get('checkpoint', {}).get('enabled', False)
     if resume and not checkpoint:
         raise ValueError('Resume requires resources.checkpoint.enabled and joint search')
@@ -80,24 +94,32 @@ def export_finalists(paths, output, experiment, features, *, resume=False, data_
     plan = execution_plan(config['resources'])
     with execution_context(plan, {}):
         devices = resolve_devices(config['models'], plan)
-    identity = run_identity(paths, experiment, features, data_provenance=data_provenance) if checkpoint else None
+    identity = run_identity(paths, experiment, features, data_provenance=data_provenance,
+                            history_timezones=history_timezones,
+                            history_store_path=history_store_path,
+                            paired_baseline_path=paired_baseline_path) if checkpoint else None
     if identity is not None and plan is not None:
         # Admission can shrink with current available memory without changing fit semantics.
         identity['execution'] = dict(devices={key: value['device'] for key, value in devices.items()},
                                      threads=plan['threads_per_worker'])
+    if paired_baseline_path is not None:
+        from laia_flights.training.compact_data import paired_provenance
+        if baseline_population['provenance_sha256'] != digest(paired_provenance(identity)):
+            raise ValueError('Paired baseline source/runtime provenance mismatch')
     journal_manager = (TrainingJournal(output, identity, resume=resume)
                        if checkpoint else nullcontext(None))
     cache = cache_from_resources(config['resources'])
     with journal_manager as journal, journal_context(journal), training_cache(cache), execution_context(plan, devices):
         manifest = _export_finalists(paths, output, experiment, features, config, settings, journal, plan, devices,
-                                     data_provenance=data_provenance)
+                                     data_provenance=data_provenance, history_timezones=history_timezones,
+                                     history_store_path=history_store_path, paired_baseline_path=paired_baseline_path)
         writer = atomic_json if journal is not None else write_json
         if cache is not None:
             writer(Path(output) / 'cache.json', cache.statistics())
         if journal is not None:
             from scripts.training.finalist_contract import validate_bundle
             validate_bundle(manifest, Path(output) / 'blobs', experiment, features)
-            if policy(experiment) == BEST_VALIDATION:
+            if policy(experiment) == BEST_VALIDATION and natural is None:
                 from scripts.training.vm_bundle import publish_vm_bundle
                 relative = publish_vm_bundle(manifest, Path(output), experiment, features)
                 manifest['vm_bundle_path'] = relative
@@ -107,7 +129,8 @@ def export_finalists(paths, output, experiment, features, *, resume=False, data_
 
 
 def _export_finalists(paths, output, experiment, features, config, settings, journal, plan, devices,
-                      *, data_provenance=None):
+                      *, data_provenance=None, history_timezones=None, history_store_path=None,
+                      paired_baseline_path=None):
     validation = config['validation']
     seeds = validation['seeds']
     output = Path(output)
@@ -125,20 +148,64 @@ def _export_finalists(paths, output, experiment, features, config, settings, jou
         from laia_flights.training.compact_data import sample_training
         sampling = config['compact_search']
         temporal_study = config.get('temporal_study')
-        sampled = sample_training(paths, with_profile(features, 'cyclical_with_arrival'), sampling,
-            learning_curve_sizes=(temporal_study['learning_curve_sizes'] if temporal_study else None))
+        natural = sampling.get('natural_history_features')
+        options = None
+        if natural is not None:
+            if history_timezones is None:
+                raise ValueError('Natural-history export requires an explicit pinned AirportTimezones mapping')
+            if history_timezones.sha256 != natural['airport_source_sha256']:
+                raise ValueError('Natural-history airport source does not match experiment configuration')
+            options = {key: natural[key] for key in ('sigma_time', 'sigma_duration', 'm')}
+        sampled = sample_training(
+            paths, with_profile(features, 'cyclical_with_arrival'), sampling,
+            learning_curve_sizes=(temporal_study['learning_curve_sizes'] if temporal_study else None),
+            history_timezones=history_timezones,
+            natural_history_features=options,
+            history_store_path=history_store_path,
+            rolling_holdout_history=sampling.get('rolling_holdout_history', False),
+        )
         settings, reports, selection = select(sampled, config, features, journal, budget, plan, devices)
         execution_reports = selection['execution']
         semantic = {key: value for key, value in selection.items() if key not in {'timings', 'execution'}}
         evidence = journal.task('selection_evidence', dict(selection=digest(semantic)), lambda: selection,
             verify=lambda value: {key: item for key, item in value.items() if key not in {'timings', 'execution'}} == semantic)
         writer(output / 'selection.json', evidence)
+        validation_options = dict(retain_flight_identity=True) if history_timezones is not None else {}
         held_out, validation_counts = development_sample(paths, with_profile(features, 'cyclical_with_arrival'),
             max_per_split=validation['max_per_split'], seed=sampling['sampling_seed'],
-            included_splits=('validation',), reject_test_rows=True)
+            included_splits=('validation',), reject_test_rows=True, **validation_options)
         valid = held_out['validation']
         if {item['label'] for item in valid} != set(features['classes']):
             raise ValueError('Held-out validation must contain all classes')
+        if history_timezones is not None:
+            from laia_flights.training.compact_data import validation_population_evidence
+            writer(output / 'validation_population.json', validation_population_evidence(valid))
+        if natural is not None:
+            from laia_flights.training.compact_data import attach_validation_history
+            valid, validation_history = attach_validation_history(
+                valid, paths, with_profile(features, 'cyclical_with_arrival'), history_timezones,
+                sigma_time=natural['sigma_time'], sigma_duration=natural['sigma_duration'],
+                m=natural['m'])
+            writer(output / 'validation_history.json', validation_history)
+        if history_timezones is not None:
+            from laia_flights.training.compact_data import paired_population_evidence
+            paired = paired_population_evidence(sampled, valid, config, run_provenance=journal.identity,
+                                                 selected_specs=settings)
+            writer(output / 'paired_population.json', paired)
+            writer(output / 'pairing_provenance.json', journal.identity)
+            if natural is not None:
+                from scripts.training.finalist_contract import load_paired_baseline
+                from scripts.training.vm_bundle import _copy
+                from laia_flights.training.compact_data import verify_paired_populations
+                if paired_baseline_path is None:
+                    raise ValueError('History finalist validation requires a paired baseline bundle')
+                _, baseline = load_paired_baseline(paired_baseline_path, features)
+                verification = verify_paired_populations(baseline, paired)
+                for source, target in (('manifest.json', 'baseline_manifest.json'),
+                                       ('paired_population.json', 'baseline_population.json')):
+                    _copy(Path(paired_baseline_path) / source, output / target,
+                          journal.identity['paired_baseline'][source])
+                writer(output / 'pairing_verification.json', verification)
         for spec in settings:
             items = sampled['final']['balanced' if spec['imbalance_policy'] == 'class_balanced' else 'natural']
             rows, labels = unpack(items)
@@ -214,8 +281,11 @@ def _export_finalists(paths, output, experiment, features, config, settings, jou
             archives=[dict(name=Path(p).name, sha256=sha256(p)) for p in paths], finalists=finalists)
         if data_provenance is not None:
             manifest['data_provenance'] = data_provenance
+        _bind_population_contract(manifest, output, config, history_timezones)
         if journal is not None:
-            checked = run_identity(paths, experiment, features, data_provenance=data_provenance)
+            checked = run_identity(paths, experiment, features, data_provenance=data_provenance,
+                                   history_timezones=history_timezones, history_store_path=history_store_path,
+                                   paired_baseline_path=paired_baseline_path)
             if plan is not None:
                 checked['execution'] = dict(devices={key: value['device'] for key, value in devices.items()},
                                             threads=plan['threads_per_worker'])
@@ -316,8 +386,11 @@ def _export_finalists(paths, output, experiment, features, config, settings, jou
         manifest['selection_sha256'] = sha256(output / 'selection.json')
     if data_provenance is not None:
         manifest['data_provenance'] = data_provenance
+    _bind_population_contract(manifest, output, config, history_timezones)
     if journal is not None:
-        checked = run_identity(paths, experiment, features, data_provenance=data_provenance)
+        checked = run_identity(paths, experiment, features, data_provenance=data_provenance,
+                               history_timezones=history_timezones, history_store_path=history_store_path,
+                               paired_baseline_path=paired_baseline_path)
         if plan is not None:
             checked['execution'] = dict(devices={key: value['device'] for key, value in devices.items()},
                                                   threads=plan['threads_per_worker'])
@@ -329,6 +402,15 @@ def _export_finalists(paths, output, experiment, features, config, settings, jou
 
 def unpack(items):
     return [item['record'] for item in items], [item['label'] for item in items]
+
+
+def _bind_population_contract(manifest, output, config, history_timezones):
+    if history_timezones is not None:
+        from scripts.training.finalist_contract import population_evidence_files
+        natural = config.get('compact_search', {}).get('natural_history_features') is not None
+        manifest['population_evidence'] = {name: sha256(output / name) for name in population_evidence_files(natural)}
+        if natural:
+            manifest['history_mode'] = 'offline_research'
 
 
 def _export_learning_curve(output, blobs, config, features, settings, reports, sampled, valid,

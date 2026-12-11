@@ -1,7 +1,8 @@
 name: Delivery
 on:
+  workflow_dispatch:
   workflow_run:
-    workflows: [ "CI" ]
+    workflows: [ "Operational cascade Q4 evaluation" ]
     types: [ completed ]
     branches: [ "develop" ]
 concurrency:
@@ -10,10 +11,12 @@ concurrency:
 permissions:
   contents: read
   packages: write
+  actions: read
 jobs:
   deliver:
-    # Only a successful CI run triggered by a push to develop in this repository may test frozen artifacts.
+    # Disabled until the operational cascade's frozen Q4 test and release path are ready.
     if: >-
+      false &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.path == '.github/workflows/1_ci.yml' &&
@@ -207,3 +210,185 @@ jobs:
           if docker image inspect "$TRAIN_IMAGE" >/dev/null 2>&1; then
             docker image rm "$TRAIN_IMAGE"
           fi
+  operational:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'workflow_dispatch' &&
+       github.event.workflow_run.path == '.github/workflows/5_operational_q4.yml' &&
+       github.event.workflow_run.head_branch == 'develop' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: [self-hosted, flight-training]
+    timeout-minutes: 90
+    env:
+      TRUSTED_REPORT: 87919eb3e2f2b63329698b2c5589603a7e4ea2cf9568923b1c01cb48ff59dae0
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      Q4_RUN_ID: ${{ github.event.workflow_run.id }}
+      Q4_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      LAIA_HISTORY_SEED_FILE: ${{ vars.LAIA_HISTORY_SEED_FILE }}
+      OCTOBER_SEED_SHA256: c537d10a2093db2269290fb6a7840205415daf3908b07756b5d2c0a950a9c467
+      MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+      MLFLOW_EXPERIMENT_NAME: ${{ vars.MLFLOW_EXPERIMENT_NAME }}
+      MLFLOW_MODEL_NAME: ${{ vars.MLFLOW_MODEL_NAME }}
+      MLFLOW_HTTP_REQUEST_TIMEOUT: "30"
+      MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
+    steps:
+      - name: Checkout trusted admission helpers
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create isolated release workspace
+        run: |
+          set -euo pipefail
+          python3 -m scripts.deployment.runner_preflight
+          dir="$(python3 -m scripts.deployment.runtime_workspace create --root "$RUNNER_TEMP" --kind training)"
+          echo "TRAIN_DIR=$dir" >> "$GITHUB_ENV"
+      - name: Download exact Q4 evidence
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: operational-q4-${{ env.Q4_RUN_ID }}-${{ env.Q4_ATTEMPT }}
+          run-id: ${{ env.Q4_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: ${{ env.TRAIN_DIR }}/q4
+      - name: Admit Q4 and matching CI
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          tree="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$SOURCE_SHA" --jq .tree.sha)"
+          [[ "$tree" =~ ^[0-9a-f]{40}$ ]]
+          jq -e '.january_seed_sha256 | strings | test("^[0-9a-f]{64}$")' "$TRAIN_DIR/q4/release-evidence.json" >/dev/null
+          python3 -m scripts.deployment.release operational-q4 \
+            --evidence "$TRAIN_DIR/q4/release-evidence.json" --report "$TRAIN_DIR/q4/report.json" \
+            --source-sha "$SOURCE_SHA" --tree "$tree" --run-id "$Q4_RUN_ID" --attempt "$Q4_ATTEMPT" \
+            --candidate-report-sha256 "$TRUSTED_REPORT" --check-provenance --github-env "$GITHUB_ENV"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+      - name: Admit matching CI and October seed
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          tree="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$SOURCE_SHA" --jq .tree.sha)"
+          [[ "$tree" =~ ^[0-9a-f]{40}$ ]]
+          ci="$(python3 -c 'import os; from scripts.deployment.release import GitHub, matching_ci_run; print(matching_ci_run(GitHub(os.environ["GITHUB_REPOSITORY"]), os.environ["SOURCE_SHA"]))')"
+          [[ "$LAIA_HISTORY_SEED_FILE" = /* ]]
+          test -f "$LAIA_HISTORY_SEED_FILE"
+          test "$(sha256sum "$LAIA_HISTORY_SEED_FILE" | cut -d' ' -f1)" = "$OCTOBER_SEED_SHA256"
+          mkdir -p "$TRAIN_DIR/seed" "$TRAIN_DIR/q4"
+          install -m 0644 "$LAIA_HISTORY_SEED_FILE" "$TRAIN_DIR/seed/october-seed.sqlite"
+          test "$(sha256sum "$TRAIN_DIR/seed/october-seed.sqlite" | cut -d' ' -f1)" = "$OCTOBER_SEED_SHA256"
+          printf '{}\n' > "$TRAIN_DIR/q4/release-evidence.json"
+          echo "TREE=$tree" >> "$GITHUB_ENV"
+          echo "CI_RUN_ID=$ci" >> "$GITHUB_ENV"
+      - name: Upload October history seed
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: operational-seed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.TRAIN_DIR }}/seed/october-seed.sqlite
+          retention-days: 90
+          if-no-files-found: error
+      - name: Checkout Q4-tested source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Verify source and pull DVC candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TREE"
+          export PATH="$HOME/.local/bin:$PATH"
+          command -v dvc >/dev/null
+          test "$(dvc --version)" = "3.67.1"
+          git ls-files --error-unmatch -- models/operational-cascade.dvc
+          dvc remote modify --local vm1 url /srv/laia/dvc-store
+          dvc pull models/operational-cascade.dvc
+          test "$(sha256sum models/operational-cascade/report.json | cut -d' ' -f1)" = "$TRUSTED_REPORT"
+      - name: Register the exact evaluated cascade
+        env:
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$TRAIN_DIR/tracking-env"
+          "$TRAIN_DIR/tracking-env/bin/pip" install -r requirements-tracking.txt
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            evaluation=(--without-q4)
+          else
+            evaluation=(--q4-report "$TRAIN_DIR/q4/report.json")
+          fi
+          "$TRAIN_DIR/tracking-env/bin/python" -m scripts.tracking.mlflow_tracking register-operational \
+            --candidate models/operational-cascade "${evaluation[@]}" \
+            --trusted-report "$TRUSTED_REPORT" --source-sha "$SOURCE_SHA" \
+            --release-id "r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" --output "$TRAIN_DIR/mlflow.json"
+      - name: Prepare operational image context
+        run: |
+          set -euo pipefail
+          python3 -m scripts.deployment.prepare_operational_context --output "$TRAIN_DIR/context"
+          cp -r models/operational-cascade "$TRAIN_DIR/context/candidate"
+          printf '\nCOPY --chown=10001:10001 candidate/ /candidate/\n' >> "$TRAIN_DIR/context/Dockerfile"
+      - name: Lowercase repository name
+        id: operational_image
+        run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build and publish evaluated cascade image
+        id: operational_build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.TRAIN_DIR }}/context
+          push: true
+          labels: org.opencontainers.image.revision=${{ env.SOURCE_SHA }}
+          tags: ghcr.io/${{ steps.operational_image.outputs.repo }}/operational-cascade:r${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Write admitted cascade candidate
+        env:
+          IMAGE_REPO: ghcr.io/${{ steps.operational_image.outputs.repo }}/operational-cascade
+          IMAGE_DIGEST: ${{ steps.operational_build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          jq -n --slurpfile evidence "$TRAIN_DIR/q4/release-evidence.json" \
+            --arg release_id "r${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --arg repository "$GITHUB_REPOSITORY" --arg sha "$SOURCE_SHA" --arg tree "$TREE" \
+            --arg ci_run_id "$CI_RUN_ID" --arg delivery_run_id "$GITHUB_RUN_ID" \
+            --arg attempt "$GITHUB_RUN_ATTEMPT" --arg report_sha "$TRUSTED_REPORT" \
+            --arg model_sha "$(sha256sum models/operational-cascade/cascade.joblib | cut -d' ' -f1)" \
+            --arg feature_sha "$(sha256sum models/operational-cascade/feature_config.json | cut -d' ' -f1)" \
+            --arg direct "$GITHUB_EVENT_NAME" --arg history_sha "$OCTOBER_SEED_SHA256" \
+            --argjson mlflow "$(cat "$TRAIN_DIR/mlflow.json")" \
+            --arg image "${IMAGE_REPO}@${IMAGE_DIGEST}" --arg created "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{release_id:$release_id, phase:"candidate", created:$created,
+              source:{repository:$repository, sha:$sha, tree:$tree, branch:"develop", ci_run_id:$ci_run_id},
+              training:{delivery_run_id:$delivery_run_id, attempt:$attempt, model_sha256:$model_sha,
+                        feature_config_sha256:$feature_sha, mlflow:$mlflow},
+              serving:{format:"operational-cascade", report_sha256:$report_sha, image:$image},
+              previous_sha256:null} +
+             (if $direct == "workflow_dispatch" then
+              {history:{kind:"october-2023",sha256:$history_sha}}
+              else {evaluation:{q4_run_id:$evidence[0].q4_run_id, q4_attempt:$evidence[0].q4_attempt,
+                          report_sha256:$evidence[0].report_sha256, seed_sha256:$evidence[0].seed_sha256,
+                          dvc_pointer_sha256:$evidence[0].dvc_pointer_sha256,
+                          january_seed_sha256:$evidence[0].january_seed_sha256}} end)' \
+            > "$TRAIN_DIR/candidate.json"
+          python3 -m scripts.deployment.release candidate --candidate "$TRAIN_DIR/candidate.json" \
+            --delivery-run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --persist-root /srv/releases
+      - name: Upload cascade candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.TRAIN_DIR }}/candidate.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Remove isolated release workspace
+        if: always() && env.TRAIN_DIR != ''
+        run: python3 -m scripts.deployment.runtime_workspace cleanup --root "$RUNNER_TEMP" --kind training --path "$TRAIN_DIR"

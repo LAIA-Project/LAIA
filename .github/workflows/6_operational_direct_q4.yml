@@ -1,0 +1,126 @@
+name: Operational direct Q4 evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      trusted_report_sha256:
+        description: Independently reviewed candidate report SHA-256
+        required: true
+        type: string
+      trusted_manifest_sha256:
+        description: Independently reviewed Q4 data manifest SHA-256
+        required: true
+        type: string
+      trusted_seed_sha256:
+        description: Independently reviewed October history seed SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: operational-q4
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: [self-hosted, flight-training]
+    timeout-minutes: 480
+    env:
+      TRUSTED_REPORT_SHA256: ${{ inputs.trusted_report_sha256 }}
+      TRUSTED_MANIFEST_SHA256: ${{ inputs.trusted_manifest_sha256 }}
+      TRUSTED_SEED_SHA256: ${{ inputs.trusted_seed_sha256 }}
+      LAIA_Q4_INPUT_DIR: ${{ vars.LAIA_Q4_INPUT_DIR }}
+      LAIA_Q4_CHECKSUM_MANIFEST: ${{ vars.LAIA_Q4_CHECKSUM_MANIFEST }}
+      LAIA_Q4_RESULTS_DIR: ${{ vars.LAIA_Q4_RESULTS_DIR }}
+      LAIA_HISTORY_SEED_FILE: ${{ vars.LAIA_HISTORY_SEED_FILE }}
+    steps:
+      - name: Checkout reviewed source and candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify configured inputs
+        run: |
+          set -euo pipefail
+          for digest in "$TRUSTED_REPORT_SHA256" "$TRUSTED_MANIFEST_SHA256" "$TRUSTED_SEED_SHA256"; do
+            [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          done
+          for path in "$LAIA_Q4_INPUT_DIR" "$LAIA_Q4_CHECKSUM_MANIFEST" "$LAIA_Q4_RESULTS_DIR" "$LAIA_HISTORY_SEED_FILE"; do
+            [[ "$path" = /* ]]
+            [[ "$path" != *$'\n'* && "$path" != *$'\r'* ]]
+          done
+          test -d "$LAIA_Q4_INPUT_DIR"
+          test -d "$LAIA_Q4_RESULTS_DIR"
+          test -f "$LAIA_Q4_CHECKSUM_MANIFEST"
+          test -f "$LAIA_HISTORY_SEED_FILE"
+          test "$(sha256sum models/operational-release/report.json | cut -d' ' -f1)" = "$TRUSTED_REPORT_SHA256"
+          test "$(sha256sum "$LAIA_Q4_CHECKSUM_MANIFEST" | cut -d' ' -f1)" = "$TRUSTED_MANIFEST_SHA256"
+          test "$(sha256sum "$LAIA_HISTORY_SEED_FILE" | cut -d' ' -f1)" = "$TRUSTED_SEED_SHA256"
+      - name: Read verified Python version
+        id: runtime
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import json; print(json.load(open("models/operational-release/report.json"))["runtime"]["python"])')"
+          [[ "$version" =~ ^3\.10\.[0-9]+$ ]]
+          echo "python=$version" >> "$GITHUB_OUTPUT"
+      - name: Set up matching Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.runtime.outputs.python }}
+      - name: Install inference dependencies
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/operational-direct-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/operational-direct-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m pip install -r requirements.txt
+          "$RUNNER_TEMP/operational-direct-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" -m pip check
+      - name: Evaluate seeded Q4 without fitting or publication
+        id: evaluate
+        run: |
+          set -euo pipefail
+          files=()
+          for month in 2023-10 2023-11 2023-12; do
+            name="$(jq -er --arg month "$month" '.archives[$month].filename' "$LAIA_Q4_CHECKSUM_MANIFEST")"
+            case "$name" in ""|.*|*/*) echo "Invalid archive filename" >&2; exit 1 ;; esac
+            test -f "$LAIA_Q4_INPUT_DIR/$name"
+            files+=("$LAIA_Q4_INPUT_DIR/$name")
+          done
+          output="$LAIA_Q4_RESULTS_DIR/operational-direct-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/operational-direct-q4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/bin/python" \
+            -m scripts.training.operational_q4 \
+            --candidate models/operational-release \
+            --trusted-report-sha256 "$TRUSTED_REPORT_SHA256" \
+            --airport-timezones models/operational-release/airport_timezones.csv \
+            --trusted-data-manifest "$LAIA_Q4_CHECKSUM_MANIFEST" \
+            --trusted-data-manifest-sha256 "$TRUSTED_MANIFEST_SHA256" \
+            --history-seed "$LAIA_HISTORY_SEED_FILE" --history-seed-sha256 "$TRUSTED_SEED_SHA256" \
+            --data "${files[@]}" --output "$output" \
+            --max-source-rows 3000000 --max-history-rows 1000000
+          echo "directory=$output" >> "$GITHUB_OUTPUT"
+          echo "Q4 result retained on runner at $output"
+      - name: Bind evaluation evidence to the reviewed source
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          Q4_OUTPUT: ${{ steps.evaluate.outputs.directory }}
+        run: |
+          set -euo pipefail
+          jq -n \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg source_sha "$SOURCE_SHA" \
+            --arg source_tree "$(git rev-parse 'HEAD^{tree}')" \
+            --arg run_id "$GITHUB_RUN_ID" \
+            --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg report_sha256 "$(sha256sum "$Q4_OUTPUT/report.json" | cut -d' ' -f1)" \
+            --arg candidate_report_sha256 "$TRUSTED_REPORT_SHA256" \
+            --arg data_manifest_sha256 "$TRUSTED_MANIFEST_SHA256" \
+            --arg seed_sha256 "$TRUSTED_SEED_SHA256" \
+            '{repository: $repository, source_sha: $source_sha, source_tree: $source_tree,
+              q4_run_id: $run_id, q4_attempt: $attempt, report_sha256: $report_sha256,
+              candidate_report_sha256: $candidate_report_sha256,
+              data_manifest_sha256: $data_manifest_sha256, seed_sha256: $seed_sha256}' > "$Q4_OUTPUT/release-evidence.json"
+      - name: Upload Q4 release evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: operational-q4-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ steps.evaluate.outputs.directory }}/report.json
+            ${{ steps.evaluate.outputs.directory }}/release-evidence.json
+          retention-days: 90
+          if-no-files-found: error

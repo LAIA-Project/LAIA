@@ -18,8 +18,211 @@ from scripts.training import local_finalists
 from scripts.training.finalist_contract import validate_bundle
 
 
+KERNEL_OPTIONS = {'sigma_time': 60, 'sigma_duration': 20, 'm': 10}
+
+
 def configuration():
     return json.loads(Path('configs/training/compact.json').read_text())
+
+
+def test_natural_history_is_opt_in_in_compact_recipe_identity():
+    config = configuration()
+    features = load_config()
+    recipe = compact.recipes(config, features)[0]
+    baseline = compact.make_spec(
+        config, features, "lightgbm", recipe, "natural",
+        compact.parameters(config, "lightgbm")[0],
+    )
+    assert not any(name.startswith("historical_") for name in baseline["derived_features"])
+
+    config["compact_search"]["natural_history_features"] = {
+        **KERNEL_OPTIONS,
+        "airport_source_sha256": "a" * 64,
+    }
+    enhanced = compact.make_spec(
+        config, features, "lightgbm", recipe, "natural",
+        compact.parameters(config, "lightgbm")[0],
+    )
+    names = set(enhanced["derived_features"])
+    assert "historical_p_on_time" in names
+    assert {
+        "historical_p_on_time",
+        "historical_p_moderate_delay",
+        "historical_p_severe_delay",
+    } <= names
+    assert not any("count" in name or "unavailable" in name for name in names)
+    assert enhanced["configuration"] is not baseline["configuration"]
+    compact.verify_spec(enhanced, config, features)
+
+
+def test_compact_plan_counts_both_matched_history_members():
+    config = configuration()
+    features = load_config()
+    base_plan = compact.plan(config, features)
+    config['compact_search']['natural_history_features'] = {
+        'sigma_time': 60,
+        'sigma_duration': 20,
+        'm': 10,
+    }
+
+    with pytest.raises(ValueError, match='explicit resource caps'):
+        compact.plan(config, features)
+
+    config['resources']['max_fits'] = base_plan['total_fits_upper_bound'] * 2
+    history_plan = compact.plan(config, features)
+    assert history_plan['history_predictor_fit_multiplier'] == 2
+    assert history_plan['total_fits_upper_bound'] == base_plan['total_fits_upper_bound'] * 2
+
+
+def matched_history_spec():
+    experiment = configuration()
+    experiment['compact_search']['natural_history_features'] = {
+        'sigma_time': 60,
+        'sigma_duration': 20,
+        'm': 10,
+    }
+    features = load_config()
+    recipe = compact.recipes(experiment, features)[0]
+    return compact.make_spec(
+        experiment, features, 'lightgbm', recipe, 'natural',
+        compact.parameters(experiment, 'lightgbm')[0],
+    )
+
+
+def test_matched_history_predictor_routes_rows_and_strips_history_from_base():
+    from laia_flights.models.predictor import FlightPredictor, MatchedHistoryPredictor
+    from laia_flights.training.compact_data import _base_history_feature_config
+
+    spec = matched_history_spec()
+    history_config = spec['configuration']
+    base_config = _base_history_feature_config(history_config)
+    cold = {'FL_DATE': '2022-01-01', 'OP_UNIQUE_CARRIER': 'AA'}
+    known = {
+        **cold,
+        'HISTORY_P_ON_TIME': 0.6,
+        'HISTORY_P_MODERATE_DELAY': 0.3,
+        'HISTORY_P_SEVERE_DELAY': 0.1,
+    }
+
+    class FixedPredictor(FlightPredictor):
+        def __init__(self, config, prediction):
+            super().__init__(config, object())
+            self.prediction = prediction
+            self.received = None
+
+        def predict(self, records):
+            self.received = records
+            return [self.prediction] * len(records)
+
+        def predict_proba(self, records):
+            self.received = records
+            row = [0.8, 0.1, 0.1] if self.prediction == 'base' else [0.6, 0.3, 0.1]
+            return np.tile(row, (len(records), 1))
+
+    base = FixedPredictor(base_config, 'base')
+    history = FixedPredictor(history_config, 'history')
+    predictor = MatchedHistoryPredictor(history_config, base, history)
+
+    assert predictor.predict([cold, known]) == ['base', 'history']
+    assert base.received == [cold, cold]
+    assert history.received == [known]
+    np.testing.assert_allclose(
+        predictor.predict_proba([cold, known]),
+        [[0.8, 0.1, 0.1], [0.6, 0.3, 0.1]],
+    )
+
+
+@pytest.mark.parametrize('history_values', [
+    {'HISTORY_P_ON_TIME': 0.6},
+    {
+        'HISTORY_P_ON_TIME': 0.6,
+        'HISTORY_P_MODERATE_DELAY': 0.3,
+        'HISTORY_P_SEVERE_DELAY': 0.2,
+    },
+])
+def test_matched_history_predictor_rejects_partial_or_unnormalized_probabilities(history_values):
+    from laia_flights.models.predictor import FlightPredictor, MatchedHistoryPredictor
+    from laia_flights.training.compact_data import _base_history_feature_config
+
+    config = matched_history_spec()['configuration']
+    base = FlightPredictor(_base_history_feature_config(config), object())
+    history = FlightPredictor(config, object())
+    predictor = MatchedHistoryPredictor(config, base, history)
+
+    with pytest.raises(ValueError, match='History probabilities'):
+        predictor.predict([{'FL_DATE': '2022-01-01', **history_values}])
+
+
+def test_fit_budget_trains_matched_members_and_falls_back_without_all_classes(monkeypatch):
+    from laia_flights.models.predictor import FlightPredictor, MatchedHistoryPredictor
+
+    spec = matched_history_spec()
+    classes = spec['configuration']['classes']
+    rows = [
+        {'FL_DATE': '2022-01-01', 'OP_UNIQUE_CARRIER': 'AA'},
+        {
+            'FL_DATE': '2022-01-02',
+            'OP_UNIQUE_CARRIER': 'AA',
+            'HISTORY_P_ON_TIME': 0.6,
+            'HISTORY_P_MODERATE_DELAY': 0.3,
+            'HISTORY_P_SEVERE_DELAY': 0.1,
+        },
+        {
+            'FL_DATE': '2022-01-03',
+            'OP_UNIQUE_CARRIER': 'AA',
+            'HISTORY_P_ON_TIME': 0.2,
+            'HISTORY_P_MODERATE_DELAY': 0.5,
+            'HISTORY_P_SEVERE_DELAY': 0.3,
+        },
+        {
+            'FL_DATE': '2022-01-04',
+            'OP_UNIQUE_CARRIER': 'AA',
+            'HISTORY_P_ON_TIME': 0.1,
+            'HISTORY_P_MODERATE_DELAY': 0.2,
+            'HISTORY_P_SEVERE_DELAY': 0.7,
+        },
+    ]
+    labels = [*classes[:3], classes[0]]
+    calls = []
+
+    def fake_fit(records, targets, settings):
+        calls.append((records, targets, settings['configuration']))
+        return FlightPredictor(settings['configuration'], object())
+
+    monkeypatch.setattr(training, 'fit_research', fake_fit)
+    budget = training.FitBudget({'max_fits': 2}, {})
+    predictor = budget.fit(rows, labels, spec)
+
+    assert isinstance(predictor, MatchedHistoryPredictor)
+    assert budget.fits == 2
+    assert [len(call[0]) for call in calls] == [4, 3]
+    assert all(not any(key.startswith('HISTORY_') for key in row) for row in calls[0][0])
+    assert predictor.history_model_status == 'trained'
+    assert predictor.history_training_n == 3
+
+    calls.clear()
+    budget = training.FitBudget({'max_fits': 1}, {})
+    predictor = budget.fit(rows, [classes[0], classes[1], classes[0], classes[0]], spec)
+    assert isinstance(predictor, MatchedHistoryPredictor)
+    assert budget.fits == 1
+    assert len(calls) == 1
+    assert predictor.history_model_status == 'insufficient_class_coverage'
+    assert predictor.history_predictor is None
+
+
+def test_rolling_history_configuration_requires_natural_history():
+    config = configuration()
+    config['compact_search']['rolling_holdout_history'] = True
+    with pytest.raises(ValueError, match='requires natural_history_features'):
+        validate_experiment_config(config)
+    config['compact_search']['natural_history_features'] = {
+        **KERNEL_OPTIONS,
+        'airport_source_sha256': 'a' * 64,
+    }
+    assert validate_experiment_config(config)['compact_search']['rolling_holdout_history'] is True
+    config['compact_search']['rolling_holdout_history'] = 'true'
+    with pytest.raises(ValidationError):
+        validate_experiment_config(config)
 
 
 @pytest.fixture
@@ -190,6 +393,433 @@ def test_compact_export_freezes_before_validation_keeps_five_and_resumes(compact
     assert resumed == manifest
     bad=deepcopy(manifest);bad['finalists'][0]['members'][0]['configuration']['experiment']['imbalance_policy']='natural-bogus'
     with pytest.raises(ValueError):validate_bundle(bad,out/'blobs',config,load_config())
+
+
+def test_paired_history_research_export_validates_evidence_and_resumes(compact_inputs, monkeypatch):
+    from laia_flights.data.airport_timezones import AirportTimezones
+    from laia_flights.training.compact_data import validation_population_evidence
+    from laia_flights.training.configuration import validate_experiment_config
+
+    experiment, path, output = compact_inputs
+    with path.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for number, row in enumerate(rows, 1):
+        departure = int(row['CRS_DEP_TIME'])
+        departure_minutes = departure // 100 * 60 + departure % 100
+        arrival_minutes = (departure_minutes - 60) % 1440
+        arrival = f'{arrival_minutes // 60:02d}{arrival_minutes % 60:02d}'
+        row.update(OP_CARRIER_FL_NUM=str(number), DEP_DELAY='0',
+                   ACTUAL_ELAPSED_TIME='120', ARR_TIME=arrival)
+    validation_rows = [row for row in rows if row['FL_DATE'].startswith('2023-')]
+    for index, row in enumerate(validation_rows):
+        row['FL_DATE'] = f'2023-02-{1 + index // 2:02d}'
+    with path.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    zones = AirportTimezones(sha256='a' * 64, zones={'JFK': 'America/New_York', 'LAX': 'America/Los_Angeles'})
+    experiment['features'].update(date_encodings=['numeric'], clock_encodings=['numeric', 'cyclic'])
+    experiment['compact_search'].update(
+        fixed_encoding=dict(calendar='numeric', departure='numeric', arrival='cyclic'),
+        shortlist=1, imbalance_policies=['class_weighted'],
+        parameter_grids={'tree': {'max_depth': [6]}},
+        rolling_holdout_history=True,
+        natural_history_features=dict(**KERNEL_OPTIONS, airport_source_sha256=zones.sha256))
+    config = validate_experiment_config(experiment)
+    features = load_config()
+    baseline_experiment = deepcopy(experiment)
+    baseline_experiment['compact_search'].pop('natural_history_features')
+    baseline_experiment['compact_search'].pop('rolling_holdout_history')
+    baseline_output = output.parent / 'baseline'
+    baseline_manifest = local_finalists.export_finalists(
+        [path], baseline_output, baseline_experiment, features, history_timezones=zones)
+    from scripts.training.prepare_frozen_bundle import prepare_bundle
+    prepared_output = output.parent / 'prepared-baseline'
+    prepared = prepare_bundle(output.parent, Path('baseline/manifest.json'), prepared_output, features)
+    validate_bundle(prepared, prepared_output / 'blobs', baseline_experiment, features)
+    with pytest.raises(ValueError, match='complete time-aware baseline'):
+        local_finalists.export_finalists(
+            [path], output, experiment, features, history_timezones=zones,
+            paired_baseline_path=baseline_output / baseline_manifest['vm_bundle_path'])
+    changed = deepcopy(experiment)
+    changed['compact_search']['sampling_seed'] += 1
+    with pytest.raises(ValueError, match='experiment protocol mismatch'):
+        local_finalists.export_finalists(
+            [path], output, changed, features, history_timezones=zones, paired_baseline_path=baseline_output)
+    archive = path.read_bytes()
+    path.write_bytes(archive + b'\n')
+    with pytest.raises(ValueError, match='source/runtime provenance mismatch'):
+        local_finalists.export_finalists(
+            [path], output, experiment, features, history_timezones=zones, paired_baseline_path=baseline_output)
+    path.write_bytes(archive)
+    assert not output.exists()
+    from laia_flights.training import compact_data
+    sample_training = compact_data.sample_training
+
+    def mismatched_population(*args, **kwargs):
+        sampled = sample_training(*args, **kwargs)
+        sampled['windows'][0]['holdout'][0]['record']['DISTANCE'] += 1
+        return sampled
+
+    mismatched_output = output.parent / 'mismatched'
+    with monkeypatch.context() as context:
+        context.setattr(compact_data, 'sample_training', mismatched_population)
+        with pytest.raises(ValueError, match='Paired population mismatch: windows'):
+            local_finalists.export_finalists(
+                [path], mismatched_output, experiment, features,
+                history_timezones=zones, paired_baseline_path=baseline_output)
+    assert not list((mismatched_output / 'blobs').iterdir())
+    sample = local_finalists.development_sample
+    baseline = []
+
+    def after_selection(*args, **kwargs):
+        assert (output / 'selection.json').is_file()
+        values, counts = sample(*args, **kwargs)
+        baseline.extend(deepcopy(values['validation']))
+        return values, counts
+
+    evaluated = []
+    evaluate = local_finalists.evaluate
+
+    def checked(predictor, records, labels):
+        assert all(record['FL_DATE'].startswith('2023-') for record in records)
+        assert all(
+            not any(key.startswith('HISTORY_') for key in record)
+            or {key for key in record if key.startswith('HISTORY_')} == set(
+                ('HISTORY_P_ON_TIME', 'HISTORY_P_MODERATE_DELAY', 'HISTORY_P_SEVERE_DELAY'))
+            for record in records
+        )
+        assert all('OP_CARRIER_FL_NUM' not in record for record in records)
+        evaluated.append(records)
+        return evaluate(predictor, records, labels)
+
+    monkeypatch.setattr(local_finalists, 'development_sample', after_selection)
+    monkeypatch.setattr(local_finalists, 'evaluate', checked)
+    manifest = local_finalists.export_finalists(
+        [path], output, experiment, features, history_timezones=zones, paired_baseline_path=baseline_output)
+    assert len(evaluated) == len(experiment['validation']['seeds'])
+    assert len(manifest['finalists'][0]['members']) == len(evaluated)
+    population = json.loads((output / 'validation_population.json').read_text())
+    history = json.loads((output / 'validation_history.json').read_text())
+    paired = json.loads((output / 'paired_population.json').read_text())
+    assert paired['arm'] == 'history'
+    assert paired['validation'] == population
+    assert len(paired['windows']) == len(config['compact_search']['windows'])
+    assert population == history['population'] == validation_population_evidence(baseline)
+    assert history['cutoff'] == 'scheduled_departure'
+    assert all(not any(key.startswith('HISTORY_') for key in item['record']) for item in baseline)
+    assert manifest['history_mode'] == 'offline_research'
+    assert not (output / 'vm-candidates').exists()
+    validate_bundle(manifest, output / 'blobs', experiment, features)
+    _check_history_seed_activation(path, output, features, zones, baseline_output, monkeypatch)
+    from scripts.training.vm_bundle import publish_vm_bundle
+    with pytest.raises(ValueError, match='production seeding'):
+        publish_vm_bundle(manifest, output, experiment, features)
+    with pytest.raises(ValueError, match='production seeding'):
+        prepare_bundle(output.parent, output.relative_to(output.parent) / 'manifest.json',
+                       output.parent / 'blocked-preparation', features)
+    from scripts.training.frozen_delivery import test_frozen
+    with pytest.raises(ValueError, match='production seeding'):
+        test_frozen(manifest, output / 'blobs', [output.parent / 'unread-q4.zip'],
+                    output.parent / 'blocked-delivery', features, experiment)
+    assert not (output.parent / 'blocked-preparation').exists()
+    assert not (output.parent / 'blocked-delivery').exists()
+    monkeypatch.setattr(training, 'fit_research', lambda *args: pytest.fail('Repeated completed fit'))
+    assert local_finalists.export_finalists(
+        [path], output, experiment, features, history_timezones=zones,
+        paired_baseline_path=baseline_output, resume=True) == manifest
+    original = (output / 'validation_history.json').read_bytes()
+    (output / 'validation_history.json').write_bytes(original + b' ')
+    with pytest.raises(ValueError, match='Population audit checksum'):
+        validate_bundle(manifest, output / 'blobs', experiment, features)
+    (output / 'validation_history.json').write_bytes(original)
+    for name, field, value, message in (
+            ('validation_history.json', 'cutoff', 'fit_boundary', 'Rolling validation history'),
+            ('pairing_verification.json', 'status', 'unverified', 'Baseline pairing verification'),
+            ('pairing_provenance.json', 'features', {}, 'Population audit differs')):
+        audit_path = output / name
+        original_audit = audit_path.read_bytes()
+        audit = json.loads(original_audit)
+        audit[field] = value
+        audit_path.write_text(json.dumps(audit))
+        bad = deepcopy(manifest)
+        bad['population_evidence'][name] = training.sha256(audit_path)
+        with pytest.raises(ValueError, match=message):
+            validate_bundle(bad, output / 'blobs', experiment, features)
+        audit_path.write_bytes(original_audit)
+    baseline_manifest = json.loads((baseline_output / 'manifest.json').read_text())
+    baseline_manifest['source_dirty'] = not baseline_manifest['source_dirty']
+    (baseline_output / 'manifest.json').write_text(json.dumps(baseline_manifest))
+    with pytest.raises(ValueError, match='Resume identity mismatch'):
+        local_finalists.export_finalists(
+            [path], output, experiment, features, history_timezones=zones,
+            paired_baseline_path=baseline_output, resume=True)
+    with pytest.raises(ValueError, match='validated paired baseline'):
+        local_finalists.export_finalists([path], output.parent / 'still-guarded', experiment, features,
+                                        history_timezones=zones)
+    assert not (output.parent / 'still-guarded').exists()
+
+
+def _check_history_seed_activation(path, bundle, features, zones, baseline_bundle, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    import sys
+    from laia_flights.checkpoint import file_digest
+    from laia_flights.features import with_profile
+    from laia_flights.features.historical_rates import Flight
+    from laia_flights.features.history_events import HistoryEventStore
+    from laia_flights.monitoring.identity import flight_key
+    from laia_flights.training.history_store import build_history_store
+    from scripts.training import history_seed
+
+    root = bundle.parent
+    source = root / 'source-history.sqlite3'
+    original = build_history_store([path], source, with_profile(features, 'cyclical_with_arrival'), zones)
+    seed = root / 'seed.sqlite3'
+    built = history_seed.build_history_seed([path], seed, source, bundle, 'tree', features, zones)
+    assert built['metadata']['source'] == original
+    repeated = history_seed.build_history_seed(
+        [path], root / 'repeated-seed.sqlite3', source, bundle, 'tree', features, zones)
+    assert repeated['metadata'] == built['metadata']
+    assert repeated['sha256'] == built['sha256']
+    with pytest.raises(FileExistsError):
+        history_seed.build_history_seed([path], seed, source, bundle, 'tree', features, zones)
+    original_bytes = path.read_bytes()
+    path.write_bytes(original_bytes + b'\n')
+    with pytest.raises(ValueError, match='current inputs or provenance'):
+        history_seed.build_history_seed(
+            [path], root / 'rejected-seed.sqlite3', source, bundle, 'tree', features, zones)
+    path.write_bytes(original_bytes)
+    assert not (root / 'rejected-seed.sqlite3').exists()
+    stamp = datetime(2023, 1, 1, tzinfo=timezone.utc)
+    live_path = root / 'live.sqlite3'
+    activated = history_seed.activate_history_seed(
+        seed, live_path, bundle, 'tree', features,
+        expected_sha256=built['sha256'], activated_at=stamp, namespace='live')
+    assert activated['metadata']['availability_policy'] == 'seed_activation'
+    live = HistoryEventStore(live_path, namespace='live')
+    receipts = live.replay()
+    assert len(receipts) == original['record_count']
+    assert all(row['available_at'] == '2023-01-01T00:00:00.000000Z' for row in receipts)
+    assert all(row['outcome_at'] is None for row in receipts)
+    assert all(json.loads(row['provenance'])['simulated_available_at'].startswith('2022-') for row in receipts)
+    target = Flight('future-target', 'JFK', 'LAX', stamp + timedelta(days=1), 180)
+    values = live.batch_model_features(
+        [(target, stamp), (target, stamp + timedelta(microseconds=1))],
+        sigma_time=60, sigma_duration=20, m=10)
+    assert values[0] == {}
+    assert set(values[1]) == {
+        'HISTORY_P_ON_TIME', 'HISTORY_P_MODERATE_DELAY', 'HISTORY_P_SEVERE_DELAY',
+    }
+    assert sum(values[1].values()) == pytest.approx(1)
+    first = receipts[0]
+    identity = first['flight_identity']
+    scheduled = datetime.fromisoformat(first['scheduled_local'])
+    flight = Flight(flight_key(identity), identity['ORIGIN'], identity['DEST'], scheduled, 180)
+    assert live.record(identity, flight, first['label'], stamp + timedelta(hours=1),
+                       event_id='callback-retry', provenance='callback') == 'duplicate'
+    another = dict(identity, OP_CARRIER_FL_NUM='99999')
+    assert live.record(another, Flight(flight_key(another), flight.origin, flight.destination, scheduled, 180),
+                       'on_time', stamp + timedelta(hours=1), event_id='new-callback',
+                       provenance='callback') == 'inserted'
+    assert history_seed.verify_history_release(
+        live, bundle, 'tree', features, expected_seed_sha256=built['sha256']) == activated['metadata']
+    with pytest.raises(ValueError, match='expected model/seed'):
+        history_seed.verify_history_release(live, bundle, 'tree', features, expected_seed_sha256='0' * 64)
+    assert file_digest(seed) == built['sha256']
+    for options, message in (
+            (dict(expected_sha256='0' * 64, activated_at=stamp), 'checksum mismatch'),
+            (dict(expected_sha256=built['sha256'], activated_at=stamp.replace(tzinfo=None)), 'timezone-aware'),
+            (dict(expected_sha256=built['sha256'], activated_at=stamp.replace(year=2021)), 'precedes')):
+        with pytest.raises(ValueError, match=message):
+            history_seed.activate_history_seed(
+                seed, root / 'rejected.sqlite3', bundle, 'tree', features, namespace='live', **options)
+        assert not (root / 'rejected.sqlite3').exists()
+    with pytest.raises(ValueError, match='history-aware'):
+        history_seed.activate_history_seed(
+            seed, root / 'rejected.sqlite3', baseline_bundle, 'tree', features,
+            expected_sha256=built['sha256'], activated_at=stamp, namespace='live')
+    with pytest.raises(FileExistsError):
+        history_seed.activate_history_seed(
+            seed, live_path, bundle, 'tree', features,
+            expected_sha256=built['sha256'], activated_at=stamp, namespace='live')
+    assert not list(root.glob('.history-activation-*'))
+    import sqlite3
+    with sqlite3.connect(root / 'repeated-seed.sqlite3') as db:
+        db.execute("UPDATE history SET label='on_time'")
+    with pytest.raises(ValueError, match='contents failed integrity'):
+        history_seed.activate_history_seed(
+            root / 'repeated-seed.sqlite3', root / 'rejected.sqlite3', bundle, 'tree', features,
+            expected_sha256=file_digest(root / 'repeated-seed.sqlite3'), activated_at=stamp, namespace='live')
+    assert not (root / 'rejected.sqlite3').exists()
+    with monkeypatch.context() as context:
+        context.setattr(history_seed, 'load_airport_timezones', lambda *args, **kwargs: zones)
+        context.setattr(sys, 'argv', [
+            'history_seed', 'build', '--data', str(path), '--history-store', str(source),
+            '--bundle', str(bundle), '--model', 'tree', '--output', str(root / 'cli-seed.sqlite3'),
+            '--airport-timezones', 'synthetic.csv', '--airport-source-sha256', zones.sha256])
+        assert history_seed.main() == 0
+    monkeypatch.setattr(sys, 'argv', [
+        'history_seed', 'activate', '--seed', str(seed), '--seed-sha256', built['sha256'],
+        '--bundle', str(bundle), '--model', 'tree', '--output', str(root / 'sandbox.sqlite3'),
+        '--activated-at', stamp.isoformat(), '--namespace', 'sandbox'])
+    assert history_seed.main() == 0
+    sandbox = HistoryEventStore(root / 'sandbox.sqlite3', namespace='sandbox')
+    assert len(sandbox.replay()) == original['record_count']
+    assert len(live.replay()) == original['record_count'] + 2
+    import joblib
+    from laia_flights.serving.api import create_app
+    from laia_flights.serving.history import HistoryServing
+    restored = joblib.load(bundle / 'blobs' / built['metadata']['model']['model_sha256'])
+    context = HistoryServing(
+        {'live': live, 'sandbox': sandbox}, zones,
+        model_binding=built['metadata']['model'],
+        seed_sha256=dict.fromkeys(('live', 'sandbox'), built['sha256']))
+    now = stamp + timedelta(seconds=1)
+    request = dict(identity, FL_DATE='2023-01-02', CRS_ARR_TIME=1100,
+                   CRS_ELAPSED_TIME=120, DISTANCE=1000)
+    inputs = [request, dict(request, OP_CARRIER_FL_NUM='99998'), request]
+    enriched, _ = context.enrich(inputs, 'live', restored.config, now)
+    client = create_app(restored, history=context, clock=lambda: now).test_client()
+    response = client.post('/classify', json=dict(mode='live', instances=inputs))
+    assert response.status_code == 200
+    assert response.json == {'classifications': list(restored.predict(enriched))}
+    assert client.get('/health').json['history_ready'] is True
+    from laia_flights.monitoring.store import MonitoringStore, utc_timestamp
+    from scripts.monitoring import history_replay
+    monitor = MonitoringStore(root / 'replay-monitor.sqlite3')
+    monitor.enable_history_outbox()
+    producer = create_app(restored, history=context, monitor=monitor, model_version='synthetic',
+                          clock=lambda: now).test_client()
+    assert producer.post('/classify', json=dict(
+        mode='live', request_id='worker-recovery', instances=[request])).status_code == 200
+    assert producer.post('/labels', json=dict(
+        mode='live', request_id='worker-recovery', labels=['severe_delay'], outcomes=[{}])).status_code == 200
+    assert monitor.history_outbox_status()['pending'] == 1
+    with monkeypatch.context() as patched:
+        patched.setattr(history_replay, 'load_airport_timezones', lambda *args, **kwargs: zones)
+        patched.setattr(sys, 'argv', [
+            'history_replay', 'replay', '--once', '--monitor-db', str(monitor.path),
+            '--live-history', str(live.path), '--sandbox-history', str(sandbox.path),
+            '--live-seed-sha256', built['sha256'], '--sandbox-seed-sha256', built['sha256'],
+            '--bundle', str(bundle), '--model', 'tree', '--airport-timezones', 'synthetic.csv',
+            '--airport-source-sha256', zones.sha256])
+        assert history_replay.main() == 0
+        from laia_flights.checkpoint import file_digest
+        archive, recovery = root / 'backup.zip', root / 'recovered'
+        release_args = [
+            '--monitor-db', str(monitor.path), '--live-history', str(live.path),
+            '--sandbox-history', str(sandbox.path), '--live-seed-sha256', built['sha256'],
+            '--sandbox-seed-sha256', built['sha256'], '--bundle', str(bundle), '--model', 'tree',
+            '--airport-timezones', 'synthetic.csv', '--airport-source-sha256', zones.sha256]
+        patched.setattr(sys, 'argv', ['history_replay', 'backup', *release_args, '--output', str(archive)])
+        assert history_replay.main() == 0
+        pin_args = ['--backup', str(archive), '--backup-sha256', file_digest(archive)]
+        patched.setattr(sys, 'argv', ['history_replay', 'verify-backup', *pin_args])
+        assert history_replay.main() == 0
+        patched.setattr(sys, 'argv', ['history_replay', 'schema-plan', *pin_args, '--destination', str(recovery)])
+        assert history_replay.main() == 0
+        assert not recovery.exists()
+        patched.setattr(sys, 'argv', ['history_replay', 'restore-backup', *pin_args, '--output', str(recovery)])
+        assert history_replay.main() == 0
+        recovered_stores = {mode: HistoryEventStore(recovery / f'{mode}.sqlite3', namespace=mode, create=False)
+                            for mode in ('live', 'sandbox')}
+        recovered_context = HistoryServing(recovered_stores, zones, model_binding=built['metadata']['model'],
+                                            seed_sha256=dict.fromkeys(('live', 'sandbox'), built['sha256']))
+        expected, _ = context.enrich(inputs, 'live', restored.config, now + timedelta(microseconds=1))
+        recovered_client = create_app(
+            restored, history=recovered_context, clock=lambda: now + timedelta(microseconds=1)).test_client()
+        assert recovered_client.post('/classify', json=dict(mode='live', instances=inputs)).json == {
+            'classifications': list(restored.predict(expected))}
+        recovered_monitor = MonitoringStore(recovery / 'monitor.sqlite3', create=False)
+        assert recovered_monitor.history_outbox_status() == monitor.history_outbox_status()
+        assert monitor.history_outbox_status()['applied'] == 1
+        assert live.replay()[-1]['available_at'] == utc_timestamp(now)
+        from datetime import timezone
+        from flask import Flask
+        from scripts.monitoring import history_serve
+        servers = []
+
+        def capture(app, **options):
+            assert options == dict(host='127.0.0.1', port=8002, debug=False, use_reloader=False)
+            servers.append(app)
+
+        patched.setattr(Flask, 'run', capture)
+        with monkeypatch.context() as guarded:
+            guarded.setattr(joblib, 'load', lambda *_args, **_kwargs: pytest.fail(
+                'Invalid release reached predictor deserialization'))
+            bad_seed = release_args.copy()
+            bad_seed[bad_seed.index('--live-seed-sha256') + 1] = '0' * 64
+            with pytest.raises(ValueError, match='model/seed release'):
+                history_serve.main([
+                    '--acknowledge-research-only', '--manifest-sha256', file_digest(bundle / 'manifest.json'),
+                    *bad_seed])
+            missing_monitor = root / 'missing-runtime-monitor.db'
+            missing_args = release_args.copy()
+            missing_args[missing_args.index('--monitor-db') + 1] = str(missing_monitor)
+            with pytest.raises(ValueError, match='regular file'):
+                history_serve.main([
+                    '--acknowledge-research-only', '--manifest-sha256', file_digest(bundle / 'manifest.json'),
+                    *missing_args])
+            assert not missing_monitor.exists() and servers == []
+        assert history_serve.main([
+            '--acknowledge-research-only', '--manifest-sha256', file_digest(bundle / 'manifest.json'),
+            *release_args]) == 0
+        assert len(servers) == 1
+        from pathlib import Path
+        from scripts.monitoring import history_service
+        service_args = [
+            '--acknowledge-research-only', '--manifest-sha256', file_digest(bundle / 'manifest.json'),
+            '--features', str(Path('configs/flight_features.json').resolve()), *release_args]
+        service_args[service_args.index('--airport-timezones') + 1] = str(root / 'synthetic.csv')
+        service_config = root / 'service.args.json'
+        service_config.write_text(json.dumps(service_args))
+        service_config.chmod(0o640)
+        store_paths = (monitor.path, live.path, sandbox.path)
+        before_check = {item: file_digest(item) for item in store_paths}
+        with monkeypatch.context() as guarded:
+            guarded.setattr(joblib, 'load', lambda *_args, **_kwargs: pytest.fail(
+                'Research supervisor check deserialized the predictor'))
+            assert history_service.main(['check', '--config', str(service_config)]) == 0
+        assert {item: file_digest(item) for item in store_paths} == before_check
+        assert history_service.main(['serve', '--config', str(service_config)]) == 0
+        assert len(servers) == 2
+        current = datetime.now(timezone.utc)
+        future = dict(request, FL_DATE=(current + timedelta(days=2)).date().isoformat(),
+                      OP_CARRIER_FL_NUM='99997')
+        expected, _ = context.enrich([future], 'live', restored.config, current)
+        client = servers[-1].test_client()
+        assert client.get('/health').json['ready'] is True
+        response = client.post('/classify', json=dict(
+            mode='live', request_id='research-runtime', instances=[future]))
+        assert response.status_code == 200
+        assert response.json == {'classifications': list(restored.predict(expected))}
+        live_before, sandbox_before = len(live.replay()), len(sandbox.replay())
+        assert client.post('/labels', json=dict(
+            mode='live', request_id='research-runtime', labels=['severe_delay'], outcomes=[{}])).status_code == 200
+        assert monitor.history_outbox_status() == dict(pending=0, blocked=0, applied=2)
+        assert len(live.replay()) == live_before + 1 and len(sandbox.replay()) == sandbox_before
+        assert client.post('/classify', json=dict(mode='live', instances=[request])).status_code == 400
+        receipt_snapshot = root / 'surviving-receipts.sqlite3'
+        patched.setattr(sys, 'argv', [
+            'history_replay', 'capture-receipts', '--monitor-db', str(monitor.path),
+            '--output', str(receipt_snapshot)])
+        assert history_replay.main() == 0
+        reconciled = root / 'reconciled'
+        patched.setattr(sys, 'argv', [
+            'history_replay', 'reconcile-receipts', *pin_args, '--receipts', str(receipt_snapshot),
+            '--receipts-sha256', file_digest(receipt_snapshot), '--airport-timezones', 'synthetic.csv',
+            '--airport-source-sha256', zones.sha256, '--output', str(reconciled)])
+        with monkeypatch.context() as guarded:
+            guarded.setattr(joblib, 'load', lambda *_args, **_kwargs: pytest.fail(
+                'Receipt reconciliation must not deserialize predictors'))
+            assert history_replay.main() == 0
+        reconciled_stores = {mode: HistoryEventStore(reconciled / f'{mode}.sqlite3', namespace=mode, create=False)
+                             for mode in ('live', 'sandbox')}
+        for mode, store in reconciled_stores.items():
+            assert store.replay() == context.stores[mode].replay()
+        marker = json.loads((reconciled / 'reconciliation.json').read_text())
+        assert marker['activation_permitted'] is False
+        assert marker['post_snapshot_receipts_reconciled'] is False
 
 
 @pytest.mark.parametrize('baseline_fails', [False, True])

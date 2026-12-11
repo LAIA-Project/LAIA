@@ -85,6 +85,55 @@ def test_fixed_categorical_plan_uses_full_grids_without_feature_search():
         local_plan(raw, load_config())
 
 
+def test_paired_presets_reproduce_released_mixed_recipe_without_retuning():
+    from copy import deepcopy
+    from laia_flights.training import compact
+    from laia_flights.training.baselines import load_baselines
+    from laia_flights.training.compact_data import paired_protocol
+
+    manifest = json.loads(Path('configs/finalists/manifest.json').read_text())
+    finalist = next(value for value in manifest['finalists'] if value['model'] == 'lightgbm')
+    member = next(value for value in finalist['members'] if value['seed'] == finalist['selected_member']['seed'])
+    released = member['configuration']['experiment']
+    baseline = json.loads(Path('configs/training/paired-phase-a-baseline.json').read_text())
+    history = json.loads(Path('configs/training/paired-phase-a-history.json').read_text())
+    assert paired_protocol(baseline) == paired_protocol(history)
+    assert 'natural_history_features' not in baseline['compact_search']
+    assert history['compact_search']['rolling_holdout_history'] is True
+    features = load_config()
+    specs = []
+    for raw in (baseline, history):
+        config, _, fits = local_plan(raw, features)
+        catalog = load_baselines(config)
+        candidates = list(compact.parameters(config, 'lightgbm', catalog))
+        assert candidates == [released['model']['parameters']] == [catalog['models']['lightgbm']['parameters']]
+        recipe, = compact.recipes(config, features)
+        policy, = compact.policies_for_model(config, 'lightgbm')
+        spec = compact.make_spec(config, features, 'lightgbm', recipe, policy, candidates[0])
+        for key in ('model', 'encoding_recipe', 'imbalance_policy', 'representation', 'numeric_scaling'):
+            assert spec[key] == released[key]
+        assert spec['name'] == finalist['recipe']
+        assert config['validation']['seeds'] == manifest['experiment']['validation']['seeds']
+        plan = compact.plan(config, features)
+        assert fits == plan['total_fits_upper_bound'] == config['resources']['max_fits'] == 46
+        assert plan['seed_candidate_runs'] == config['resources']['max_runs'] == 17
+        assert plan['stages'] == dict(screen=0, baseline=8, tune=8, final=30)
+        assert plan['final_validation_evaluations'] == 15
+        assert plan['vm_candidate_models'] == (0 if raw is history else 1)
+        if raw is history:
+            assert plan['history_mode'] == 'offline_research'
+        cpu = deepcopy(config)
+        cpu['resources']['execution']['accelerator'] = 'cpu'
+        assert compact.plan(cpu, features)['total_fits_upper_bound'] == 23
+        specs.append(spec)
+    assert specs[0]['configuration'] == {
+        key: value for key, value in member['configuration'].items() if key != 'experiment'}
+    assert specs[0]['derived_features'] == released['derived_features']
+    added = set(specs[1]['derived_features']) - set(specs[0]['derived_features'])
+    assert len(added) == 10 and all(name.startswith('historical_') for name in added)
+    assert set(specs[0]['derived_features']) <= set(specs[1]['derived_features'])
+
+
 @pytest.mark.parametrize('mutate', [
     lambda c: c['temporal_study'].update(learning_curve_sizes=[50000, 100000]),
     lambda c: c['temporal_study'].update(learning_curve_seeds=[42, 43, 44, 45, 47]),

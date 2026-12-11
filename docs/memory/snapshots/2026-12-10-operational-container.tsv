@@ -1,0 +1,15 @@
+# Observed 2026-12-10T22:52:16+00:00; requester @jnmonsanto.
+# Ten-path container/CI boundary. Compared with 2026-12-10-operational-q4.tsv, the CI workflow, workflow policy test and candidate test changed; the other seven paths were outside that earlier boundary.
+# Branch feat/probabilistic-delay-features, HEAD 264dc08; 178 porcelain entries, nothing staged and no special index flags at observation. Counts precede this snapshot.
+# Excludes mutable logs, other source/data/model paths, secrets and caches. This is not a full inventory or continuous watcher.
+sha256	bytes	path
+6fb28ed2a287e1a0e22c9b0f84618518db0b3a5c521e83294371c7cefcc3b17c	17016	.github/workflows/1_ci.yml
+76182e6597373634ed93450ab5c80504dcacc2fbafbe5d251168e1491ec5b89f	779	deploy/operational/Dockerfile
+d2b7e458e7eecc545a68949dfa602305eb0cd3bc89aeeacc2aab292bd1bed19a	37	requirements-operational.txt
+dcaa3caf2d0412e27d9ee28c6d1907fb5b43a738ea772840bb91adcfcd06f1d3	1211	scripts/deployment/operational_wsgi.py
+7627ec205bea148f635f02a495d7bdd81204d764a6e0e1a9d528dc788c34a067	1815	scripts/deployment/prepare_operational_context.py
+c0917748a417716f8786c047a90d37c1d716282f2914d7c7c19250dbb6b8ee46	3371	scripts/fixtures/validation_operational_fixture.py
+3f5c250c845f2214bf371c339b4b42f3cd2fe740450bdea10cca94a1d0af805f	3791	tests/deployment/test_build_context.py
+5f34faea02348e5f602a0d8852533a741a82a21450101799747a274c58348a90	1952	tests/deployment/test_validation_flight_fixture.py
+12418b48d64490a639fb71baffdb23c6609d2248e06308ba5d8e6d9d185e9c20	14459	tests/deployment/test_workflow_policies.py
+6488d34b50535ee7a9cd3bf38b0c2408d95b095dddd2e7ad65b1a9a6abde84a8	5708	tests/serving/test_operational_candidate.py

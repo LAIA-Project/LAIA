@@ -1,0 +1,25 @@
+# Observed 2026-12-11T10:30:09+00:00; requester @jnmonsanto; branch feat/probabilistic-delay-features; HEAD 264dc08.
+# Bounded nonsecret checkpoint, not a full inventory or continuous monitor. No source authorship inferred.
+# Compared with 2026-12-11-dvc-january-handoff.tsv: six overlapping paths changed, seven unchanged; seven paths were outside that snapshot.
+# Excludes interaction logs, data/model archives, runtime files, generated images, secrets, caches and concurrent work outside these paths.
+sha256	bytes-not-recorded	path
+5b29bfd6e4aa2edf1d88e50aa5bd5920c518f001e27e337f0c27000790b71fcf	-	.github/workflows/1_ci.yml
+68f1aa0a7fa8ed66a47c06d5e6aef3037243f9978c120ef9b75c3810231a4ed5	-	.github/workflows/2_delivery.yml
+167fcec73ac0535bb3a7c23cf48f1fc3ca21cd56fe84063676386520c22e2177	-	.github/workflows/3_staging.yml
+c6729e305f30e7ceb49c3dce5f3ab045ca84dada446209ed18b50eaeabfc9c6a	-	.github/workflows/4_deployment.yml
+624cdcf59e68f032a3942ce3f72e6382d92870d47dab1342d9c4301179fd95dd	-	.github/workflows/5_operational_q4.yml
+2a1e4d773e4326abb85a1f89246423f3e61c3079378bd13ee4c080878e0d6695	-	scripts/deployment/operational_rollout.py
+a323b328331269467ee06f06ccb606036848813d81378ca123248d6fe5634529	-	scripts/deployment/operational_seed.py
+76ffa1e90ddfa106718b00a23ec7817d7be286ab5f939e8ba3f3d2657c349a7a	-	scripts/deployment/prepare_operational_context.py
+22444fb659e35b8555d260285eb593a1751d451218d472af0ae7357b121d790f	-	scripts/deployment/release.py
+943dd99d6a2550ac8cfa45dfe0b4386eee865d58268c2ef80f1eff3de648de1e	-	scripts/training/operational_q4.py
+158642895a617305bbcd0767baca432e0760c4e9cc0576016165995beab9d305	-	scripts/training/q4_history_seed.py
+4dff6bfbb00a1cc0a729fdf349e2b215b39d592a1080ed964499a1ac1fe5a498	-	scripts/tracking/mlflow_tracking.py
+0137b711216da196b7e68bdb522e3c1be0a8021645d479ca2fe5f8f03d698372	-	tests/deployment/test_operational_rollout.py
+a30d2a76aff35cfd21c41c508ff02a0a1624b0cfdbcd457065674dece7f2d744	-	tests/deployment/test_operational_seed.py
+2372c1e70f53ceb5f80ed28f692192f42a1c301c2a37540c706c12c3fa002a6c	-	tests/deployment/test_operational_q4.py
+c14a8dc91f0d480d840b9f64b4e687dca0b058ec8b037ce8a42dcf2005ad7eb2	-	tests/deployment/test_release.py
+61362b6d9f442e64a7ffc7ecae1941dbd81306a77fd70e84f8fd00c4c7351915	-	tests/deployment/test_workflow_policies.py
+5ffb6be3629e21e5e13f85cb9d852327801a2fed24c17de3249ed0635e072b95	-	tests/tracking/test_mlflow_http.py
+e661cdd8fb49851b94c6e583d00d564d87101dc1fd190e466a647cc2c52fe888	-	README.md
+5723db0a3f1ad97ae31aba1e0abfd645420b6839f18aa3498d8377bbab718cd6	-	docs/model-development/OPERATIONAL_CASCADE_WORKPLAN.md

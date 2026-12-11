@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "baseline_catalog_version": 2,
+  "models": [{"name": "lightgbm", "parameters": {}}],
+  "features": {
+    "date_encodings": ["numeric"],
+    "clock_encodings": ["numeric", "cyclic"],
+    "numeric_scalers": ["robust"],
+    "drop_sources": []
+  },
+  "representations": [{"kind": "none", "scope": "numeric"}],
+  "validation": {
+    "period": "2022_only",
+    "search_protocol": "compact",
+    "folds": 4,
+    "inner_folds": 3,
+    "max_per_split": 10000,
+    "seeds": [42, 43, 44, 45, 46]
+  },
+  "selection": {"metric": "macro_f1", "minimum": {}, "seed_policy": "best_validation"},
+  "resources": {
+    "checkpoint": {"enabled": true},
+    "cache": {"enabled": true, "max_bytes": 134217728, "max_entries": 256},
+    "max_dense_bytes": 268435456,
+    "max_runs": 17,
+    "max_fits": 46,
+    "execution": {
+      "enabled": true,
+      "max_workers": 8,
+      "threads_per_worker": 1,
+      "cpu_budget": 8,
+      "memory_budget_bytes": 12884901888,
+      "worker_memory_bytes": 1073741824,
+      "parent_memory_bytes": 2147483648,
+      "accelerator": "auto",
+      "lightgbm_gpu_backend": "gpu",
+      "gpu_device": 0
+    }
+  },
+  "feature_selection": {"enabled": false},
+  "export_models": true,
+  "compact_search": {
+    "fixed_encoding": {
+      "calendar": "numeric",
+      "departure": "numeric",
+      "arrival": "cyclic"
+    },
+    "rolling_holdout_history": true,
+    "natural_history_features": {
+      "alpha": 2,
+      "min_support": 5,
+      "groups": ["route", "route_time"],
+      "airport_source_sha256": "7b3057dca80e3f3a37e764fccad1eb683f8cb28ce437c4d8b4a488b37e1e465d"
+    },
+    "windows": [
+      {"train_start": "2022-01-01", "train_end": "2022-04-16", "validation_start": "2022-04-16", "validation_end": "2022-05-01"},
+      {"train_start": "2022-01-01", "train_end": "2022-07-16", "validation_start": "2022-07-16", "validation_end": "2022-08-01"},
+      {"train_start": "2022-01-01", "train_end": "2022-10-16", "validation_start": "2022-10-16", "validation_end": "2022-11-01"},
+      {"train_start": "2022-01-01", "train_end": "2022-12-16", "validation_start": "2022-12-16", "validation_end": "2023-01-01"}
+    ],
+    "sampling_seed": 42,
+    "search_seed": 42,
+    "shortlist": 1,
+    "window_train_limit": 10000,
+    "window_validation_limit": 5000,
+    "final_train_limit": 200000,
+    "imbalance_policies": ["class_weighted"],
+    "model_imbalance_policies": {"lightgbm": ["class_weighted"]},
+    "parameter_grids": {
+      "lightgbm": {
+        "n_estimators": [100],
+        "learning_rate": [0.1],
+        "num_leaves": [31],
+        "min_child_weight": [1.0],
+        "max_depth": [-1]
+      }
+    }
+  },
+  "temporal_study": {
+    "learning_curve_sizes": [50000, 100000, 200000],
+    "learning_curve_seeds": [42, 43, 44, 45, 46],
+    "export_size": 200000,
+    "validation_sample_size": 10000
+  }
+}

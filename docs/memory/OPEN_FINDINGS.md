@@ -1,5 +1,229 @@
 # Open findings and follow-up register
 
+## DVC access repaired; release integration remains open — 11 December 2026
+
+The earlier VM1 DVC write-permission blocker for the selected candidate is
+resolved: the candidate-only push succeeded and remote status is in sync.
+The Git pointer is not committed; the seed has not been transferred.
+The local DVC-backed Q4 workflow is not dispatched or commissioned, and
+the new model is not connected to Delivery, Staging or Deployment.
+The manual Q4 workflow is absent from default branch `main`, while live
+legacy Delivery on `main` remains active. A follow-up tracking-helper
+validation edit was denied by an SDK hook error.
+
+## Seed implementation update — 11 December 2026 — @jnmonsanto
+
+The following earlier finding that seeding was unimplemented is superseded:
+an optional separately verified seed and synthetic Q4 integration now exist
+locally. A development-data build was started but is not yet verified.
+The January-history source, realistic latency, retention, operational
+monitoring and Delivery/Staging/Deployment integration remain open; see
+the [operational work plan](../model-development/OPERATIONAL_CASCADE_WORKPLAN.md#seed-enabled-local-continuation--11-december).
+
+Update: the created development seed has been independently checked for
+SQLite integrity, row count, dates and checksum after its builder reported a
+temporary-directory cleanup error. See the current project state. The fix
+for that cleanup has not been exercised in a second full data build.
+The seeded real-candidate local container took 72.636 seconds for one
+synthetic flight at one CPU with this 550,398-row history, exceeding the
+30-second target even before a 1,000-flight batch or VM validation.
+
+A separate, local manual direct-Q4 workflow and independently trusted
+three-archive checksum-manifest path were added and tested synthetically;
+they have not been dispatched or commissioned and do not implement
+Delivery/Staging/Deployment or resolve the Q4-to-January handoff.
+
+## Historical seed and populated-history latency remain open — 11 December 2026 — @jnmonsanto
+
+José requested training/validation months as history for a later Q4 test
+and production in the following year. The local archives end in September
+2023. The current Q4 evaluator starts with an empty ledger; importing
+historical outcomes into the operational store without creating misleading
+prediction/monitoring events is not implemented. A later-year start also
+needs recent, lawfully available Q4 outcomes or another source for the
+14/30-day windows. Do not silently use future labels or claim warm history.
+
+The completed 500,001-event synthetic feature-only benchmark reproduced
+all 1,000 feature rows; materialized assembly took 31.943 seconds versus
+62.854 seconds original, plus 7,688.526 seconds one-time materialization.
+It excludes inference and HTTP, is not integrated into serving, and does
+not meet the 30-second end-to-end target. See
+`../model-development/OPERATIONAL_CASCADE_WORKPLAN.md`.
+
+## Authorized candidate DVC push blocked by VM1 access — 11 December 2026 — @jnmonsanto
+
+The selected candidate's authorized DVC push failed with permission denied.
+The verified VM1 account is not in `laia-data`; the remote cache directory
+is group-owned by `laia-data` and not writable by that account. DVC remote
+status reported the candidate objects as new, not published. An authorized
+administrator must resolve access or provide an already authorized
+account. No Git push, Q4 evaluation or deployment followed.
+
+## Local DVC is not VM publication — 11 December 2026 — @jnmonsanto
+
+The selected candidate now has an unstaged local DVC pointer and verified
+cache at `../../models/operational-cascade.dvc`; it has not been pushed to
+the DVC remote. The real candidate passed a six-flight synthetic partial
+no-fit evaluator check, not a real Q4 or VM run. Reviewed source, candidate
+publication, runner setup and the operational Delivery path remain
+unverified. Original training data does not have verified DVC lineage.
+See `../model-development/OPERATIONAL_CASCADE_WORKPLAN.md`.
+
+## Selected operational policy: local smoke is not release acceptance — 11 December 2026 — @jnmonsanto
+
+The adjusted candidate is packaged locally at
+`../../artifacts/operational-policy-bundle-2026-12-11/` and passed a
+one-flight real-model container smoke; six Compose/loader tests passed.
+This does not resolve populated-history 1,000-row/30-second latency,
+safe history retention and capacity response, VM recovery and monitoring,
+or reviewed release/lineage integration. The 500,001-event synthetic
+feature benchmark was still running when last checked. The selected rule
+was tuned on the reported 2023 validation data; Q4 was examined in prior
+work. Neither establishes independent generalization. See
+`../model-development/OPERATIONAL_CASCADE_WORKPLAN.md`.
+
+## Recovered operational candidate misses every severe case - 11 December 2026 - @jnmonsanto
+
+The authorized four-hour local replay/train/validation process exited with
+`TimeoutExpired` while preparing features, after logging 24 September 2023.
+It did not reach fitting or validation; no completed candidate or run report
+was observed. Partial feature files remain in
+`../../artifacts/operational-local-2026-12-10/features/`. On José's request,
+an independent recovery and automatic training pipeline started without an
+overall cutoff and with a 48-GiB address-space limit. Recovery, automatic
+training and validation completed at 02:12:56 UTC. Recovered partition
+counts were 200,000/10,000/10,000/10,000, coverage counts were 101 each
+and overlap checks passed. On the natural-prevalence validation set,
+accuracy was 0.7662, macro-F1 0.3514, and severe recall and precision were
+zero: all 755 severe cases were missed, and no severe class was predicted.
+This is a release blocker, not evidence that the cascade is ready.
+Original partial files must not be overwritten.
+The interrupted replay's startup operational source hash and exclusion
+counters were not persisted, limiting provenance.
+
+## Operational failure monitoring is not yet commissioned - 11 December 2026 - @jnmonsanto
+
+The operational API records successful predictions but does not insert
+failed classification requests into its durable monitoring ledger. Its
+central ledger-derived error rate therefore does not measure those
+failures. An opt-in authenticated process-local `/metrics` path was added
+to the Gunicorn factory for request status counts and duration histograms,
+including failed responses. Counters reset on process restart; they are not
+durable failure records. Local rule tests now cover firing and resolution
+for server errors, application processing over 30 seconds and an unavailable
+queue. Actual scrape availability during long requests, VM target and alert
+routing, threshold calibration, deployment and model-backed verification
+remain open. No metric implies a production alert is active.
+An operational Compose API template passed a local synthetic smoke. Its
+optional `--operational-store` HTTPS shipper override has only been
+configuration-validated; the actual monitoring image, endpoint, credentials,
+target and VM wiring have not been verified.
+
+## Operational retention can remove usable history - 10 December 2026 - @jnmonsanto
+
+The existing generic monitoring prune uses request receipt age, not the
+flight-event window. In an isolated synthetic test, a live callback
+received 31 days earlier remained relevant to a target two flight dates
+later; applying default live retention deleted its request and changed
+`prior_route_severe_delay` from 1.0 to missing. The operational launcher
+does not schedule that prune itself; do not apply the generic retention
+job to its database. Evaluator receipt time and simulated flight-event
+time are separate clocks, so a safe policy needs explicit late-callback,
+retry, monitoring-export and event-window guarantees. Retention and
+capacity management are unresolved release blockers; do not infer that
+the default 30-day/one-day settings are safe for this store. The monitoring
+CLI shipper now disables generic cleanup for detected operational tables;
+its `--operational-store` mode explicitly requires an initialized store and
+disables cleanup. The CLI refuses to serve monitoring from that database.
+These guards do not prevent direct prune calls or establish a safe policy.
+An isolated experimental store has no pruning and rejects an entire batch
+when its event-count cap is reached; small tests preserve old flight-event
+history, verify rollback and restore a backup taken during an uncommitted
+write. It is not integrated into the operational ledger. A safe deletion
+policy still requires verified future-query, late-callback, retry, export
+and recovery bounds; an event-count cap alone is not a storage policy.
+
+## Operational feature-store latency and temporary storage - 10 December 2026 - @jnmonsanto
+
+A 1,000-instance request against 500,001 concentrated synthetic history
+events failed with HTTP 503 and SQLite `database or disk is full` when
+container `/tmp` was limited to 64 MiB. With 1 GiB temporary space it
+completed in 65.439 seconds, above the 30-second target. A 100,001-event
+synthetic history completed in 12.94 seconds. These are local synthetic
+tests with an unfitted predictor, not VM or trained-model measurements.
+The benchmark cloned one verified synthetic callback into unique flight
+numbers with the same date, route, schedule, delay and receipt time; it is
+a concentrated stress case, not a representative traffic distribution.
+An isolated prototype sorts history rows in memory rather than SQLite's
+wide-row temporary sort. On the same size synthetic stress case it returned
+successfully with 64 MiB `/tmp`, but took 65.388 seconds and reached
+2,363.5 MiB peak process RSS. It is not connected to production and does
+not resolve the latency requirement.
+Another isolated cache prototype reduced repeated decoding from 12.269 to
+6.997 seconds for 100,001 synthetic events with capacity 50,000, by
+retaining batch-start hits. It re-decoded 50,001 rather than 100,001
+events, preserved repeat results and reached 518.9 MiB peak RSS. Cold
+decoding took 12.641 seconds; the scan snapshot may temporarily retain
+evicted entries beyond cache capacity. It remains unintegrated, and these
+are decoding-only local synthetic results.
+An independent persisted-event codec prototype reconstructs validated events
+without repeating schedule inference; a single 2,000-event synthetic
+microbenchmark took 0.061 seconds for a SQLite read plus decode versus
+0.145 seconds for the original in-memory decode, after 0.194 seconds of
+up-front materialization. It is not a cold-disk, end-to-end or VM test.
+An isolated SQLite index now passes small selection-parity, batch atomicity,
+concurrent retry and backup tests. It cannot update the real callback ledger
+atomically, and migration, comprehensive integrity, realistic concurrency
+and large-scale behavior remain unverified. It does not resolve the
+feature-store latency blocker.
+An ordered-receipt index avoided a temporary sort in the isolated query
+plan. A 100,000-event concentrated synthetic feature-only comparison
+matched 1,000 target rows exactly; original, first materialized and repeat
+materialized paths took 12.577, 7.381 and 7.137 seconds respectively.
+The source query was restricted to the synthetic prefix; caches were not
+cleared, and HTTP, monitoring writes and model inference were excluded.
+Materialization took 345.051 seconds. At 500,001 events, all 1,000 feature
+rows matched; the restricted original path took 62.854 seconds and
+materialized first/repeat reads took 31.943/32.526 seconds, above the
+30-second target before HTTP, monitoring writes or model inference. Adding
+the final 400,001 events took 7,688.526 seconds, cumulative peak RSS was
+2,422,300 KiB and the prototype database was 473,305,088 bytes. The
+single-threaded, low-priority synthetic measurements do not establish
+production latency or throughput.
+Do not promote on this evidence. The active local replay freezes source
+identity; any optimization must preserve and verify exact feature
+semantics, including global smoothing and receipt/event-time boundaries,
+and must have separately verifiable serving provenance. Rerun realistic
+populated-history latency and storage checks on the VM after authorization.
+
+## Current kernel-history design not evaluated by paired report - 9 December 2026 - @jnmonsanto
+
+The completed paired report evaluates the older ten-feature route/route-time
+history design, not the current three-class-probability kernel design. Its
+measured recall/precision/accuracy/runtime trade-off therefore cannot be
+attributed to, or used to validate, the current kernel predictor. The current
+training validator requires `sigma_time`, `sigma_duration`, `m`, and
+`airport_source_sha256`; the older `paired-phase-a-history.json` preset uses
+legacy settings and should remain historical evidence. If a new study is
+approved, create a separate kernel-compatible preset and compare it with the
+same baseline, data population and evaluation protocol. No new experiment or
+production activation has been approved. The standalone release contract
+still rejects history-aware artifacts.
+
+## Paired history benefit small; no promotion decision - 9 December 2026 - @jnmonsanto
+
+The approved real comparison and independent population/bundle verification
+are complete. At 200k, history adds only 0.001854 mean macro-F1, gains 5.166 pp
+severe recall but loses 1.324 pp accuracy; severe precision remains 12.758%.
+History costs 2.39× baseline wall time. See the
+[full report](../model-development/experiments/2026-12-09-paired-history/REPORT.md).
+Target-level support/fallback distributions and deployment resource peaks
+remain unmeasured. Iterative 2023 validation is not independent final evidence.
+Recommendation is to retain the released baseline and pause further history
+production build-out pending an explicit false-alert/recall acceptance
+decision. No promotion or next experiment has been approved. Existing
+packaging/security/operational reliability/release gates remain separate.
+
 ## Delivery missing schema: local fix verified, remote pending - 8 December 2026 - @jnmonsanto
 
 The workflow now copies the missing feature schema locally. A new regression
