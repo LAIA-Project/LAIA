@@ -2008,3 +2008,22 @@ cached ref, no new logs or conflicts. Recent history e64eeec, 4f85d9e (#58),
 origin/develop with pending documentation intact. [Checkpoint](snapshots/2026-12-21-chore.tsv)
 compares the pre-commit tree with the earlier VM inventory checkpoint.
 Commit, push and draft PR outcomes pending at cutoff.
+
+## 2026-12-21 · @jnmonsanto · [actions-61](interactions/2026-12-21.md)
+Verified publication of ba73c5f, matching upstream at cutoff. Clean intake on
+codex/vm-ips-study-docs. PR #61 merge 4391223 confirmed on GitHub only, no
+local fetch. [Delta](snapshots/2026-12-21-actions-61.tsv) against the chore
+checkpoint covers the index and state changes. Daily transcript excluded.
+
+## 2026-12-21 15:32 UTC · @jnmonsanto · [enable-actions-1221](interactions/2026-12-21.md)
+GitHub workflow settings only. Local ba73c5f unchanged. [Memory delta](snapshots/2026-12-21-enable-actions.tsv)
+supersedes the actions-61 hashes for three records. No workflow files edited.
+
+## 2026-12-21 · @jnmonsanto · [Actions records](interactions/2026-12-21.md)
+
+Fetched origin/develop 8b96572 → 4391223 (#61), with the same tree as the
+previous checkout ba73c5f. Recent history includes ba73c5f, 8b96572 (#59)
+and e64eeec. Branch codex/actions-reactivation-records started at 4391223.
+All pending changes are under docs/memory. [File delta](snapshots/2026-12-21-actions-chore.tsv)
+uses the prior inventory and enable-actions delta. Commit, push and draft PR
+outcomes pending at cutoff.

@@ -4008,3 +4008,23 @@ Attribution confirmed for all Dec 21 entries, including the VM inventory update.
 Approved documentation and study guide commit on `codex/vm-ips-study-docs`
 from develop 8b96572, push to origin and draft PR to develop. Outcomes pending.
 The original IP records remain historical. No operational configuration edits.
+
+## 2026-12-21 · @jnmonsanto · [actions-61](interactions/2026-12-21.md)
+Verified ba73c5f pushed and [PR #61](https://github.com/LAIA-Project/LAIA/pull/61)
+merged into develop as 4391223. [Push CI](https://github.com/LAIA-Project/LAIA/actions/runs/50828851984)
+passed. GitHub reports Delivery and Deployment manually disabled. Staging is
+active and requires successful Delivery. MLflow repository URI host matches
+VM1 .200. No workflow changes, rerun or VM access.
+
+## 2026-12-21 15:32 UTC · @jnmonsanto · [enable-actions-1221](interactions/2026-12-21.md)
+Following explicit authorization, re-enabled Delivery and Deployment in
+[GitHub Actions](https://github.com/LAIA-Project/LAIA/actions). The subsequent
+workflow listing showed all nine records active, including CI and Staging.
+This supersedes the earlier disabled state. No run was requested or dispatched.
+
+## 2026-12-21 · @jnmonsanto · [Actions records](interactions/2026-12-21.md)
+
+Fetched develop 4391223 includes PR #61. The approved follow-up captures
+the workflow investigation and reactivation, including all pending changes.
+No workflow YAML or runtime settings change in this commit. See the daily
+log for the publication cutoff and subsequent verification.
