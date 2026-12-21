@@ -846,3 +846,12 @@ pending express implementation and independent release-operation approvals.
 No live published workflow/runner/MLflow readiness or Q4 run was verified here.
 The workflow also builds/pushes an image and writes release candidates; it is
 not merely a read-only Q4 test command.
+
+## 2026-12-21 · [chore-1221](interactions/2026-12-21.md) · attribution pending
+
+The [VM inventory](../vm/1_VM-configs.md) now reports VM1 at 10.17.0.200.
+The checked-in DVC remote still uses .155. Confirm the store host and MLflow
+endpoint before use. The [monitoring deployment guide](../monitoring/3_VM_DEPLOYMENT.md)
+lists the older VM2/VM3 template addresses. No runtime configuration changed.
+
+Attribution confirmed for this update by @jnmonsanto in the [daily log](interactions/2026-12-21.md).

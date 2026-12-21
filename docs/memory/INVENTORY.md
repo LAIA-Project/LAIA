@@ -1232,3 +1232,13 @@ existing proposal, memory/state/index and checkpoint files. Credential-file
 absence remains metadata-only. Recent-history snapshot still ends at
 `72564e2 docs(report): reconcile project documentation and final report`;
 the next approved commit/push has no observed outcome yet.
+
+## 2026-12-21 · [vm-ip-1221](interactions/2026-12-21.md) · identity pending
+
+[File checkpoint](snapshots/2026-12-21-vm-ips.tsv) covers nonignored files including hidden configuration. New daily record under interactions. See the [VM inventory](../vm/1_VM-configs.md) for updated addresses and historical allocation.
+
+## 2026-12-21 · @jnmonsanto · [chore-1221](interactions/2026-12-21.md)
+
+Confirmed attribution for all Dec 21 updates. [Pre-commit file checkpoint](snapshots/2026-12-21-chore.tsv)
+covers the same paths as the VM update, including hidden files. Generated snapshots
+and today's open interaction log are excluded to avoid circular hashes.
