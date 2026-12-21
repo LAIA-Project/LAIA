@@ -1,19 +1,18 @@
 ## VM allocation and address history
 
-The allocation below retains the original addresses. The latest
-[monitoring work/incident summary](../monitoring/6_MONITORING_WORK_SUMMARY_PT.md)
-reports an address change and manual recovery on **30 November 2026**:
+The [21 December 2026 update](../memory/interactions/2026-12-21.md) changes
+only VM1 since the [30 November recovery](../monitoring/6_MONITORING_WORK_SUMMARY_PT.md).
 
-| Host | Last reported address |
-| --- | --- |
-| VM1 `laia-dev` | `10.17.0.155` |
-| VM2 `laia-prod` | `10.17.0.162` |
-| VM3 `laia-monitor` | `10.17.0.152` |
+| Host | Reported 21 Dec 2026 | Reported 30 Nov 2026 |
+| --- | --- | --- |
+| VM1 `laia-dev` | `10.17.0.200` | `10.17.0.155` |
+| VM2 `laia-prod` | `10.17.0.162` | `10.17.0.162` |
+| VM3 `laia-monitor` | `10.17.0.152` | `10.17.0.152` |
 
-These are attributed operational records, not fresh connectivity or hardware
-checks. Some checked-in deployment templates still contain the original IPs;
-see the [reconciliation warning](../monitoring/3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning)
-before using them. Resource allocations below were not re-audited.
+No live checks were made. The [DVC remote](../../.dvc/config) still uses
+VM1's November address. Check the [MLflow tracking URI and allowed hosts](../cicd/6_MLFLOW_DEVELOP_INTEGRATION.md)
+before relying on VM1. Some monitoring templates still contain the original
+IPs shown in the allocation below. See the [deployment warning](../monitoring/3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning).
 
 | Form field | VM1: training/staging | VM2: production | VM3: monitoring |
 |---|---|---|---|

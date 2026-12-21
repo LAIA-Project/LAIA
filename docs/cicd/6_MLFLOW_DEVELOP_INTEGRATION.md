@@ -65,8 +65,9 @@ without an execution claim. Later operational-cascade Q4 remains unrun.
 `LAIA_TRAINING_CONFIG`, `LAIA_FEATURE_SELECTION_POLICY`, old `MODEL_MIN_*`
 and `MODEL_SELECTION_MODE` do not configure current frozen Delivery.
 The [historical November IP recovery](../monitoring/6_MONITORING_WORK_SUMMARY_PT.md)
-reports an updated GitHub tracking URI after VM1 moved to `10.17.0.155`;
-the old `.202` URL below is not a recommended value. Verify the actual variable,
+reports an updated GitHub tracking URI after VM1 moved to `10.17.0.155`.
+The [21 December 2026 inventory](../vm/1_VM-configs.md) now lists VM1 at
+`10.17.0.200`. Both `.202` and `.155` are historical. Verify the actual variable,
 proxy route, authenticated runner/container connectivity and server allowed-hosts
 without changing them.
 

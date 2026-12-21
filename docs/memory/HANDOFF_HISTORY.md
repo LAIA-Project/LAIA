@@ -1298,3 +1298,13 @@ Scope and remote head verified, credential-pattern scan clear (not proof of
 history sanitization). After the interaction-log cutoff, verify actual commit,
 push and clean checkout read-only; backfill those outcomes and exact final
 reply at the next interaction. Do not infer success from this intent entry.
+
+## 2026-12-21 · [chore-1221](interactions/2026-12-21.md) · attribution pending
+
+The [defense guide](../planning/DEFENSE_GUIDE.md) covers training, workflow
+triggers, deployment and delayed labels. The [VM inventory](../vm/1_VM-configs.md)
+records the December update. Fetched develop 8b96572 and local main 9119f8c
+have identical trees. No incoming interaction changes or conflicts. Check the
+daily log for approval and the publication cutoff before inferring PR status.
+
+Attribution confirmed for this update by @jnmonsanto in the [daily log](interactions/2026-12-21.md).

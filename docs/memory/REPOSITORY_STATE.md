@@ -1992,3 +1992,19 @@ datasets/model payloads, dependencies, caches and Git internals are excluded.
 The checkpoint is not a continuous watcher. Existing checkpoint rows retain
 their original observation times. Current commit/push are approved but pending.
 No fetch, merge, rebase or remote configuration change is included.
+
+## 2026-12-20 14:29 UTC · @jnmonsanto · defense-1220
+Local main 9119f8c (#60) includes 1ecc95e and 54f802e. Clean intake. [Defense guide](../planning/DEFENSE_GUIDE.md) reconciles tree v11 production record, ExtraTrees v13 staging and research. No live checks. See interactions/2026-12-20.md and snapshots/2026-12-20-defense.sha256 (prior Dec 7 temporal report comparison in adjacent TSV, authors unknown).
+
+## 2026-12-21 · [vm-ip-1221](interactions/2026-12-21.md) · identity pending
+
+Local main and cached origin/main at 9119f8c. Recent history 9119f8c (#60), 8b96572 (#59), e64eeec (report). At intake three modified memory documents and five untracked files from Dec 20, no staged changes or special flags. All 438 paths from the Dec 20 defense checkpoint matched after applying the monitoring delta. The Dec 20 log was outside that baseline. This exchange updates six guides including README and the previously untracked defense guide, project records and a new daily log. [Closing inventory](snapshots/2026-12-21-vm-ips.tsv) excludes the open log and generated snapshots. No fetch, infrastructure action, staging or commit.
+
+## 2026-12-21 · @jnmonsanto · [chore-1221](interactions/2026-12-21.md)
+
+Attribution confirmed for Dec 21. Fetched develop 8b96572 (#59), matching its
+cached ref, no new logs or conflicts. Recent history e64eeec, 4f85d9e (#58),
+54f802e. Main 9119f8c had the same tree. Created codex/vm-ips-study-docs from
+origin/develop with pending documentation intact. [Checkpoint](snapshots/2026-12-21-chore.tsv)
+compares the pre-commit tree with the earlier VM inventory checkpoint.
+Commit, push and draft PR outcomes pending at cutoff.

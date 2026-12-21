@@ -1227,3 +1227,10 @@ REPORT-COMMIT-APPROVAL-PROPOSAL-20261211 — @jnmonsanto — exactlatestreportpr
 - 2026-12-11T20:40:55–2026-12-11T20:42:31+00:00 — brunodu — [VM3 已切换到 `49b7726`；live 按航班日期表因 64 MB tmpfs 失败（本机重现）](2026-12-11.md)：类别占比正常；导出 cron 不受影响；建议改为流式计数并走 PR。
 - 2026-12-11T20:44:49–2026-12-11T20:47:27+00:00 — brunodu — [修复按航班日期分组（逐行计数）并给出提交方案](2026-12-11.md)：分支 `fix/monitoring-flight-date-streaming`；306 个测试通过；VM3 限制下结果与旧查询一致；等待批准。
 - 2026-12-11T20:48:20+00:00 — brunodu — [批准与记录截止点：`fix/monitoring-flight-date-streaming` 提交、推送、开 PR](2026-12-11.md)：6 个路径，基点 `49b7726`；结果待下一次交互补记。
+- 2026-12-20 @jnmonsanto [defense-1220](2026-12-20.md) local presentation guide
+- 2026-12-21T14:39:07+00:00 (first observation) · identity pending · [vm-ip-1221](2026-12-21.md) · VM1 address update and configuration discrepancies.
+- 2026-12-21T14:43:27+00:00 and 14:44:32+00:00 (first observations) · identity pending · [MLflow login and password handling](2026-12-21.md) · local records only.
+- 2026-12-21T14:52:51+00:00 (first observation) · identity pending · [chore-1221](2026-12-21.md) · IP and study documentation proposal. Fetch of develop brought no incoming interaction changes. All dated logs retained.
+  - Reconciled missing date references, original times unavailable (Europe/Lisbon). [2026-11-10](2026-11-10.md) Miguel Santos confirmed in entry 9, defense and pipeline review. [2026-11-17](2026-11-17.md) production endpoint check, Miguel Santos carried forward by original record without reconfirmation.
+  - [2026-12-20](2026-12-20.md) @jnmonsanto, 14:25–15:43 UTC, defense-1220, ghcr-1220, metrics-1220 and monitoring-walkthrough.
+- 2026-12-21 · @jnmonsanto confirmed attribution for all four Dec 21 exchanges (original answer time unavailable). Supersedes pending identities. [chore-1221 approval](2026-12-21.md) covers 19 paths, commit, push and draft PR to develop. Publication outcomes pending at cutoff.

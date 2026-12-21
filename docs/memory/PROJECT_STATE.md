@@ -3994,3 +3994,17 @@ Latestreportcommitproposal awaitsapproval: docs(report): streamline report and d
 ### Full-scope clean-checkout proposal — @jnmonsanto — 2026-12-11T18:31:47.479217+00:00
 
 Supersedes report-only scope: all 46 pending paths are proposed, including workflows/tests, README/CI docs, DVC/model pointers, credential deletion and all memory/report artifacts. Exact message: `chore: finalize report, CI safeguards and artifact provenance`. Branch final-steps at 72564e2; normal push to origin/final-steps updates draft PR53 after explicit approval. No staging/commit/push performed. Changed-policy checks14passed; broader selection35passed/1skipped/1failed(missing joblib). See [proposal](../planning/REPORT_COMMIT_PROPOSAL_2026-12-11.md) and [interaction](interactions/2026-12-11.md). Clean success requires logging cutoff and read-only post-success verification; outcomes deferred for next-interaction backfill.
+
+## 2026-12-20 14:29 UTC · @jnmonsanto · defense-1220
+Local main 9119f8c (#60) includes 1ecc95e and 54f802e. Clean intake. [Defense guide](../planning/DEFENSE_GUIDE.md) reconciles tree v11 production record, ExtraTrees v13 staging and research. No live checks. See interactions/2026-12-20.md and snapshots/2026-12-20-defense.sha256 (prior Dec 7 temporal report comparison in adjacent TSV, authors unknown).
+
+## 2026-12-21 · [vm-ip-1221](interactions/2026-12-21.md) · identity pending
+
+[Reported addresses](../vm/1_VM-configs.md) are VM1 laia-dev 10.17.0.200 (previously .155), VM2 laia-prod 10.17.0.162 and VM3 laia-monitor 10.17.0.152. DVC still configures .155. Verify the store, MLflow tracking URI and allowed hosts before use. [Monitoring templates](../monitoring/3_VM_DEPLOYMENT.md#address-change-and-repository-template-warning) still refer to .230 and .166. Documentation only. No live verification.
+
+## 2026-12-21 · @jnmonsanto · [chore-1221](interactions/2026-12-21.md)
+
+Attribution confirmed for all Dec 21 entries, including the VM inventory update.
+Approved documentation and study guide commit on `codex/vm-ips-study-docs`
+from develop 8b96572, push to origin and draft PR to develop. Outcomes pending.
+The original IP records remain historical. No operational configuration edits.
