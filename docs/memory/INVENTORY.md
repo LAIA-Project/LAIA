@@ -1242,3 +1242,10 @@ the next approved commit/push has no observed outcome yet.
 Confirmed attribution for all Dec 21 updates. [Pre-commit file checkpoint](snapshots/2026-12-21-chore.tsv)
 covers the same paths as the VM update, including hidden files. Generated snapshots
 and today's open interaction log are excluded to avoid circular hashes.
+
+## 2026-12-21 · @jnmonsanto · [Actions records](interactions/2026-12-21.md)
+
+The [PR #61 investigation](snapshots/2026-12-21-actions-61.tsv) and
+[workflow reactivation](snapshots/2026-12-21-enable-actions.tsv) checkpoints
+record changes to local documentation. The [publication checkpoint](snapshots/2026-12-21-actions-chore.tsv)
+compares the final inventory with the reactivation checkpoint.

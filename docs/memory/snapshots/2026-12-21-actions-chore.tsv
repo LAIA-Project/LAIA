@@ -1,0 +1,8 @@
+# 2026-12-21T15:36:19+00:00 @jnmonsanto codex/actions-reactivation-records 4391223ac226220350f395a353de9657d68f0085 pre-commit delta vs 2026-12-21-chore.tsv plus 2026-12-21-enable-actions.tsv. Same coverage and exclusions. No additions/removals among 440 covered paths.
+path	bytes	sha256
+docs/memory/HANDOFF_HISTORY.md	115952	8418634f1d42d6ef3d830f5a404e2c5004a185d44c1a66995ce38b515deeb2de
+docs/memory/INVENTORY.md	114692	63a7ccd6da1a585b3ac3eb1b77a4bd2784022a1cf22cc55cf5b06ddd71837fac
+docs/memory/OPEN_FINDINGS.md	84239	4d48505dcb6ebe3aae3e2b1f9e8fec55f8daa84e263204eb5a02d21f4697c66d
+docs/memory/PROJECT_STATE.md	317536	3c19cef78067069d377d6f9b1e126a23926d7bac40b6bbe9fc35e77fb934d749
+docs/memory/REPOSITORY_STATE.md	169012	e0d2edf0cf263930915217ab56841980305855cdfef0f8ffc8ef0c61c2ff1aaf
+docs/memory/interactions/INDEX.md	111111	b4db9ddf1606cd28c53e4b029ab8dc35e36516b2aa96be7f6d18ab011bcb7733
