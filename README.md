@@ -350,8 +350,8 @@ successful production rollout.
 
 ## Production access for evaluation
 
-**Last reported production address: `10.17.0.162` (VM2, `laia-prod`),
-30 November 2026.** This supersedes `10.17.0.230` following the
+**Production address reported on 21 December 2026 — `10.17.0.162` (VM2, `laia-prod`).**
+This address replaced `10.17.0.230` during the 30 November
 [recorded IP incident and recovery](docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md).
 Connect from the university network or its VPN; this private IP is not
 publicly Internet-routable. No new connectivity check was made for this update.
@@ -1104,14 +1104,13 @@ promised.
 
 ## Infrastructure and deployment
 
-The recorded three-VM allocation is shown below. Resource sizes come from the
-[VM inventory](docs/vm/1_VM-configs.md); addresses reflect the latest
-[30 November monitoring incident record](docs/monitoring/6_MONITORING_WORK_SUMMARY_PT.md),
-not a fresh live hardware, connectivity or database audit.
+The [VM inventory](docs/vm/1_VM-configs.md) lists the original resource
+allocations and the addresses reported on 21 December 2026. Only VM1 changed
+since 30 November. Connectivity and service configuration remain unverified.
 
 | Host | Address | Allocation | Documented services and role |
 | --- | --- | --- | --- |
-| VM1 `laia-dev` | `10.17.0.155` | 6 vCPU, 8 GiB RAM, 50 GB disk | MLflow/model registry and PostgreSQL backing store; separate `flight-training` and `flight-staging` Actions runners; persistent staging API on host loopback port 8001 behind Nginx |
+| VM1 `laia-dev` | `10.17.0.200` | 6 vCPU, 8 GiB RAM, 50 GB disk | MLflow/model registry and PostgreSQL backing store; separate `flight-training` and `flight-staging` Actions runners; persistent staging API on host loopback port 8001 behind Nginx |
 | VM2 `laia-prod` | `10.17.0.162` | 2 vCPU, 4 GiB RAM, 25 GB disk | `flight-production` runner; Nginx port 80 to API port 8000; persistent prediction spool and independent forwarding shipper |
 | VM3 `laia-monitor` | `10.17.0.152` | 2 vCPU, 4 GiB RAM, 25 GB disk | Central monitoring ledger, Prometheus, Grafana, Alertmanager, blackbox and private notification receiver; no installed node exporters reported |
 
@@ -1318,10 +1317,10 @@ automatic retraining or replace the reviewed frozen-model handoff.
   is created only when the first reviewed export is versioned; it is not
   currently checked in.
 
-The shared remote `vm1` is defined in [.dvc/config](.dvc/config); the current
-configured SSH destination is `10.17.0.155:/srv/laia/dvc-store`.
-This is configuration, not a fresh connectivity check; do not substitute an
-older VM inventory address without confirming the actual store. With approved
+The shared remote `vm1` in [.dvc/config](.dvc/config) still points to
+`10.17.0.155:/srv/laia/dvc-store`. The [VM inventory](docs/vm/1_VM-configs.md)
+now lists `10.17.0.200` for VM1. Confirm the SSH host and store location
+before transferring data. With approved
 network/VPN and SSH access, install/configure the separate client in your
 environment:
 

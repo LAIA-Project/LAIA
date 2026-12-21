@@ -139,7 +139,11 @@ dvc remote modify --local vm1 user <your-vm-user>
 dvc remote modify --local vm1 keyfile <path-to-your-ssh-private-key>
 ```
 
-`.dvc/config` holds the shared remote URL (`ssh://10.17.0.155/srv/laia/dvc-store`).
+**Before transferring data**, confirm the SSH host and store path.
+[.dvc/config](../../.dvc/config) still uses `ssh://10.17.0.155/srv/laia/dvc-store`.
+The [21 December 2026 inventory](../vm/1_VM-configs.md) lists VM1 at
+`10.17.0.200`. Access to the store at that address remains unverified.
+
 User and key go in `.dvc/config.local`, which Git ignores. Never put a password or
 key in a committed file. You need the university network or VPN and your account in
 the `laia-data` group on VM1.

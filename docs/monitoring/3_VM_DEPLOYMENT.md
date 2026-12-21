@@ -7,14 +7,15 @@ Use production-only event volumes; keep fixture traffic in a separate stack.
 
 ## Address change and repository-template warning
 
-The [supplied monitoring summary](6_MONITORING_WORK_SUMMARY_PT.md), attributed
-to Bruno Su Du, records these addresses after the 30 November 2026 incident:
+The [monitoring summary](6_MONITORING_WORK_SUMMARY_PT.md) by Bruno Su Du
+records the November recovery. The [VM inventory](../vm/1_VM-configs.md)
+records a further change to VM1 on 21 December 2026.
 
-| Host | Original address | Last reported address |
-| --- | --- | --- |
-| VM1 training/MLflow | `10.17.0.202` | `10.17.0.155` |
-| VM2 production | `10.17.0.230` | `10.17.0.162` |
-| VM3 monitoring | `10.17.0.166` | `10.17.0.152` |
+| Host | Original address | 30 Nov 2026 | Reported 21 Dec 2026 |
+| --- | --- | --- | --- |
+| VM1 training/MLflow | `10.17.0.202` | `10.17.0.155` | `10.17.0.200` |
+| VM2 production | `10.17.0.230` | `10.17.0.162` | `10.17.0.162` |
+| VM3 monitoring | `10.17.0.166` | `10.17.0.152` | `10.17.0.152` |
 
 VM2 Nginx had failed while binding its old IP since 26 November 13:08 UTC,
 making port 80 classification unavailable until manual recovery on 30 November.
